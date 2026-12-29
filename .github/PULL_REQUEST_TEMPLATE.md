@@ -1,5 +1,6 @@
 ## Issue and scope
 - Issue number / stable task ID:
+- Confirmed claim link, GitHub account and non-secret agent/run alias:
 - Dependencies satisfied (or agreed independent scope):
 - Acceptance criteria completed / remaining:
 - Use `Closes #N` only for a complete resolution; otherwise use `Refs #N`.
@@ -22,13 +23,13 @@
 ## Remaining limitations
 
 ## Contributor checklist
-- [ ] One focused task; linked issue and current dependencies checked
+- [ ] One focused task; linked issue, confirmed exclusive claim, current dependencies and existing PRs checked
 - [ ] No unsupported claims or silent-success placeholders
 - [ ] No unreviewed source imports or proprietary assets
 - [ ] AGENTS.md, docs/GOVERNANCE.md and upstream contributor rules followed
 - [ ] No self-approval or self-merge; independent human review requested
 
 ## Reviewer checklist (human reviewer completes)
-- [ ] Scope, evidence, ownership and acceptance criteria reviewed
+- [ ] Scope, evidence, confirmed ownership/alias and acceptance criteria reviewed
 - [ ] Provenance, licenses, security and documented limitations reviewed
 - [ ] Applicable checks and any needed independent security review complete
