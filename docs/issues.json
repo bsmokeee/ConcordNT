@@ -1,0 +1,564 @@
+{
+  "status": "proposed backlog; not yet posted to GitHub",
+  "issues": [
+    {
+      "id": "A01",
+      "title": "[A01] Audit Longene RC2 and identify modern replacement interfaces",
+      "priority": "P0",
+      "area": "research",
+      "depends_on": [],
+      "scope": "Create a documented module-by-module matrix, file provenance, known limitations and current upstream alternatives. Do not port obsolete privileged logic wholesale.",
+      "acceptance": "Inventory covers tracked modules; links to revisions and concrete keep/replace/reject rationale; risks and unknowns explicit.",
+      "status": "proposed",
+      "labels": [
+        "p0",
+        "research"
+      ],
+      "body": "## Objective\nCreate a documented module-by-module matrix, file provenance, known limitations and current upstream alternatives. Do not port obsolete privileged logic wholesale.\n\n## Dependencies\nNone\n\n## Acceptance criteria\nInventory covers tracked modules; links to revisions and concrete keep/replace/reject rationale; risks and unknowns explicit.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+    },
+    {
+      "id": "A02",
+      "title": "[A02] Review upstream licensing and establish dependency ledger",
+      "priority": "P0",
+      "area": "license",
+      "depends_on": [],
+      "scope": "Verify per-file and per-package licenses, initial pins, redistribution obligations. Independently flag BFSL LSW and GPLv3/kernel incompatibilities.",
+      "acceptance": "Reviewed ledger with explicit allowed/blocked status; no unauthorized import; licensing conflicts recorded.",
+      "status": "proposed",
+      "labels": [
+        "p0",
+        "license"
+      ],
+      "body": "## Objective\nVerify per-file and per-package licenses, initial pins, redistribution obligations. Independently flag BFSL LSW and GPLv3/kernel incompatibilities.\n\n## Dependencies\nNone\n\n## Acceptance criteria\nReviewed ledger with explicit allowed/blocked status; no unauthorized import; licensing conflicts recorded.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+    },
+    {
+      "id": "A03",
+      "title": "[A03] Decide upstream baseline Linux and userspace runtime",
+      "priority": "P0",
+      "area": "architecture",
+      "depends_on": [
+        "A01",
+        "A02"
+      ],
+      "scope": "Compare supported LTS branches and current mainline; choose pinned userspace and stock Linux configuration, with documented alternatives.",
+      "acceptance": "ADR with GPL boundaries, support windows, explicit no-VM runtime and version update policy.",
+      "status": "proposed",
+      "labels": [
+        "p0",
+        "architecture"
+      ],
+      "body": "## Objective\nCompare supported LTS branches and current mainline; choose pinned userspace and stock Linux configuration, with documented alternatives.\n\n## Dependencies\nA01, A02\n\n## Acceptance criteria\nADR with GPL boundaries, support windows, explicit no-VM runtime and version update policy.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+    },
+    {
+      "id": "A04",
+      "title": "[A04] Create reproducible nonprivileged development build",
+      "priority": "P0",
+      "area": "build",
+      "depends_on": [
+        "A03"
+      ],
+      "scope": "Pin compiler/toolchain and dependency versions; build in isolated developer environment without modifying host security settings.",
+      "acceptance": "Documented clean build; logs and hashes; no root installation needed for base fixture.",
+      "status": "proposed",
+      "labels": [
+        "p0",
+        "build"
+      ],
+      "body": "## Objective\nPin compiler/toolchain and dependency versions; build in isolated developer environment without modifying host security settings.\n\n## Dependencies\nA03\n\n## Acceptance criteria\nDocumented clean build; logs and hashes; no root installation needed for base fixture.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+    },
+    {
+      "id": "A05",
+      "title": "[A05] Build native PE/ELF conformance fixture suite",
+      "priority": "P0",
+      "area": "testing",
+      "depends_on": [
+        "A04"
+      ],
+      "scope": "Use original permissively licensed console and GUI fixture sources; record reference behavior legally.",
+      "acceptance": "Repeatable fixture build and expected output; original test sources; baseline outcomes separated from predictions.",
+      "status": "proposed",
+      "labels": [
+        "p0",
+        "testing"
+      ],
+      "body": "## Objective\nUse original permissively licensed console and GUI fixture sources; record reference behavior legally.\n\n## Dependencies\nA04\n\n## Acceptance criteria\nRepeatable fixture build and expected output; original test sources; baseline outcomes separated from predictions.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+    },
+    {
+      "id": "A06",
+      "title": "[A06] Define NT ABI compatibility matrix and error reporting",
+      "priority": "P0",
+      "area": "testing",
+      "depends_on": [
+        "A05"
+      ],
+      "scope": "Classify implemented, partial, unsupported, untested, and vendor-blocked behavior.",
+      "acceptance": "Machine-readable schema, version and evidence; stub presence never counts as support.",
+      "status": "proposed",
+      "labels": [
+        "p0",
+        "testing"
+      ],
+      "body": "## Objective\nClassify implemented, partial, unsupported, untested, and vendor-blocked behavior.\n\n## Dependencies\nA05\n\n## Acceptance criteria\nMachine-readable schema, version and evidence; stub presence never counts as support.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+    },
+    {
+      "id": "A07",
+      "title": "[A07] Establish contributor and review governance",
+      "priority": "P0",
+      "area": "community",
+      "depends_on": [],
+      "scope": "Set issue ownership rules, independent human review, reproducible PR requirements and upstream etiquette.",
+      "acceptance": "Agent and human review paths; no self-merge; documentation and task-to-PR traceability.",
+      "status": "proposed",
+      "labels": [
+        "p0",
+        "community"
+      ],
+      "body": "## Objective\nSet issue ownership rules, independent human review, reproducible PR requirements and upstream etiquette.\n\n## Dependencies\nNone\n\n## Acceptance criteria\nAgent and human review paths; no self-merge; documentation and task-to-PR traceability.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+    },
+    {
+      "id": "A08",
+      "title": "[A08] Establish authorized vendor collaboration plan",
+      "priority": "P0",
+      "area": "vendor",
+      "depends_on": [],
+      "scope": "Identify official public vendor integration channels and requirements without contacting vendors until review. Document approved anti-cheat routes, unsupported status and permissions needed.",
+      "acceptance": "Vendor contact plan and evidence checklist; no spoofing, bypass, binary alteration, deceptive tests or unsupported online play.",
+      "status": "proposed",
+      "labels": [
+        "p0",
+        "vendor"
+      ],
+      "body": "## Objective\nIdentify official public vendor integration channels and requirements without contacting vendors until review. Document approved anti-cheat routes, unsupported status and permissions needed.\n\n## Dependencies\nNone\n\n## Acceptance criteria\nVendor contact plan and evidence checklist; no spoofing, bypass, binary alteration, deceptive tests or unsupported online play.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+    },
+    {
+      "id": "A09",
+      "title": "[A09] Set performance and resource baseline methodology",
+      "priority": "P1",
+      "area": "performance",
+      "depends_on": [
+        "A03",
+        "A05"
+      ],
+      "scope": "Design matched hardware tests for idle RAM/CPU, boot, latency, frame times and repeatability against Linux/Wine/Proton and licensed Windows references where available.",
+      "acceptance": "Repeatable measurement procedure with warm/cold runs, versions and uncertainty; no unsupported performance assertions.",
+      "status": "proposed",
+      "labels": [
+        "p1",
+        "performance"
+      ],
+      "body": "## Objective\nDesign matched hardware tests for idle RAM/CPU, boot, latency, frame times and repeatability against Linux/Wine/Proton and licensed Windows references where available.\n\n## Dependencies\nA03, A05\n\n## Acceptance criteria\nRepeatable measurement procedure with warm/cold runs, versions and uncertainty; no unsupported performance assertions.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+    },
+    {
+      "id": "A10",
+      "title": "[A10] Survey new upstream candidates and pin reviewed repositories",
+      "priority": "P1",
+      "area": "research",
+      "depends_on": [
+        "A02"
+      ],
+      "scope": "Check health, compatibility, current maintainer contribution policy, code completeness, test availability and source provenance for additional candidates.",
+      "acceptance": "Updated ledger with early-stage candidates distinct from accepted dependencies.",
+      "status": "proposed",
+      "labels": [
+        "p1",
+        "research"
+      ],
+      "body": "## Objective\nCheck health, compatibility, current maintainer contribution policy, code completeness, test availability and source provenance for additional candidates.\n\n## Dependencies\nA02\n\n## Acceptance criteria\nUpdated ledger with early-stage candidates distinct from accepted dependencies.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+    },
+    {
+      "id": "B01",
+      "title": "[B01] Integrate native PE32+ loader and launch adapter",
+      "priority": "P0",
+      "area": "runtime",
+      "depends_on": [
+        "A03",
+        "A04",
+        "A05",
+        "A02"
+      ],
+      "scope": "Evaluate existing Wine loader integration first; expose a user-level launch flow for original test binaries.",
+      "acceptance": "Original PE console fixture executes with expected status and output; native ELF remains unaffected; no VM dependency.",
+      "status": "proposed",
+      "labels": [
+        "p0",
+        "runtime"
+      ],
+      "body": "## Objective\nEvaluate existing Wine loader integration first; expose a user-level launch flow for original test binaries.\n\n## Dependencies\nA03, A04, A05, A02\n\n## Acceptance criteria\nOriginal PE console fixture executes with expected status and output; native ELF remains unaffected; no VM dependency.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+    },
+    {
+      "id": "B02",
+      "title": "[B02] Validate native ABI boundary and loader semantics",
+      "priority": "P0",
+      "area": "runtime",
+      "depends_on": [
+        "B01"
+      ],
+      "scope": "Test documented PE imports, relocation, calling convention, exception handling and TLS on benign fixtures.",
+      "acceptance": "Reference parity on supported fixture set; clear failures for unimplemented features.",
+      "status": "proposed",
+      "labels": [
+        "p0",
+        "runtime"
+      ],
+      "body": "## Objective\nTest documented PE imports, relocation, calling convention, exception handling and TLS on benign fixtures.\n\n## Dependencies\nB01\n\n## Acceptance criteria\nReference parity on supported fixture set; clear failures for unimplemented features.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+    },
+    {
+      "id": "B03",
+      "title": "[B03] Implement desktop-independent prefix and configuration model",
+      "priority": "P1",
+      "area": "runtime",
+      "depends_on": [
+        "B01"
+      ],
+      "scope": "Define isolated user application state, permissions and reversible lifecycle without relying on global modifications.",
+      "acceptance": "Two applications have independent configuration; users remain isolated; uninstall test passes.",
+      "status": "proposed",
+      "labels": [
+        "p1",
+        "runtime"
+      ],
+      "body": "## Objective\nDefine isolated user application state, permissions and reversible lifecycle without relying on global modifications.\n\n## Dependencies\nB01\n\n## Acceptance criteria\nTwo applications have independent configuration; users remain isolated; uninstall test passes.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+    },
+    {
+      "id": "C01",
+      "title": "[C01] Validate NT handles and object lifecycle",
+      "priority": "P0",
+      "area": "semantics",
+      "depends_on": [
+        "B02",
+        "A06"
+      ],
+      "scope": "Reuse qualified Wine object model; document handle lifetimes/access rights, inheritance and cross-process behavior.",
+      "acceptance": "Conformance tests passed on positive and invalid cases; no silent success.",
+      "status": "proposed",
+      "labels": [
+        "p0",
+        "semantics"
+      ],
+      "body": "## Objective\nReuse qualified Wine object model; document handle lifetimes/access rights, inheritance and cross-process behavior.\n\n## Dependencies\nB02, A06\n\n## Acceptance criteria\nConformance tests passed on positive and invalid cases; no silent success.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+    },
+    {
+      "id": "C02",
+      "title": "[C02] Integrate NTSync where supported",
+      "priority": "P1",
+      "area": "sync",
+      "depends_on": [
+        "C01"
+      ],
+      "scope": "Use documented upstream interface through reviewed runtime; test default and fallback behavior with idiomatic fixtures.",
+      "acceptance": "Measured and correct event/mutex/semaphore cases; fallback tested; no broad kernel modifications.",
+      "status": "proposed",
+      "labels": [
+        "p1",
+        "sync"
+      ],
+      "body": "## Objective\nUse documented upstream interface through reviewed runtime; test default and fallback behavior with idiomatic fixtures.\n\n## Dependencies\nC01\n\n## Acceptance criteria\nMeasured and correct event/mutex/semaphore cases; fallback tested; no broad kernel modifications.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+    },
+    {
+      "id": "C03",
+      "title": "[C03] Validate memory, process and thread semantics",
+      "priority": "P0",
+      "area": "semantics",
+      "depends_on": [
+        "B02",
+        "C01"
+      ],
+      "scope": "Establish benign tests for allocations, lifecycle, thread-local state and synchronization; preserve Linux isolation.",
+      "acceptance": "Cross-platform fixture results published; unprivileged execution and resource limits maintained.",
+      "status": "proposed",
+      "labels": [
+        "p0",
+        "semantics"
+      ],
+      "body": "## Objective\nEstablish benign tests for allocations, lifecycle, thread-local state and synchronization; preserve Linux isolation.\n\n## Dependencies\nB02, C01\n\n## Acceptance criteria\nCross-platform fixture results published; unprivileged execution and resource limits maintained.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+    },
+    {
+      "id": "C04",
+      "title": "[C04] File/path semantic layer and permissions",
+      "priority": "P1",
+      "area": "filesystem",
+      "depends_on": [
+        "C01"
+      ],
+      "scope": "Audit file sharing, path names, case-insensitive behavior, access control and host filesystem isolation using temporary fixtures.",
+      "acceptance": "Expected file operations and safe errors; host Linux security still authoritative.",
+      "status": "proposed",
+      "labels": [
+        "p1",
+        "filesystem"
+      ],
+      "body": "## Objective\nAudit file sharing, path names, case-insensitive behavior, access control and host filesystem isolation using temporary fixtures.\n\n## Dependencies\nC01\n\n## Acceptance criteria\nExpected file operations and safe errors; host Linux security still authoritative.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+    },
+    {
+      "id": "C05",
+      "title": "[C05] Registry and service lifecycle",
+      "priority": "P1",
+      "area": "services",
+      "depends_on": [
+        "C01",
+        "B03"
+      ],
+      "scope": "Evaluate established user-space registry, service lifecycle and crash-recovery behavior.",
+      "acceptance": "Persistent isolated registry workflows and graceful service lifecycle verified.",
+      "status": "proposed",
+      "labels": [
+        "p1",
+        "services"
+      ],
+      "body": "## Objective\nEvaluate established user-space registry, service lifecycle and crash-recovery behavior.\n\n## Dependencies\nC01, B03\n\n## Acceptance criteria\nPersistent isolated registry workflows and graceful service lifecycle verified.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+    },
+    {
+      "id": "C06",
+      "title": "[C06] Design immutable narrow userspace/kernel interface policy",
+      "priority": "P1",
+      "area": "architecture",
+      "depends_on": [
+        "A01",
+        "A03",
+        "C02"
+      ],
+      "scope": "Measure gaps; evaluate supported UAPIs and upstream proposals. Limit kernel work to necessary primitives.",
+      "acceptance": "ADR with evidence, security review, supported interface rationale and maintenance strategy.",
+      "status": "proposed",
+      "labels": [
+        "p1",
+        "architecture"
+      ],
+      "body": "## Objective\nMeasure gaps; evaluate supported UAPIs and upstream proposals. Limit kernel work to necessary primitives.\n\n## Dependencies\nA01, A03, C02\n\n## Acceptance criteria\nADR with evidence, security review, supported interface rationale and maintenance strategy.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+    },
+    {
+      "id": "D01",
+      "title": "[D01] Integrate Wayland/Xwayland window and input routing",
+      "priority": "P1",
+      "area": "desktop",
+      "depends_on": [
+        "B02",
+        "C01"
+      ],
+      "scope": "Reuse established runtime and host compositor integrations. Validate original GUI fixtures.",
+      "acceptance": "Window lifecycle, focus, input and clipboard cases match supported expectations; no proprietary shell cloning.",
+      "status": "proposed",
+      "labels": [
+        "p1",
+        "desktop"
+      ],
+      "body": "## Objective\nReuse established runtime and host compositor integrations. Validate original GUI fixtures.\n\n## Dependencies\nB02, C01\n\n## Acceptance criteria\nWindow lifecycle, focus, input and clipboard cases match supported expectations; no proprietary shell cloning.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+    },
+    {
+      "id": "D02",
+      "title": "[D02] Integrate audio and device discovery via Linux services",
+      "priority": "P1",
+      "area": "desktop",
+      "depends_on": [
+        "D01"
+      ],
+      "scope": "Use native PipeWire and device APIs through existing compatibility components.",
+      "acceptance": "Audio playback/recording test with fixture and explicit permissions; device errors surfaced.",
+      "status": "proposed",
+      "labels": [
+        "p1",
+        "desktop"
+      ],
+      "body": "## Objective\nUse native PipeWire and device APIs through existing compatibility components.\n\n## Dependencies\nD01\n\n## Acceptance criteria\nAudio playback/recording test with fixture and explicit permissions; device errors surfaced.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+    },
+    {
+      "id": "D03",
+      "title": "[D03] Design reversible MSI application workflow",
+      "priority": "P1",
+      "area": "installation",
+      "depends_on": [
+        "B03",
+        "C04",
+        "C05"
+      ],
+      "scope": "Evaluate Wine MSI and msitools against a custom installer fixture.",
+      "acceptance": "Install/uninstall of original app succeeds without unexpected privilege or host modifications.",
+      "status": "proposed",
+      "labels": [
+        "p1",
+        "installation"
+      ],
+      "body": "## Objective\nEvaluate Wine MSI and msitools against a custom installer fixture.\n\n## Dependencies\nB03, C04, C05\n\n## Acceptance criteria\nInstall/uninstall of original app succeeds without unexpected privilege or host modifications.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+    },
+    {
+      "id": "D04",
+      "title": "[D04] Build original unified desktop integration",
+      "priority": "P2",
+      "area": "desktop",
+      "depends_on": [
+        "D01",
+        "D03"
+      ],
+      "scope": "Use a visually distinct Linux desktop; integrate file associations, launcher and settings.",
+      "acceptance": "PE/ELF workflows and accessibility tested. No exact proprietary Windows UI copying.",
+      "status": "proposed",
+      "labels": [
+        "p2",
+        "desktop"
+      ],
+      "body": "## Objective\nUse a visually distinct Linux desktop; integrate file associations, launcher and settings.\n\n## Dependencies\nD01, D03\n\n## Acceptance criteria\nPE/ELF workflows and accessibility tested. No exact proprietary Windows UI copying.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+    },
+    {
+      "id": "E01",
+      "title": "[E01] Integrate DXVK for offline D3D fixtures",
+      "priority": "P1",
+      "area": "graphics",
+      "depends_on": [
+        "D01",
+        "B02"
+      ],
+      "scope": "Pin compatible DXVK and Mesa/Vulkan environment. Use original offline graphics cases.",
+      "acceptance": "Expected rendered frames, stable toolchain, support matrix, baseline comparison.",
+      "status": "proposed",
+      "labels": [
+        "p1",
+        "graphics"
+      ],
+      "body": "## Objective\nPin compatible DXVK and Mesa/Vulkan environment. Use original offline graphics cases.\n\n## Dependencies\nD01, B02\n\n## Acceptance criteria\nExpected rendered frames, stable toolchain, support matrix, baseline comparison.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+    },
+    {
+      "id": "E02",
+      "title": "[E02] Integrate VKD3D-Proton for D3D12 fixtures",
+      "priority": "P1",
+      "area": "graphics",
+      "depends_on": [
+        "E01"
+      ],
+      "scope": "Pin reviewed upstream components and verify appropriate driver capabilities.",
+      "acceptance": "Original test scene renders correctly; driver requirements and unresolved cases documented.",
+      "status": "proposed",
+      "labels": [
+        "p1",
+        "graphics"
+      ],
+      "body": "## Objective\nPin reviewed upstream components and verify appropriate driver capabilities.\n\n## Dependencies\nE01\n\n## Acceptance criteria\nOriginal test scene renders correctly; driver requirements and unresolved cases documented.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+    },
+    {
+      "id": "E03",
+      "title": "[E03] Run comparative performance and memory tests",
+      "priority": "P1",
+      "area": "performance",
+      "depends_on": [
+        "E01",
+        "A09"
+      ],
+      "scope": "Execute matched offline/authorized workload suite; compare against baseline without assuming advantage.",
+      "acceptance": "Report frame times, CPU, peak RAM, input path and reproducibility; raw data included.",
+      "status": "proposed",
+      "labels": [
+        "p1",
+        "performance"
+      ],
+      "body": "## Objective\nExecute matched offline/authorized workload suite; compare against baseline without assuming advantage.\n\n## Dependencies\nE01, A09\n\n## Acceptance criteria\nReport frame times, CPU, peak RAM, input path and reproducibility; raw data included.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+    },
+    {
+      "id": "E04",
+      "title": "[E04] Create gaming compatibility registry",
+      "priority": "P2",
+      "area": "testing",
+      "depends_on": [
+        "E01",
+        "E02",
+        "A06"
+      ],
+      "scope": "Track per-title versions and legitimate test conditions. Distinguish offline, officially supported and unsupported multiplayer.",
+      "acceptance": "Only evidenced test results and official support; unknowns remain unverified.",
+      "status": "proposed",
+      "labels": [
+        "p2",
+        "testing"
+      ],
+      "body": "## Objective\nTrack per-title versions and legitimate test conditions. Distinguish offline, officially supported and unsupported multiplayer.\n\n## Dependencies\nE01, E02, A06\n\n## Acceptance criteria\nOnly evidenced test results and official support; unknowns remain unverified.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+    },
+    {
+      "id": "F01",
+      "title": "[F01] Review threat model and trusted update design",
+      "priority": "P0",
+      "area": "security",
+      "depends_on": [
+        "A03"
+      ],
+      "scope": "Design component trust boundaries, secure deployment, least privilege and fail-closed behavior.",
+      "acceptance": "Human review; documented security boundaries and recovery; no relaxation of kernel protections.",
+      "status": "proposed",
+      "labels": [
+        "p0",
+        "security"
+      ],
+      "body": "## Objective\nDesign component trust boundaries, secure deployment, least privilege and fail-closed behavior.\n\n## Dependencies\nA03\n\n## Acceptance criteria\nHuman review; documented security boundaries and recovery; no relaxation of kernel protections.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+    },
+    {
+      "id": "F02",
+      "title": "[F02] Evaluate documented vendor-approved security integration requirements",
+      "priority": "P1",
+      "area": "vendor",
+      "depends_on": [
+        "A08",
+        "F01"
+      ],
+      "scope": "Compare official requirements, native Linux options and approval processes. No protected binaries or unsupported live enforcement testing.",
+      "acceptance": "Evidence table with supported/unsupported/approval-needed and defined permission gates.",
+      "status": "proposed",
+      "labels": [
+        "p1",
+        "vendor"
+      ],
+      "body": "## Objective\nCompare official requirements, native Linux options and approval processes. No protected binaries or unsupported live enforcement testing.\n\n## Dependencies\nA08, F01\n\n## Acceptance criteria\nEvidence table with supported/unsupported/approval-needed and defined permission gates.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+    },
+    {
+      "id": "F03",
+      "title": "[F03] Define approved driver-dependent software support policy",
+      "priority": "P1",
+      "area": "drivers",
+      "depends_on": [
+        "F01",
+        "C06"
+      ],
+      "scope": "Prefer native Linux drivers; assess safe documented user-space APIs and vendor-provided integration.",
+      "acceptance": "Policy documents capability boundaries; arbitrary unreviewed kernel driver execution excluded.",
+      "status": "proposed",
+      "labels": [
+        "p1",
+        "drivers"
+      ],
+      "body": "## Objective\nPrefer native Linux drivers; assess safe documented user-space APIs and vendor-provided integration.\n\n## Dependencies\nF01, C06\n\n## Acceptance criteria\nPolicy documents capability boundaries; arbitrary unreviewed kernel driver execution excluded.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+    },
+    {
+      "id": "G01",
+      "title": "[G01] Design reproducible bare-metal image and recovery workflow",
+      "priority": "P2",
+      "area": "release",
+      "depends_on": [
+        "D03",
+        "F01"
+      ],
+      "scope": "Use upstream distribution components, signed releases and recovery paths; initial x86-64 image.",
+      "acceptance": "Boot and benign fixture tests on authorized test hardware; unchanged Linux kernel authority; rollback validated.",
+      "status": "proposed",
+      "labels": [
+        "p2",
+        "release"
+      ],
+      "body": "## Objective\nUse upstream distribution components, signed releases and recovery paths; initial x86-64 image.\n\n## Dependencies\nD03, F01\n\n## Acceptance criteria\nBoot and benign fixture tests on authorized test hardware; unchanged Linux kernel authority; rollback validated.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+    },
+    {
+      "id": "G02",
+      "title": "[G02] Create release compatibility and license manifest",
+      "priority": "P2",
+      "area": "release",
+      "depends_on": [
+        "E04",
+        "G01",
+        "A02"
+      ],
+      "scope": "Document tested devices, application versions, blocked functions, provenance, performance results and vendor-specific approvals.",
+      "acceptance": "Auditable manifest, no unsupported promises, reproducible builds.",
+      "status": "proposed",
+      "labels": [
+        "p2",
+        "release"
+      ],
+      "body": "## Objective\nDocument tested devices, application versions, blocked functions, provenance, performance results and vendor-specific approvals.\n\n## Dependencies\nE04, G01, A02\n\n## Acceptance criteria\nAuditable manifest, no unsupported promises, reproducible builds.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+    }
+  ]
+}

@@ -1,0 +1,276 @@
+{
+  "as_of": "2026-12-29",
+  "notes": "Initial registry. Entries described as candidates have not all been source-audited. No source has been imported.",
+  "projects": [
+    {
+      "name": "Linux",
+      "url": "https://github.com/torvalds/linux",
+      "area": "kernel",
+      "disposition": "adopt upstream",
+      "license_note": "GPL-2.0-only kernel; per-file check",
+      "next_action": "7.3 LTS + 6.18 LTS; test current mainline",
+      "revision_to_pin": null,
+      "review_status": "preliminary"
+    },
+    {
+      "name": "NTSync",
+      "url": "https://docs.kernel.org/userspace-api/ntsync.html",
+      "area": "sync",
+      "disposition": "adopt upstream",
+      "license_note": "kernel licensing; UAPI exception",
+      "next_action": "upstream NT synchronization; baseline test",
+      "revision_to_pin": null,
+      "review_status": "preliminary"
+    },
+    {
+      "name": "Longene RC2",
+      "url": "https://github.com/steelcowboy/longene",
+      "area": "NT historical",
+      "disposition": "audit selective reuse",
+      "license_note": "GPL/LGPL file-level review",
+      "next_action": "2014 RC2; inspect before any port",
+      "revision_to_pin": null,
+      "review_status": "preliminary"
+    },
+    {
+      "name": "Longene 0.3.2",
+      "url": "https://github.com/tsuibin/longene",
+      "area": "historical",
+      "disposition": "reference",
+      "license_note": "GPL/LGPL file-level review",
+      "next_action": "old kernel patches not product basis",
+      "revision_to_pin": null,
+      "review_status": "preliminary"
+    },
+    {
+      "name": "Barrer LSW",
+      "url": "https://github.com/barrersoftware/lsw",
+      "area": "PE runtime",
+      "disposition": "reference-only / licensing blocked",
+      "license_note": "BFSL 1.2 restrictive; conflicting headers",
+      "next_action": "do not import; request permission",
+      "revision_to_pin": null,
+      "review_status": "preliminary"
+    },
+    {
+      "name": "Pratech LSW",
+      "url": "https://github.com/Pratech1015/lsw",
+      "area": "PE runtime",
+      "disposition": "audit native branch only",
+      "license_note": "GPL-3.0 repo claim; verify per branch",
+      "next_action": "default KVM line excluded",
+      "revision_to_pin": null,
+      "review_status": "preliminary"
+    },
+    {
+      "name": "Weave",
+      "url": "https://github.com/The-Libre-Project/Weave",
+      "area": "Rust Win32",
+      "disposition": "evaluate as separate userspace project",
+      "license_note": "GPL-3.0",
+      "next_action": "does not accept external code PRs",
+      "revision_to_pin": null,
+      "review_status": "preliminary"
+    },
+    {
+      "name": "LinuxNT",
+      "url": "https://github.com/sch36-dev/LinuxNT",
+      "area": "concept",
+      "disposition": "reference",
+      "license_note": "MIT file; README conflict",
+      "next_action": "no implementation",
+      "revision_to_pin": null,
+      "review_status": "preliminary"
+    },
+    {
+      "name": "SuperNova",
+      "url": "https://github.com/ProjectSuperNova/supernova-kernel",
+      "area": "alternative kernel",
+      "disposition": "reference; no kernel reuse",
+      "license_note": "verify",
+      "next_action": "own kernel violates product boundary",
+      "revision_to_pin": null,
+      "review_status": "preliminary"
+    },
+    {
+      "name": "ReactOS",
+      "url": "https://github.com/reactos/reactos",
+      "area": "NT semantics",
+      "disposition": "evaluate tests and selected code",
+      "license_note": "GPL-2.0 and file-specific licenses",
+      "next_action": "no guest kernel",
+      "revision_to_pin": null,
+      "review_status": "preliminary"
+    },
+    {
+      "name": "Wine",
+      "url": "https://github.com/wine-mirror/wine",
+      "area": "Windows runtime",
+      "disposition": "primary userspace base",
+      "license_note": "LGPL; file-level verify",
+      "next_action": "baseline and upstream first",
+      "revision_to_pin": null,
+      "review_status": "preliminary"
+    },
+    {
+      "name": "Wine-Staging",
+      "url": "https://github.com/wine-staging/wine-staging",
+      "area": "Wine patches",
+      "disposition": "candidate review",
+      "license_note": "verify patch terms",
+      "next_action": "avoid unmaintainable patch stack",
+      "revision_to_pin": null,
+      "review_status": "preliminary"
+    },
+    {
+      "name": "Proton",
+      "url": "https://github.com/ValveSoftware/Proton",
+      "area": "gaming",
+      "disposition": "integrate upstream",
+      "license_note": "component-specific licenses",
+      "next_action": "preserve known good integration",
+      "revision_to_pin": null,
+      "review_status": "preliminary"
+    },
+    {
+      "name": "DXVK",
+      "url": "https://github.com/doitsujin/dxvk",
+      "area": "D3D8-11",
+      "disposition": "adopt component",
+      "license_note": "zlib/libpng",
+      "next_action": "Vulkan and runtime parity",
+      "revision_to_pin": null,
+      "review_status": "preliminary"
+    },
+    {
+      "name": "VKD3D-Proton",
+      "url": "https://github.com/HansKristian-Work/vkd3d-proton",
+      "area": "D3D12",
+      "disposition": "adopt component",
+      "license_note": "LGPL-2.1 license file",
+      "next_action": "modern Vulkan driver requirements",
+      "revision_to_pin": null,
+      "review_status": "preliminary"
+    },
+    {
+      "name": "Mesa",
+      "url": "https://gitlab.freedesktop.org/mesa/mesa",
+      "area": "GPU",
+      "disposition": "native dependency",
+      "license_note": "verify per component",
+      "next_action": "Linux-native GPU drivers, not replace",
+      "revision_to_pin": null,
+      "review_status": "preliminary"
+    },
+    {
+      "name": "Gamescope",
+      "url": "https://github.com/ValveSoftware/gamescope",
+      "area": "compositor",
+      "disposition": "candidate integration",
+      "license_note": "verify",
+      "next_action": "gaming frame presentation",
+      "revision_to_pin": null,
+      "review_status": "preliminary"
+    },
+    {
+      "name": "Wayland",
+      "url": "https://gitlab.freedesktop.org/wayland/wayland",
+      "area": "desktop",
+      "disposition": "native dependency",
+      "license_note": "verify",
+      "next_action": "existing compositor protocol",
+      "revision_to_pin": null,
+      "review_status": "preliminary"
+    },
+    {
+      "name": "PipeWire",
+      "url": "https://gitlab.freedesktop.org/pipewire/pipewire",
+      "area": "audio",
+      "disposition": "native dependency",
+      "license_note": "verify",
+      "next_action": "audio routing",
+      "revision_to_pin": null,
+      "review_status": "preliminary"
+    },
+    {
+      "name": "MinGW-w64",
+      "url": "https://github.com/mingw-w64/mingw-w64",
+      "area": "test toolchain",
+      "disposition": "candidate dependency",
+      "license_note": "verify runtime/headers",
+      "next_action": "compile original PE fixtures",
+      "revision_to_pin": null,
+      "review_status": "preliminary"
+    },
+    {
+      "name": "msitools",
+      "url": "https://github.com/GNOME/msitools",
+      "area": "installer",
+      "disposition": "candidate integration",
+      "license_note": "verify component terms",
+      "next_action": "MSI database/tooling",
+      "revision_to_pin": null,
+      "review_status": "preliminary"
+    },
+    {
+      "name": "NTFS3",
+      "url": "https://docs.kernel.org/filesystems/ntfs3.html",
+      "area": "filesystem",
+      "disposition": "native dependency",
+      "license_note": "Linux kernel licensing",
+      "next_action": "do not equate disk format with all NT semantics",
+      "revision_to_pin": null,
+      "review_status": "preliminary"
+    },
+    {
+      "name": "Samba",
+      "url": "https://gitlab.com/samba-team/samba",
+      "area": "file/service interop",
+      "disposition": "candidate audit",
+      "license_note": "verify component terms",
+      "next_action": "reuse protocol functionality only when appropriate",
+      "revision_to_pin": null,
+      "review_status": "preliminary"
+    },
+    {
+      "name": "wimlib",
+      "url": "https://github.com/ebiggers/wimlib",
+      "area": "image tooling",
+      "disposition": "candidate audit",
+      "license_note": "verify",
+      "next_action": "authorized image handling; no Windows asset redistribution",
+      "revision_to_pin": null,
+      "review_status": "preliminary"
+    },
+    {
+      "name": "NDISwrapper",
+      "url": "https://github.com/pgiri/ndiswrapper",
+      "area": "historical driver compatibility",
+      "disposition": "reference only",
+      "license_note": "verify",
+      "next_action": "historic driver translation, not a safe universal driver layer",
+      "revision_to_pin": null,
+      "review_status": "preliminary"
+    },
+    {
+      "name": "KDE Plasma",
+      "url": "https://invent.kde.org/plasma",
+      "area": "desktop",
+      "disposition": "candidate upstream desktop",
+      "license_note": "verify",
+      "next_action": "visually distinct integrated desktop",
+      "revision_to_pin": null,
+      "review_status": "preliminary"
+    },
+    {
+      "name": "Bottles",
+      "url": "https://github.com/bottlesdevs/Bottles",
+      "area": "application packaging",
+      "disposition": "candidate design reference",
+      "license_note": "verify",
+      "next_action": "prefix/workflow isolation",
+      "revision_to_pin": null,
+      "review_status": "preliminary"
+    }
+  ]
+}
