@@ -26,6 +26,8 @@ Linux is the sole privileged system authority. An independent NT/Win32 personali
 - Existing hardware drivers, graphics stack, compositor, audio, networking, package management and Linux security remain authoritative.
 - Use a reproducible pinned dependency manifest; update each dependency independently with integration tests.
 
+Proposed exact release and userspace candidates, source pins, configuration requirements, and update policy are in [ADR 0001](adr/0001-baseline.md) and the [candidate manifest](baseline-candidates.json). Both are pending prerequisite and independent maintainer acceptance. No implementation or production approval is implied.
+
 Source: https://www.kernel.org/releases.html and https://www.kernel.org/ . Upstream dates and maintenance windows may change.
 
 ## 3. Subsystems
