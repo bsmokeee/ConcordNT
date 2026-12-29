@@ -408,8 +408,13 @@
           "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
         },
         {
-          "path": "dlls/winewayland.drv / dlls/winex11.drv",
+          "path": "dlls/winewayland.drv",
           "url": "https://github.com/wine-mirror/wine/tree/db11d0fe6a169c457e23d007e20404643d067aa8/dlls/winewayland.drv",
+          "evidence_level": "pinned directories and release notes; runtime parity untested"
+        },
+        {
+          "path": "dlls/winex11.drv",
+          "url": "https://github.com/wine-mirror/wine/tree/db11d0fe6a169c457e23d007e20404643d067aa8/dlls/winex11.drv",
           "evidence_level": "pinned directories and release notes; runtime parity untested"
         }
       ],
@@ -452,8 +457,13 @@
           "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
         },
         {
-          "path": "dlls/winewayland.drv / dlls/winex11.drv",
+          "path": "dlls/winewayland.drv",
           "url": "https://github.com/wine-mirror/wine/tree/db11d0fe6a169c457e23d007e20404643d067aa8/dlls/winewayland.drv",
+          "evidence_level": "pinned directories and release notes; runtime parity untested"
+        },
+        {
+          "path": "dlls/winex11.drv",
+          "url": "https://github.com/wine-mirror/wine/tree/db11d0fe6a169c457e23d007e20404643d067aa8/dlls/winex11.drv",
           "evidence_level": "pinned directories and release notes; runtime parity untested"
         }
       ],
@@ -545,8 +555,13 @@
           "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
         },
         {
-          "path": "dlls/winewayland.drv / dlls/winex11.drv",
+          "path": "dlls/winewayland.drv",
           "url": "https://github.com/wine-mirror/wine/tree/db11d0fe6a169c457e23d007e20404643d067aa8/dlls/winewayland.drv",
+          "evidence_level": "pinned directories and release notes; runtime parity untested"
+        },
+        {
+          "path": "dlls/winex11.drv",
+          "url": "https://github.com/wine-mirror/wine/tree/db11d0fe6a169c457e23d007e20404643d067aa8/dlls/winex11.drv",
           "evidence_level": "pinned directories and release notes; runtime parity untested"
         }
       ],
@@ -891,8 +906,13 @@
           "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
         },
         {
-          "path": "dlls/winewayland.drv / dlls/winex11.drv",
+          "path": "dlls/winewayland.drv",
           "url": "https://github.com/wine-mirror/wine/tree/db11d0fe6a169c457e23d007e20404643d067aa8/dlls/winewayland.drv",
+          "evidence_level": "pinned directories and release notes; runtime parity untested"
+        },
+        {
+          "path": "dlls/winex11.drv",
+          "url": "https://github.com/wine-mirror/wine/tree/db11d0fe6a169c457e23d007e20404643d067aa8/dlls/winex11.drv",
           "evidence_level": "pinned directories and release notes; runtime parity untested"
         }
       ],
@@ -1367,8 +1387,13 @@
           "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
         },
         {
-          "path": "dlls/winewayland.drv / dlls/winex11.drv",
+          "path": "dlls/winewayland.drv",
           "url": "https://github.com/wine-mirror/wine/tree/db11d0fe6a169c457e23d007e20404643d067aa8/dlls/winewayland.drv",
+          "evidence_level": "pinned directories and release notes; runtime parity untested"
+        },
+        {
+          "path": "dlls/winex11.drv",
+          "url": "https://github.com/wine-mirror/wine/tree/db11d0fe6a169c457e23d007e20404643d067aa8/dlls/winex11.drv",
           "evidence_level": "pinned directories and release notes; runtime parity untested"
         }
       ],
@@ -1430,8 +1455,13 @@
           "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
         },
         {
-          "path": "dlls/winewayland.drv / dlls/winex11.drv",
+          "path": "dlls/winewayland.drv",
           "url": "https://github.com/wine-mirror/wine/tree/db11d0fe6a169c457e23d007e20404643d067aa8/dlls/winewayland.drv",
+          "evidence_level": "pinned directories and release notes; runtime parity untested"
+        },
+        {
+          "path": "dlls/winex11.drv",
+          "url": "https://github.com/wine-mirror/wine/tree/db11d0fe6a169c457e23d007e20404643d067aa8/dlls/winex11.drv",
           "evidence_level": "pinned directories and release notes; runtime parity untested"
         }
       ],
@@ -2063,8 +2093,13 @@
           "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
         },
         {
-          "path": "dlls/winewayland.drv / dlls/winex11.drv",
+          "path": "dlls/winewayland.drv",
           "url": "https://github.com/wine-mirror/wine/tree/db11d0fe6a169c457e23d007e20404643d067aa8/dlls/winewayland.drv",
+          "evidence_level": "pinned directories and release notes; runtime parity untested"
+        },
+        {
+          "path": "dlls/winex11.drv",
+          "url": "https://github.com/wine-mirror/wine/tree/db11d0fe6a169c457e23d007e20404643d067aa8/dlls/winex11.drv",
           "evidence_level": "pinned directories and release notes; runtime parity untested"
         }
       ],
@@ -2107,8 +2142,13 @@
           "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
         },
         {
-          "path": "dlls/winewayland.drv / dlls/winex11.drv",
+          "path": "dlls/winewayland.drv",
           "url": "https://github.com/wine-mirror/wine/tree/db11d0fe6a169c457e23d007e20404643d067aa8/dlls/winewayland.drv",
+          "evidence_level": "pinned directories and release notes; runtime parity untested"
+        },
+        {
+          "path": "dlls/winex11.drv",
+          "url": "https://github.com/wine-mirror/wine/tree/db11d0fe6a169c457e23d007e20404643d067aa8/dlls/winex11.drv",
           "evidence_level": "pinned directories and release notes; runtime parity untested"
         }
       ],
@@ -2151,8 +2191,13 @@
           "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
         },
         {
-          "path": "dlls/winewayland.drv / dlls/winex11.drv",
+          "path": "dlls/winewayland.drv",
           "url": "https://github.com/wine-mirror/wine/tree/db11d0fe6a169c457e23d007e20404643d067aa8/dlls/winewayland.drv",
+          "evidence_level": "pinned directories and release notes; runtime parity untested"
+        },
+        {
+          "path": "dlls/winex11.drv",
+          "url": "https://github.com/wine-mirror/wine/tree/db11d0fe6a169c457e23d007e20404643d067aa8/dlls/winex11.drv",
           "evidence_level": "pinned directories and release notes; runtime parity untested"
         }
       ],
