@@ -15,3 +15,7 @@ The original foundation documents are published under the root MIT licence. Futu
 ## Initial upstream licensing evidence
 
 See [dependency ledger](DEPENDENCY-LEDGER.md) and its [machine-readable register](dependency-ledger.json) from issue #1. Their immutable snapshots record evidence, not approved build pins. Use the per-component intake and independent review gate before importing any upstream code or redistributing artifacts. No candidate is authorized to be imported solely by inclusion in the register.
+
+## Project owner: inspiration-only references
+
+ReactOS, Barrer LSW, LinuxNT and SuperNova may inform understanding of publicly documented design approaches, problems and lessons. Do not import implementation, tests, binaries or assets from them. Where licensing is restricted or ambiguous, use public documentation rather than implementation detail for independent design. Longene RC2 remains a GPL/LGPL audit candidate; no reuse before file-specific approval. This scope is more restrictive than some upstream licenses and must remain in effect unless the project owner explicitly changes it.

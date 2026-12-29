@@ -2,7 +2,7 @@
   "schema_version": 1,
   "as_of": "2026-12-29",
   "issue": "https://github.com/bsmokeee/ConcordNT/issues/1",
-  "scope": "Initial package-level review and selected file-level samples of all registry entries; immutable evidence snapshots are not build pins or redistribution clearance. No source or binaries imported. Full path-specific and transitive review required before selection, integration or redistribution.",
+  "scope": "Initial package-level review and selected file-level samples of all registry entries; immutable evidence snapshots are not build pins or redistribution clearance. No source or binaries imported. Full path-specific and transitive review required before selection, integration or redistribution. Project-owner direction: ReactOS, Barrer LSW, LinuxNT and SuperNova are inspiration only; use public documentation to compare approaches, not implementation imports.",
   "status_definitions": {
     "eligible_for_evaluation": "Evidence indicates an initial lawful candidate for separate integration/evaluation under its own license, subject to exact scope, provenance, verified build pin and independent approval. No import or redistribution authorized by this ledger.",
     "hold_for_file_audit": "No source import until specific files and provenance are reviewed; public documentation and appropriately permitted independent research may inform selection.",
@@ -217,7 +217,7 @@
       "area": "PE runtime",
       "status": "blocked",
       "license_evidence_summary": "BFSL v1.2 restrictive, non-commercial/zero-price derivative conditions (not OSI open source under those conditions)",
-      "proposed_boundary": "public project descriptions only; do not import source or binary",
+      "proposed_boundary": "inspiration/reference only: public design descriptions and known challenges; no source, tests, binaries or assets imported",
       "obligation_profile": "RESTRICTED",
       "evidence_revision": {
         "repository": "https://github.com/barrersoftware/lsw",
@@ -241,7 +241,7 @@
       ],
       "additional_revisions": [],
       "finding": "Root license prohibits charging for software/derivatives; service exception does not remove software restrictions. Initial RESEARCH.md reported conflicting file/module terms; those were not independently re-inspected here because restricted implementation is out of scope.",
-      "next_gate": "Only reconsider with explicit written rights-holder authorization permitting intended use/distribution and reconciliation of all conflicting file terms. No artifact import, source-based reimplementation, or speculative relicensing.",
+      "next_gate": "Record useful publicly documented lessons and independently design or validate ConcordNT behavior using permitted public specifications and original fixtures. Do not import implementation or assets.",
       "build_revision": null,
       "source_import_approved": false,
       "redistribution_approved": false,
@@ -250,7 +250,8 @@
         "prepared_by": "ChatGPT, AI-assisted initial evidence review",
         "human_reviewer": null,
         "status": "pending_independent_human_review"
-      }
+      },
+      "owner_scope": "Publicly documented architectural approaches, problem statements, obstacles and project history only; no source, tests, binaries or assets imported. Use independent specifications and original fixtures for implementation. Changing the reference-only scope requires a separate owner decision and license review."
     },
     {
       "name": "Pratech LSW",
@@ -368,7 +369,7 @@
       "area": "concept",
       "status": "blocked",
       "license_evidence_summary": "MIT file but README explicitly defers open-source license choice and reserves rights",
-      "proposed_boundary": "concept only; no implementation import",
+      "proposed_boundary": "inspiration/reference only: public design descriptions and known challenges; no source, tests, binaries or assets imported",
       "obligation_profile": "RESTRICTED",
       "evidence_revision": {
         "repository": "https://github.com/sch36-dev/LinuxNT",
@@ -392,7 +393,7 @@
       ],
       "additional_revisions": [],
       "finding": "Conflicting license signals at the same revision; root contained only license and README.",
-      "next_gate": "Seek clarification of rights if any concrete content is needed; no source/asset import.",
+      "next_gate": "Record useful publicly documented lessons and independently design or validate ConcordNT behavior using permitted public specifications and original fixtures. Do not import implementation or assets.",
       "build_revision": null,
       "source_import_approved": false,
       "redistribution_approved": false,
@@ -401,7 +402,8 @@
         "prepared_by": "ChatGPT, AI-assisted initial evidence review",
         "human_reviewer": null,
         "status": "pending_independent_human_review"
-      }
+      },
+      "owner_scope": "Publicly documented architectural approaches, problem statements, obstacles and project history only; no source, tests, binaries or assets imported. Use independent specifications and original fixtures for implementation. Changing the reference-only scope requires a separate owner decision and license review."
     },
     {
       "name": "SuperNova",
@@ -409,7 +411,7 @@
       "area": "alternative kernel",
       "status": "blocked",
       "license_evidence_summary": "No root license identified; no confirmed grant for specific files",
-      "proposed_boundary": "concept only; independent kernel architecture excluded",
+      "proposed_boundary": "inspiration/reference only: public design descriptions and known challenges; no source, tests, binaries or assets imported",
       "obligation_profile": "RESTRICTED",
       "evidence_revision": {
         "repository": "https://github.com/ProjectSuperNova/supernova-kernel",
@@ -428,7 +430,7 @@
       ],
       "additional_revisions": [],
       "finding": "Root inspection found no license file; not proof that every nested file has no grant. Independent kernel does not meet project architecture.",
-      "next_gate": "Exclude project from implementation. Do not copy from unexplained-license paths; reassess only if an explicit grant and in-scope component are identified.",
+      "next_gate": "Record useful publicly documented lessons and independently design or validate ConcordNT behavior using permitted public specifications and original fixtures. Do not import implementation or assets.",
       "build_revision": null,
       "source_import_approved": false,
       "redistribution_approved": false,
@@ -437,15 +439,16 @@
         "prepared_by": "ChatGPT, AI-assisted initial evidence review",
         "human_reviewer": null,
         "status": "pending_independent_human_review"
-      }
+      },
+      "owner_scope": "Publicly documented architectural approaches, problem statements, obstacles and project history only; no source, tests, binaries or assets imported. Use independent specifications and original fixtures for implementation. Changing the reference-only scope requires a separate owner decision and license review."
     },
     {
       "name": "ReactOS",
       "upstream_url": "https://github.com/reactos/reactos",
       "area": "NT semantics",
-      "status": "hold_for_file_audit",
+      "status": "reference_only",
       "license_evidence_summary": "GPL v2 root COPYING; GPL v3 and LGPL v2.1/v3 texts also present; sampled eventobj.c refers to GPL/COPYING",
-      "proposed_boundary": "selected conformance fixtures or independently justified licensed components, never the ReactOS kernel as a guest",
+      "proposed_boundary": "inspiration/reference only: public design descriptions and known challenges; no source, tests, binaries or assets imported",
       "obligation_profile": "MIXED_COPYLEFT",
       "evidence_revision": {
         "repository": "https://github.com/reactos/reactos",
@@ -484,7 +487,7 @@
       ],
       "additional_revisions": [],
       "finding": "Presence of multiple texts does not establish that all files use each or that a file has dual-license permission. Sample refers to COPYING.",
-      "next_gate": "Audit exact source/test path and clean-source provenance; reject GPLv3-only direct kernel incorporation; document license/version and attribution of each selected file.",
+      "next_gate": "Record useful publicly documented lessons and independently design or validate ConcordNT behavior using permitted public specifications and original fixtures. Do not import implementation or assets.",
       "build_revision": null,
       "source_import_approved": false,
       "redistribution_approved": false,
@@ -493,7 +496,8 @@
         "prepared_by": "ChatGPT, AI-assisted initial evidence review",
         "human_reviewer": null,
         "status": "pending_independent_human_review"
-      }
+      },
+      "owner_scope": "Publicly documented architectural approaches, problem statements, obstacles and project history only; no source, tests, binaries or assets imported. Use independent specifications and original fixtures for implementation. Changing the reference-only scope requires a separate owner decision and license review."
     },
     {
       "name": "Wine",
