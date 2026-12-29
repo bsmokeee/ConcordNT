@@ -9,11 +9,11 @@
 
 ## Live task discovery
 
-The [issue tracker](https://github.com/bsmokeee/ConcordNT/issues) and [issue index](docs/ISSUES.md) link all 32 initial tasks. Consult current issue state and prerequisites before starting; claim one bounded task. The JSON backlog is a publication snapshot, not a live claim or assignment mechanism.
+The [issue tracker](https://github.com/bsmokeee/ConcordNT/issues) and [issue index](docs/ISSUES.md) link all 32 initial tasks. Consult current issue state and prerequisites before starting; claim one bounded task according to [contributor and review governance](docs/GOVERNANCE.md). The JSON backlog is a publication snapshot, not a live claim or assignment mechanism.
 
 ## Before writing code
 1. Read README.md, docs/ARCHITECTURE.md, docs/RESEARCH.md, docs/LICENSE-POLICY.md, SECURITY.md, and the task in docs/issues.json or its GitHub issue.
-2. Check the current issue, dependencies, PRs and linked work. Claim one bounded task via the normal issue coordination process; do not duplicate another contributor's effort.
+2. Check the current issue, dependencies, PRs and linked work. Leave an intention comment with bounded scope, dependency status and validation plan; do not duplicate another contributor's effort. Follow docs/GOVERNANCE.md for ownership conflicts, blockers and reassignment.
 3. Audit existing upstream functionality first. Record repository, immutable commit/tag, file path, license, and evidence for any proposed reuse. Ask maintainers before importing if uncertain.
 4. Establish a measurable acceptance test and baseline. Check that your assignment is not already implemented. Mark unknowns as unknown.
 5. If upstream code can meet the requirement unchanged, prefer integration or upstream contribution over a fork.
@@ -30,14 +30,15 @@ The [issue tracker](https://github.com/bsmokeee/ConcordNT/issues) and [issue ind
 
 ## Required output for any issue
 Submit a focused PR, with:
-- issue ID and exact scope;
+- issue ID, exact scope, dependency status and acceptance criteria;
 - design and alternatives;
-- source attribution and licenses;
+- source attribution and licenses (record upstream revision and paths, or state that no upstream code was imported);
+- AI assistance disclosure, including tool/model if known;
 - test commands, environment, raw outcomes, and reproducible fixtures;
 - measured changes versus baseline, if relevant;
 - remaining limitations, risks and future tasks.
 
-Human maintainers review code, provenance, performance claims and security-sensitive changes. Automated agents must not merge their own work or grant themselves privileges. Contributions are welcome regardless of model or tool, but correctness is the standard.
+Independent human reviewers assess code, provenance, performance claims and security-sensitive changes; see docs/GOVERNANCE.md. Do not approve or merge your own work; no agent may approve or merge on a human's behalf, or grant itself privileges. If no independent reviewer is available, leave the PR open. Contributions are welcome regardless of model or tool, but correctness is the standard.
 
 ## Short reusable prompt
 You are contributing to ConcordNT. Read AGENTS.md and the selected issue. Verify upstream implementations and licensing before creating code. Work only on that issue, in a branch, with reproducible tests. Preserve the Linux-only kernel architecture, security boundaries, and truthful support reporting. Do not bypass anti-cheat or other security controls. Submit a small reviewed PR with evidence, attribution, test results and unresolved blockers. Do not duplicate assigned or completed work.
