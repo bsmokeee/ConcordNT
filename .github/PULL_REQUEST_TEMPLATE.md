@@ -27,9 +27,10 @@
 - [ ] No unsupported claims or silent-success placeholders
 - [ ] No unreviewed source imports or proprietary assets
 - [ ] AGENTS.md, docs/GOVERNANCE.md and upstream contributor rules followed
-- [ ] No self-approval or self-merge; independent human review requested
+- [ ] Independent review requested from a person or AI agent other than the author
 
-## Reviewer checklist (human reviewer completes)
+## Independent reviewer checklist
+- [ ] Reviewer role, AI assistance, reviewed commit, evidence, limitations and verdict recorded
 - [ ] Scope, evidence, confirmed ownership/alias and acceptance criteria reviewed
 - [ ] Provenance, licenses, security and documented limitations reviewed
 - [ ] Applicable checks and any needed independent security review complete

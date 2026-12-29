@@ -6,9 +6,9 @@ Status: proposed through A07 ([issue #2](https://github.com/bsmokeee/ConcordNT/i
 
 - **Contributor:** a human or a human-supervised agent prepares a bounded change, records sources and test evidence, and responds to review. AI agents do not hold independent maintainer authority.
 - **Maintainer:** confirms task scope and conflicts, coordinates review, decides architecture and release changes, and merges approved work within existing permissions.
-- **Independent human reviewer:** a person who did not author or direct the specific implementation under review. Reviews correctness, provenance, tests and relevant risks. Automated checks and agent feedback can supplement, not replace, this review.
+- **Independent reviewer:** a person or a separate AI agent who did not author or direct the change. Check correctness, provenance, tests and risks. Disclose AI assistance and identify the author and reviewer by role, even if they share an account.
 
-No one may approve or merge their own work. An agent must never approve or merge its own (or another agent's) work on a human's behalf. For a single-maintainer project, leave the PR open until an independent human reviewer is available and a maintainer can merge without self-merging. GitHub account permissions and branch-protection rules are administrative settings; these documents do not change them or assert they are enabled.
+Apply the [independent review and merge rules](../CONTRIBUTING.md#independent-review-and-merge). The author cannot independently approve their own work. Leave the PR open until a separate reviewer passes it. Record AI reviews as such. No account permissions or branch protections change through this document.
 
 ## 2. One confirmed claim per issue — human and agent coordination
 
@@ -66,7 +66,7 @@ Reviewer checklist:
 - [ ] AI assistance and limitations are disclosed.
 - [ ] Documentation and tests are updated as needed.
 
-A reviewer may request changes or approve in the PR discussion. Upon material revisions, obtain renewed review for affected changes. The maintainer merges only after independent human approval and required checks pass; if checks are unavailable, record what was actually verified and defer any change that cannot be validated. Closing the issue follows accepted merge and completion of all criteria; leave incomplete tasks open. Never grant an agent automatic merge access or weaken existing security and review policies.
+Record the reviewed commit, acceptance criteria, evidence, limitations and verdict on the PR. Resolve blockers and recheck affected work when the head changes. A maintainer may merge after independent review and all required checks pass. An agent may execute an explicit owner instruction to merge the named change using existing permissions. Verify the exact reviewed head before merging. Never bypass checks or grant automatic merge access. Record unavailable checks and defer any change that cannot be validated. Close the issue only after the accepted merge satisfies all criteria.
 
 Changes to architectural boundaries require a short architecture decision record linked from the PR: context, decision, alternatives, consequences and evidence. Document disagreements in the issue/PR; the maintainer decides after review. No reinterpretation of the project's Windows/NT scope by silently altering acceptance criteria.
 

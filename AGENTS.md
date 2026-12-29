@@ -38,7 +38,7 @@ Submit a focused PR, with:
 - measured changes versus baseline, if relevant;
 - remaining limitations, risks and future tasks.
 
-Independent human reviewers assess code, provenance, performance claims and security-sensitive changes; see docs/GOVERNANCE.md. Do not approve or merge your own work; no agent may approve or merge on a human's behalf, or grant itself privileges. If no independent reviewer is available, leave the PR open. Contributions are welcome regardless of model or tool, but correctness is the standard.
+Follow the [independent review and merge rules](CONTRIBUTING.md#independent-review-and-merge). A person or a separate AI reviewer can assess the change. Record who reviewed which commit, what they checked, limitations and the verdict. Disclose AI involvement. An agent may execute an explicit owner instruction to merge the reviewed change after checks pass. Never self-review, claim human approval, grant yourself privileges or bypass required checks.
 
 ## Short reusable prompt
 You are contributing to ConcordNT. Read AGENTS.md and the selected issue. Verify upstream implementations and licensing before creating code. Work only on that issue, in a branch, with reproducible tests. Preserve the Linux-only kernel architecture, security boundaries, and truthful support reporting. Do not bypass anti-cheat or other security controls. Submit a small reviewed PR with evidence, attribution, test results and unresolved blockers. Check live issue assignees, claims and PRs; request one bounded claim and wait for a maintainer-confirmed account/alias before writing code. Never duplicate claimed, in-review or completed work; release or hand off claims through a maintainer.
