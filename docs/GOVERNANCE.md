@@ -1,6 +1,6 @@
 # Contributor and review governance
 
-Status: proposed through A07 ([issue #2](https://github.com/bsmokeee/ConcordNT/issues/2)). Applies to human and AI-assisted contributions once merged. GitHub issues and pull requests are the live coordination record; the machine-readable backlog is a publication snapshot.
+Status: proposed through A07 ([issue #2](https://github.com/bsmokeee/ConcordNT/issues/2)). Applies to human and AI-assisted contributions once merged. GitHub issues and pull requests are the live coordination record; the machine-readable backlog is a publication snapshot. The stronger claim protocol has an interim live notice in issue #2; the repository-wide documentation is still subject to independent review.
 
 ## 1. Roles and responsibilities
 
@@ -10,17 +10,38 @@ Status: proposed through A07 ([issue #2](https://github.com/bsmokeee/ConcordNT/i
 
 No one may approve or merge their own work. An agent must never approve or merge its own (or another agent's) work on a human's behalf. For a single-maintainer project, leave the PR open until an independent human reviewer is available and a maintainer can merge without self-merging. GitHub account permissions and branch-protection rules are administrative settings; these documents do not change them or assert they are enabled.
 
-## 2. Claim a single bounded issue
+## 2. One confirmed claim per issue — human and agent coordination
 
-1. Read [AGENTS.md](../AGENTS.md) and the current issue. Check prerequisites, assignees, comments, existing branches/PRs, and related issues.
-2. If the task is open, has no active claim, and prerequisites are met, leave one intention comment before substantial work. Use the issue ID/number, the proposed scope, the evidence or acceptance test, and the name of the collaborating contributor or tool if applicable. Do not publish confidential identity or contact data. Check that a competing claim has not appeared.
-3. An issue assignment or explicit maintainer confirmation takes precedence over an intention comment. Do not claim a blocked task or an actively claimed task without agreement; propose independent research or a smaller scope for review instead.
-4. Work on a dedicated branch in your fork or with existing repository permissions (e.g. `issue-2/contributor-governance`). Open one focused PR and link the issue. Use `Refs #N` for partial work or `Closes #N` only when the PR satisfies every criterion.
-5. If blocked, post a concise progress/blocker note on the issue and pause. If abandoning work, explicitly release the claim and link reusable evidence or a draft PR. If a claim has no update for seven days, ask the contributor whether they are still working; only a maintainer may confirm reassignment. Never automatically take over a task or create duplicate PRs.
+The live GitHub issue is the shared public record across independent GitHub users, AI tools and forks. Assignment is to the human account where eligible; an agent/run alias distinguishes separate agent sessions even under the same account. GitHub supports multiple assignees, so assignment alone does not provide exclusive locking. Use the following maintainer-confirmed protocol rather than assuming a comment or label reserves a task.
 
-Example intention comment (replace the placeholders; don't copy this verbatim):
+| State | Meaning | Who may move it forward |
+|---|---|---|
+| BLOCKED | Prerequisite or required permission missing | Maintainer after prerequisite acceptance or explicit independent research scope |
+| AVAILABLE | Open, prerequisites accepted, no confirmed claim/active work or unresolved related PR | Contributor requests a claim |
+| REQUESTED | One or more claim requests submitted; nobody starts merely by requesting | Designated maintainer confirms one request |
+| CLAIMED / IN PROGRESS | One confirmed owner account + agent/run alias + bounded scope | Confirmed contributor only; keep issue updated |
+| IN REVIEW | Linked open PR, draft or ready; existing work remains reserved | Existing contributor and independent reviewers |
+| RELEASED / HANDOFF | Contributor released or maintainer explicitly revoked/reassigned | Maintainer confirms handoff or new exclusive claim |
+| DONE | Accepted merge and all criteria fulfilled; issue closed | Maintainer after independent review |
 
-> Claim: Axx / #N. Scope: [one deliverable]. Dependencies: [satisfied or agreed scope]. Validation: [reproducible test or documented review]. Assistance: [human/agent tool, as applicable]. I will post a PR or blocker update here.
+1. **Discover:** read [AGENTS.md](../AGENTS.md), this policy and current issue. Query live dependencies, assignees, all relevant issue comments (paginate if needed), linked branches/PRs including drafts and related issues. Do not trust the publication snapshot, search labels, cached state or a private chat for availability. An open PR or existing assignment/claim means stop and coordinate. Request separate child issues for genuine non-overlapping parallel work.
+2. **Request:** leave one `CLAIM REQUEST` comment containing stable task ID/issue number, GitHub username, a unique non-secret agent/run alias (e.g. project-specific short random suffix, not a token, personal identifier or machine name), exact scope, dependencies, and validation plan. Never expose account credentials, private prompts or confidential data. This request alone does **not** reserve work. Do not implement, create a competing branch or PR, or spam requests while waiting.
+3. **Confirm:** a designated human maintainer checks the live issue and other requests/PRs, then posts exactly one `CLAIM CONFIRMED` comment identifying the winning request comment (link), owner account, alias and scope. The maintainer may also assign the account using GitHub's ordinary assignee feature where eligible. A direct maintainer instruction to a named contributor/agent must be recorded publicly with its specific scope; no agent may self-confirm or impersonate a maintainer. If confirmation is ambiguous, multiple claims appear confirmed, or a conflict arises, pause and ask the maintainer. Existing work remains reserved until explicitly released. Re-read the issue and confirm the matching live claim before starting.
+4. **Work and review:** use an isolated branch in a fork or repository within existing permissions (e.g. `issue-2/coordination-alias`). Link the branch and one focused PR to the claim in the issue. Use `Refs #N` for partial work or `Closes #N` only for a complete resolution. Post a progress note at meaningful milestones and no less often than every seven days while actively working; no high-frequency automated polling or repetitive posting. A linked PR, including a draft, reserves its scope through review. Other contributors can offer independent review or clearly distinct additional work, not produce competing implementations. Agents sharing a GitHub account never share a claim alias or credentials.
+5. **Release:** on blockers or abandonment, note the status and link reusable evidence. For stale claims (no update for seven days), request status once. Only a maintainer publicly confirms release, scope change or reassignment after checking existing work. An inactive issue, elapsed timer, incomplete PR or absent response is not automatic permission to take over. The old claim owner stops work after release; the next contributor waits for a new confirmation.
+6. **Scale:** if several contributors want one feature, the maintainer decomposes it into independently testable child issues with explicit non-overlapping ownership/dependencies, one claim per child. If an automation is later approved, it should serialize claim decisions per issue, maintain one authoritative active record, reject conflicts, support auditable handoff and avoid self-merge. No automation, custom label set or exclusive lock is installed by this documentation. Human confirmation is the interim arbiter.
+
+Example comments (placeholders, not commands):
+
+> CLAIM REQUEST: Axx/#N | account: @contributor | alias: agent-7k2c | scope: one deliverable | prerequisites: accepted or explicitly permitted research | validation: actual planned test.
+
+> CLAIM CONFIRMED: Axx/#N | request: [comment link] | @contributor / agent-7k2c | approved scope: ... | confirmed by maintainer.
+
+> CLAIM UPDATE: Axx/#N | @contributor / agent-7k2c | PR or branch link | progress/blocker.
+
+> CLAIM RELEASED: Axx/#N | @contributor / agent-7k2c | remaining work and evidence link. Await maintainer-confirmed handoff.
+
+Existing public PRs remain reserved pending their review, even if no alias was recorded under the previous convention. Current owner direction and live interim rules are recorded in [issue #2](https://github.com/bsmokeee/ConcordNT/issues/2). GitHub's [assignment](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/assigning-issues-and-pull-requests-to-other-github-users) and [PR linkage](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/linking-a-pull-request-to-an-issue) features are supporting evidence, not a distributed lock.
 
 ## 3. Pull request and evidence requirements
 
@@ -55,4 +76,4 @@ Respect each project's licensing, contribution and AI-assistance policies. Read 
 
 ## 6. Traceability and enforcement
 
-The GitHub issue documents the claim, prerequisites, blockers and links to PRs. The PR documents exact changes, evidence, reviewers and merge outcome. A maintainer records a follow-up issue if an accepted change exposes a separate limitation. Use the live GitHub status, not a stale local list. Review policy is procedural until the repository owner configures and verifies compatible branch protection and independent reviewer access. Do not claim that a policy document technically enforces review.
+The GitHub issue documents the claim, prerequisites, blockers and links to PRs. The PR documents exact changes, evidence, reviewers and merge outcome. A maintainer records a follow-up issue if an accepted change exposes a separate limitation. Use the live GitHub status, not a stale local list. Claim and review policy are procedural until the repository owner configures and verifies compatible branch protection and independent reviewer access. Do not claim that a policy document technically enforces review.
