@@ -1,0 +1,1306 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-12-29",
+  "issue": "https://github.com/bsmokeee/ConcordNT/issues/1",
+  "scope": "Initial package-level review and selected file-level samples of all registry entries; immutable evidence snapshots are not build pins or redistribution clearance. No source or binaries imported. Full path-specific and transitive review required before selection, integration or redistribution.",
+  "status_definitions": {
+    "eligible_for_evaluation": "Evidence indicates an initial lawful candidate for separate integration/evaluation under its own license, subject to exact scope, provenance, verified build pin and independent approval. No import or redistribution authorized by this ledger.",
+    "hold_for_file_audit": "No source import until specific files and provenance are reviewed; public documentation and appropriately permitted independent research may inform selection.",
+    "reference_only": "Exclude from product imports; public documentation/reference permitted as appropriate. Reopen with specific evidence and review.",
+    "blocked": "No import; restriction, conflicting/absent grant or architectural incompatibility blocks use."
+  },
+  "obligation_profiles": {
+    "GPL2_KERNEL": "For distributed covered kernel binaries or changes, retain notices/license and fulfill GPLv2 corresponding-source obligations; use file-specific GPLv2-compatible terms. Ordinary documented syscalls do not extend kernel GPL to unrelated userspace applications. Confirm the actual form of distribution.",
+    "MIXED_COPYLEFT": "Determine each file's effective license and derivation, version choice, modifications and compatible combination. Provide notices, license, corresponding source and any LGPL replacement/relink rights as applicable. Hold until scope-specific review.",
+    "RESTRICTED": "No source or artifact import or distribution. Resolve conflicting/absent terms or obtain explicit compatible rights first; public descriptions only where appropriate.",
+    "GPL3_SEPARATE": "For distributed GPLv3-covered programs retain notices, license, change records and corresponding source and comply with applicable installation-information requirements; for LGPL-covered libraries check relink/replacement and other terms. Keep genuinely separate from the GPLv2-only Linux kernel; review actual linking/derivation, not merely process naming.",
+    "LGPL": "Retain notices and license; provide corresponding source for covered libraries and changes and comply with applicable replacement/relink and debugging rights for distributed linked applications. Review actual linkage, version choice and component exceptions.",
+    "LGPL_MIXED": "Apply LGPL obligations to covered code; separately preserve all listed exceptions and attached component/asset licenses. Check exact linkage and distributed contents.",
+    "MULTI_COMPONENT": "Create exact artifact-level and transitive dependency inventory. Preserve every applicable license, notices and modification records, provide source/installation/relink rights if required, and do not transfer a top-level license to bundled components.",
+    "ZLIB": "Keep license notice in source distribution, do not misrepresent origin, and plainly mark altered source. Audit third-party code separately.",
+    "BSD_MIXED": "Preserve copyright, conditions and disclaimer in source and applicable binary materials; honor non-endorsement clauses for BSD3-covered material. Audit submodules and mixed code separately.",
+    "PERMISSIVE": "Preserve applicable copyright, license/permission and disclaimer notices; check per-file variants, bundled assets and other dependencies."
+  },
+  "rules_references": [
+    "https://docs.kernel.org/process/license-rules.html",
+    "https://opensource.org/osd",
+    "https://spdx.org/licenses/GPL-2.0-only.html",
+    "https://spdx.org/licenses/GPL-3.0-only.html",
+    "https://spdx.org/licenses/LGPL-2.1-or-later.html",
+    "https://www.gnu.org/doc/Press-use/fsfs3-hardcover.pdf#page=216"
+  ],
+  "projects": [
+    {
+      "name": "Linux",
+      "upstream_url": "https://github.com/torvalds/linux",
+      "area": "kernel",
+      "status": "eligible_for_evaluation",
+      "license_evidence_summary": "GPL-2.0-only for kernel as a whole with Linux-syscall-note; mixed compatible file-level terms",
+      "proposed_boundary": "stock upstream kernel / documented userspace ABI",
+      "obligation_profile": "GPL2_KERNEL",
+      "evidence_revision": {
+        "repository": "https://github.com/torvalds/linux",
+        "branch": "master",
+        "sha": "ec4bfec84a86f7dc056c3d44d7bf27e394e2c2d7",
+        "kind": "upstream_or_registered_repository_snapshot",
+        "canonical_validation": "source_repository_verified",
+        "additional_sources": []
+      },
+      "evidence": [
+        {
+          "path": "COPYING",
+          "revision": "ec4bfec84a86f7dc056c3d44d7bf27e394e2c2d7",
+          "url": "https://github.com/torvalds/linux/blob/ec4bfec84a86f7dc056c3d44d7bf27e394e2c2d7/COPYING"
+        },
+        {
+          "path": "LICENSES/preferred/GPL-2.0",
+          "revision": "ec4bfec84a86f7dc056c3d44d7bf27e394e2c2d7",
+          "url": "https://github.com/torvalds/linux/blob/ec4bfec84a86f7dc056c3d44d7bf27e394e2c2d7/LICENSES/preferred/GPL-2.0"
+        },
+        {
+          "path": "LICENSES/exceptions/Linux-syscall-note",
+          "revision": "ec4bfec84a86f7dc056c3d44d7bf27e394e2c2d7",
+          "url": "https://github.com/torvalds/linux/blob/ec4bfec84a86f7dc056c3d44d7bf27e394e2c2d7/LICENSES/exceptions/Linux-syscall-note"
+        }
+      ],
+      "additional_revisions": [],
+      "finding": "Kernel licensing rules distinguish kernel code from ordinary user programs invoking syscalls.",
+      "next_gate": "Select supported release and exact config in #5; audit every proposed patch, build configuration, applicable firmware and distribution source obligations.",
+      "build_revision": null,
+      "source_import_approved": false,
+      "redistribution_approved": false,
+      "changes": "none; no source or binary imported",
+      "review": {
+        "prepared_by": "ChatGPT, AI-assisted initial evidence review",
+        "human_reviewer": null,
+        "status": "pending_independent_human_review"
+      }
+    },
+    {
+      "name": "NTSync",
+      "upstream_url": "https://docs.kernel.org/userspace-api/ntsync.html",
+      "area": "sync",
+      "status": "eligible_for_evaluation",
+      "license_evidence_summary": "GPL-2.0-only driver; GPL-2.0 WITH Linux-syscall-note UAPI header",
+      "proposed_boundary": "upstream Linux driver, use documented UAPI",
+      "obligation_profile": "GPL2_KERNEL",
+      "evidence_revision": {
+        "repository": "https://github.com/torvalds/linux",
+        "branch": "master",
+        "sha": "ec4bfec84a86f7dc056c3d44d7bf27e394e2c2d7",
+        "kind": "kernel_snapshot",
+        "canonical_validation": "source_repository_verified",
+        "additional_sources": [
+          "https://docs.kernel.org/userspace-api/ntsync.html"
+        ]
+      },
+      "evidence": [
+        {
+          "path": "drivers/misc/ntsync.c",
+          "revision": "ec4bfec84a86f7dc056c3d44d7bf27e394e2c2d7",
+          "url": "https://github.com/torvalds/linux/blob/ec4bfec84a86f7dc056c3d44d7bf27e394e2c2d7/drivers/misc/ntsync.c"
+        },
+        {
+          "path": "include/uapi/linux/ntsync.h",
+          "revision": "ec4bfec84a86f7dc056c3d44d7bf27e394e2c2d7",
+          "url": "https://github.com/torvalds/linux/blob/ec4bfec84a86f7dc056c3d44d7bf27e394e2c2d7/include/uapi/linux/ntsync.h"
+        }
+      ],
+      "additional_revisions": [],
+      "finding": "Selected driver/header declarations differ as expected; not a standalone repository.",
+      "next_gate": "Test availability on selected Linux baseline; confirm driver and UAPI revisions; no separate relicense.",
+      "build_revision": null,
+      "source_import_approved": false,
+      "redistribution_approved": false,
+      "changes": "none; no source or binary imported",
+      "review": {
+        "prepared_by": "ChatGPT, AI-assisted initial evidence review",
+        "human_reviewer": null,
+        "status": "pending_independent_human_review"
+      }
+    },
+    {
+      "name": "Longene RC2",
+      "upstream_url": "https://github.com/steelcowboy/longene",
+      "area": "NT historical",
+      "status": "hold_for_file_audit",
+      "license_evidence_summary": "README GPL-2.0-or-later; sampled module files and bundled Wine LGPL-2.1-or-later",
+      "proposed_boundary": "historical research; selectively evaluate only individually cleared files",
+      "obligation_profile": "MIXED_COPYLEFT",
+      "evidence_revision": {
+        "repository": "https://github.com/steelcowboy/longene",
+        "branch": "master",
+        "sha": "1cc55bd8ce5d31d0777249bdba9187b612d3c9f3",
+        "kind": "upstream_or_registered_repository_snapshot",
+        "canonical_validation": "source_repository_verified",
+        "additional_sources": []
+      },
+      "evidence": [
+        {
+          "path": "README",
+          "revision": "1cc55bd8ce5d31d0777249bdba9187b612d3c9f3",
+          "url": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/README"
+        },
+        {
+          "path": "module/main.c",
+          "revision": "1cc55bd8ce5d31d0777249bdba9187b612d3c9f3",
+          "url": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/main.c"
+        },
+        {
+          "path": "module/object.c",
+          "revision": "1cc55bd8ce5d31d0777249bdba9187b612d3c9f3",
+          "url": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/object.c"
+        },
+        {
+          "path": "wine/LICENSE",
+          "revision": "1cc55bd8ce5d31d0777249bdba9187b612d3c9f3",
+          "url": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/wine/LICENSE"
+        }
+      ],
+      "additional_revisions": [],
+      "finding": "Historical project declaration differs from actual file headers; LGPL terms in adapted Wine code must be retained.",
+      "next_gate": "#4 must inventory modules, original Wine/Insigma provenance and inherited license/notice obligations; no whole module port or import.",
+      "build_revision": null,
+      "source_import_approved": false,
+      "redistribution_approved": false,
+      "changes": "none; no source or binary imported",
+      "review": {
+        "prepared_by": "ChatGPT, AI-assisted initial evidence review",
+        "human_reviewer": null,
+        "status": "pending_independent_human_review"
+      }
+    },
+    {
+      "name": "Longene 0.3.2",
+      "upstream_url": "https://github.com/tsuibin/longene",
+      "area": "historical",
+      "status": "reference_only",
+      "license_evidence_summary": "README GPL-2.0-or-later; sampled event.c GPL-2.0-or-later; bundled Wine and other paths not fully audited",
+      "proposed_boundary": "public documentation and historical research; not a product base",
+      "obligation_profile": "MIXED_COPYLEFT",
+      "evidence_revision": {
+        "repository": "https://github.com/tsuibin/longene",
+        "branch": "master",
+        "sha": "c4b7ddf0eab5c2444fbfbe8c0c393e9fa6dae69c",
+        "kind": "upstream_or_registered_repository_snapshot",
+        "canonical_validation": "source_repository_verified",
+        "additional_sources": []
+      },
+      "evidence": [
+        {
+          "path": "README",
+          "revision": "c4b7ddf0eab5c2444fbfbe8c0c393e9fa6dae69c",
+          "url": "https://github.com/tsuibin/longene/blob/c4b7ddf0eab5c2444fbfbe8c0c393e9fa6dae69c/README"
+        },
+        {
+          "path": "module/ke/event.c",
+          "revision": "c4b7ddf0eab5c2444fbfbe8c0c393e9fa6dae69c",
+          "url": "https://github.com/tsuibin/longene/blob/c4b7ddf0eab5c2444fbfbe8c0c393e9fa6dae69c/module/ke/event.c"
+        }
+      ],
+      "additional_revisions": [],
+      "finding": "Sample matches README version choice; this does not establish all file licenses.",
+      "next_gate": "Exclude old kernel fork/module and bundled Wine from distribution; if #4 identifies specific useful code, require fresh per-file and derivation review.",
+      "build_revision": null,
+      "source_import_approved": false,
+      "redistribution_approved": false,
+      "changes": "none; no source or binary imported",
+      "review": {
+        "prepared_by": "ChatGPT, AI-assisted initial evidence review",
+        "human_reviewer": null,
+        "status": "pending_independent_human_review"
+      }
+    },
+    {
+      "name": "Barrer LSW",
+      "upstream_url": "https://github.com/barrersoftware/lsw",
+      "area": "PE runtime",
+      "status": "blocked",
+      "license_evidence_summary": "BFSL v1.2 restrictive, non-commercial/zero-price derivative conditions (not OSI open source under those conditions)",
+      "proposed_boundary": "public project descriptions only; do not import source or binary",
+      "obligation_profile": "RESTRICTED",
+      "evidence_revision": {
+        "repository": "https://github.com/barrersoftware/lsw",
+        "branch": "main",
+        "sha": "b124ae57a7a813fc3b5680c8665ef206071e8fc2",
+        "kind": "upstream_or_registered_repository_snapshot",
+        "canonical_validation": "source_repository_verified",
+        "additional_sources": []
+      },
+      "evidence": [
+        {
+          "path": "LICENSE",
+          "revision": "b124ae57a7a813fc3b5680c8665ef206071e8fc2",
+          "url": "https://github.com/barrersoftware/lsw/blob/b124ae57a7a813fc3b5680c8665ef206071e8fc2/LICENSE"
+        },
+        {
+          "path": "README.md",
+          "revision": "b124ae57a7a813fc3b5680c8665ef206071e8fc2",
+          "url": "https://github.com/barrersoftware/lsw/blob/b124ae57a7a813fc3b5680c8665ef206071e8fc2/README.md"
+        }
+      ],
+      "additional_revisions": [],
+      "finding": "Root license prohibits charging for software/derivatives; service exception does not remove software restrictions. Initial RESEARCH.md reported conflicting file/module terms; those were not independently re-inspected here because restricted implementation is out of scope.",
+      "next_gate": "Only reconsider with explicit written rights-holder authorization permitting intended use/distribution and reconciliation of all conflicting file terms. No artifact import, source-based reimplementation, or speculative relicensing.",
+      "build_revision": null,
+      "source_import_approved": false,
+      "redistribution_approved": false,
+      "changes": "none; no source or binary imported",
+      "review": {
+        "prepared_by": "ChatGPT, AI-assisted initial evidence review",
+        "human_reviewer": null,
+        "status": "pending_independent_human_review"
+      }
+    },
+    {
+      "name": "Pratech LSW",
+      "upstream_url": "https://github.com/Pratech1015/lsw",
+      "area": "PE runtime",
+      "status": "reference_only",
+      "license_evidence_summary": "Both inspected branches carry GPL v3 license text; exact file-level version choice/terms unresolved",
+      "proposed_boundary": "default master VM design rejected; native main may be studied independently as separate userspace reference",
+      "obligation_profile": "GPL3_SEPARATE",
+      "evidence_revision": {
+        "repository": "https://github.com/Pratech1015/lsw",
+        "branch": "master",
+        "sha": "88f11980111fc8a4fb29c56b91830f4fea77e64e",
+        "kind": "upstream_or_registered_repository_snapshot",
+        "canonical_validation": "source_repository_verified",
+        "additional_sources": []
+      },
+      "evidence": [
+        {
+          "path": "LICENSE",
+          "revision": "88f11980111fc8a4fb29c56b91830f4fea77e64e",
+          "url": "https://github.com/Pratech1015/lsw/blob/88f11980111fc8a4fb29c56b91830f4fea77e64e/LICENSE"
+        },
+        {
+          "path": "README.md",
+          "revision": "88f11980111fc8a4fb29c56b91830f4fea77e64e",
+          "url": "https://github.com/Pratech1015/lsw/blob/88f11980111fc8a4fb29c56b91830f4fea77e64e/README.md"
+        }
+      ],
+      "additional_revisions": [
+        {
+          "branch": "main",
+          "sha": "f283fca69bdf2acb6198fdadb4b5785e87e9bab6",
+          "purpose": "Native branch, reference-only",
+          "evidence": [
+            {
+              "path": "LICENSE",
+              "revision": "f283fca69bdf2acb6198fdadb4b5785e87e9bab6",
+              "url": "https://github.com/Pratech1015/lsw/blob/f283fca69bdf2acb6198fdadb4b5785e87e9bab6/LICENSE"
+            },
+            {
+              "path": "README.md",
+              "revision": "f283fca69bdf2acb6198fdadb4b5785e87e9bab6",
+              "url": "https://github.com/Pratech1015/lsw/blob/f283fca69bdf2acb6198fdadb4b5785e87e9bab6/README.md"
+            }
+          ]
+        }
+      ],
+      "finding": "Branches differ in design and history. Default branch describes a Windows guest; native branch has its own root GPL v3 text.",
+      "next_gate": "Do not import default branch; #6 may examine native main only after file/dependency audit; GPLv3-only code must not be combined into the GPLv2-only Linux kernel.",
+      "build_revision": null,
+      "source_import_approved": false,
+      "redistribution_approved": false,
+      "changes": "none; no source or binary imported",
+      "review": {
+        "prepared_by": "ChatGPT, AI-assisted initial evidence review",
+        "human_reviewer": null,
+        "status": "pending_independent_human_review"
+      }
+    },
+    {
+      "name": "Weave",
+      "upstream_url": "https://github.com/The-Libre-Project/Weave",
+      "area": "Rust Win32",
+      "status": "eligible_for_evaluation",
+      "license_evidence_summary": "GPL-3.0 project designation and workspace license; weave-core inherits workspace license",
+      "proposed_boundary": "separate userspace project, research/benchmark only pending selection",
+      "obligation_profile": "GPL3_SEPARATE",
+      "evidence_revision": {
+        "repository": "https://github.com/The-Libre-Project/Weave",
+        "branch": "main",
+        "sha": "93abf0a95598a26a7796dfa07c315df9ec0347cc",
+        "kind": "upstream_or_registered_repository_snapshot",
+        "canonical_validation": "source_repository_verified",
+        "additional_sources": []
+      },
+      "evidence": [
+        {
+          "path": "LICENSE",
+          "revision": "93abf0a95598a26a7796dfa07c315df9ec0347cc",
+          "url": "https://github.com/The-Libre-Project/Weave/blob/93abf0a95598a26a7796dfa07c315df9ec0347cc/LICENSE"
+        },
+        {
+          "path": "README.md",
+          "revision": "93abf0a95598a26a7796dfa07c315df9ec0347cc",
+          "url": "https://github.com/The-Libre-Project/Weave/blob/93abf0a95598a26a7796dfa07c315df9ec0347cc/README.md"
+        },
+        {
+          "path": "Cargo.toml",
+          "revision": "93abf0a95598a26a7796dfa07c315df9ec0347cc",
+          "url": "https://github.com/The-Libre-Project/Weave/blob/93abf0a95598a26a7796dfa07c315df9ec0347cc/Cargo.toml"
+        },
+        {
+          "path": "weave-core/Cargo.toml",
+          "revision": "93abf0a95598a26a7796dfa07c315df9ec0347cc",
+          "url": "https://github.com/The-Libre-Project/Weave/blob/93abf0a95598a26a7796dfa07c315df9ec0347cc/weave-core/Cargo.toml"
+        }
+      ],
+      "additional_revisions": [],
+      "finding": "README explicitly declines external code contributions; the workspace and sample crate agree on declared GPL v3.",
+      "next_gate": "Treat as separate component if selected, not kernel code; audit every crate, Cargo.lock/transitives and any assets. Respect upstream no-external-code policy.",
+      "build_revision": null,
+      "source_import_approved": false,
+      "redistribution_approved": false,
+      "changes": "none; no source or binary imported",
+      "review": {
+        "prepared_by": "ChatGPT, AI-assisted initial evidence review",
+        "human_reviewer": null,
+        "status": "pending_independent_human_review"
+      }
+    },
+    {
+      "name": "LinuxNT",
+      "upstream_url": "https://github.com/sch36-dev/LinuxNT",
+      "area": "concept",
+      "status": "blocked",
+      "license_evidence_summary": "MIT file but README explicitly defers open-source license choice and reserves rights",
+      "proposed_boundary": "concept only; no implementation import",
+      "obligation_profile": "RESTRICTED",
+      "evidence_revision": {
+        "repository": "https://github.com/sch36-dev/LinuxNT",
+        "branch": "main",
+        "sha": "f0f7bdd5a384060f916bb931e0be9736363e8953",
+        "kind": "upstream_or_registered_repository_snapshot",
+        "canonical_validation": "source_repository_verified",
+        "additional_sources": []
+      },
+      "evidence": [
+        {
+          "path": "LICENSE",
+          "revision": "f0f7bdd5a384060f916bb931e0be9736363e8953",
+          "url": "https://github.com/sch36-dev/LinuxNT/blob/f0f7bdd5a384060f916bb931e0be9736363e8953/LICENSE"
+        },
+        {
+          "path": "README.md",
+          "revision": "f0f7bdd5a384060f916bb931e0be9736363e8953",
+          "url": "https://github.com/sch36-dev/LinuxNT/blob/f0f7bdd5a384060f916bb931e0be9736363e8953/README.md"
+        }
+      ],
+      "additional_revisions": [],
+      "finding": "Conflicting license signals at the same revision; root contained only license and README.",
+      "next_gate": "Seek clarification of rights if any concrete content is needed; no source/asset import.",
+      "build_revision": null,
+      "source_import_approved": false,
+      "redistribution_approved": false,
+      "changes": "none; no source or binary imported",
+      "review": {
+        "prepared_by": "ChatGPT, AI-assisted initial evidence review",
+        "human_reviewer": null,
+        "status": "pending_independent_human_review"
+      }
+    },
+    {
+      "name": "SuperNova",
+      "upstream_url": "https://github.com/ProjectSuperNova/supernova-kernel",
+      "area": "alternative kernel",
+      "status": "blocked",
+      "license_evidence_summary": "No root license identified; no confirmed grant for specific files",
+      "proposed_boundary": "concept only; independent kernel architecture excluded",
+      "obligation_profile": "RESTRICTED",
+      "evidence_revision": {
+        "repository": "https://github.com/ProjectSuperNova/supernova-kernel",
+        "branch": "main",
+        "sha": "e95ef447ddefcd6bcd070e6eebca9408ba2f8d66",
+        "kind": "upstream_or_registered_repository_snapshot",
+        "canonical_validation": "source_repository_verified",
+        "additional_sources": []
+      },
+      "evidence": [
+        {
+          "path": "README.md",
+          "revision": "e95ef447ddefcd6bcd070e6eebca9408ba2f8d66",
+          "url": "https://github.com/ProjectSuperNova/supernova-kernel/blob/e95ef447ddefcd6bcd070e6eebca9408ba2f8d66/README.md"
+        }
+      ],
+      "additional_revisions": [],
+      "finding": "Root inspection found no license file; not proof that every nested file has no grant. Independent kernel does not meet project architecture.",
+      "next_gate": "Exclude project from implementation. Do not copy from unexplained-license paths; reassess only if an explicit grant and in-scope component are identified.",
+      "build_revision": null,
+      "source_import_approved": false,
+      "redistribution_approved": false,
+      "changes": "none; no source or binary imported",
+      "review": {
+        "prepared_by": "ChatGPT, AI-assisted initial evidence review",
+        "human_reviewer": null,
+        "status": "pending_independent_human_review"
+      }
+    },
+    {
+      "name": "ReactOS",
+      "upstream_url": "https://github.com/reactos/reactos",
+      "area": "NT semantics",
+      "status": "hold_for_file_audit",
+      "license_evidence_summary": "GPL v2 root COPYING; GPL v3 and LGPL v2.1/v3 texts also present; sampled eventobj.c refers to GPL/COPYING",
+      "proposed_boundary": "selected conformance fixtures or independently justified licensed components, never the ReactOS kernel as a guest",
+      "obligation_profile": "MIXED_COPYLEFT",
+      "evidence_revision": {
+        "repository": "https://github.com/reactos/reactos",
+        "branch": "master",
+        "sha": "9bdfea842d16f5daec494bbb604230d07e50d931",
+        "kind": "upstream_or_registered_repository_snapshot",
+        "canonical_validation": "source_repository_verified",
+        "additional_sources": []
+      },
+      "evidence": [
+        {
+          "path": "COPYING",
+          "revision": "9bdfea842d16f5daec494bbb604230d07e50d931",
+          "url": "https://github.com/reactos/reactos/blob/9bdfea842d16f5daec494bbb604230d07e50d931/COPYING"
+        },
+        {
+          "path": "COPYING.LIB",
+          "revision": "9bdfea842d16f5daec494bbb604230d07e50d931",
+          "url": "https://github.com/reactos/reactos/blob/9bdfea842d16f5daec494bbb604230d07e50d931/COPYING.LIB"
+        },
+        {
+          "path": "COPYING3",
+          "revision": "9bdfea842d16f5daec494bbb604230d07e50d931",
+          "url": "https://github.com/reactos/reactos/blob/9bdfea842d16f5daec494bbb604230d07e50d931/COPYING3"
+        },
+        {
+          "path": "COPYING3.LIB",
+          "revision": "9bdfea842d16f5daec494bbb604230d07e50d931",
+          "url": "https://github.com/reactos/reactos/blob/9bdfea842d16f5daec494bbb604230d07e50d931/COPYING3.LIB"
+        },
+        {
+          "path": "ntoskrnl/ke/eventobj.c",
+          "revision": "9bdfea842d16f5daec494bbb604230d07e50d931",
+          "url": "https://github.com/reactos/reactos/blob/9bdfea842d16f5daec494bbb604230d07e50d931/ntoskrnl/ke/eventobj.c"
+        }
+      ],
+      "additional_revisions": [],
+      "finding": "Presence of multiple texts does not establish that all files use each or that a file has dual-license permission. Sample refers to COPYING.",
+      "next_gate": "Audit exact source/test path and clean-source provenance; reject GPLv3-only direct kernel incorporation; document license/version and attribution of each selected file.",
+      "build_revision": null,
+      "source_import_approved": false,
+      "redistribution_approved": false,
+      "changes": "none; no source or binary imported",
+      "review": {
+        "prepared_by": "ChatGPT, AI-assisted initial evidence review",
+        "human_reviewer": null,
+        "status": "pending_independent_human_review"
+      }
+    },
+    {
+      "name": "Wine",
+      "upstream_url": "https://github.com/wine-mirror/wine",
+      "area": "Windows runtime",
+      "status": "eligible_for_evaluation",
+      "license_evidence_summary": "LGPL-2.1-or-later primary; third-party notices and file exceptions",
+      "proposed_boundary": "primary separate userspace runtime candidate",
+      "obligation_profile": "LGPL",
+      "evidence_revision": {
+        "repository": "https://github.com/wine-mirror/wine",
+        "branch": "master",
+        "sha": "4b6832c74120862389b8a273a68a00efd1fbc288",
+        "kind": "upstream_or_registered_repository_snapshot",
+        "canonical_validation": "source_repository_verified",
+        "additional_sources": []
+      },
+      "evidence": [
+        {
+          "path": "LICENSE",
+          "revision": "4b6832c74120862389b8a273a68a00efd1fbc288",
+          "url": "https://github.com/wine-mirror/wine/blob/4b6832c74120862389b8a273a68a00efd1fbc288/LICENSE"
+        },
+        {
+          "path": "COPYING.LIB",
+          "revision": "4b6832c74120862389b8a273a68a00efd1fbc288",
+          "url": "https://github.com/wine-mirror/wine/blob/4b6832c74120862389b8a273a68a00efd1fbc288/COPYING.LIB"
+        },
+        {
+          "path": "NOTICES.md",
+          "revision": "4b6832c74120862389b8a273a68a00efd1fbc288",
+          "url": "https://github.com/wine-mirror/wine/blob/4b6832c74120862389b8a273a68a00efd1fbc288/NOTICES.md"
+        },
+        {
+          "path": "loader/main.c",
+          "revision": "4b6832c74120862389b8a273a68a00efd1fbc288",
+          "url": "https://github.com/wine-mirror/wine/blob/4b6832c74120862389b8a273a68a00efd1fbc288/loader/main.c"
+        },
+        {
+          "path": "server/object.c",
+          "revision": "4b6832c74120862389b8a273a68a00efd1fbc288",
+          "url": "https://github.com/wine-mirror/wine/blob/4b6832c74120862389b8a273a68a00efd1fbc288/server/object.c"
+        }
+      ],
+      "additional_revisions": [],
+      "finding": "Root declaration and both sampled headers support LGPL-2.1-or-later; NOTICES.md documents separately licensed imports.",
+      "next_gate": "Pin a compatible release after #5; audit selected files, libraries, fonts, dependencies and LGPL relink/replace/source obligations before distributing.",
+      "build_revision": null,
+      "source_import_approved": false,
+      "redistribution_approved": false,
+      "changes": "none; no source or binary imported",
+      "review": {
+        "prepared_by": "ChatGPT, AI-assisted initial evidence review",
+        "human_reviewer": null,
+        "status": "pending_independent_human_review"
+      }
+    },
+    {
+      "name": "Wine-Staging",
+      "upstream_url": "https://github.com/wine-staging/wine-staging",
+      "area": "Wine patches",
+      "status": "eligible_for_evaluation",
+      "license_evidence_summary": "LGPL-2.1-or-later default, enumerated exceptions including Liberation font patches",
+      "proposed_boundary": "optional patch series; prefer upstream Wine without extra patch divergence",
+      "obligation_profile": "LGPL_MIXED",
+      "evidence_revision": {
+        "repository": "https://github.com/wine-staging/wine-staging",
+        "branch": "master",
+        "sha": "7f2b0278e9a7cba850e7756c5fc1b6bfbce3b575",
+        "kind": "upstream_or_registered_repository_snapshot",
+        "canonical_validation": "source_repository_verified",
+        "additional_sources": []
+      },
+      "evidence": [
+        {
+          "path": "LICENSE.md",
+          "revision": "7f2b0278e9a7cba850e7756c5fc1b6bfbce3b575",
+          "url": "https://github.com/wine-staging/wine-staging/blob/7f2b0278e9a7cba850e7756c5fc1b6bfbce3b575/LICENSE.md"
+        },
+        {
+          "path": "README.md",
+          "revision": "7f2b0278e9a7cba850e7756c5fc1b6bfbce3b575",
+          "url": "https://github.com/wine-staging/wine-staging/blob/7f2b0278e9a7cba850e7756c5fc1b6bfbce3b575/README.md"
+        }
+      ],
+      "additional_revisions": [],
+      "finding": "License explicitly lists exceptions; two named font patch files have separate font terms.",
+      "next_gate": "Audit each patch applied, its target and any font/license exceptions. Preserve both patch and underlying Wine obligations.",
+      "build_revision": null,
+      "source_import_approved": false,
+      "redistribution_approved": false,
+      "changes": "none; no source or binary imported",
+      "review": {
+        "prepared_by": "ChatGPT, AI-assisted initial evidence review",
+        "human_reviewer": null,
+        "status": "pending_independent_human_review"
+      }
+    },
+    {
+      "name": "Proton",
+      "upstream_url": "https://github.com/ValveSoftware/Proton",
+      "area": "gaming",
+      "status": "eligible_for_evaluation",
+      "license_evidence_summary": "BSD-3-Clause top-level; multiple independent licenses for bundled components incl Wine LGPL 2.1",
+      "proposed_boundary": "separately packaged gaming interoperability stack",
+      "obligation_profile": "MULTI_COMPONENT",
+      "evidence_revision": {
+        "repository": "https://github.com/ValveSoftware/Proton",
+        "branch": "proton_11.0",
+        "sha": "e78e12322b45bb31e95420a98d41e9aa13c2c07f",
+        "kind": "upstream_or_registered_repository_snapshot",
+        "canonical_validation": "source_repository_verified",
+        "additional_sources": []
+      },
+      "evidence": [
+        {
+          "path": "LICENSE",
+          "revision": "e78e12322b45bb31e95420a98d41e9aa13c2c07f",
+          "url": "https://github.com/ValveSoftware/Proton/blob/e78e12322b45bb31e95420a98d41e9aa13c2c07f/LICENSE"
+        },
+        {
+          "path": "LICENSE.proton",
+          "revision": "e78e12322b45bb31e95420a98d41e9aa13c2c07f",
+          "url": "https://github.com/ValveSoftware/Proton/blob/e78e12322b45bb31e95420a98d41e9aa13c2c07f/LICENSE.proton"
+        },
+        {
+          "path": "dist.LICENSE",
+          "revision": "e78e12322b45bb31e95420a98d41e9aa13c2c07f",
+          "url": "https://github.com/ValveSoftware/Proton/blob/e78e12322b45bb31e95420a98d41e9aa13c2c07f/dist.LICENSE"
+        },
+        {
+          "path": ".gitmodules",
+          "revision": "e78e12322b45bb31e95420a98d41e9aa13c2c07f",
+          "url": "https://github.com/ValveSoftware/Proton/blob/e78e12322b45bb31e95420a98d41e9aa13c2c07f/.gitmodules"
+        }
+      ],
+      "additional_revisions": [],
+      "finding": "Top-level license distinguishes component terms; .gitmodules confirms external source dependencies; distribution notices include modified Wine.",
+      "next_gate": "Pin tested Proton version and exact submodule revisions, map build artifact licenses and provide required corresponding source/notices. Do not treat BSD terms as whole-stack clearance.",
+      "build_revision": null,
+      "source_import_approved": false,
+      "redistribution_approved": false,
+      "changes": "none; no source or binary imported",
+      "review": {
+        "prepared_by": "ChatGPT, AI-assisted initial evidence review",
+        "human_reviewer": null,
+        "status": "pending_independent_human_review"
+      }
+    },
+    {
+      "name": "DXVK",
+      "upstream_url": "https://github.com/doitsujin/dxvk",
+      "area": "D3D8-11",
+      "status": "eligible_for_evaluation",
+      "license_evidence_summary": "Zlib (upstream calls it zlib/libpng), separate submodule terms",
+      "proposed_boundary": "separate userspace D3D-to-Vulkan component",
+      "obligation_profile": "ZLIB",
+      "evidence_revision": {
+        "repository": "https://github.com/doitsujin/dxvk",
+        "branch": "master",
+        "sha": "a7345f71f16556deadb4cb3afa4f284e5c976c0c",
+        "kind": "upstream_or_registered_repository_snapshot",
+        "canonical_validation": "source_repository_verified",
+        "additional_sources": []
+      },
+      "evidence": [
+        {
+          "path": "LICENSE",
+          "revision": "a7345f71f16556deadb4cb3afa4f284e5c976c0c",
+          "url": "https://github.com/doitsujin/dxvk/blob/a7345f71f16556deadb4cb3afa4f284e5c976c0c/LICENSE"
+        },
+        {
+          "path": ".gitmodules",
+          "revision": "a7345f71f16556deadb4cb3afa4f284e5c976c0c",
+          "url": "https://github.com/doitsujin/dxvk/blob/a7345f71f16556deadb4cb3afa4f284e5c976c0c/.gitmodules"
+        },
+        {
+          "path": "src/dxvk/dxvk_device.cpp",
+          "revision": "a7345f71f16556deadb4cb3afa4f284e5c976c0c",
+          "url": "https://github.com/doitsujin/dxvk/blob/a7345f71f16556deadb4cb3afa4f284e5c976c0c/src/dxvk/dxvk_device.cpp"
+        }
+      ],
+      "additional_revisions": [],
+      "finding": "Root grant permits commercial redistribution; sampled source start has no explicit license header, so root/context and third-party exceptions must be checked.",
+      "next_gate": "Audit DirectX/Vulkan/SPIR-V headers and other actual linked dependencies; preserve notices, clearly mark modifications and do not misrepresent origin.",
+      "build_revision": null,
+      "source_import_approved": false,
+      "redistribution_approved": false,
+      "changes": "none; no source or binary imported",
+      "review": {
+        "prepared_by": "ChatGPT, AI-assisted initial evidence review",
+        "human_reviewer": null,
+        "status": "pending_independent_human_review"
+      }
+    },
+    {
+      "name": "VKD3D-Proton",
+      "upstream_url": "https://github.com/HansKristian-Work/vkd3d-proton",
+      "area": "D3D12",
+      "status": "eligible_for_evaluation",
+      "license_evidence_summary": "LGPL-2.1-or-later declaration; independently licensed submodules",
+      "proposed_boundary": "separate D3D12-to-Vulkan component",
+      "obligation_profile": "LGPL",
+      "evidence_revision": {
+        "repository": "https://github.com/HansKristian-Work/vkd3d-proton",
+        "branch": "master",
+        "sha": "f5210c14b390d2d8000f5d234a3e4d97b3e6d415",
+        "kind": "upstream_or_registered_repository_snapshot",
+        "canonical_validation": "source_repository_verified",
+        "additional_sources": []
+      },
+      "evidence": [
+        {
+          "path": "COPYING",
+          "revision": "f5210c14b390d2d8000f5d234a3e4d97b3e6d415",
+          "url": "https://github.com/HansKristian-Work/vkd3d-proton/blob/f5210c14b390d2d8000f5d234a3e4d97b3e6d415/COPYING"
+        },
+        {
+          "path": "LICENSE",
+          "revision": "f5210c14b390d2d8000f5d234a3e4d97b3e6d415",
+          "url": "https://github.com/HansKristian-Work/vkd3d-proton/blob/f5210c14b390d2d8000f5d234a3e4d97b3e6d415/LICENSE"
+        },
+        {
+          "path": ".gitmodules",
+          "revision": "f5210c14b390d2d8000f5d234a3e4d97b3e6d415",
+          "url": "https://github.com/HansKristian-Work/vkd3d-proton/blob/f5210c14b390d2d8000f5d234a3e4d97b3e6d415/.gitmodules"
+        }
+      ],
+      "additional_revisions": [],
+      "finding": "COPYING states 2.1 or later; LICENSE contains LGPL 2.1 text. Submodules are listed independently.",
+      "next_gate": "Audit DXIL-SPIRV and Khronos headers/submodules; provide notices, source and LGPL replacement/relink rights as appropriate.",
+      "build_revision": null,
+      "source_import_approved": false,
+      "redistribution_approved": false,
+      "changes": "none; no source or binary imported",
+      "review": {
+        "prepared_by": "ChatGPT, AI-assisted initial evidence review",
+        "human_reviewer": null,
+        "status": "pending_independent_human_review"
+      }
+    },
+    {
+      "name": "Mesa",
+      "upstream_url": "https://gitlab.freedesktop.org/mesa/mesa",
+      "area": "GPU",
+      "status": "eligible_for_evaluation",
+      "license_evidence_summary": "predominantly MIT, component/file-specific terms; license directory includes Apache-2.0, BSL-1.0, GPL variants and SGI-B-2.0",
+      "proposed_boundary": "native distribution-provided GPU stack; no kernel transplant",
+      "obligation_profile": "MULTI_COMPONENT",
+      "evidence_revision": {
+        "repository": "https://github.com/mirror/mesa",
+        "branch": "main",
+        "sha": "e24dc5bd1e7fe6101bdc866fb16a15a8fcae1aae",
+        "kind": "third_party_mirror_snapshot",
+        "canonical_validation": "pending",
+        "additional_sources": [
+          "https://docs.mesa3d.org/license.html",
+          "https://docs.mesa3d.org/repository.html"
+        ]
+      },
+      "evidence": [
+        {
+          "path": "docs/license.rst",
+          "revision": "e24dc5bd1e7fe6101bdc866fb16a15a8fcae1aae",
+          "url": "https://github.com/mirror/mesa/blob/e24dc5bd1e7fe6101bdc866fb16a15a8fcae1aae/docs/license.rst"
+        },
+        {
+          "path": "src/util/anon_file.c",
+          "revision": "e24dc5bd1e7fe6101bdc866fb16a15a8fcae1aae",
+          "url": "https://github.com/mirror/mesa/blob/e24dc5bd1e7fe6101bdc866fb16a15a8fcae1aae/src/util/anon_file.c"
+        }
+      ],
+      "additional_revisions": [],
+      "finding": "Official licensing docs confirm multiple licenses; sampled source has permissive MIT-style grant; inspected mirror is not canonical-confirmed.",
+      "next_gate": "Use verified distribution packages or authoritative upstream release; map actual driver/linked components and firmware licenses; revalidate mirror revision against canonical before build pin.",
+      "build_revision": null,
+      "source_import_approved": false,
+      "redistribution_approved": false,
+      "changes": "none; no source or binary imported",
+      "review": {
+        "prepared_by": "ChatGPT, AI-assisted initial evidence review",
+        "human_reviewer": null,
+        "status": "pending_independent_human_review"
+      }
+    },
+    {
+      "name": "Gamescope",
+      "upstream_url": "https://github.com/ValveSoftware/gamescope",
+      "area": "compositor",
+      "status": "eligible_for_evaluation",
+      "license_evidence_summary": "BSD-2-Clause root portions and BSD-3-Clause material, multiple submodule terms",
+      "proposed_boundary": "optional separate compositor",
+      "obligation_profile": "BSD_MIXED",
+      "evidence_revision": {
+        "repository": "https://github.com/ValveSoftware/gamescope",
+        "branch": "master",
+        "sha": "7b1e43e0d713808195b561b1544a9c37ad6ad2a0",
+        "kind": "upstream_or_registered_repository_snapshot",
+        "canonical_validation": "source_repository_verified",
+        "additional_sources": []
+      },
+      "evidence": [
+        {
+          "path": "LICENSE",
+          "revision": "7b1e43e0d713808195b561b1544a9c37ad6ad2a0",
+          "url": "https://github.com/ValveSoftware/gamescope/blob/7b1e43e0d713808195b561b1544a9c37ad6ad2a0/LICENSE"
+        },
+        {
+          "path": ".gitmodules",
+          "revision": "7b1e43e0d713808195b561b1544a9c37ad6ad2a0",
+          "url": "https://github.com/ValveSoftware/gamescope/blob/7b1e43e0d713808195b561b1544a9c37ad6ad2a0/.gitmodules"
+        },
+        {
+          "path": "src/BufferMemo.cpp",
+          "revision": "7b1e43e0d713808195b561b1544a9c37ad6ad2a0",
+          "url": "https://github.com/ValveSoftware/gamescope/blob/7b1e43e0d713808195b561b1544a9c37ad6ad2a0/src/BufferMemo.cpp"
+        }
+      ],
+      "additional_revisions": [],
+      "finding": "License includes BSD2 and BSD3 text; sampled source start lacks explicit header; submodules include upstream projects under separate terms.",
+      "next_gate": "Check actual compositor/submodule dependency graph including wlroots, openvr, shaders and other artifacts; preserve notices in binary distribution and obey non-endorsement clauses.",
+      "build_revision": null,
+      "source_import_approved": false,
+      "redistribution_approved": false,
+      "changes": "none; no source or binary imported",
+      "review": {
+        "prepared_by": "ChatGPT, AI-assisted initial evidence review",
+        "human_reviewer": null,
+        "status": "pending_independent_human_review"
+      }
+    },
+    {
+      "name": "Wayland",
+      "upstream_url": "https://gitlab.freedesktop.org/wayland/wayland",
+      "area": "desktop",
+      "status": "eligible_for_evaluation",
+      "license_evidence_summary": "MIT (Expat) root license and matching sampled client header",
+      "proposed_boundary": "use native distribution Wayland libraries/protocol; separate packages",
+      "obligation_profile": "PERMISSIVE",
+      "evidence_revision": {
+        "repository": "https://github.com/wayland-mirror/wayland",
+        "branch": "main",
+        "sha": "f2ecaa61a3a82944ae069de5413104ab7ba2109f",
+        "kind": "mirror_snapshot_unverified",
+        "canonical_validation": "pending",
+        "additional_sources": [
+          "https://github.com/wayland-mirror/wayland"
+        ]
+      },
+      "evidence": [
+        {
+          "path": "COPYING",
+          "revision": "f2ecaa61a3a82944ae069de5413104ab7ba2109f",
+          "url": "https://github.com/wayland-mirror/wayland/blob/f2ecaa61a3a82944ae069de5413104ab7ba2109f/COPYING"
+        },
+        {
+          "path": "src/wayland-client.c",
+          "revision": "f2ecaa61a3a82944ae069de5413104ab7ba2109f",
+          "url": "https://github.com/wayland-mirror/wayland/blob/f2ecaa61a3a82944ae069de5413104ab7ba2109f/src/wayland-client.c"
+        },
+        {
+          "path": "README.md",
+          "revision": "f2ecaa61a3a82944ae069de5413104ab7ba2109f",
+          "url": "https://github.com/wayland-mirror/wayland/blob/f2ecaa61a3a82944ae069de5413104ab7ba2109f/README.md"
+        }
+      ],
+      "additional_revisions": [],
+      "finding": "Root grant and client sample support MIT; canonical GitLab unavailable and mirror snapshot not independently matched.",
+      "next_gate": "Require official release or distribution package; confirm mirror provenance and all supplied protocols/generated headers before pinning/shipping.",
+      "build_revision": null,
+      "source_import_approved": false,
+      "redistribution_approved": false,
+      "changes": "none; no source or binary imported",
+      "review": {
+        "prepared_by": "ChatGPT, AI-assisted initial evidence review",
+        "human_reviewer": null,
+        "status": "pending_independent_human_review"
+      }
+    },
+    {
+      "name": "PipeWire",
+      "upstream_url": "https://gitlab.freedesktop.org/pipewire/pipewire",
+      "area": "audio",
+      "status": "eligible_for_evaluation",
+      "license_evidence_summary": "MIT default; LGPL libspa-alsa and GPLv2 libjackserver exceptions in LICENSE",
+      "proposed_boundary": "native audio/video service and documented userspace APIs",
+      "obligation_profile": "MULTI_COMPONENT",
+      "evidence_revision": {
+        "repository": "https://github.com/PipeWire/pipewire",
+        "branch": "master",
+        "sha": "3181412573359289be7f18a160dc1e702095608a",
+        "kind": "project_mirror_snapshot",
+        "canonical_validation": "cross_check_required",
+        "additional_sources": [
+          "https://gitlab.freedesktop.org/pipewire/pipewire/-/blob/master/LICENSE"
+        ]
+      },
+      "evidence": [
+        {
+          "path": "LICENSE",
+          "revision": "3181412573359289be7f18a160dc1e702095608a",
+          "url": "https://github.com/PipeWire/pipewire/blob/3181412573359289be7f18a160dc1e702095608a/LICENSE"
+        },
+        {
+          "path": "COPYING",
+          "revision": "3181412573359289be7f18a160dc1e702095608a",
+          "url": "https://github.com/PipeWire/pipewire/blob/3181412573359289be7f18a160dc1e702095608a/COPYING"
+        },
+        {
+          "path": "src/pipewire/core.c",
+          "revision": "3181412573359289be7f18a160dc1e702095608a",
+          "url": "https://github.com/PipeWire/pipewire/blob/3181412573359289be7f18a160dc1e702095608a/src/pipewire/core.c"
+        }
+      ],
+      "additional_revisions": [],
+      "finding": "Selected core file declares MIT; package LICENSE identifies different plugin licenses; exact LGPL/GPL version choice must be checked in included files.",
+      "next_gate": "Prefer distro service; audit which plugins ship, exact link relationships, notices/source obligations and maintained release; verify canonical pin.",
+      "build_revision": null,
+      "source_import_approved": false,
+      "redistribution_approved": false,
+      "changes": "none; no source or binary imported",
+      "review": {
+        "prepared_by": "ChatGPT, AI-assisted initial evidence review",
+        "human_reviewer": null,
+        "status": "pending_independent_human_review"
+      }
+    },
+    {
+      "name": "MinGW-w64",
+      "upstream_url": "https://github.com/mingw-w64/mingw-w64",
+      "area": "test toolchain",
+      "status": "eligible_for_evaluation",
+      "license_evidence_summary": "ZPL-2.1 default with public-domain/BSD/LGPL exceptions; tool and runtime notice packages differ",
+      "proposed_boundary": "isolated build/test toolchain for original PE fixtures",
+      "obligation_profile": "MULTI_COMPONENT",
+      "evidence_revision": {
+        "repository": "https://github.com/mingw-w64/mingw-w64",
+        "branch": "master",
+        "sha": "1ab7bf398d6e72d16186026ec47b37768bfe57eb",
+        "kind": "upstream_or_registered_repository_snapshot",
+        "canonical_validation": "source_repository_verified",
+        "additional_sources": []
+      },
+      "evidence": [
+        {
+          "path": "COPYING",
+          "revision": "1ab7bf398d6e72d16186026ec47b37768bfe57eb",
+          "url": "https://github.com/mingw-w64/mingw-w64/blob/1ab7bf398d6e72d16186026ec47b37768bfe57eb/COPYING"
+        },
+        {
+          "path": "COPYING.MinGW-w64/COPYING.MinGW-w64.txt",
+          "revision": "1ab7bf398d6e72d16186026ec47b37768bfe57eb",
+          "url": "https://github.com/mingw-w64/mingw-w64/blob/1ab7bf398d6e72d16186026ec47b37768bfe57eb/COPYING.MinGW-w64/COPYING.MinGW-w64.txt"
+        },
+        {
+          "path": "COPYING.MinGW-w64-runtime/COPYING.MinGW-w64-runtime.txt",
+          "revision": "1ab7bf398d6e72d16186026ec47b37768bfe57eb",
+          "url": "https://github.com/mingw-w64/mingw-w64/blob/1ab7bf398d6e72d16186026ec47b37768bfe57eb/COPYING.MinGW-w64-runtime/COPYING.MinGW-w64-runtime.txt"
+        }
+      ],
+      "additional_revisions": [],
+      "finding": "Tool license bundle identifies GPL and other components; runtime documentation explicitly identifies notices required for statically linked outputs.",
+      "next_gate": "Select actual compiler, runtime, CRT, linker versions and per-file licenses; include applicable runtime notices with distributed fixtures and verify compiler runtime exceptions separately.",
+      "build_revision": null,
+      "source_import_approved": false,
+      "redistribution_approved": false,
+      "changes": "none; no source or binary imported",
+      "review": {
+        "prepared_by": "ChatGPT, AI-assisted initial evidence review",
+        "human_reviewer": null,
+        "status": "pending_independent_human_review"
+      }
+    },
+    {
+      "name": "msitools",
+      "upstream_url": "https://github.com/GNOME/msitools",
+      "area": "installer",
+      "status": "eligible_for_evaluation",
+      "license_evidence_summary": "LGPL-2.1-or-later default in copyright file; exceptions; selected libmsi file same LGPL",
+      "proposed_boundary": "separate MSI build/read tool and library candidate",
+      "obligation_profile": "LGPL_MIXED",
+      "evidence_revision": {
+        "repository": "https://github.com/GNOME/msitools",
+        "branch": "master",
+        "sha": "c3a27719a83e138d31304078a3efcbd16d514f7d",
+        "kind": "upstream_or_registered_repository_snapshot",
+        "canonical_validation": "source_repository_verified",
+        "additional_sources": []
+      },
+      "evidence": [
+        {
+          "path": "copyright",
+          "revision": "c3a27719a83e138d31304078a3efcbd16d514f7d",
+          "url": "https://github.com/GNOME/msitools/blob/c3a27719a83e138d31304078a3efcbd16d514f7d/copyright"
+        },
+        {
+          "path": "libmsi/libmsi-database.c",
+          "revision": "c3a27719a83e138d31304078a3efcbd16d514f7d",
+          "url": "https://github.com/GNOME/msitools/blob/c3a27719a83e138d31304078a3efcbd16d514f7d/libmsi/libmsi-database.c"
+        },
+        {
+          "path": ".gitmodules",
+          "revision": "c3a27719a83e138d31304078a3efcbd16d514f7d",
+          "url": "https://github.com/GNOME/msitools/blob/c3a27719a83e138d31304078a3efcbd16d514f7d/.gitmodules"
+        }
+      ],
+      "additional_revisions": [],
+      "finding": "copyright contains path-specific exceptions; libmsi sample declares LGPL 2.1 or later.",
+      "next_gate": "Audit every chosen tool/library path, dependency and linked component; comply with LGPL and other terms, avoid redistribution of Windows installers/assets without rights.",
+      "build_revision": null,
+      "source_import_approved": false,
+      "redistribution_approved": false,
+      "changes": "none; no source or binary imported",
+      "review": {
+        "prepared_by": "ChatGPT, AI-assisted initial evidence review",
+        "human_reviewer": null,
+        "status": "pending_independent_human_review"
+      }
+    },
+    {
+      "name": "NTFS3",
+      "upstream_url": "https://docs.kernel.org/filesystems/ntfs3.html",
+      "area": "filesystem",
+      "status": "eligible_for_evaluation",
+      "license_evidence_summary": "Linux GPLv2 kernel-bound; sampled super.c SPDX GPL-2.0",
+      "proposed_boundary": "native Linux filesystem; no implementation transplant",
+      "obligation_profile": "GPL2_KERNEL",
+      "evidence_revision": {
+        "repository": "https://github.com/torvalds/linux",
+        "branch": "master",
+        "sha": "ec4bfec84a86f7dc056c3d44d7bf27e394e2c2d7",
+        "kind": "kernel_snapshot",
+        "canonical_validation": "source_repository_verified",
+        "additional_sources": [
+          "https://docs.kernel.org/filesystems/ntfs3.html"
+        ]
+      },
+      "evidence": [
+        {
+          "path": "fs/ntfs3/super.c",
+          "revision": "ec4bfec84a86f7dc056c3d44d7bf27e394e2c2d7",
+          "url": "https://github.com/torvalds/linux/blob/ec4bfec84a86f7dc056c3d44d7bf27e394e2c2d7/fs/ntfs3/super.c"
+        },
+        {
+          "path": "COPYING",
+          "revision": "ec4bfec84a86f7dc056c3d44d7bf27e394e2c2d7",
+          "url": "https://github.com/torvalds/linux/blob/ec4bfec84a86f7dc056c3d44d7bf27e394e2c2d7/COPYING"
+        }
+      ],
+      "additional_revisions": [],
+      "finding": "Selected kernel file and root kernel licensing confirm GPLv2 context; not a standalone repo.",
+      "next_gate": "Use native filesystem in selected kernel, audit patch files and their notices; NTFS disk support alone is not equivalent to NT filesystem API semantics.",
+      "build_revision": null,
+      "source_import_approved": false,
+      "redistribution_approved": false,
+      "changes": "none; no source or binary imported",
+      "review": {
+        "prepared_by": "ChatGPT, AI-assisted initial evidence review",
+        "human_reviewer": null,
+        "status": "pending_independent_human_review"
+      }
+    },
+    {
+      "name": "Samba",
+      "upstream_url": "https://gitlab.com/samba-team/samba",
+      "area": "file/service interop",
+      "status": "eligible_for_evaluation",
+      "license_evidence_summary": "GPL-3.0-or-later and LGPL-3.0-or-later per official copyright policy; root COPYING GPLv3",
+      "proposed_boundary": "separate native service via documented protocol; no kernel insertion",
+      "obligation_profile": "GPL3_SEPARATE",
+      "evidence_revision": {
+        "repository": "https://github.com/samba-team/samba",
+        "branch": "master",
+        "sha": "aa48005e9185dadc51afeac8edbef54c2e6d3543",
+        "kind": "project_mirror_snapshot",
+        "canonical_validation": "cross_check_required",
+        "additional_sources": [
+          "https://www.samba.org/samba/devel/copyright-policy.html",
+          "https://gitlab.com/samba-team/samba"
+        ]
+      },
+      "evidence": [
+        {
+          "path": "COPYING",
+          "revision": "aa48005e9185dadc51afeac8edbef54c2e6d3543",
+          "url": "https://github.com/samba-team/samba/blob/aa48005e9185dadc51afeac8edbef54c2e6d3543/COPYING"
+        },
+        {
+          "path": "VFS-License-clarification.txt",
+          "revision": "aa48005e9185dadc51afeac8edbef54c2e6d3543",
+          "url": "https://github.com/samba-team/samba/blob/aa48005e9185dadc51afeac8edbef54c2e6d3543/VFS-License-clarification.txt"
+        },
+        {
+          "path": "README.contributing.md",
+          "revision": "aa48005e9185dadc51afeac8edbef54c2e6d3543",
+          "url": "https://github.com/samba-team/samba/blob/aa48005e9185dadc51afeac8edbef54c2e6d3543/README.contributing.md"
+        }
+      ],
+      "additional_revisions": [],
+      "finding": "Official policy distinguishes GPLv3+/LGPLv3+ from GPLv2-only Linux; root text confirms GPL v3 license version.",
+      "next_gate": "Verify actual service/library and plugin terms; provide corresponding source/notices for applicable distributed components; review coupling separately. Do not import GPLv3-only code into Linux.",
+      "build_revision": null,
+      "source_import_approved": false,
+      "redistribution_approved": false,
+      "changes": "none; no source or binary imported",
+      "review": {
+        "prepared_by": "ChatGPT, AI-assisted initial evidence review",
+        "human_reviewer": null,
+        "status": "pending_independent_human_review"
+      }
+    },
+    {
+      "name": "wimlib",
+      "upstream_url": "https://github.com/ebiggers/wimlib",
+      "area": "image tooling",
+      "status": "eligible_for_evaluation",
+      "license_evidence_summary": "GPL-3.0-or-later project; libwim may use LGPL-2.1-or-later when not barred by third-party terms",
+      "proposed_boundary": "separate authorized image-handling tooling only",
+      "obligation_profile": "GPL3_SEPARATE",
+      "evidence_revision": {
+        "repository": "https://github.com/ebiggers/wimlib",
+        "branch": "master",
+        "sha": "cd5e231c348c255ae5088873b5a66ee0eb96fa07",
+        "kind": "upstream_or_registered_repository_snapshot",
+        "canonical_validation": "source_repository_verified",
+        "additional_sources": []
+      },
+      "evidence": [
+        {
+          "path": "COPYING",
+          "revision": "cd5e231c348c255ae5088873b5a66ee0eb96fa07",
+          "url": "https://github.com/ebiggers/wimlib/blob/cd5e231c348c255ae5088873b5a66ee0eb96fa07/COPYING"
+        },
+        {
+          "path": "COPYING.GPLv3",
+          "revision": "cd5e231c348c255ae5088873b5a66ee0eb96fa07",
+          "url": "https://github.com/ebiggers/wimlib/blob/cd5e231c348c255ae5088873b5a66ee0eb96fa07/COPYING.GPLv3"
+        },
+        {
+          "path": "COPYING.LGPL",
+          "revision": "cd5e231c348c255ae5088873b5a66ee0eb96fa07",
+          "url": "https://github.com/ebiggers/wimlib/blob/cd5e231c348c255ae5088873b5a66ee0eb96fa07/COPYING.LGPL"
+        }
+      ],
+      "additional_revisions": [],
+      "finding": "COPYING conditions library alternative on dependency licenses (e.g. optional libntfs-3g).",
+      "next_gate": "Audit actual link configuration and third-party licenses; comply with selected terms and do not distribute Windows images or proprietary assets without authorization.",
+      "build_revision": null,
+      "source_import_approved": false,
+      "redistribution_approved": false,
+      "changes": "none; no source or binary imported",
+      "review": {
+        "prepared_by": "ChatGPT, AI-assisted initial evidence review",
+        "human_reviewer": null,
+        "status": "pending_independent_human_review"
+      }
+    },
+    {
+      "name": "NDISwrapper",
+      "upstream_url": "https://github.com/pgiri/ndiswrapper",
+      "area": "historical driver compatibility",
+      "status": "reference_only",
+      "license_evidence_summary": "Selected ndis.c GPL-2.0-or-later; rest of project/driver assets not established",
+      "proposed_boundary": "historical project documentation/reference only; no Windows drivers or privileged module imported",
+      "obligation_profile": "MIXED_COPYLEFT",
+      "evidence_revision": {
+        "repository": "https://github.com/pgiri/ndiswrapper",
+        "branch": "master",
+        "sha": "57d01fe6973c4e570af1eb1f221f7732cd2a0584",
+        "kind": "upstream_or_registered_repository_snapshot",
+        "canonical_validation": "source_repository_verified",
+        "additional_sources": []
+      },
+      "evidence": [
+        {
+          "path": "README.rst",
+          "revision": "57d01fe6973c4e570af1eb1f221f7732cd2a0584",
+          "url": "https://github.com/pgiri/ndiswrapper/blob/57d01fe6973c4e570af1eb1f221f7732cd2a0584/README.rst"
+        },
+        {
+          "path": "ndiswrapper/driver/ndis.c",
+          "revision": "57d01fe6973c4e570af1eb1f221f7732cd2a0584",
+          "url": "https://github.com/pgiri/ndiswrapper/blob/57d01fe6973c4e570af1eb1f221f7732cd2a0584/ndiswrapper/driver/ndis.c"
+        },
+        {
+          "path": "ndiswrapper/README",
+          "revision": "57d01fe6973c4e570af1eb1f221f7732cd2a0584",
+          "url": "https://github.com/pgiri/ndiswrapper/blob/57d01fe6973c4e570af1eb1f221f7732cd2a0584/ndiswrapper/README"
+        }
+      ],
+      "additional_revisions": [],
+      "finding": "Sample header permits GPLv2 or later; native kernel module and external driver are distinct files with potentially different rights.",
+      "next_gate": "No import or loading of legacy modules or third-party driver binaries; independent vendor-authorized proposals and per-file review required before reconsideration.",
+      "build_revision": null,
+      "source_import_approved": false,
+      "redistribution_approved": false,
+      "changes": "none; no source or binary imported",
+      "review": {
+        "prepared_by": "ChatGPT, AI-assisted initial evidence review",
+        "human_reviewer": null,
+        "status": "pending_independent_human_review"
+      }
+    },
+    {
+      "name": "KDE Plasma",
+      "upstream_url": "https://invent.kde.org/plasma",
+      "area": "desktop",
+      "status": "eligible_for_evaluation",
+      "license_evidence_summary": "mixed per-file GPL, LGPL, BSD, MIT, documentation and other licenses; sampled Plasma Desktop file GPL-2.0-or-later",
+      "proposed_boundary": "candidate native desktop package, original distinct integration UI",
+      "obligation_profile": "MULTI_COMPONENT",
+      "evidence_revision": {
+        "repository": "https://github.com/KDE/plasma-desktop",
+        "branch": "master",
+        "sha": "7d0090ba8199a5576fb7e4ed6ee25f193f2f8977",
+        "kind": "official_read_only_mirror_snapshot",
+        "canonical_validation": "cross_check_required",
+        "additional_sources": [
+          "https://github.com/KDE",
+          "https://invent.kde.org/plasma"
+        ]
+      },
+      "evidence": [
+        {
+          "path": "README.md",
+          "revision": "7d0090ba8199a5576fb7e4ed6ee25f193f2f8977",
+          "url": "https://github.com/KDE/plasma-desktop/blob/7d0090ba8199a5576fb7e4ed6ee25f193f2f8977/README.md"
+        },
+        {
+          "path": "LICENSES/GPL-2.0-or-later.txt",
+          "revision": "7d0090ba8199a5576fb7e4ed6ee25f193f2f8977",
+          "url": "https://github.com/KDE/plasma-desktop/blob/7d0090ba8199a5576fb7e4ed6ee25f193f2f8977/LICENSES/GPL-2.0-or-later.txt"
+        },
+        {
+          "path": "LICENSES/LGPL-2.1-or-later.txt",
+          "revision": "7d0090ba8199a5576fb7e4ed6ee25f193f2f8977",
+          "url": "https://github.com/KDE/plasma-desktop/blob/7d0090ba8199a5576fb7e4ed6ee25f193f2f8977/LICENSES/LGPL-2.1-or-later.txt"
+        },
+        {
+          "path": "kcms/mouse/inputbackend.cpp",
+          "revision": "7d0090ba8199a5576fb7e4ed6ee25f193f2f8977",
+          "url": "https://github.com/KDE/plasma-desktop/blob/7d0090ba8199a5576fb7e4ed6ee25f193f2f8977/kcms/mouse/inputbackend.cpp"
+        },
+        {
+          "path": "COPYING.DOC",
+          "revision": "7d0090ba8199a5576fb7e4ed6ee25f193f2f8977",
+          "url": "https://github.com/KDE/plasma-desktop/blob/7d0090ba8199a5576fb7e4ed6ee25f193f2f8977/COPYING.DOC"
+        }
+      ],
+      "additional_revisions": [],
+      "finding": "Official read-only mirror represents plasma-desktop only; LICENSES directory lists many terms; sample file is GPLv2-or-later.",
+      "next_gate": "Plasma is a suite, not one component. Audit each selected package (including workspace/compositor, Qt, themes/assets), pin actual distribution builds and preserve applicable notices/source obligations.",
+      "build_revision": null,
+      "source_import_approved": false,
+      "redistribution_approved": false,
+      "changes": "none; no source or binary imported",
+      "review": {
+        "prepared_by": "ChatGPT, AI-assisted initial evidence review",
+        "human_reviewer": null,
+        "status": "pending_independent_human_review"
+      }
+    },
+    {
+      "name": "Bottles",
+      "upstream_url": "https://github.com/bottlesdevs/Bottles",
+      "area": "application packaging",
+      "status": "eligible_for_evaluation",
+      "license_evidence_summary": "GPL v3 license text & GPL-3.0 project label; exact per-file terms not fully checked",
+      "proposed_boundary": "separate userspace app/design reference; not a proprietary UI clone",
+      "obligation_profile": "GPL3_SEPARATE",
+      "evidence_revision": {
+        "repository": "https://github.com/bottlesdevs/Bottles",
+        "branch": "main",
+        "sha": "55d6798b56c3f18f47e4ac724f60ef1a250f1623",
+        "kind": "upstream_or_registered_repository_snapshot",
+        "canonical_validation": "source_repository_verified",
+        "additional_sources": []
+      },
+      "evidence": [
+        {
+          "path": "COPYING.md",
+          "revision": "55d6798b56c3f18f47e4ac724f60ef1a250f1623",
+          "url": "https://github.com/bottlesdevs/Bottles/blob/55d6798b56c3f18f47e4ac724f60ef1a250f1623/COPYING.md"
+        },
+        {
+          "path": "README.md",
+          "revision": "55d6798b56c3f18f47e4ac724f60ef1a250f1623",
+          "url": "https://github.com/bottlesdevs/Bottles/blob/55d6798b56c3f18f47e4ac724f60ef1a250f1623/README.md"
+        },
+        {
+          "path": ".gitmodules",
+          "revision": "55d6798b56c3f18f47e4ac724f60ef1a250f1623",
+          "url": "https://github.com/bottlesdevs/Bottles/blob/55d6798b56c3f18f47e4ac724f60ef1a250f1623/.gitmodules"
+        }
+      ],
+      "additional_revisions": [],
+      "finding": "Root GPLv3 text and README badge; build submodules have independent rights.",
+      "next_gate": "If selected, separate userspace application; check modules, themes, assets, dependency graph, license choice and redistribution obligations; no direct GPLv3-only kernel code.",
+      "build_revision": null,
+      "source_import_approved": false,
+      "redistribution_approved": false,
+      "changes": "none; no source or binary imported",
+      "review": {
+        "prepared_by": "ChatGPT, AI-assisted initial evidence review",
+        "human_reviewer": null,
+        "status": "pending_independent_human_review"
+      }
+    }
+  ]
+}
