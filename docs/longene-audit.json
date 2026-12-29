@@ -1,0 +1,2203 @@
+{
+  "schema_version": 1,
+  "issue": 4,
+  "audit_date": "2026-12-29",
+  "historical_repository": "https://github.com/steelcowboy/longene",
+  "historical_revision": "1cc55bd8ce5d31d0777249bdba9187b612d3c9f3",
+  "modern_wine_reference": {
+    "repository": "https://github.com/wine-mirror/wine",
+    "tag": "wine-11.0",
+    "revision": "db11d0fe6a169c457e23d007e20404643d067aa8",
+    "qualification": "GitHub mirror release tag resolved for research; not verified equivalent to a separately retrieved canonical GitLab commit; not a production dependency pin"
+  },
+  "manifest": {
+    "path": "module/Makefile",
+    "blob_sha": "172ca05a0507b824f45b20790c4a5b5dcf63488b",
+    "url": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/Makefile",
+    "directory_listing_complete": true,
+    "manifest_object_order": [
+      "async.o",
+      "atom.o",
+      "change.o",
+      "class.o",
+      "clipboard.o",
+      "completion.o",
+      "console.o",
+      "debugger.o",
+      "device.o",
+      "directory.o",
+      "event.o",
+      "fd.o",
+      "file.o",
+      "handle.o",
+      "hook.o",
+      "mach.o",
+      "mailslot.o",
+      "main.o",
+      "mapping.o",
+      "mutex.o",
+      "named_pipe.o",
+      "object.o",
+      "process.o",
+      "procfs.o",
+      "ptrace.o",
+      "queue.o",
+      "region.o",
+      "registry.o",
+      "request.o",
+      "semaphore.o",
+      "serial.o",
+      "signal.o",
+      "snapshot.o",
+      "sock.o",
+      "symlink.o",
+      "thread.o",
+      "timer.o",
+      "token.o",
+      "trace.o",
+      "unicode.o",
+      "user.o",
+      "window.o",
+      "winstation.o",
+      "lib.o"
+    ]
+  },
+  "method": "Read-only source inventory, file header and structural examination with pinned blobs, embedded and modern Wine file-name comparison; no builds, executions, security testing, or legal clearance",
+  "totals": {
+    "manifest_objects": 44,
+    "source_files_retrieved": 44,
+    "matched_header_and_body": 44,
+    "declared_licenses": {
+      "LGPL-2.1-or-later": 43,
+      "GPL-2.0-or-later": 1
+    },
+    "extra_notice_files": 1,
+    "embedded_wine_same_names": 43,
+    "embedded_wine_same_blob": 0,
+    "modern_wine_server_same_names": 42,
+    "decisions": {
+      "replace": 35,
+      "unresolved": 1,
+      "keep-approach": 4,
+      "reject": 3,
+      "independent-design": 1
+    }
+  },
+  "sources": [
+    {
+      "id": "L1",
+      "title": "RC2 README",
+      "url": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/README",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "L2",
+      "title": "RC2 changelog",
+      "url": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/CHANGELOG",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "L3",
+      "title": "RC2 install documentation (historical only; do not execute)",
+      "url": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/INSTALL",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "L4",
+      "title": "RC2 build manifest",
+      "url": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/Makefile",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "L5",
+      "title": "Bundled Wine version",
+      "url": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/wine/VERSION",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "L6",
+      "title": "RC2 release commit",
+      "url": "https://github.com/steelcowboy/longene/commit/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "L7",
+      "title": "Embedded Wine server tree",
+      "url": "https://github.com/steelcowboy/longene/tree/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/wine/server",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "L8",
+      "title": "Earlier installation from a separate archive",
+      "url": "https://github.com/tsuibin/longene/blob/c4b7ddf0eab5c2444fbfbe8c0c393e9fa6dae69c/INSTALL",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "L9",
+      "title": "Historical 0.2.3 announcement via LWN",
+      "url": "https://lwn.net/Articles/319298/",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "L10",
+      "title": "SourceForge project metadata",
+      "url": "https://sourceforge.net/projects/longene/",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "W1",
+      "title": "Wine 11.0 release announcement",
+      "url": "https://www.winehq.org/news/2026011301",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "W2",
+      "title": "Wine 11.0 tag in GitHub mirror",
+      "url": "https://github.com/wine-mirror/wine/commit/db11d0fe6a169c457e23d007e20404643d067aa8",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "W3",
+      "title": "Wine server build manifest",
+      "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/server/Makefile.in",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "W4",
+      "title": "Wine server manual",
+      "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/server/wineserver.man.in",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "W5",
+      "title": "Wine NTSync-related server code",
+      "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/server/inproc_sync.c",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "W6",
+      "title": "Wine PE loader source",
+      "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/dlls/ntdll/unix/loader.c",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "W7",
+      "title": "Wine Toolhelp source location",
+      "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/dlls/kernel32/toolhelp.c",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "W8",
+      "title": "Wine ntdll Unix backend directory",
+      "url": "https://github.com/wine-mirror/wine/tree/db11d0fe6a169c457e23d007e20404643d067aa8/dlls/ntdll/unix",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "W9",
+      "title": "Wine Wayland backend directory",
+      "url": "https://github.com/wine-mirror/wine/tree/db11d0fe6a169c457e23d007e20404643d067aa8/dlls/winewayland.drv",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "W10",
+      "title": "Wine 11.0 full release notes",
+      "url": "https://list.winehq.org/hyperkitty/list/wine-releases%40list.winehq.org/message/UL6L2GJ55VYUJ5KUMBZ3TZSXRFJ52QG6/",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "K1",
+      "title": "Linux NTSync documentation",
+      "url": "https://docs.kernel.org/userspace-api/ntsync.html",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "K2",
+      "title": "Linux binfmt_misc documentation",
+      "url": "https://docs.kernel.org/admin-guide/binfmt-misc.html",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "K3",
+      "title": "Linux kernel interface stability policy",
+      "url": "https://docs.kernel.org/process/stable-api-nonsense.html",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "K4",
+      "title": "Linux supported release series and lifecycle",
+      "url": "https://kernel.org/releases.html",
+      "accessed": "2026-12-29"
+    }
+  ],
+  "entries": [
+    {
+      "module": "async.o",
+      "path": "module/async.c",
+      "revision": "1cc55bd8ce5d31d0777249bdba9187b612d3c9f3",
+      "blob_sha": "77a56fbb7b21414497746d97378944099c79b11d",
+      "evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/async.c",
+      "license_evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/async.c#L1-L19",
+      "license_header": "LGPL-2.1-or-later",
+      "additional_notices": [],
+      "attribution_notices": [
+        {
+          "line": 4,
+          "notice": "Copyright (C) 2007 Alexandre Julliard"
+        },
+        {
+          "line": 22,
+          "notice": "Copyright (C) 2006  Insigma Co., Ltd"
+        }
+      ],
+      "source_line_count_including_terminal_empty_line": 398,
+      "header_and_body_sha_match": true,
+      "original_role": "Asynchronous I/O requests and queues",
+      "group": "I/O",
+      "historical_rationale": "Coordinate Windows I/O semantics while retaining Linux resource authority; RC2 relocated the server-side coordination into its kernel module.",
+      "review_scope": "Full text retrieved; file header and structural inventory examined; not a line-by-line correctness or security review",
+      "historical_embedded_wine_blob": "017419d772f7d5200ee8d0c03e5938741bc9ac95",
+      "embedded_same_name_blob_identical": false,
+      "modern_candidates": [
+        {
+          "path": "server/async.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/server/async.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        },
+        {
+          "path": "server/completion.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/server/completion.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        },
+        {
+          "path": "dlls/ntdll/unix/file.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/dlls/ntdll/unix/file.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        }
+      ],
+      "recommendation": "replace",
+      "remaining_limit_or_validation": "Async operation completion and cancellation must match NT semantics; test with original files and pipes.",
+      "import_approved": false,
+      "runtime_tested": false
+    },
+    {
+      "module": "atom.o",
+      "path": "module/atom.c",
+      "revision": "1cc55bd8ce5d31d0777249bdba9187b612d3c9f3",
+      "blob_sha": "384a977fdcf12fc2e1a186706c324873c435efd9",
+      "evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/atom.c",
+      "license_evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/atom.c#L1-L20",
+      "license_header": "LGPL-2.1-or-later",
+      "additional_notices": [],
+      "attribution_notices": [
+        {
+          "line": 4,
+          "notice": "Copyright (C) 1999, 2000 Alexandre Julliard"
+        },
+        {
+          "line": 5,
+          "notice": "Copyright (C) 2000 Turchanov Sergei"
+        },
+        {
+          "line": 23,
+          "notice": "Copyright (C) 2006  Insigma Co., Ltd"
+        }
+      ],
+      "source_line_count_including_terminal_empty_line": 504,
+      "header_and_body_sha_match": true,
+      "original_role": "Atom tables for shared symbolic identifiers",
+      "group": "objects",
+      "historical_rationale": "Maintain shared NT object identity, names, handles and API semantics; RC2 put shared server state into its kernel module.",
+      "review_scope": "Full text retrieved; file header and structural inventory examined; not a line-by-line correctness or security review",
+      "historical_embedded_wine_blob": "a124426b5e4ba60789062ba9592b604997688775",
+      "embedded_same_name_blob_identical": false,
+      "modern_candidates": [
+        {
+          "path": "server/atom.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/server/atom.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        }
+      ],
+      "recommendation": "replace",
+      "remaining_limit_or_validation": "Validate lifetime, case handling and isolation for named atoms.",
+      "import_approved": false,
+      "runtime_tested": false
+    },
+    {
+      "module": "change.o",
+      "path": "module/change.c",
+      "revision": "1cc55bd8ce5d31d0777249bdba9187b612d3c9f3",
+      "blob_sha": "1e818c9c9f8e44dc51ed43b073f3dc61be9a4634",
+      "evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/change.c",
+      "license_evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/change.c#L1-L20",
+      "license_header": "LGPL-2.1-or-later",
+      "additional_notices": [],
+      "attribution_notices": [
+        {
+          "line": 4,
+          "notice": "Copyright (C) 1998 Alexandre Julliard"
+        },
+        {
+          "line": 5,
+          "notice": "Copyright (C) 2006 Mike McCormack"
+        },
+        {
+          "line": 23,
+          "notice": "Copyright (C) 2006  Insigma Co., Ltd"
+        }
+      ],
+      "source_line_count_including_terminal_empty_line": 1249,
+      "header_and_body_sha_match": true,
+      "original_role": "Filesystem change notifications",
+      "group": "I/O",
+      "historical_rationale": "Coordinate Windows I/O semantics while retaining Linux resource authority; RC2 relocated the server-side coordination into its kernel module.",
+      "review_scope": "Full text retrieved; file header and structural inventory examined; not a line-by-line correctness or security review",
+      "historical_embedded_wine_blob": "f6d56b0d719962a519e1e19f852a1a6f1706a06d",
+      "embedded_same_name_blob_identical": false,
+      "modern_candidates": [
+        {
+          "path": "server/change.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/server/change.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        },
+        {
+          "path": "dlls/ntdll/unix/file.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/dlls/ntdll/unix/file.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        }
+      ],
+      "recommendation": "replace",
+      "remaining_limit_or_validation": "Wine notifications over native Linux facilities; validate rename, deletion and ordering rather than assuming exact parity.",
+      "import_approved": false,
+      "runtime_tested": false
+    },
+    {
+      "module": "class.o",
+      "path": "module/class.c",
+      "revision": "1cc55bd8ce5d31d0777249bdba9187b612d3c9f3",
+      "blob_sha": "23c08b6804e1ffa65c7c9c8da8d6adb32e72e086",
+      "evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/class.c",
+      "license_evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/class.c#L1-L20",
+      "license_header": "LGPL-2.1-or-later",
+      "additional_notices": [],
+      "attribution_notices": [
+        {
+          "line": 4,
+          "notice": "Copyright (C) 2002 Mike McCormack"
+        },
+        {
+          "line": 5,
+          "notice": "Copyright (C) 2003 Alexandre Julliard"
+        },
+        {
+          "line": 23,
+          "notice": "Copyright (C) 2006  Insigma Co., Ltd"
+        }
+      ],
+      "source_line_count_including_terminal_empty_line": 283,
+      "header_and_body_sha_match": true,
+      "original_role": "Window class definitions and lookup",
+      "group": "desktop",
+      "historical_rationale": "Coordinate Win32 GUI or console state across compatibility processes; RC2 put server-side state into the common module even though graphical integration can remain in userspace.",
+      "review_scope": "Full text retrieved; file header and structural inventory examined; not a line-by-line correctness or security review",
+      "historical_embedded_wine_blob": "0e402ba63146867a9aac0479080440f3662016e4",
+      "embedded_same_name_blob_identical": false,
+      "modern_candidates": [
+        {
+          "path": "server/class.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/server/class.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        },
+        {
+          "path": "dlls/winewayland.drv / dlls/winex11.drv",
+          "url": "https://github.com/wine-mirror/wine/tree/db11d0fe6a169c457e23d007e20404643d067aa8/dlls/winewayland.drv",
+          "evidence_level": "pinned directories and release notes; runtime parity untested"
+        }
+      ],
+      "recommendation": "replace",
+      "remaining_limit_or_validation": "Keep window class state outside the kernel; verify registration/lifetime in an original GUI fixture.",
+      "import_approved": false,
+      "runtime_tested": false
+    },
+    {
+      "module": "clipboard.o",
+      "path": "module/clipboard.c",
+      "revision": "1cc55bd8ce5d31d0777249bdba9187b612d3c9f3",
+      "blob_sha": "03778094998c2cd43da813d89ee38f1598395cf9",
+      "evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/clipboard.c",
+      "license_evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/clipboard.c#L1-L19",
+      "license_header": "LGPL-2.1-or-later",
+      "additional_notices": [],
+      "attribution_notices": [
+        {
+          "line": 4,
+          "notice": "Copyright (C) 2002 Ulrich Czekalla"
+        },
+        {
+          "line": 22,
+          "notice": "Copyright (C) 2006  Insigma Co., Ltd"
+        }
+      ],
+      "source_line_count_including_terminal_empty_line": 256,
+      "header_and_body_sha_match": true,
+      "original_role": "Clipboard coordination and stored data formats",
+      "group": "desktop",
+      "historical_rationale": "Coordinate Win32 GUI or console state across compatibility processes; RC2 put server-side state into the common module even though graphical integration can remain in userspace.",
+      "review_scope": "Full text retrieved; file header and structural inventory examined; not a line-by-line correctness or security review",
+      "historical_embedded_wine_blob": "0c39319f1422a6e8b9e22ee303b50af4f2a2c3e9",
+      "embedded_same_name_blob_identical": false,
+      "modern_candidates": [
+        {
+          "path": "server/clipboard.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/server/clipboard.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        },
+        {
+          "path": "dlls/winewayland.drv / dlls/winex11.drv",
+          "url": "https://github.com/wine-mirror/wine/tree/db11d0fe6a169c457e23d007e20404643d067aa8/dlls/winewayland.drv",
+          "evidence_level": "pinned directories and release notes; runtime parity untested"
+        }
+      ],
+      "recommendation": "replace",
+      "remaining_limit_or_validation": "Use current Wine and compositor permission boundaries; verify format conversion and session isolation.",
+      "import_approved": false,
+      "runtime_tested": false
+    },
+    {
+      "module": "completion.o",
+      "path": "module/completion.c",
+      "revision": "1cc55bd8ce5d31d0777249bdba9187b612d3c9f3",
+      "blob_sha": "5d980d7fb8ee16294a880df2360d5725da2f2d57",
+      "evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/completion.c",
+      "license_evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/completion.c#L1-L19",
+      "license_header": "LGPL-2.1-or-later",
+      "additional_notices": [],
+      "attribution_notices": [
+        {
+          "line": 4,
+          "notice": "Copyright (C) 2007 Andrey Turkin"
+        },
+        {
+          "line": 23,
+          "notice": "Copyright (C) 2006  Insigma Co., Ltd"
+        }
+      ],
+      "source_line_count_including_terminal_empty_line": 279,
+      "header_and_body_sha_match": true,
+      "original_role": "I/O completion queues and completion ports",
+      "group": "I/O",
+      "historical_rationale": "Coordinate Windows I/O semantics while retaining Linux resource authority; RC2 relocated the server-side coordination into its kernel module.",
+      "review_scope": "Full text retrieved; file header and structural inventory examined; not a line-by-line correctness or security review",
+      "historical_embedded_wine_blob": "0c26c376a8e02b0cffcc3cdce32a9f01ac641c27",
+      "embedded_same_name_blob_identical": false,
+      "modern_candidates": [
+        {
+          "path": "server/completion.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/server/completion.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        },
+        {
+          "path": "dlls/ntdll/unix/file.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/dlls/ntdll/unix/file.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        }
+      ],
+      "recommendation": "replace",
+      "remaining_limit_or_validation": "RC2 header documents differences in wake order, concurrency accounting and handle wait behavior (lines 34–38). Test completion delivery and ordering.",
+      "import_approved": false,
+      "runtime_tested": false
+    },
+    {
+      "module": "console.o",
+      "path": "module/console.c",
+      "revision": "1cc55bd8ce5d31d0777249bdba9187b612d3c9f3",
+      "blob_sha": "d3f57c46de0cc475b9d1113cd3c7fe7da26f91a3",
+      "evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/console.c",
+      "license_evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/console.c#L1-L21",
+      "license_header": "LGPL-2.1-or-later",
+      "additional_notices": [],
+      "attribution_notices": [
+        {
+          "line": 4,
+          "notice": "Copyright (C) 1998 Alexandre Julliard"
+        },
+        {
+          "line": 24,
+          "notice": "Copyright (C) 2006  Insigma Co., Ltd"
+        }
+      ],
+      "source_line_count_including_terminal_empty_line": 1801,
+      "header_and_body_sha_match": true,
+      "original_role": "Console state, input and screen buffers",
+      "group": "desktop",
+      "historical_rationale": "Coordinate Win32 GUI or console state across compatibility processes; RC2 put server-side state into the common module even though graphical integration can remain in userspace.",
+      "review_scope": "Full text retrieved; file header and structural inventory examined; not a line-by-line correctness or security review",
+      "historical_embedded_wine_blob": "2a5ca800cc5202645d7e1fc2b8a6be8e9791ba43",
+      "embedded_same_name_blob_identical": false,
+      "modern_candidates": [
+        {
+          "path": "server/console.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/server/console.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        },
+        {
+          "path": "dlls/kernelbase/console.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/dlls/kernelbase/console.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        },
+        {
+          "path": "dlls/winewayland.drv / dlls/winex11.drv",
+          "url": "https://github.com/wine-mirror/wine/tree/db11d0fe6a169c457e23d007e20404643d067aa8/dlls/winewayland.drv",
+          "evidence_level": "pinned directories and release notes; runtime parity untested"
+        }
+      ],
+      "recommendation": "replace",
+      "remaining_limit_or_validation": "Use Wine console integration with native terminal services; verify basic output, Unicode and exit status.",
+      "import_approved": false,
+      "runtime_tested": false
+    },
+    {
+      "module": "debugger.o",
+      "path": "module/debugger.c",
+      "revision": "1cc55bd8ce5d31d0777249bdba9187b612d3c9f3",
+      "blob_sha": "0bbec6f584d3e29d00c396d86d7894d595231595",
+      "evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/debugger.c",
+      "license_evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/debugger.c#L1-L19",
+      "license_header": "LGPL-2.1-or-later",
+      "additional_notices": [],
+      "attribution_notices": [
+        {
+          "line": 4,
+          "notice": "Copyright (C) 1999 Alexandre Julliard"
+        },
+        {
+          "line": 22,
+          "notice": "Copyright (C) 2006  Insigma Co., Ltd"
+        }
+      ],
+      "source_line_count_including_terminal_empty_line": 744,
+      "header_and_body_sha_match": true,
+      "original_role": "Debug event coordination",
+      "group": "diagnostics",
+      "historical_rationale": "Provide runtime observability or platform support within the common server arrangement; not a reason to relax Linux process protections.",
+      "review_scope": "Full text retrieved; file header and structural inventory examined; not a line-by-line correctness or security review",
+      "historical_embedded_wine_blob": "0bb9fb8954f59901650e307054a689c7ce1be807",
+      "embedded_same_name_blob_identical": false,
+      "modern_candidates": [
+        {
+          "path": "server/debugger.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/server/debugger.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        }
+      ],
+      "recommendation": "replace",
+      "remaining_limit_or_validation": "Use reviewed Wine developer tooling for owned fixtures only; maintain Linux isolation and policy. No protected-game debug work.",
+      "import_approved": false,
+      "runtime_tested": false
+    },
+    {
+      "module": "device.o",
+      "path": "module/device.c",
+      "revision": "1cc55bd8ce5d31d0777249bdba9187b612d3c9f3",
+      "blob_sha": "dbf171adb1b988d1ef9e917b5f1cce25c5495ab8",
+      "evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/device.c",
+      "license_evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/device.c#L1-L19",
+      "license_header": "LGPL-2.1-or-later",
+      "additional_notices": [],
+      "attribution_notices": [
+        {
+          "line": 4,
+          "notice": "Copyright (C) 2007 Alexandre Julliard"
+        },
+        {
+          "line": 22,
+          "notice": "Copyright (C) 2006  Insigma Co., Ltd"
+        }
+      ],
+      "source_line_count_including_terminal_empty_line": 572,
+      "header_and_body_sha_match": true,
+      "original_role": "Compatibility device objects and request coordination",
+      "group": "devices",
+      "historical_rationale": "Bridge application-facing device semantics; existence of the server abstraction is not evidence of arbitrary Windows driver execution.",
+      "review_scope": "Full text retrieved; file header and structural inventory examined; not a line-by-line correctness or security review",
+      "historical_embedded_wine_blob": "df65aa9cfef8e0a861af3a47dbf585d6537422bb",
+      "embedded_same_name_blob_identical": false,
+      "modern_candidates": [
+        {
+          "path": "server/device.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/server/device.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        },
+        {
+          "path": "dlls/ntdll/unix/file.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/dlls/ntdll/unix/file.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        }
+      ],
+      "recommendation": "unresolved",
+      "remaining_limit_or_validation": "Ordinary peripherals should use Linux drivers and supported user interfaces; arbitrary proprietary Windows kernel drivers are not established or authorized. Defer to #26 and vendor approval.",
+      "import_approved": false,
+      "runtime_tested": false
+    },
+    {
+      "module": "directory.o",
+      "path": "module/directory.c",
+      "revision": "1cc55bd8ce5d31d0777249bdba9187b612d3c9f3",
+      "blob_sha": "2cc483bab98107999596a2f71c0642facdd25997",
+      "evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/directory.c",
+      "license_evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/directory.c#L1-L19",
+      "license_header": "LGPL-2.1-or-later",
+      "additional_notices": [],
+      "attribution_notices": [
+        {
+          "line": 4,
+          "notice": "Copyright (C) 2005 Vitaliy Margolen"
+        },
+        {
+          "line": 23,
+          "notice": "Copyright (C) 2006  Insigma Co., Ltd"
+        }
+      ],
+      "source_line_count_including_terminal_empty_line": 583,
+      "header_and_body_sha_match": true,
+      "original_role": "Named object hierarchy and directory objects",
+      "group": "objects",
+      "historical_rationale": "Maintain shared NT object identity, names, handles and API semantics; RC2 put shared server state into its kernel module.",
+      "review_scope": "Full text retrieved; file header and structural inventory examined; not a line-by-line correctness or security review",
+      "historical_embedded_wine_blob": "e5e82b09830a91888fa2011b3118841f0e253a05",
+      "embedded_same_name_blob_identical": false,
+      "modern_candidates": [
+        {
+          "path": "server/directory.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/server/directory.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        }
+      ],
+      "recommendation": "replace",
+      "remaining_limit_or_validation": "Maintain NT namespace separately from host filesystem; verify names and access within benign isolated fixtures.",
+      "import_approved": false,
+      "runtime_tested": false
+    },
+    {
+      "module": "event.o",
+      "path": "module/event.c",
+      "revision": "1cc55bd8ce5d31d0777249bdba9187b612d3c9f3",
+      "blob_sha": "b3c6a5a64d6eb464f680c6b8d9648ade58ded641",
+      "evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/event.c",
+      "license_evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/event.c#L1-L19",
+      "license_header": "LGPL-2.1-or-later",
+      "additional_notices": [],
+      "attribution_notices": [
+        {
+          "line": 4,
+          "notice": "Copyright (C) 1998 Alexandre Julliard"
+        },
+        {
+          "line": 22,
+          "notice": "Copyright (C) 2006  Insigma Co., Ltd"
+        }
+      ],
+      "source_line_count_including_terminal_empty_line": 430,
+      "header_and_body_sha_match": true,
+      "original_role": "Event objects including keyed event abstractions",
+      "group": "sync",
+      "historical_rationale": "Provide NT synchronization behavior and reduce coordination cost, consistent with RC2's stated performance rationale; not evidence of measured speed.",
+      "review_scope": "Full text retrieved; file header and structural inventory examined; not a line-by-line correctness or security review",
+      "historical_embedded_wine_blob": "b8515af62e9f9c4619ea1f59ea2ed5b6f118fe7f",
+      "embedded_same_name_blob_identical": false,
+      "modern_candidates": [
+        {
+          "path": "server/event.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/server/event.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        },
+        {
+          "path": "server/inproc_sync.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/server/inproc_sync.c",
+          "evidence_level": "source retrieved; targeted structural review"
+        },
+        {
+          "path": "Linux NTSync UAPI",
+          "url": "https://docs.kernel.org/userspace-api/ntsync.html",
+          "evidence_level": "official public documentation; coverage limited to documented primitives"
+        }
+      ],
+      "recommendation": "keep-approach",
+      "remaining_limit_or_validation": "Retain the idea of kernel-backed synchronization via upstream NTSync for supported events; keyed-event coverage is separate and must be checked in Wine. Test reset and wait behavior.",
+      "import_approved": false,
+      "runtime_tested": false
+    },
+    {
+      "module": "fd.o",
+      "path": "module/fd.c",
+      "revision": "1cc55bd8ce5d31d0777249bdba9187b612d3c9f3",
+      "blob_sha": "7da3adde77953a1f7ff02ff6fae574724ab9e1ac",
+      "evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/fd.c",
+      "license_evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/fd.c#L1-L19",
+      "license_header": "LGPL-2.1-or-later",
+      "additional_notices": [],
+      "attribution_notices": [
+        {
+          "line": 4,
+          "notice": "Copyright (C) 2000, 2003 Alexandre Julliard"
+        },
+        {
+          "line": 22,
+          "notice": "Copyright (C) 2006  Insigma Co., Ltd"
+        }
+      ],
+      "source_line_count_including_terminal_empty_line": 3078,
+      "header_and_body_sha_match": true,
+      "original_role": "File-descriptor abstraction and coordination of I/O state",
+      "group": "I/O",
+      "historical_rationale": "Coordinate Windows I/O semantics while retaining Linux resource authority; RC2 relocated the server-side coordination into its kernel module.",
+      "review_scope": "Full text retrieved; file header and structural inventory examined; not a line-by-line correctness or security review",
+      "historical_embedded_wine_blob": "fa8874c5b1a74536cb4e161cb717b63c1cd03f63",
+      "embedded_same_name_blob_identical": false,
+      "modern_candidates": [
+        {
+          "path": "server/fd.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/server/fd.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        },
+        {
+          "path": "dlls/ntdll/unix/file.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/dlls/ntdll/unix/file.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        }
+      ],
+      "recommendation": "replace",
+      "remaining_limit_or_validation": "Retain Linux descriptor and filesystem authority; compare sharing, lifecycle and close behavior using owned test files.",
+      "import_approved": false,
+      "runtime_tested": false
+    },
+    {
+      "module": "file.o",
+      "path": "module/file.c",
+      "revision": "1cc55bd8ce5d31d0777249bdba9187b612d3c9f3",
+      "blob_sha": "bca54ab641661be36468f8301517cd1a5d201413",
+      "evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/file.c",
+      "license_evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/file.c#L1-L19",
+      "license_header": "LGPL-2.1-or-later",
+      "additional_notices": [],
+      "attribution_notices": [
+        {
+          "line": 4,
+          "notice": "Copyright (C) 1998 Alexandre Julliard"
+        },
+        {
+          "line": 22,
+          "notice": "Copyright (C) 2006  Insigma Co., Ltd"
+        }
+      ],
+      "source_line_count_including_terminal_empty_line": 743,
+      "header_and_body_sha_match": true,
+      "original_role": "Windows-style file objects",
+      "group": "I/O",
+      "historical_rationale": "Coordinate Windows I/O semantics while retaining Linux resource authority; RC2 relocated the server-side coordination into its kernel module.",
+      "review_scope": "Full text retrieved; file header and structural inventory examined; not a line-by-line correctness or security review",
+      "historical_embedded_wine_blob": "cceb8ad5c139747f6d8f85a44df31377f7e82551",
+      "embedded_same_name_blob_identical": false,
+      "modern_candidates": [
+        {
+          "path": "server/file.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/server/file.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        },
+        {
+          "path": "dlls/ntdll/unix/file.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/dlls/ntdll/unix/file.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        }
+      ],
+      "recommendation": "replace",
+      "remaining_limit_or_validation": "Use Wine file semantics over Linux storage; validate access, sharing, path behavior and explicit error results.",
+      "import_approved": false,
+      "runtime_tested": false
+    },
+    {
+      "module": "handle.o",
+      "path": "module/handle.c",
+      "revision": "1cc55bd8ce5d31d0777249bdba9187b612d3c9f3",
+      "blob_sha": "87ac9d7f73db7a836c33e17c81bb8372a9394c1a",
+      "evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/handle.c",
+      "license_evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/handle.c#L1-L19",
+      "license_header": "LGPL-2.1-or-later",
+      "additional_notices": [],
+      "attribution_notices": [
+        {
+          "line": 4,
+          "notice": "Copyright (C) 1998 Alexandre Julliard"
+        },
+        {
+          "line": 22,
+          "notice": "Copyright (C) 2006  Insigma Co., Ltd"
+        }
+      ],
+      "source_line_count_including_terminal_empty_line": 745,
+      "header_and_body_sha_match": true,
+      "original_role": "Object handle tables and handle lifetimes",
+      "group": "objects",
+      "historical_rationale": "Maintain shared NT object identity, names, handles and API semantics; RC2 put shared server state into its kernel module.",
+      "review_scope": "Full text retrieved; file header and structural inventory examined; not a line-by-line correctness or security review",
+      "historical_embedded_wine_blob": "0293ed6f99b66c6e5e2571bdd1b636b3c87e3cbe",
+      "embedded_same_name_blob_identical": false,
+      "modern_candidates": [
+        {
+          "path": "server/handle.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/server/handle.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        }
+      ],
+      "recommendation": "replace",
+      "remaining_limit_or_validation": "Keep handle semantics in reviewed Wine service; prove reference lifetime, inheritance and permission isolation.",
+      "import_approved": false,
+      "runtime_tested": false
+    },
+    {
+      "module": "hook.o",
+      "path": "module/hook.c",
+      "revision": "1cc55bd8ce5d31d0777249bdba9187b612d3c9f3",
+      "blob_sha": "ede88105d343a18ed38bfc8ec6b6dd1814220413",
+      "evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/hook.c",
+      "license_evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/hook.c#L1-L20",
+      "license_header": "LGPL-2.1-or-later",
+      "additional_notices": [],
+      "attribution_notices": [
+        {
+          "line": 4,
+          "notice": "Copyright (C) 2002 Alexandre Julliard"
+        },
+        {
+          "line": 5,
+          "notice": "Copyright (C) 2005 Dmitry Timoshkov"
+        },
+        {
+          "line": 23,
+          "notice": "Copyright (C) 2006  Insigma Co., Ltd"
+        }
+      ],
+      "source_line_count_including_terminal_empty_line": 608,
+      "header_and_body_sha_match": true,
+      "original_role": "Win32 window hook coordination",
+      "group": "desktop",
+      "historical_rationale": "Coordinate Win32 GUI or console state across compatibility processes; RC2 put server-side state into the common module even though graphical integration can remain in userspace.",
+      "review_scope": "Full text retrieved; file header and structural inventory examined; not a line-by-line correctness or security review",
+      "historical_embedded_wine_blob": "3abd8d9f6f222d230bed2515c972a36a92620343",
+      "embedded_same_name_blob_identical": false,
+      "modern_candidates": [
+        {
+          "path": "server/hook.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/server/hook.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        },
+        {
+          "path": "dlls/winewayland.drv / dlls/winex11.drv",
+          "url": "https://github.com/wine-mirror/wine/tree/db11d0fe6a169c457e23d007e20404643d067aa8/dlls/winewayland.drv",
+          "evidence_level": "pinned directories and release notes; runtime parity untested"
+        }
+      ],
+      "recommendation": "replace",
+      "remaining_limit_or_validation": "Keep supported GUI hooks within normal user/session permissions. Test benign own-window behavior only.",
+      "import_approved": false,
+      "runtime_tested": false
+    },
+    {
+      "module": "mach.o",
+      "path": "module/mach.c",
+      "revision": "1cc55bd8ce5d31d0777249bdba9187b612d3c9f3",
+      "blob_sha": "0fe13f6a3e48da5f0013f28706894434ace583d3",
+      "evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/mach.c",
+      "license_evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/mach.c#L1-L20",
+      "license_header": "LGPL-2.1-or-later",
+      "additional_notices": [],
+      "attribution_notices": [
+        {
+          "line": 4,
+          "notice": "Copyright (C) 1999, 2006 Alexandre Julliard"
+        },
+        {
+          "line": 5,
+          "notice": "Copyright (C) 2006 Ken Thomases for CodeWeavers"
+        },
+        {
+          "line": 23,
+          "notice": "Copyright (C) 2006  Insigma Co., Ltd"
+        }
+      ],
+      "source_line_count_including_terminal_empty_line": 462,
+      "header_and_body_sha_match": true,
+      "original_role": "Mach-platform debugging adapter",
+      "group": "diagnostics",
+      "historical_rationale": "Provide runtime observability or platform support within the common server arrangement; not a reason to relax Linux process protections.",
+      "review_scope": "Full text retrieved; file header and structural inventory examined; not a line-by-line correctness or security review",
+      "historical_embedded_wine_blob": "03c88ec6561d83589c953ea98595453422228ed7",
+      "embedded_same_name_blob_identical": false,
+      "modern_candidates": [
+        {
+          "path": "server/mach.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/server/mach.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        }
+      ],
+      "recommendation": "reject",
+      "remaining_limit_or_validation": "Mac-specific compatibility path has no ConcordNT Linux-only runtime requirement; no need to port it into Linux.",
+      "import_approved": false,
+      "runtime_tested": false
+    },
+    {
+      "module": "mailslot.o",
+      "path": "module/mailslot.c",
+      "revision": "1cc55bd8ce5d31d0777249bdba9187b612d3c9f3",
+      "blob_sha": "d03c51279d2a8e0f808aac9d3a16a0c66fb8b1f4",
+      "evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/mailslot.c",
+      "license_evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/mailslot.c#L1-L20",
+      "license_header": "LGPL-2.1-or-later",
+      "additional_notices": [],
+      "attribution_notices": [
+        {
+          "line": 4,
+          "notice": "Copyright (C) 1998 Alexandre Julliard"
+        },
+        {
+          "line": 5,
+          "notice": "Copyright (C) 2005 Mike McCormack"
+        },
+        {
+          "line": 24,
+          "notice": "Copyright (C) 2006  Insigma Co., Ltd"
+        }
+      ],
+      "source_line_count_including_terminal_empty_line": 594,
+      "header_and_body_sha_match": true,
+      "original_role": "Mailslot object and messaging semantics",
+      "group": "I/O",
+      "historical_rationale": "Coordinate Windows I/O semantics while retaining Linux resource authority; RC2 relocated the server-side coordination into its kernel module.",
+      "review_scope": "Full text retrieved; file header and structural inventory examined; not a line-by-line correctness or security review",
+      "historical_embedded_wine_blob": "051f0adb48f1f385222fb6de87f118b193288cf1",
+      "embedded_same_name_blob_identical": false,
+      "modern_candidates": [
+        {
+          "path": "server/mailslot.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/server/mailslot.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        }
+      ],
+      "recommendation": "replace",
+      "remaining_limit_or_validation": "Evaluate Wine support with local original fixtures; cross-host behavior and coverage remain unverified.",
+      "import_approved": false,
+      "runtime_tested": false
+    },
+    {
+      "module": "main.o",
+      "path": "module/main.c",
+      "revision": "1cc55bd8ce5d31d0777249bdba9187b612d3c9f3",
+      "blob_sha": "ca5d421338f9e6391bd355ef4ffe8ac7cb2a79a6",
+      "evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/main.c",
+      "license_evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/main.c#L1-L19",
+      "license_header": "LGPL-2.1-or-later",
+      "additional_notices": [],
+      "attribution_notices": [
+        {
+          "line": 4,
+          "notice": "Copyright (C) 1998 Alexandre Julliard"
+        },
+        {
+          "line": 22,
+          "notice": "Copyright (C) 2006  Insigma Co., Ltd"
+        }
+      ],
+      "source_line_count_including_terminal_empty_line": 222,
+      "header_and_body_sha_match": true,
+      "original_role": "Historical port's server/module lifecycle",
+      "group": "integration",
+      "historical_rationale": "Join the historical port's runtime and host environment; RC2's README says it intended to remove dependency on a separate wineserver process.",
+      "review_scope": "Full text retrieved; file header and structural inventory examined; not a line-by-line correctness or security review",
+      "historical_embedded_wine_blob": "7aed338e9686f5a4edd6eac240f1492b396876e9",
+      "embedded_same_name_blob_identical": false,
+      "modern_candidates": [
+        {
+          "path": "server/main.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/server/main.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        },
+        {
+          "path": "loader/main.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/loader/main.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        },
+        {
+          "path": "dlls/ntdll/unix/loader.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/dlls/ntdll/unix/loader.c",
+          "evidence_level": "source retrieved; targeted structural review"
+        }
+      ],
+      "recommendation": "independent-design",
+      "remaining_limit_or_validation": "Use upstream runtime lifecycle; independently design only an unprivileged launcher and distribution integration. Do not reuse RC2 privileged entry points.",
+      "import_approved": false,
+      "runtime_tested": false
+    },
+    {
+      "module": "mapping.o",
+      "path": "module/mapping.c",
+      "revision": "1cc55bd8ce5d31d0777249bdba9187b612d3c9f3",
+      "blob_sha": "3e51ec59ee379090fc2f079a5919f0307784dd5e",
+      "evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/mapping.c",
+      "license_evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/mapping.c#L1-L19",
+      "license_header": "LGPL-2.1-or-later",
+      "additional_notices": [],
+      "attribution_notices": [
+        {
+          "line": 4,
+          "notice": "Copyright (C) 1999 Alexandre Julliard"
+        },
+        {
+          "line": 22,
+          "notice": "Copyright (C) 2006  Insigma Co., Ltd"
+        }
+      ],
+      "source_line_count_including_terminal_empty_line": 794,
+      "header_and_body_sha_match": true,
+      "original_role": "Mapped files and shared-memory objects",
+      "group": "process-memory",
+      "historical_rationale": "Track process, thread or memory semantics within the common server architecture; Linux should retain scheduler and memory-management authority.",
+      "review_scope": "Full text retrieved; file header and structural inventory examined; not a line-by-line correctness or security review",
+      "historical_embedded_wine_blob": "64b3003b7c9cb3eb8f9ae50a368edb880f7757d7",
+      "embedded_same_name_blob_identical": false,
+      "modern_candidates": [
+        {
+          "path": "server/mapping.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/server/mapping.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        },
+        {
+          "path": "dlls/ntdll/unix/virtual.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/dlls/ntdll/unix/virtual.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        }
+      ],
+      "recommendation": "replace",
+      "remaining_limit_or_validation": "Use Wine's current memory integration with Linux mappings; validate alignment, sharing and lifetime on own processes.",
+      "import_approved": false,
+      "runtime_tested": false
+    },
+    {
+      "module": "mutex.o",
+      "path": "module/mutex.c",
+      "revision": "1cc55bd8ce5d31d0777249bdba9187b612d3c9f3",
+      "blob_sha": "50a4dc94de28e27aa9f7e65522580a83e43041d0",
+      "evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/mutex.c",
+      "license_evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/mutex.c#L1-L19",
+      "license_header": "LGPL-2.1-or-later",
+      "additional_notices": [],
+      "attribution_notices": [
+        {
+          "line": 4,
+          "notice": "Copyright (C) 1998 Alexandre Julliard"
+        },
+        {
+          "line": 22,
+          "notice": "Copyright (C) 2006  Insigma Co., Ltd"
+        }
+      ],
+      "source_line_count_including_terminal_empty_line": 289,
+      "header_and_body_sha_match": true,
+      "original_role": "NT mutex objects",
+      "group": "sync",
+      "historical_rationale": "Provide NT synchronization behavior and reduce coordination cost, consistent with RC2's stated performance rationale; not evidence of measured speed.",
+      "review_scope": "Full text retrieved; file header and structural inventory examined; not a line-by-line correctness or security review",
+      "historical_embedded_wine_blob": "3b6f2c045729ddbc8ab75b28c294ee366350ef8a",
+      "embedded_same_name_blob_identical": false,
+      "modern_candidates": [
+        {
+          "path": "server/mutex.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/server/mutex.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        },
+        {
+          "path": "server/inproc_sync.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/server/inproc_sync.c",
+          "evidence_level": "source retrieved; targeted structural review"
+        },
+        {
+          "path": "Linux NTSync UAPI",
+          "url": "https://docs.kernel.org/userspace-api/ntsync.html",
+          "evidence_level": "official public documentation; coverage limited to documented primitives"
+        }
+      ],
+      "recommendation": "keep-approach",
+      "remaining_limit_or_validation": "Use upstream NTSync for supported mutex semantics; verify recursive ownership, abandonment and waits using benign fixtures.",
+      "import_approved": false,
+      "runtime_tested": false
+    },
+    {
+      "module": "named_pipe.o",
+      "path": "module/named_pipe.c",
+      "revision": "1cc55bd8ce5d31d0777249bdba9187b612d3c9f3",
+      "blob_sha": "e14cfe423d57cbc54666fc88251b4ae35780a764",
+      "evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/named_pipe.c",
+      "license_evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/named_pipe.c#L1-L20",
+      "license_header": "LGPL-2.1-or-later",
+      "additional_notices": [],
+      "attribution_notices": [
+        {
+          "line": 4,
+          "notice": "Copyright (C) 1998 Alexandre Julliard"
+        },
+        {
+          "line": 5,
+          "notice": "Copyright (C) 2001 Mike McCormack"
+        },
+        {
+          "line": 26,
+          "notice": "Copyright (C) 2006  Insigma Co., Ltd"
+        }
+      ],
+      "source_line_count_including_terminal_empty_line": 1077,
+      "header_and_body_sha_match": true,
+      "original_role": "Named pipe objects and client/server state",
+      "group": "I/O",
+      "historical_rationale": "Coordinate Windows I/O semantics while retaining Linux resource authority; RC2 relocated the server-side coordination into its kernel module.",
+      "review_scope": "Full text retrieved; file header and structural inventory examined; not a line-by-line correctness or security review",
+      "historical_embedded_wine_blob": "4c85104177853273cc51f3e7be596752db244abe",
+      "embedded_same_name_blob_identical": false,
+      "modern_candidates": [
+        {
+          "path": "server/named_pipe.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/server/named_pipe.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        }
+      ],
+      "recommendation": "replace",
+      "remaining_limit_or_validation": "Use current Wine IPC implementation; validate local message boundaries, lifecycle and errors.",
+      "import_approved": false,
+      "runtime_tested": false
+    },
+    {
+      "module": "object.o",
+      "path": "module/object.c",
+      "revision": "1cc55bd8ce5d31d0777249bdba9187b612d3c9f3",
+      "blob_sha": "d21553f7decdf9e332b34e2243152e80cfd45b9a",
+      "evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/object.c",
+      "license_evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/object.c#L1-L19",
+      "license_header": "LGPL-2.1-or-later",
+      "additional_notices": [],
+      "attribution_notices": [
+        {
+          "line": 4,
+          "notice": "Copyright (C) 1998 Alexandre Julliard"
+        },
+        {
+          "line": 22,
+          "notice": "Copyright (C) 2006  Insigma Co., Ltd"
+        }
+      ],
+      "source_line_count_including_terminal_empty_line": 566,
+      "header_and_body_sha_match": true,
+      "original_role": "Shared object abstraction and names",
+      "group": "objects",
+      "historical_rationale": "Maintain shared NT object identity, names, handles and API semantics; RC2 put shared server state into its kernel module.",
+      "review_scope": "Full text retrieved; file header and structural inventory examined; not a line-by-line correctness or security review",
+      "historical_embedded_wine_blob": "c2067476b1aac9a74531f2c227804ac0b1399307",
+      "embedded_same_name_blob_identical": false,
+      "modern_candidates": [
+        {
+          "path": "server/object.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/server/object.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        }
+      ],
+      "recommendation": "replace",
+      "remaining_limit_or_validation": "Keep modern object semantics coordinated in Wine, with Linux authoritative for resources and permissions. Test lifetime and namespace.",
+      "import_approved": false,
+      "runtime_tested": false
+    },
+    {
+      "module": "process.o",
+      "path": "module/process.c",
+      "revision": "1cc55bd8ce5d31d0777249bdba9187b612d3c9f3",
+      "blob_sha": "d576807e0250a70145cea329cddb640d8cd66bcc",
+      "evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/process.c",
+      "license_evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/process.c#L1-L19",
+      "license_header": "LGPL-2.1-or-later",
+      "additional_notices": [],
+      "attribution_notices": [
+        {
+          "line": 4,
+          "notice": "Copyright (C) 1998 Alexandre Julliard"
+        },
+        {
+          "line": 22,
+          "notice": "Copyright (C) 2006  Insigma Co., Ltd"
+        }
+      ],
+      "source_line_count_including_terminal_empty_line": 1387,
+      "header_and_body_sha_match": true,
+      "original_role": "Process objects and startup/lifecycle state",
+      "group": "process-memory",
+      "historical_rationale": "Track process, thread or memory semantics within the common server architecture; Linux should retain scheduler and memory-management authority.",
+      "review_scope": "Full text retrieved; file header and structural inventory examined; not a line-by-line correctness or security review",
+      "historical_embedded_wine_blob": "4a73662457ca6db89e2639a08a1b5861e45a85e5",
+      "embedded_same_name_blob_identical": false,
+      "modern_candidates": [
+        {
+          "path": "server/process.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/server/process.c",
+          "evidence_level": "source retrieved; targeted structural review"
+        },
+        {
+          "path": "dlls/ntdll/unix/process.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/dlls/ntdll/unix/process.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        }
+      ],
+      "recommendation": "replace",
+      "remaining_limit_or_validation": "Run PE processes via upstream Wine atop Linux scheduling; verify process exit, parent/child semantics and native ELF isolation.",
+      "import_approved": false,
+      "runtime_tested": false
+    },
+    {
+      "module": "procfs.o",
+      "path": "module/procfs.c",
+      "revision": "1cc55bd8ce5d31d0777249bdba9187b612d3c9f3",
+      "blob_sha": "dba36a9ae728d2daefd66f13b59f2540f3bb09a8",
+      "evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/procfs.c",
+      "license_evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/procfs.c#L1-L19",
+      "license_header": "LGPL-2.1-or-later",
+      "additional_notices": [],
+      "attribution_notices": [
+        {
+          "line": 4,
+          "notice": "Copyright (C) 2007 Alexandre Julliard"
+        },
+        {
+          "line": 22,
+          "notice": "Copyright (C) 2006  Insigma Co., Ltd"
+        }
+      ],
+      "source_line_count_including_terminal_empty_line": 230,
+      "header_and_body_sha_match": true,
+      "original_role": "Solaris-specific process-information adapter",
+      "group": "diagnostics",
+      "historical_rationale": "Provide runtime observability or platform support within the common server arrangement; not a reason to relax Linux process protections.",
+      "review_scope": "Full text retrieved; file header and structural inventory examined; not a line-by-line correctness or security review",
+      "historical_embedded_wine_blob": "5caa02b66df8309c9f2a75c317a53e6d3316107e",
+      "embedded_same_name_blob_identical": false,
+      "modern_candidates": [
+        {
+          "path": "server/procfs.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/server/procfs.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        }
+      ],
+      "recommendation": "reject",
+      "remaining_limit_or_validation": "Header identifies Solaris; not a justification for privileged Linux process access. Use normal Linux-aware upstream tools for owned fixtures.",
+      "import_approved": false,
+      "runtime_tested": false
+    },
+    {
+      "module": "ptrace.o",
+      "path": "module/ptrace.c",
+      "revision": "1cc55bd8ce5d31d0777249bdba9187b612d3c9f3",
+      "blob_sha": "34ea802b7772688a4bd621a9a8118a19add484b5",
+      "evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/ptrace.c",
+      "license_evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/ptrace.c#L1-L19",
+      "license_header": "LGPL-2.1-or-later",
+      "additional_notices": [],
+      "attribution_notices": [
+        {
+          "line": 4,
+          "notice": "Copyright (C) 1999 Alexandre Julliard"
+        },
+        {
+          "line": 22,
+          "notice": "Copyright (C) 2006  Insigma Co., Ltd"
+        }
+      ],
+      "source_line_count_including_terminal_empty_line": 761,
+      "header_and_body_sha_match": true,
+      "original_role": "Platform debugging coordination",
+      "group": "diagnostics",
+      "historical_rationale": "Provide runtime observability or platform support within the common server arrangement; not a reason to relax Linux process protections.",
+      "review_scope": "Full text retrieved; file header and structural inventory examined; not a line-by-line correctness or security review",
+      "historical_embedded_wine_blob": "aea821d25d1b79e476671b61f5e162e5fa8e0670",
+      "embedded_same_name_blob_identical": false,
+      "modern_candidates": [
+        {
+          "path": "server/ptrace.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/server/ptrace.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        }
+      ],
+      "recommendation": "replace",
+      "remaining_limit_or_validation": "Use standard Wine and Linux developer tooling only within existing permissions; no expanded privileges or protected-process work.",
+      "import_approved": false,
+      "runtime_tested": false
+    },
+    {
+      "module": "queue.o",
+      "path": "module/queue.c",
+      "revision": "1cc55bd8ce5d31d0777249bdba9187b612d3c9f3",
+      "blob_sha": "a1ea3d08dd87b1431d6d54e81cd84cd718b77269",
+      "evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/queue.c",
+      "license_evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/queue.c#L1-L19",
+      "license_header": "LGPL-2.1-or-later",
+      "additional_notices": [],
+      "attribution_notices": [
+        {
+          "line": 4,
+          "notice": "Copyright (C) 2000 Alexandre Julliard"
+        },
+        {
+          "line": 22,
+          "notice": "Copyright (C) 2006  Insigma Co., Ltd"
+        }
+      ],
+      "source_line_count_including_terminal_empty_line": 3111,
+      "header_and_body_sha_match": true,
+      "original_role": "Win32 message delivery and input queues",
+      "group": "desktop",
+      "historical_rationale": "Coordinate Win32 GUI or console state across compatibility processes; RC2 put server-side state into the common module even though graphical integration can remain in userspace.",
+      "review_scope": "Full text retrieved; file header and structural inventory examined; not a line-by-line correctness or security review",
+      "historical_embedded_wine_blob": "c19bb3ab56dea6661ef7047fe6c97b851664d30f",
+      "embedded_same_name_blob_identical": false,
+      "modern_candidates": [
+        {
+          "path": "server/queue.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/server/queue.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        },
+        {
+          "path": "dlls/winewayland.drv / dlls/winex11.drv",
+          "url": "https://github.com/wine-mirror/wine/tree/db11d0fe6a169c457e23d007e20404643d067aa8/dlls/winewayland.drv",
+          "evidence_level": "pinned directories and release notes; runtime parity untested"
+        }
+      ],
+      "recommendation": "replace",
+      "remaining_limit_or_validation": "Keep event and message state in userspace; verify own-window focus and message delivery via current compositor integration.",
+      "import_approved": false,
+      "runtime_tested": false
+    },
+    {
+      "module": "region.o",
+      "path": "module/region.c",
+      "revision": "1cc55bd8ce5d31d0777249bdba9187b612d3c9f3",
+      "blob_sha": "d8d60e5f80684cd0efc11d03b4659682e3ba4130",
+      "evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/region.c",
+      "license_evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/region.c#L1-L85",
+      "license_header": "LGPL-2.1-or-later",
+      "additional_notices": [
+        "X Consortium permission notice, lines 29–50",
+        "Digital Equipment Corporation permission notice, lines 53–71"
+      ],
+      "attribution_notices": [
+        {
+          "line": 4,
+          "notice": "Copyright 1993, 1994, 1995, 2004 Alexandre Julliard"
+        },
+        {
+          "line": 5,
+          "notice": "Modifications and additions: Copyright 1998 Huw Davies"
+        },
+        {
+          "line": 6,
+          "notice": "1999 Alex Korobka (continuation of modifications attribution)"
+        },
+        {
+          "line": 29,
+          "notice": "Copyright (c) 1987, 1988  X Consortium"
+        },
+        {
+          "line": 53,
+          "notice": "Copyright 1987, 1988 by Digital Equipment Corporation, Maynard, Massachusetts."
+        },
+        {
+          "line": 76,
+          "notice": "Copyright (C) 2006  Insigma Co., Ltd"
+        }
+      ],
+      "source_line_count_including_terminal_empty_line": 883,
+      "header_and_body_sha_match": true,
+      "original_role": "GUI rectangle and region geometry",
+      "group": "desktop",
+      "historical_rationale": "Coordinate Win32 GUI or console state across compatibility processes; RC2 put server-side state into the common module even though graphical integration can remain in userspace.",
+      "review_scope": "Full text retrieved; file header and structural inventory examined; not a line-by-line correctness or security review",
+      "historical_embedded_wine_blob": "8b85c3458c4492dda4b56b2e93135265c8f3faef",
+      "embedded_same_name_blob_identical": false,
+      "modern_candidates": [
+        {
+          "path": "server/region.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/server/region.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        },
+        {
+          "path": "dlls/winewayland.drv / dlls/winex11.drv",
+          "url": "https://github.com/wine-mirror/wine/tree/db11d0fe6a169c457e23d007e20404643d067aa8/dlls/winewayland.drv",
+          "evidence_level": "pinned directories and release notes; runtime parity untested"
+        }
+      ],
+      "recommendation": "replace",
+      "remaining_limit_or_validation": "Geometry should remain userspace; verify simple clipping and region behavior. Preserve third-party notices if ever reused.",
+      "import_approved": false,
+      "runtime_tested": false
+    },
+    {
+      "module": "registry.o",
+      "path": "module/registry.c",
+      "revision": "1cc55bd8ce5d31d0777249bdba9187b612d3c9f3",
+      "blob_sha": "bd842ddce944bf6017a6fc36efdcf97c731c5143",
+      "evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/registry.c",
+      "license_evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/registry.c#L1-L19",
+      "license_header": "LGPL-2.1-or-later",
+      "additional_notices": [],
+      "attribution_notices": [
+        {
+          "line": 4,
+          "notice": "Copyright (C) 1999 Alexandre Julliard"
+        },
+        {
+          "line": 26,
+          "notice": "Copyright (C) 2006  Insigma Co., Ltd"
+        }
+      ],
+      "source_line_count_including_terminal_empty_line": 2398,
+      "header_and_body_sha_match": true,
+      "original_role": "Registry keys, values, notifications and persistence",
+      "group": "services",
+      "historical_rationale": "Provide persistent Windows-style configuration and service state; the earlier public announcement explicitly emphasized registry performance.",
+      "review_scope": "Full text retrieved; file header and structural inventory examined; not a line-by-line correctness or security review",
+      "historical_embedded_wine_blob": "1436bfeba53ef07ce992dfbaf204f76c66bde883",
+      "embedded_same_name_blob_identical": false,
+      "modern_candidates": [
+        {
+          "path": "server/registry.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/server/registry.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        },
+        {
+          "path": "dlls/ntdll/unix/registry.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/dlls/ntdll/unix/registry.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        },
+        {
+          "path": "programs/services/services.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/programs/services/services.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        }
+      ],
+      "recommendation": "replace",
+      "remaining_limit_or_validation": "Use Wine's registry model and isolated application state; verify durability and permissions without global host modifications.",
+      "import_approved": false,
+      "runtime_tested": false
+    },
+    {
+      "module": "request.o",
+      "path": "module/request.c",
+      "revision": "1cc55bd8ce5d31d0777249bdba9187b612d3c9f3",
+      "blob_sha": "5d8c46efb042b64237483d908df165fe58e7c25b",
+      "evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/request.c",
+      "license_evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/request.c#L1-L19",
+      "license_header": "LGPL-2.1-or-later",
+      "additional_notices": [],
+      "attribution_notices": [
+        {
+          "line": 4,
+          "notice": "Copyright (C) 1998 Alexandre Julliard"
+        },
+        {
+          "line": 22,
+          "notice": "Copyright (C) 2006  Insigma Co., Ltd"
+        }
+      ],
+      "source_line_count_including_terminal_empty_line": 1242,
+      "header_and_body_sha_match": true,
+      "original_role": "Compatibility service request handling",
+      "group": "integration",
+      "historical_rationale": "Join the historical port's runtime and host environment; RC2's README says it intended to remove dependency on a separate wineserver process.",
+      "review_scope": "Full text retrieved; file header and structural inventory examined; not a line-by-line correctness or security review",
+      "historical_embedded_wine_blob": "f78026a061d71b648245307ea2cbe93ba6f804fa",
+      "embedded_same_name_blob_identical": false,
+      "modern_candidates": [
+        {
+          "path": "server/request.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/server/request.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        },
+        {
+          "path": "dlls/ntdll/unix/server.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/dlls/ntdll/unix/server.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        }
+      ],
+      "recommendation": "replace",
+      "remaining_limit_or_validation": "Use the matching upstream userspace runtime protocol rather than carrying over old kernel coupling; validate normal launch and failures.",
+      "import_approved": false,
+      "runtime_tested": false
+    },
+    {
+      "module": "semaphore.o",
+      "path": "module/semaphore.c",
+      "revision": "1cc55bd8ce5d31d0777249bdba9187b612d3c9f3",
+      "blob_sha": "854f7f8a2e9faa744a05a8ddeaa6fe68abd3508a",
+      "evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/semaphore.c",
+      "license_evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/semaphore.c#L1-L19",
+      "license_header": "LGPL-2.1-or-later",
+      "additional_notices": [],
+      "attribution_notices": [
+        {
+          "line": 4,
+          "notice": "Copyright (C) 1998 Alexandre Julliard"
+        },
+        {
+          "line": 22,
+          "notice": "Copyright (C) 2006  Insigma Co., Ltd"
+        }
+      ],
+      "source_line_count_including_terminal_empty_line": 266,
+      "header_and_body_sha_match": true,
+      "original_role": "NT semaphore objects",
+      "group": "sync",
+      "historical_rationale": "Provide NT synchronization behavior and reduce coordination cost, consistent with RC2's stated performance rationale; not evidence of measured speed.",
+      "review_scope": "Full text retrieved; file header and structural inventory examined; not a line-by-line correctness or security review",
+      "historical_embedded_wine_blob": "bdc35fe49d48ac3491afe6521750951104efce01",
+      "embedded_same_name_blob_identical": false,
+      "modern_candidates": [
+        {
+          "path": "server/semaphore.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/server/semaphore.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        },
+        {
+          "path": "server/inproc_sync.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/server/inproc_sync.c",
+          "evidence_level": "source retrieved; targeted structural review"
+        },
+        {
+          "path": "Linux NTSync UAPI",
+          "url": "https://docs.kernel.org/userspace-api/ntsync.html",
+          "evidence_level": "official public documentation; coverage limited to documented primitives"
+        }
+      ],
+      "recommendation": "keep-approach",
+      "remaining_limit_or_validation": "Use upstream NTSync for the supported counting primitive; verify bounded counts, timeouts and contention.",
+      "import_approved": false,
+      "runtime_tested": false
+    },
+    {
+      "module": "serial.o",
+      "path": "module/serial.c",
+      "revision": "1cc55bd8ce5d31d0777249bdba9187b612d3c9f3",
+      "blob_sha": "e05cd503741ad4c2afa2944856182f39c9b89820",
+      "evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/serial.c",
+      "license_evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/serial.c#L1-L21",
+      "license_header": "LGPL-2.1-or-later",
+      "additional_notices": [],
+      "attribution_notices": [
+        {
+          "line": 4,
+          "notice": "Copyright (C) 1998 Alexandre Julliard"
+        },
+        {
+          "line": 5,
+          "notice": "Copyright (C) 2000,2001 Mike McCormack"
+        },
+        {
+          "line": 24,
+          "notice": "Copyright (C) 2006  Insigma Co., Ltd"
+        }
+      ],
+      "source_line_count_including_terminal_empty_line": 296,
+      "header_and_body_sha_match": true,
+      "original_role": "Serial communications abstraction",
+      "group": "devices",
+      "historical_rationale": "Bridge application-facing device semantics; existence of the server abstraction is not evidence of arbitrary Windows driver execution.",
+      "review_scope": "Full text retrieved; file header and structural inventory examined; not a line-by-line correctness or security review",
+      "historical_embedded_wine_blob": "880f5e34ab2fff0c37c64825eb87b7be83f422d4",
+      "embedded_same_name_blob_identical": false,
+      "modern_candidates": [
+        {
+          "path": "server/serial.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/server/serial.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        },
+        {
+          "path": "dlls/ntdll/unix/serial.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/dlls/ntdll/unix/serial.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        }
+      ],
+      "recommendation": "replace",
+      "remaining_limit_or_validation": "Use Wine's current serial integration and permitted Linux device interfaces; only test authorized devices or original test fixtures.",
+      "import_approved": false,
+      "runtime_tested": false
+    },
+    {
+      "module": "signal.o",
+      "path": "module/signal.c",
+      "revision": "1cc55bd8ce5d31d0777249bdba9187b612d3c9f3",
+      "blob_sha": "7f2e8954e2eae44a87f0f75b78411f7819f48f8d",
+      "evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/signal.c",
+      "license_evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/signal.c#L1-L19",
+      "license_header": "LGPL-2.1-or-later",
+      "additional_notices": [],
+      "attribution_notices": [
+        {
+          "line": 4,
+          "notice": "Copyright (C) 2003 Alexandre Julliard"
+        },
+        {
+          "line": 22,
+          "notice": "Copyright (C) 2006  Insigma Co., Ltd"
+        }
+      ],
+      "source_line_count_including_terminal_empty_line": 340,
+      "header_and_body_sha_match": true,
+      "original_role": "Host signal coordination for compatibility runtime",
+      "group": "process-memory",
+      "historical_rationale": "Track process, thread or memory semantics within the common server architecture; Linux should retain scheduler and memory-management authority.",
+      "review_scope": "Full text retrieved; file header and structural inventory examined; not a line-by-line correctness or security review",
+      "historical_embedded_wine_blob": "5e4fe33c6a3126bcd79d3fa16693560cc2c43290",
+      "embedded_same_name_blob_identical": false,
+      "modern_candidates": [
+        {
+          "path": "server/signal.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/server/signal.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        }
+      ],
+      "recommendation": "replace",
+      "remaining_limit_or_validation": "Use current Wine host integration and Linux process controls; verify orderly process shutdown in owned fixtures.",
+      "import_approved": false,
+      "runtime_tested": false
+    },
+    {
+      "module": "snapshot.o",
+      "path": "module/snapshot.c",
+      "revision": "1cc55bd8ce5d31d0777249bdba9187b612d3c9f3",
+      "blob_sha": "72ac9d750a9845aaff80f11ab2cd16938d57bdc4",
+      "evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/snapshot.c",
+      "license_evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/snapshot.c#L1-L19",
+      "license_header": "LGPL-2.1-or-later",
+      "additional_notices": [],
+      "attribution_notices": [
+        {
+          "line": 4,
+          "notice": "Copyright (C) 1999 Alexandre Julliard"
+        },
+        {
+          "line": 24,
+          "notice": "Copyright (C) 2006  Insigma Co., Ltd"
+        }
+      ],
+      "source_line_count_including_terminal_empty_line": 232,
+      "header_and_body_sha_match": true,
+      "original_role": "Process and thread enumeration snapshots",
+      "group": "diagnostics",
+      "historical_rationale": "Provide runtime observability or platform support within the common server arrangement; not a reason to relax Linux process protections.",
+      "review_scope": "Full text retrieved; file header and structural inventory examined; not a line-by-line correctness or security review",
+      "historical_embedded_wine_blob": "dd00bd1418dee618c433a0e330216ee42d81cf31",
+      "embedded_same_name_blob_identical": false,
+      "modern_candidates": [
+        {
+          "path": "dlls/kernel32/toolhelp.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/dlls/kernel32/toolhelp.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        }
+      ],
+      "recommendation": "replace",
+      "remaining_limit_or_validation": "RC2 explicitly notes absent heap snapshots at line 20. Modern Wine Toolhelp path exists; assess coverage, not a verified one-to-one replacement.",
+      "import_approved": false,
+      "runtime_tested": false
+    },
+    {
+      "module": "sock.o",
+      "path": "module/sock.c",
+      "revision": "1cc55bd8ce5d31d0777249bdba9187b612d3c9f3",
+      "blob_sha": "b9b1c399b9224bbc0aeb5a8dfb827f2ee9cfdc33",
+      "evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/sock.c",
+      "license_evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/sock.c#L1-L19",
+      "license_header": "LGPL-2.1-or-later",
+      "additional_notices": [],
+      "attribution_notices": [
+        {
+          "line": 4,
+          "notice": "Copyright (C) 1999 Marcus Meissner, Ove Kåven"
+        },
+        {
+          "line": 25,
+          "notice": "Copyright (C) 2006  Insigma Co., Ltd"
+        }
+      ],
+      "source_line_count_including_terminal_empty_line": 1132,
+      "header_and_body_sha_match": true,
+      "original_role": "Socket abstraction for Windows networking semantics",
+      "group": "I/O",
+      "historical_rationale": "Coordinate Windows I/O semantics while retaining Linux resource authority; RC2 relocated the server-side coordination into its kernel module.",
+      "review_scope": "Full text retrieved; file header and structural inventory examined; not a line-by-line correctness or security review",
+      "historical_embedded_wine_blob": "5ffb1fe37c021039ab66c027110f75a7e5870d44",
+      "embedded_same_name_blob_identical": false,
+      "modern_candidates": [
+        {
+          "path": "server/sock.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/server/sock.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        },
+        {
+          "path": "dlls/ntdll/unix/socket.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/dlls/ntdll/unix/socket.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        },
+        {
+          "path": "dlls/ws2_32/socket.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/dlls/ws2_32/socket.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        }
+      ],
+      "recommendation": "replace",
+      "remaining_limit_or_validation": "Use current Wine networking over Linux socket facilities. Validate benign local client/server communication and isolation.",
+      "import_approved": false,
+      "runtime_tested": false
+    },
+    {
+      "module": "symlink.o",
+      "path": "module/symlink.c",
+      "revision": "1cc55bd8ce5d31d0777249bdba9187b612d3c9f3",
+      "blob_sha": "46b214efe2bb8867f8878aa645a0117eaf7e0c2d",
+      "evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/symlink.c",
+      "license_evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/symlink.c#L1-L19",
+      "license_header": "LGPL-2.1-or-later",
+      "additional_notices": [],
+      "attribution_notices": [
+        {
+          "line": 4,
+          "notice": "Copyright (C) 2005 Vitaliy Margolen"
+        },
+        {
+          "line": 23,
+          "notice": "Copyright (C) 2006  Insigma Co., Ltd"
+        }
+      ],
+      "source_line_count_including_terminal_empty_line": 236,
+      "header_and_body_sha_match": true,
+      "original_role": "Symbolic link objects in NT object namespace",
+      "group": "objects",
+      "historical_rationale": "Maintain shared NT object identity, names, handles and API semantics; RC2 put shared server state into its kernel module.",
+      "review_scope": "Full text retrieved; file header and structural inventory examined; not a line-by-line correctness or security review",
+      "historical_embedded_wine_blob": "2330fde1cea690552f0852e67381d2552a0ac0f5",
+      "embedded_same_name_blob_identical": false,
+      "modern_candidates": [
+        {
+          "path": "server/symlink.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/server/symlink.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        }
+      ],
+      "recommendation": "replace",
+      "remaining_limit_or_validation": "Differentiate NT object links from host path links; keep normal host access control and test documented namespace behavior.",
+      "import_approved": false,
+      "runtime_tested": false
+    },
+    {
+      "module": "thread.o",
+      "path": "module/thread.c",
+      "revision": "1cc55bd8ce5d31d0777249bdba9187b612d3c9f3",
+      "blob_sha": "8d9c1e4dc49fcbac9942669da494e03d8fff6ccb",
+      "evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/thread.c",
+      "license_evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/thread.c#L1-L19",
+      "license_header": "LGPL-2.1-or-later",
+      "additional_notices": [],
+      "attribution_notices": [
+        {
+          "line": 4,
+          "notice": "Copyright (C) 1998 Alexandre Julliard"
+        },
+        {
+          "line": 22,
+          "notice": "Copyright (C) 2006  Insigma Co., Ltd"
+        }
+      ],
+      "source_line_count_including_terminal_empty_line": 2140,
+      "header_and_body_sha_match": true,
+      "original_role": "Thread objects and wait state",
+      "group": "process-memory",
+      "historical_rationale": "Track process, thread or memory semantics within the common server architecture; Linux should retain scheduler and memory-management authority.",
+      "review_scope": "Full text retrieved; file header and structural inventory examined; not a line-by-line correctness or security review",
+      "historical_embedded_wine_blob": "623a3b347476d0b2e77acb99eccfa4358c5c1140",
+      "embedded_same_name_blob_identical": false,
+      "modern_candidates": [
+        {
+          "path": "server/thread.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/server/thread.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        },
+        {
+          "path": "dlls/ntdll/unix/thread.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/dlls/ntdll/unix/thread.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        },
+        {
+          "path": "dlls/ntdll/unix/sync.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/dlls/ntdll/unix/sync.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        },
+        {
+          "path": "Linux NTSync UAPI",
+          "url": "https://docs.kernel.org/userspace-api/ntsync.html",
+          "evidence_level": "official public documentation; coverage limited to documented primitives"
+        }
+      ],
+      "recommendation": "replace",
+      "remaining_limit_or_validation": "Use Wine thread semantics backed by Linux scheduling; validate thread start/exit and waits. Do not infer all thread semantics from NTSync.",
+      "import_approved": false,
+      "runtime_tested": false
+    },
+    {
+      "module": "timer.o",
+      "path": "module/timer.c",
+      "revision": "1cc55bd8ce5d31d0777249bdba9187b612d3c9f3",
+      "blob_sha": "ddad1a7ca11711ed9ed3890a3f21aa0d2819686e",
+      "evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/timer.c",
+      "license_evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/timer.c#L1-L19",
+      "license_header": "LGPL-2.1-or-later",
+      "additional_notices": [],
+      "attribution_notices": [
+        {
+          "line": 4,
+          "notice": "Copyright (C) 1999 Alexandre Julliard"
+        },
+        {
+          "line": 22,
+          "notice": "Copyright (C) 2006  Insigma Co., Ltd"
+        }
+      ],
+      "source_line_count_including_terminal_empty_line": 321,
+      "header_and_body_sha_match": true,
+      "original_role": "Waitable timers",
+      "group": "sync",
+      "historical_rationale": "Provide NT synchronization behavior and reduce coordination cost, consistent with RC2's stated performance rationale; not evidence of measured speed.",
+      "review_scope": "Full text retrieved; file header and structural inventory examined; not a line-by-line correctness or security review",
+      "historical_embedded_wine_blob": "9c293f21d529ce380754fb12d4bd95fa6cbe52af",
+      "embedded_same_name_blob_identical": false,
+      "modern_candidates": [
+        {
+          "path": "server/timer.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/server/timer.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        },
+        {
+          "path": "dlls/ntdll/unix/sync.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/dlls/ntdll/unix/sync.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        },
+        {
+          "path": "Linux NTSync UAPI",
+          "url": "https://docs.kernel.org/userspace-api/ntsync.html",
+          "evidence_level": "official public documentation; coverage limited to documented primitives"
+        }
+      ],
+      "recommendation": "replace",
+      "remaining_limit_or_validation": "Wine's timer semantics remain required; NTSync's documented primitive set does not directly implement all NT timers. Test expiry and cancellation.",
+      "import_approved": false,
+      "runtime_tested": false
+    },
+    {
+      "module": "token.o",
+      "path": "module/token.c",
+      "revision": "1cc55bd8ce5d31d0777249bdba9187b612d3c9f3",
+      "blob_sha": "c4698309ed94d3d30c3cca03a321a2dc2231d68a",
+      "evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/token.c",
+      "license_evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/token.c#L1-L21",
+      "license_header": "LGPL-2.1-or-later",
+      "additional_notices": [],
+      "attribution_notices": [
+        {
+          "line": 4,
+          "notice": "Copyright (C) 1998 Alexandre Julliard"
+        },
+        {
+          "line": 5,
+          "notice": "Copyright (C) 2003 Mike McCormack"
+        },
+        {
+          "line": 6,
+          "notice": "Copyright (C) 2005 Robert Shearman"
+        },
+        {
+          "line": 24,
+          "notice": "Copyright (C) 2006  Insigma Co., Ltd"
+        }
+      ],
+      "source_line_count_including_terminal_empty_line": 1462,
+      "header_and_body_sha_match": true,
+      "original_role": "Windows token and identity abstractions",
+      "group": "objects",
+      "historical_rationale": "Maintain shared NT object identity, names, handles and API semantics; RC2 put shared server state into its kernel module.",
+      "review_scope": "Full text retrieved; file header and structural inventory examined; not a line-by-line correctness or security review",
+      "historical_embedded_wine_blob": "cb81eec810963d170f06d313c7434effb454eb05",
+      "embedded_same_name_blob_identical": false,
+      "modern_candidates": [
+        {
+          "path": "server/token.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/server/token.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        },
+        {
+          "path": "dlls/ntdll/unix/security.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/dlls/ntdll/unix/security.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        }
+      ],
+      "recommendation": "replace",
+      "remaining_limit_or_validation": "Keep guest API identity semantics separate from authoritative host credentials; validate least privilege and explicit denial.",
+      "import_approved": false,
+      "runtime_tested": false
+    },
+    {
+      "module": "trace.o",
+      "path": "module/trace.c",
+      "revision": "1cc55bd8ce5d31d0777249bdba9187b612d3c9f3",
+      "blob_sha": "8bbc0f333a5f2ca30db74592ec0169008af2f2b9",
+      "evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/trace.c",
+      "license_evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/trace.c#L1-L19",
+      "license_header": "LGPL-2.1-or-later",
+      "additional_notices": [],
+      "attribution_notices": [
+        {
+          "line": 4,
+          "notice": "Copyright (C) 1999 Alexandre Julliard"
+        },
+        {
+          "line": 22,
+          "notice": "Copyright (C) 2006  Insigma Co., Ltd"
+        }
+      ],
+      "source_line_count_including_terminal_empty_line": 5054,
+      "header_and_body_sha_match": true,
+      "original_role": "Compatibility request diagnostics",
+      "group": "diagnostics",
+      "historical_rationale": "Provide runtime observability or platform support within the common server arrangement; not a reason to relax Linux process protections.",
+      "review_scope": "Full text retrieved; file header and structural inventory examined; not a line-by-line correctness or security review",
+      "historical_embedded_wine_blob": "b7924943899ba6b5c5d519bbf12b63c1e7588a6c",
+      "embedded_same_name_blob_identical": false,
+      "modern_candidates": [
+        {
+          "path": "server/trace.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/server/trace.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        }
+      ],
+      "recommendation": "keep-approach",
+      "remaining_limit_or_validation": "Reuse the idea of observable diagnostics with modern Wine tools; redact personal data and keep logging optional.",
+      "import_approved": false,
+      "runtime_tested": false
+    },
+    {
+      "module": "unicode.o",
+      "path": "module/unicode.c",
+      "revision": "1cc55bd8ce5d31d0777249bdba9187b612d3c9f3",
+      "blob_sha": "e751c721979676b4e57b8692dd6113bf5a7e11b0",
+      "evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/unicode.c",
+      "license_evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/unicode.c#L1-L19",
+      "license_header": "LGPL-2.1-or-later",
+      "additional_notices": [],
+      "attribution_notices": [
+        {
+          "line": 4,
+          "notice": "Copyright (C) 1999 Alexandre Julliard"
+        },
+        {
+          "line": 22,
+          "notice": "Copyright (C) 2006  Insigma Co., Ltd"
+        }
+      ],
+      "source_line_count_including_terminal_empty_line": 205,
+      "header_and_body_sha_match": true,
+      "original_role": "Character encoding and string helper routines",
+      "group": "objects",
+      "historical_rationale": "Maintain shared NT object identity, names, handles and API semantics; RC2 put shared server state into its kernel module.",
+      "review_scope": "Full text retrieved; file header and structural inventory examined; not a line-by-line correctness or security review",
+      "historical_embedded_wine_blob": "3be1f55fe1474139ca5654753b61fc89695e7e56",
+      "embedded_same_name_blob_identical": false,
+      "modern_candidates": [
+        {
+          "path": "server/unicode.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/server/unicode.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        }
+      ],
+      "recommendation": "replace",
+      "remaining_limit_or_validation": "Use modern Wine string conversion; verify multilingual names, case and invalid input handling.",
+      "import_approved": false,
+      "runtime_tested": false
+    },
+    {
+      "module": "user.o",
+      "path": "module/user.c",
+      "revision": "1cc55bd8ce5d31d0777249bdba9187b612d3c9f3",
+      "blob_sha": "008426220d50507b4ce8a6467fe8945bccf3e6a9",
+      "evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/user.c",
+      "license_evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/user.c#L1-L19",
+      "license_header": "LGPL-2.1-or-later",
+      "additional_notices": [],
+      "attribution_notices": [
+        {
+          "line": 4,
+          "notice": "Copyright (C) 2001 Alexandre Julliard"
+        },
+        {
+          "line": 22,
+          "notice": "Copyright (C) 2006  Insigma Co., Ltd"
+        }
+      ],
+      "source_line_count_including_terminal_empty_line": 208,
+      "header_and_body_sha_match": true,
+      "original_role": "Win32 USER resource handle management",
+      "group": "desktop",
+      "historical_rationale": "Coordinate Win32 GUI or console state across compatibility processes; RC2 put server-side state into the common module even though graphical integration can remain in userspace.",
+      "review_scope": "Full text retrieved; file header and structural inventory examined; not a line-by-line correctness or security review",
+      "historical_embedded_wine_blob": "c529fc729def49f3661197a52f7997b1f64ed175",
+      "embedded_same_name_blob_identical": false,
+      "modern_candidates": [
+        {
+          "path": "server/user.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/server/user.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        },
+        {
+          "path": "dlls/winewayland.drv / dlls/winex11.drv",
+          "url": "https://github.com/wine-mirror/wine/tree/db11d0fe6a169c457e23d007e20404643d067aa8/dlls/winewayland.drv",
+          "evidence_level": "pinned directories and release notes; runtime parity untested"
+        }
+      ],
+      "recommendation": "replace",
+      "remaining_limit_or_validation": "Use current Wine userspace resource bookkeeping and compositor isolation; verify own-window object lifetime.",
+      "import_approved": false,
+      "runtime_tested": false
+    },
+    {
+      "module": "window.o",
+      "path": "module/window.c",
+      "revision": "1cc55bd8ce5d31d0777249bdba9187b612d3c9f3",
+      "blob_sha": "8b18a6eac3b6d957b5a30eb7f4b387ec41d69a71",
+      "evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/window.c",
+      "license_evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/window.c#L1-L19",
+      "license_header": "LGPL-2.1-or-later",
+      "additional_notices": [],
+      "attribution_notices": [
+        {
+          "line": 4,
+          "notice": "Copyright (C) 2001 Alexandre Julliard"
+        },
+        {
+          "line": 22,
+          "notice": "Copyright (C) 2006  Insigma Co., Ltd"
+        }
+      ],
+      "source_line_count_including_terminal_empty_line": 2822,
+      "header_and_body_sha_match": true,
+      "original_role": "Window objects and properties",
+      "group": "desktop",
+      "historical_rationale": "Coordinate Win32 GUI or console state across compatibility processes; RC2 put server-side state into the common module even though graphical integration can remain in userspace.",
+      "review_scope": "Full text retrieved; file header and structural inventory examined; not a line-by-line correctness or security review",
+      "historical_embedded_wine_blob": "1696fce33e7a439de989633e4bc0634e3620f1ac",
+      "embedded_same_name_blob_identical": false,
+      "modern_candidates": [
+        {
+          "path": "server/window.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/server/window.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        },
+        {
+          "path": "dlls/winewayland.drv / dlls/winex11.drv",
+          "url": "https://github.com/wine-mirror/wine/tree/db11d0fe6a169c457e23d007e20404643d067aa8/dlls/winewayland.drv",
+          "evidence_level": "pinned directories and release notes; runtime parity untested"
+        }
+      ],
+      "recommendation": "replace",
+      "remaining_limit_or_validation": "Use current Wine window handling with Wayland/X11 integration; verify original GUI fixture launch and close.",
+      "import_approved": false,
+      "runtime_tested": false
+    },
+    {
+      "module": "winstation.o",
+      "path": "module/winstation.c",
+      "revision": "1cc55bd8ce5d31d0777249bdba9187b612d3c9f3",
+      "blob_sha": "cb00766701024843a495e188dc7c5ec82be28c19",
+      "evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/winstation.c",
+      "license_evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/winstation.c#L1-L19",
+      "license_header": "LGPL-2.1-or-later",
+      "additional_notices": [],
+      "attribution_notices": [
+        {
+          "line": 4,
+          "notice": "Copyright (C) 2002, 2005 Alexandre Julliard"
+        },
+        {
+          "line": 22,
+          "notice": "Copyright (C) 2006  Insigma Co., Ltd"
+        }
+      ],
+      "source_line_count_including_terminal_empty_line": 739,
+      "header_and_body_sha_match": true,
+      "original_role": "Desktop and window-station abstractions",
+      "group": "desktop",
+      "historical_rationale": "Coordinate Win32 GUI or console state across compatibility processes; RC2 put server-side state into the common module even though graphical integration can remain in userspace.",
+      "review_scope": "Full text retrieved; file header and structural inventory examined; not a line-by-line correctness or security review",
+      "historical_embedded_wine_blob": "08389bbbdb33b8dec2842853fbdb4923a170d636",
+      "embedded_same_name_blob_identical": false,
+      "modern_candidates": [
+        {
+          "path": "server/winstation.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/server/winstation.c",
+          "evidence_level": "pinned directory/build-manifest presence; semantic parity not checked"
+        },
+        {
+          "path": "dlls/winewayland.drv / dlls/winex11.drv",
+          "url": "https://github.com/wine-mirror/wine/tree/db11d0fe6a169c457e23d007e20404643d067aa8/dlls/winewayland.drv",
+          "evidence_level": "pinned directories and release notes; runtime parity untested"
+        }
+      ],
+      "recommendation": "replace",
+      "remaining_limit_or_validation": "Preserve session isolation in Wine and host compositor; verify normal desktop lifecycle.",
+      "import_approved": false,
+      "runtime_tested": false
+    },
+    {
+      "module": "lib.o",
+      "path": "module/lib.c",
+      "revision": "1cc55bd8ce5d31d0777249bdba9187b612d3c9f3",
+      "blob_sha": "aabac1a36841fd9ec0d50e28907799148472e668",
+      "evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/lib.c",
+      "license_evidence": "https://github.com/steelcowboy/longene/blob/1cc55bd8ce5d31d0777249bdba9187b612d3c9f3/module/lib.c#L1-L26",
+      "license_header": "GPL-2.0-or-later",
+      "additional_notices": [],
+      "attribution_notices": [
+        {
+          "line": 4,
+          "notice": "Copyright (C) 2006  Insigma Co., Ltd"
+        }
+      ],
+      "source_line_count_including_terminal_empty_line": 3815,
+      "header_and_body_sha_match": true,
+      "original_role": "Historical kernel-facing adaptation of library facilities",
+      "group": "integration",
+      "historical_rationale": "Join the historical port's runtime and host environment; RC2's README says it intended to remove dependency on a separate wineserver process.",
+      "review_scope": "Full text retrieved; file header and structural inventory examined; not a line-by-line correctness or security review",
+      "historical_embedded_wine_blob": null,
+      "embedded_same_name_blob_identical": null,
+      "modern_candidates": [
+        {
+          "path": "dlls/ntdll/unix/loader.c",
+          "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/dlls/ntdll/unix/loader.c",
+          "evidence_level": "source retrieved; targeted structural review"
+        }
+      ],
+      "recommendation": "reject",
+      "remaining_limit_or_validation": "No same-named Wine server file; reject the old broad adaptation layer. Use supported userspace libraries and reviewed Linux interfaces instead.",
+      "import_approved": false,
+      "runtime_tested": false
+    }
+  ],
+  "all_imports_approved": false,
+  "runtime_testing": "not performed",
+  "needs_independent_review": true
+}
