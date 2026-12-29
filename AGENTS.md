@@ -7,6 +7,10 @@
 - Prefer upstream implementations and documented Linux UAPIs. Do not import a complete old kernel or force all OS services into kernel space.
 - Mandatory scope: pursue legitimate anti-cheat support in cooperation with vendors. Never bypass, disable, deceive, impersonate or evade security controls; never alter or fake attestation or signatures.
 
+## Live task discovery
+
+The [issue tracker](https://github.com/bsmokeee/ConcordNT/issues) and [issue index](docs/ISSUES.md) link all 32 initial tasks. Consult current issue state and prerequisites before starting; claim one bounded task. The JSON backlog is a publication snapshot, not a live claim or assignment mechanism.
+
 ## Before writing code
 1. Read README.md, docs/ARCHITECTURE.md, docs/RESEARCH.md, docs/LICENSE-POLICY.md, SECURITY.md, and the task in docs/issues.json or its GitHub issue.
 2. Check the current issue, dependencies, PRs and linked work. Claim one bounded task via the normal issue coordination process; do not duplicate another contributor's effort.

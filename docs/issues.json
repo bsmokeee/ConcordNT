@@ -1,5 +1,7 @@
 {
-  "status": "proposed backlog; not yet posted to GitHub",
+  "status": "published; GitHub is authoritative for live issue state",
+  "repository": "https://github.com/bsmokeee/ConcordNT",
+  "published": "2026-12-29",
   "issues": [
     {
       "id": "A01",
@@ -9,12 +11,15 @@
       "depends_on": [],
       "scope": "Create a documented module-by-module matrix, file provenance, known limitations and current upstream alternatives. Do not port obsolete privileged logic wholesale.",
       "acceptance": "Inventory covers tracked modules; links to revisions and concrete keep/replace/reject rationale; risks and unknowns explicit.",
-      "status": "proposed",
+      "status": "open_at_publication",
       "labels": [
         "p0",
         "research"
       ],
-      "body": "## Objective\nCreate a documented module-by-module matrix, file provenance, known limitations and current upstream alternatives. Do not port obsolete privileged logic wholesale.\n\n## Dependencies\nNone\n\n## Acceptance criteria\nInventory covers tracked modules; links to revisions and concrete keep/replace/reject rationale; risks and unknowns explicit.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+      "body": "## Objective\nCreate a documented module-by-module matrix, file provenance, known limitations and current upstream alternatives. Do not port obsolete privileged logic wholesale.\n\n## Dependencies\nNone\n\n## Acceptance criteria\nInventory covers tracked modules; links to revisions and concrete keep/replace/reject rationale; risks and unknowns explicit.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required.",
+      "github_issue_number": 4,
+      "github_issue_url": "https://github.com/bsmokeee/ConcordNT/issues/4",
+      "github_dependencies": []
     },
     {
       "id": "A02",
@@ -24,12 +29,15 @@
       "depends_on": [],
       "scope": "Verify per-file and per-package licenses, initial pins, redistribution obligations. Independently flag BFSL LSW and GPLv3/kernel incompatibilities.",
       "acceptance": "Reviewed ledger with explicit allowed/blocked status; no unauthorized import; licensing conflicts recorded.",
-      "status": "proposed",
+      "status": "open_at_publication",
       "labels": [
         "p0",
         "license"
       ],
-      "body": "## Objective\nVerify per-file and per-package licenses, initial pins, redistribution obligations. Independently flag BFSL LSW and GPLv3/kernel incompatibilities.\n\n## Dependencies\nNone\n\n## Acceptance criteria\nReviewed ledger with explicit allowed/blocked status; no unauthorized import; licensing conflicts recorded.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+      "body": "## Objective\nVerify per-file and per-package licenses, initial pins, redistribution obligations. Independently flag BFSL LSW and GPLv3/kernel incompatibilities.\n\n## Dependencies\nNone\n\n## Acceptance criteria\nReviewed ledger with explicit allowed/blocked status; no unauthorized import; licensing conflicts recorded.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required.",
+      "github_issue_number": 1,
+      "github_issue_url": "https://github.com/bsmokeee/ConcordNT/issues/1",
+      "github_dependencies": []
     },
     {
       "id": "A03",
@@ -42,12 +50,26 @@
       ],
       "scope": "Compare supported LTS branches and current mainline; choose pinned userspace and stock Linux configuration, with documented alternatives.",
       "acceptance": "ADR with GPL boundaries, support windows, explicit no-VM runtime and version update policy.",
-      "status": "proposed",
+      "status": "open_at_publication",
       "labels": [
         "p0",
         "architecture"
       ],
-      "body": "## Objective\nCompare supported LTS branches and current mainline; choose pinned userspace and stock Linux configuration, with documented alternatives.\n\n## Dependencies\nA01, A02\n\n## Acceptance criteria\nADR with GPL boundaries, support windows, explicit no-VM runtime and version update policy.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+      "body": "## Objective\nCompare supported LTS branches and current mainline; choose pinned userspace and stock Linux configuration, with documented alternatives.\n\n## Dependencies\nA01, A02\n\n## Acceptance criteria\nADR with GPL boundaries, support windows, explicit no-VM runtime and version update policy.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required.",
+      "github_issue_number": 5,
+      "github_issue_url": "https://github.com/bsmokeee/ConcordNT/issues/5",
+      "github_dependencies": [
+        {
+          "id": "A01",
+          "number": 4,
+          "url": "https://github.com/bsmokeee/ConcordNT/issues/4"
+        },
+        {
+          "id": "A02",
+          "number": 1,
+          "url": "https://github.com/bsmokeee/ConcordNT/issues/1"
+        }
+      ]
     },
     {
       "id": "A04",
@@ -59,12 +81,21 @@
       ],
       "scope": "Pin compiler/toolchain and dependency versions; build in isolated developer environment without modifying host security settings.",
       "acceptance": "Documented clean build; logs and hashes; no root installation needed for base fixture.",
-      "status": "proposed",
+      "status": "open_at_publication",
       "labels": [
         "p0",
         "build"
       ],
-      "body": "## Objective\nPin compiler/toolchain and dependency versions; build in isolated developer environment without modifying host security settings.\n\n## Dependencies\nA03\n\n## Acceptance criteria\nDocumented clean build; logs and hashes; no root installation needed for base fixture.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+      "body": "## Objective\nPin compiler/toolchain and dependency versions; build in isolated developer environment without modifying host security settings.\n\n## Dependencies\nA03\n\n## Acceptance criteria\nDocumented clean build; logs and hashes; no root installation needed for base fixture.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required.",
+      "github_issue_number": 8,
+      "github_issue_url": "https://github.com/bsmokeee/ConcordNT/issues/8",
+      "github_dependencies": [
+        {
+          "id": "A03",
+          "number": 5,
+          "url": "https://github.com/bsmokeee/ConcordNT/issues/5"
+        }
+      ]
     },
     {
       "id": "A05",
@@ -76,12 +107,21 @@
       ],
       "scope": "Use original permissively licensed console and GUI fixture sources; record reference behavior legally.",
       "acceptance": "Repeatable fixture build and expected output; original test sources; baseline outcomes separated from predictions.",
-      "status": "proposed",
+      "status": "open_at_publication",
       "labels": [
         "p0",
         "testing"
       ],
-      "body": "## Objective\nUse original permissively licensed console and GUI fixture sources; record reference behavior legally.\n\n## Dependencies\nA04\n\n## Acceptance criteria\nRepeatable fixture build and expected output; original test sources; baseline outcomes separated from predictions.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+      "body": "## Objective\nUse original permissively licensed console and GUI fixture sources; record reference behavior legally.\n\n## Dependencies\nA04\n\n## Acceptance criteria\nRepeatable fixture build and expected output; original test sources; baseline outcomes separated from predictions.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required.",
+      "github_issue_number": 10,
+      "github_issue_url": "https://github.com/bsmokeee/ConcordNT/issues/10",
+      "github_dependencies": [
+        {
+          "id": "A04",
+          "number": 8,
+          "url": "https://github.com/bsmokeee/ConcordNT/issues/8"
+        }
+      ]
     },
     {
       "id": "A06",
@@ -93,12 +133,21 @@
       ],
       "scope": "Classify implemented, partial, unsupported, untested, and vendor-blocked behavior.",
       "acceptance": "Machine-readable schema, version and evidence; stub presence never counts as support.",
-      "status": "proposed",
+      "status": "open_at_publication",
       "labels": [
         "p0",
         "testing"
       ],
-      "body": "## Objective\nClassify implemented, partial, unsupported, untested, and vendor-blocked behavior.\n\n## Dependencies\nA05\n\n## Acceptance criteria\nMachine-readable schema, version and evidence; stub presence never counts as support.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+      "body": "## Objective\nClassify implemented, partial, unsupported, untested, and vendor-blocked behavior.\n\n## Dependencies\nA05\n\n## Acceptance criteria\nMachine-readable schema, version and evidence; stub presence never counts as support.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required.",
+      "github_issue_number": 11,
+      "github_issue_url": "https://github.com/bsmokeee/ConcordNT/issues/11",
+      "github_dependencies": [
+        {
+          "id": "A05",
+          "number": 10,
+          "url": "https://github.com/bsmokeee/ConcordNT/issues/10"
+        }
+      ]
     },
     {
       "id": "A07",
@@ -108,12 +157,15 @@
       "depends_on": [],
       "scope": "Set issue ownership rules, independent human review, reproducible PR requirements and upstream etiquette.",
       "acceptance": "Agent and human review paths; no self-merge; documentation and task-to-PR traceability.",
-      "status": "proposed",
+      "status": "open_at_publication",
       "labels": [
         "p0",
         "community"
       ],
-      "body": "## Objective\nSet issue ownership rules, independent human review, reproducible PR requirements and upstream etiquette.\n\n## Dependencies\nNone\n\n## Acceptance criteria\nAgent and human review paths; no self-merge; documentation and task-to-PR traceability.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+      "body": "## Objective\nSet issue ownership rules, independent human review, reproducible PR requirements and upstream etiquette.\n\n## Dependencies\nNone\n\n## Acceptance criteria\nAgent and human review paths; no self-merge; documentation and task-to-PR traceability.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required.",
+      "github_issue_number": 2,
+      "github_issue_url": "https://github.com/bsmokeee/ConcordNT/issues/2",
+      "github_dependencies": []
     },
     {
       "id": "A08",
@@ -123,12 +175,15 @@
       "depends_on": [],
       "scope": "Identify official public vendor integration channels and requirements without contacting vendors until review. Document approved anti-cheat routes, unsupported status and permissions needed.",
       "acceptance": "Vendor contact plan and evidence checklist; no spoofing, bypass, binary alteration, deceptive tests or unsupported online play.",
-      "status": "proposed",
+      "status": "open_at_publication",
       "labels": [
         "p0",
         "vendor"
       ],
-      "body": "## Objective\nIdentify official public vendor integration channels and requirements without contacting vendors until review. Document approved anti-cheat routes, unsupported status and permissions needed.\n\n## Dependencies\nNone\n\n## Acceptance criteria\nVendor contact plan and evidence checklist; no spoofing, bypass, binary alteration, deceptive tests or unsupported online play.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+      "body": "## Objective\nIdentify official public vendor integration channels and requirements without contacting vendors until review. Document approved anti-cheat routes, unsupported status and permissions needed.\n\n## Dependencies\nNone\n\n## Acceptance criteria\nVendor contact plan and evidence checklist; no spoofing, bypass, binary alteration, deceptive tests or unsupported online play.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required.",
+      "github_issue_number": 3,
+      "github_issue_url": "https://github.com/bsmokeee/ConcordNT/issues/3",
+      "github_dependencies": []
     },
     {
       "id": "A09",
@@ -141,12 +196,26 @@
       ],
       "scope": "Design matched hardware tests for idle RAM/CPU, boot, latency, frame times and repeatability against Linux/Wine/Proton and licensed Windows references where available.",
       "acceptance": "Repeatable measurement procedure with warm/cold runs, versions and uncertainty; no unsupported performance assertions.",
-      "status": "proposed",
+      "status": "open_at_publication",
       "labels": [
         "p1",
         "performance"
       ],
-      "body": "## Objective\nDesign matched hardware tests for idle RAM/CPU, boot, latency, frame times and repeatability against Linux/Wine/Proton and licensed Windows references where available.\n\n## Dependencies\nA03, A05\n\n## Acceptance criteria\nRepeatable measurement procedure with warm/cold runs, versions and uncertainty; no unsupported performance assertions.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+      "body": "## Objective\nDesign matched hardware tests for idle RAM/CPU, boot, latency, frame times and repeatability against Linux/Wine/Proton and licensed Windows references where available.\n\n## Dependencies\nA03, A05\n\n## Acceptance criteria\nRepeatable measurement procedure with warm/cold runs, versions and uncertainty; no unsupported performance assertions.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required.",
+      "github_issue_number": 13,
+      "github_issue_url": "https://github.com/bsmokeee/ConcordNT/issues/13",
+      "github_dependencies": [
+        {
+          "id": "A03",
+          "number": 5,
+          "url": "https://github.com/bsmokeee/ConcordNT/issues/5"
+        },
+        {
+          "id": "A05",
+          "number": 10,
+          "url": "https://github.com/bsmokeee/ConcordNT/issues/10"
+        }
+      ]
     },
     {
       "id": "A10",
@@ -158,12 +227,21 @@
       ],
       "scope": "Check health, compatibility, current maintainer contribution policy, code completeness, test availability and source provenance for additional candidates.",
       "acceptance": "Updated ledger with early-stage candidates distinct from accepted dependencies.",
-      "status": "proposed",
+      "status": "open_at_publication",
       "labels": [
         "p1",
         "research"
       ],
-      "body": "## Objective\nCheck health, compatibility, current maintainer contribution policy, code completeness, test availability and source provenance for additional candidates.\n\n## Dependencies\nA02\n\n## Acceptance criteria\nUpdated ledger with early-stage candidates distinct from accepted dependencies.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+      "body": "## Objective\nCheck health, compatibility, current maintainer contribution policy, code completeness, test availability and source provenance for additional candidates.\n\n## Dependencies\nA02\n\n## Acceptance criteria\nUpdated ledger with early-stage candidates distinct from accepted dependencies.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required.",
+      "github_issue_number": 6,
+      "github_issue_url": "https://github.com/bsmokeee/ConcordNT/issues/6",
+      "github_dependencies": [
+        {
+          "id": "A02",
+          "number": 1,
+          "url": "https://github.com/bsmokeee/ConcordNT/issues/1"
+        }
+      ]
     },
     {
       "id": "B01",
@@ -178,12 +256,36 @@
       ],
       "scope": "Evaluate existing Wine loader integration first; expose a user-level launch flow for original test binaries.",
       "acceptance": "Original PE console fixture executes with expected status and output; native ELF remains unaffected; no VM dependency.",
-      "status": "proposed",
+      "status": "open_at_publication",
       "labels": [
         "p0",
         "runtime"
       ],
-      "body": "## Objective\nEvaluate existing Wine loader integration first; expose a user-level launch flow for original test binaries.\n\n## Dependencies\nA03, A04, A05, A02\n\n## Acceptance criteria\nOriginal PE console fixture executes with expected status and output; native ELF remains unaffected; no VM dependency.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+      "body": "## Objective\nEvaluate existing Wine loader integration first; expose a user-level launch flow for original test binaries.\n\n## Dependencies\nA03, A04, A05, A02\n\n## Acceptance criteria\nOriginal PE console fixture executes with expected status and output; native ELF remains unaffected; no VM dependency.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required.",
+      "github_issue_number": 12,
+      "github_issue_url": "https://github.com/bsmokeee/ConcordNT/issues/12",
+      "github_dependencies": [
+        {
+          "id": "A03",
+          "number": 5,
+          "url": "https://github.com/bsmokeee/ConcordNT/issues/5"
+        },
+        {
+          "id": "A04",
+          "number": 8,
+          "url": "https://github.com/bsmokeee/ConcordNT/issues/8"
+        },
+        {
+          "id": "A05",
+          "number": 10,
+          "url": "https://github.com/bsmokeee/ConcordNT/issues/10"
+        },
+        {
+          "id": "A02",
+          "number": 1,
+          "url": "https://github.com/bsmokeee/ConcordNT/issues/1"
+        }
+      ]
     },
     {
       "id": "B02",
@@ -195,12 +297,21 @@
       ],
       "scope": "Test documented PE imports, relocation, calling convention, exception handling and TLS on benign fixtures.",
       "acceptance": "Reference parity on supported fixture set; clear failures for unimplemented features.",
-      "status": "proposed",
+      "status": "open_at_publication",
       "labels": [
         "p0",
         "runtime"
       ],
-      "body": "## Objective\nTest documented PE imports, relocation, calling convention, exception handling and TLS on benign fixtures.\n\n## Dependencies\nB01\n\n## Acceptance criteria\nReference parity on supported fixture set; clear failures for unimplemented features.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+      "body": "## Objective\nTest documented PE imports, relocation, calling convention, exception handling and TLS on benign fixtures.\n\n## Dependencies\nB01\n\n## Acceptance criteria\nReference parity on supported fixture set; clear failures for unimplemented features.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required.",
+      "github_issue_number": 14,
+      "github_issue_url": "https://github.com/bsmokeee/ConcordNT/issues/14",
+      "github_dependencies": [
+        {
+          "id": "B01",
+          "number": 12,
+          "url": "https://github.com/bsmokeee/ConcordNT/issues/12"
+        }
+      ]
     },
     {
       "id": "B03",
@@ -212,12 +323,21 @@
       ],
       "scope": "Define isolated user application state, permissions and reversible lifecycle without relying on global modifications.",
       "acceptance": "Two applications have independent configuration; users remain isolated; uninstall test passes.",
-      "status": "proposed",
+      "status": "open_at_publication",
       "labels": [
         "p1",
         "runtime"
       ],
-      "body": "## Objective\nDefine isolated user application state, permissions and reversible lifecycle without relying on global modifications.\n\n## Dependencies\nB01\n\n## Acceptance criteria\nTwo applications have independent configuration; users remain isolated; uninstall test passes.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+      "body": "## Objective\nDefine isolated user application state, permissions and reversible lifecycle without relying on global modifications.\n\n## Dependencies\nB01\n\n## Acceptance criteria\nTwo applications have independent configuration; users remain isolated; uninstall test passes.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required.",
+      "github_issue_number": 15,
+      "github_issue_url": "https://github.com/bsmokeee/ConcordNT/issues/15",
+      "github_dependencies": [
+        {
+          "id": "B01",
+          "number": 12,
+          "url": "https://github.com/bsmokeee/ConcordNT/issues/12"
+        }
+      ]
     },
     {
       "id": "C01",
@@ -230,12 +350,26 @@
       ],
       "scope": "Reuse qualified Wine object model; document handle lifetimes/access rights, inheritance and cross-process behavior.",
       "acceptance": "Conformance tests passed on positive and invalid cases; no silent success.",
-      "status": "proposed",
+      "status": "open_at_publication",
       "labels": [
         "p0",
         "semantics"
       ],
-      "body": "## Objective\nReuse qualified Wine object model; document handle lifetimes/access rights, inheritance and cross-process behavior.\n\n## Dependencies\nB02, A06\n\n## Acceptance criteria\nConformance tests passed on positive and invalid cases; no silent success.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+      "body": "## Objective\nReuse qualified Wine object model; document handle lifetimes/access rights, inheritance and cross-process behavior.\n\n## Dependencies\nB02, A06\n\n## Acceptance criteria\nConformance tests passed on positive and invalid cases; no silent success.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required.",
+      "github_issue_number": 16,
+      "github_issue_url": "https://github.com/bsmokeee/ConcordNT/issues/16",
+      "github_dependencies": [
+        {
+          "id": "B02",
+          "number": 14,
+          "url": "https://github.com/bsmokeee/ConcordNT/issues/14"
+        },
+        {
+          "id": "A06",
+          "number": 11,
+          "url": "https://github.com/bsmokeee/ConcordNT/issues/11"
+        }
+      ]
     },
     {
       "id": "C02",
@@ -247,12 +381,21 @@
       ],
       "scope": "Use documented upstream interface through reviewed runtime; test default and fallback behavior with idiomatic fixtures.",
       "acceptance": "Measured and correct event/mutex/semaphore cases; fallback tested; no broad kernel modifications.",
-      "status": "proposed",
+      "status": "open_at_publication",
       "labels": [
         "p1",
         "sync"
       ],
-      "body": "## Objective\nUse documented upstream interface through reviewed runtime; test default and fallback behavior with idiomatic fixtures.\n\n## Dependencies\nC01\n\n## Acceptance criteria\nMeasured and correct event/mutex/semaphore cases; fallback tested; no broad kernel modifications.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+      "body": "## Objective\nUse documented upstream interface through reviewed runtime; test default and fallback behavior with idiomatic fixtures.\n\n## Dependencies\nC01\n\n## Acceptance criteria\nMeasured and correct event/mutex/semaphore cases; fallback tested; no broad kernel modifications.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required.",
+      "github_issue_number": 20,
+      "github_issue_url": "https://github.com/bsmokeee/ConcordNT/issues/20",
+      "github_dependencies": [
+        {
+          "id": "C01",
+          "number": 16,
+          "url": "https://github.com/bsmokeee/ConcordNT/issues/16"
+        }
+      ]
     },
     {
       "id": "C03",
@@ -265,12 +408,26 @@
       ],
       "scope": "Establish benign tests for allocations, lifecycle, thread-local state and synchronization; preserve Linux isolation.",
       "acceptance": "Cross-platform fixture results published; unprivileged execution and resource limits maintained.",
-      "status": "proposed",
+      "status": "open_at_publication",
       "labels": [
         "p0",
         "semantics"
       ],
-      "body": "## Objective\nEstablish benign tests for allocations, lifecycle, thread-local state and synchronization; preserve Linux isolation.\n\n## Dependencies\nB02, C01\n\n## Acceptance criteria\nCross-platform fixture results published; unprivileged execution and resource limits maintained.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+      "body": "## Objective\nEstablish benign tests for allocations, lifecycle, thread-local state and synchronization; preserve Linux isolation.\n\n## Dependencies\nB02, C01\n\n## Acceptance criteria\nCross-platform fixture results published; unprivileged execution and resource limits maintained.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required.",
+      "github_issue_number": 18,
+      "github_issue_url": "https://github.com/bsmokeee/ConcordNT/issues/18",
+      "github_dependencies": [
+        {
+          "id": "B02",
+          "number": 14,
+          "url": "https://github.com/bsmokeee/ConcordNT/issues/14"
+        },
+        {
+          "id": "C01",
+          "number": 16,
+          "url": "https://github.com/bsmokeee/ConcordNT/issues/16"
+        }
+      ]
     },
     {
       "id": "C04",
@@ -282,12 +439,21 @@
       ],
       "scope": "Audit file sharing, path names, case-insensitive behavior, access control and host filesystem isolation using temporary fixtures.",
       "acceptance": "Expected file operations and safe errors; host Linux security still authoritative.",
-      "status": "proposed",
+      "status": "open_at_publication",
       "labels": [
         "p1",
         "filesystem"
       ],
-      "body": "## Objective\nAudit file sharing, path names, case-insensitive behavior, access control and host filesystem isolation using temporary fixtures.\n\n## Dependencies\nC01\n\n## Acceptance criteria\nExpected file operations and safe errors; host Linux security still authoritative.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+      "body": "## Objective\nAudit file sharing, path names, case-insensitive behavior, access control and host filesystem isolation using temporary fixtures.\n\n## Dependencies\nC01\n\n## Acceptance criteria\nExpected file operations and safe errors; host Linux security still authoritative.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required.",
+      "github_issue_number": 19,
+      "github_issue_url": "https://github.com/bsmokeee/ConcordNT/issues/19",
+      "github_dependencies": [
+        {
+          "id": "C01",
+          "number": 16,
+          "url": "https://github.com/bsmokeee/ConcordNT/issues/16"
+        }
+      ]
     },
     {
       "id": "C05",
@@ -300,12 +466,26 @@
       ],
       "scope": "Evaluate established user-space registry, service lifecycle and crash-recovery behavior.",
       "acceptance": "Persistent isolated registry workflows and graceful service lifecycle verified.",
-      "status": "proposed",
+      "status": "open_at_publication",
       "labels": [
         "p1",
         "services"
       ],
-      "body": "## Objective\nEvaluate established user-space registry, service lifecycle and crash-recovery behavior.\n\n## Dependencies\nC01, B03\n\n## Acceptance criteria\nPersistent isolated registry workflows and graceful service lifecycle verified.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+      "body": "## Objective\nEvaluate established user-space registry, service lifecycle and crash-recovery behavior.\n\n## Dependencies\nC01, B03\n\n## Acceptance criteria\nPersistent isolated registry workflows and graceful service lifecycle verified.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required.",
+      "github_issue_number": 17,
+      "github_issue_url": "https://github.com/bsmokeee/ConcordNT/issues/17",
+      "github_dependencies": [
+        {
+          "id": "C01",
+          "number": 16,
+          "url": "https://github.com/bsmokeee/ConcordNT/issues/16"
+        },
+        {
+          "id": "B03",
+          "number": 15,
+          "url": "https://github.com/bsmokeee/ConcordNT/issues/15"
+        }
+      ]
     },
     {
       "id": "C06",
@@ -319,12 +499,31 @@
       ],
       "scope": "Measure gaps; evaluate supported UAPIs and upstream proposals. Limit kernel work to necessary primitives.",
       "acceptance": "ADR with evidence, security review, supported interface rationale and maintenance strategy.",
-      "status": "proposed",
+      "status": "open_at_publication",
       "labels": [
         "p1",
         "architecture"
       ],
-      "body": "## Objective\nMeasure gaps; evaluate supported UAPIs and upstream proposals. Limit kernel work to necessary primitives.\n\n## Dependencies\nA01, A03, C02\n\n## Acceptance criteria\nADR with evidence, security review, supported interface rationale and maintenance strategy.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+      "body": "## Objective\nMeasure gaps; evaluate supported UAPIs and upstream proposals. Limit kernel work to necessary primitives.\n\n## Dependencies\nA01, A03, C02\n\n## Acceptance criteria\nADR with evidence, security review, supported interface rationale and maintenance strategy.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required.",
+      "github_issue_number": 22,
+      "github_issue_url": "https://github.com/bsmokeee/ConcordNT/issues/22",
+      "github_dependencies": [
+        {
+          "id": "A01",
+          "number": 4,
+          "url": "https://github.com/bsmokeee/ConcordNT/issues/4"
+        },
+        {
+          "id": "A03",
+          "number": 5,
+          "url": "https://github.com/bsmokeee/ConcordNT/issues/5"
+        },
+        {
+          "id": "C02",
+          "number": 20,
+          "url": "https://github.com/bsmokeee/ConcordNT/issues/20"
+        }
+      ]
     },
     {
       "id": "D01",
@@ -337,12 +536,26 @@
       ],
       "scope": "Reuse established runtime and host compositor integrations. Validate original GUI fixtures.",
       "acceptance": "Window lifecycle, focus, input and clipboard cases match supported expectations; no proprietary shell cloning.",
-      "status": "proposed",
+      "status": "open_at_publication",
       "labels": [
         "p1",
         "desktop"
       ],
-      "body": "## Objective\nReuse established runtime and host compositor integrations. Validate original GUI fixtures.\n\n## Dependencies\nB02, C01\n\n## Acceptance criteria\nWindow lifecycle, focus, input and clipboard cases match supported expectations; no proprietary shell cloning.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+      "body": "## Objective\nReuse established runtime and host compositor integrations. Validate original GUI fixtures.\n\n## Dependencies\nB02, C01\n\n## Acceptance criteria\nWindow lifecycle, focus, input and clipboard cases match supported expectations; no proprietary shell cloning.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required.",
+      "github_issue_number": 21,
+      "github_issue_url": "https://github.com/bsmokeee/ConcordNT/issues/21",
+      "github_dependencies": [
+        {
+          "id": "B02",
+          "number": 14,
+          "url": "https://github.com/bsmokeee/ConcordNT/issues/14"
+        },
+        {
+          "id": "C01",
+          "number": 16,
+          "url": "https://github.com/bsmokeee/ConcordNT/issues/16"
+        }
+      ]
     },
     {
       "id": "D02",
@@ -354,12 +567,21 @@
       ],
       "scope": "Use native PipeWire and device APIs through existing compatibility components.",
       "acceptance": "Audio playback/recording test with fixture and explicit permissions; device errors surfaced.",
-      "status": "proposed",
+      "status": "open_at_publication",
       "labels": [
         "p1",
         "desktop"
       ],
-      "body": "## Objective\nUse native PipeWire and device APIs through existing compatibility components.\n\n## Dependencies\nD01\n\n## Acceptance criteria\nAudio playback/recording test with fixture and explicit permissions; device errors surfaced.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+      "body": "## Objective\nUse native PipeWire and device APIs through existing compatibility components.\n\n## Dependencies\nD01\n\n## Acceptance criteria\nAudio playback/recording test with fixture and explicit permissions; device errors surfaced.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required.",
+      "github_issue_number": 24,
+      "github_issue_url": "https://github.com/bsmokeee/ConcordNT/issues/24",
+      "github_dependencies": [
+        {
+          "id": "D01",
+          "number": 21,
+          "url": "https://github.com/bsmokeee/ConcordNT/issues/21"
+        }
+      ]
     },
     {
       "id": "D03",
@@ -373,12 +595,31 @@
       ],
       "scope": "Evaluate Wine MSI and msitools against a custom installer fixture.",
       "acceptance": "Install/uninstall of original app succeeds without unexpected privilege or host modifications.",
-      "status": "proposed",
+      "status": "open_at_publication",
       "labels": [
         "p1",
         "installation"
       ],
-      "body": "## Objective\nEvaluate Wine MSI and msitools against a custom installer fixture.\n\n## Dependencies\nB03, C04, C05\n\n## Acceptance criteria\nInstall/uninstall of original app succeeds without unexpected privilege or host modifications.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+      "body": "## Objective\nEvaluate Wine MSI and msitools against a custom installer fixture.\n\n## Dependencies\nB03, C04, C05\n\n## Acceptance criteria\nInstall/uninstall of original app succeeds without unexpected privilege or host modifications.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required.",
+      "github_issue_number": 23,
+      "github_issue_url": "https://github.com/bsmokeee/ConcordNT/issues/23",
+      "github_dependencies": [
+        {
+          "id": "B03",
+          "number": 15,
+          "url": "https://github.com/bsmokeee/ConcordNT/issues/15"
+        },
+        {
+          "id": "C04",
+          "number": 19,
+          "url": "https://github.com/bsmokeee/ConcordNT/issues/19"
+        },
+        {
+          "id": "C05",
+          "number": 17,
+          "url": "https://github.com/bsmokeee/ConcordNT/issues/17"
+        }
+      ]
     },
     {
       "id": "D04",
@@ -391,12 +632,26 @@
       ],
       "scope": "Use a visually distinct Linux desktop; integrate file associations, launcher and settings.",
       "acceptance": "PE/ELF workflows and accessibility tested. No exact proprietary Windows UI copying.",
-      "status": "proposed",
+      "status": "open_at_publication",
       "labels": [
         "p2",
         "desktop"
       ],
-      "body": "## Objective\nUse a visually distinct Linux desktop; integrate file associations, launcher and settings.\n\n## Dependencies\nD01, D03\n\n## Acceptance criteria\nPE/ELF workflows and accessibility tested. No exact proprietary Windows UI copying.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+      "body": "## Objective\nUse a visually distinct Linux desktop; integrate file associations, launcher and settings.\n\n## Dependencies\nD01, D03\n\n## Acceptance criteria\nPE/ELF workflows and accessibility tested. No exact proprietary Windows UI copying.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required.",
+      "github_issue_number": 27,
+      "github_issue_url": "https://github.com/bsmokeee/ConcordNT/issues/27",
+      "github_dependencies": [
+        {
+          "id": "D01",
+          "number": 21,
+          "url": "https://github.com/bsmokeee/ConcordNT/issues/21"
+        },
+        {
+          "id": "D03",
+          "number": 23,
+          "url": "https://github.com/bsmokeee/ConcordNT/issues/23"
+        }
+      ]
     },
     {
       "id": "E01",
@@ -409,12 +664,26 @@
       ],
       "scope": "Pin compatible DXVK and Mesa/Vulkan environment. Use original offline graphics cases.",
       "acceptance": "Expected rendered frames, stable toolchain, support matrix, baseline comparison.",
-      "status": "proposed",
+      "status": "open_at_publication",
       "labels": [
         "p1",
         "graphics"
       ],
-      "body": "## Objective\nPin compatible DXVK and Mesa/Vulkan environment. Use original offline graphics cases.\n\n## Dependencies\nD01, B02\n\n## Acceptance criteria\nExpected rendered frames, stable toolchain, support matrix, baseline comparison.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+      "body": "## Objective\nPin compatible DXVK and Mesa/Vulkan environment. Use original offline graphics cases.\n\n## Dependencies\nD01, B02\n\n## Acceptance criteria\nExpected rendered frames, stable toolchain, support matrix, baseline comparison.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required.",
+      "github_issue_number": 25,
+      "github_issue_url": "https://github.com/bsmokeee/ConcordNT/issues/25",
+      "github_dependencies": [
+        {
+          "id": "D01",
+          "number": 21,
+          "url": "https://github.com/bsmokeee/ConcordNT/issues/21"
+        },
+        {
+          "id": "B02",
+          "number": 14,
+          "url": "https://github.com/bsmokeee/ConcordNT/issues/14"
+        }
+      ]
     },
     {
       "id": "E02",
@@ -426,12 +695,21 @@
       ],
       "scope": "Pin reviewed upstream components and verify appropriate driver capabilities.",
       "acceptance": "Original test scene renders correctly; driver requirements and unresolved cases documented.",
-      "status": "proposed",
+      "status": "open_at_publication",
       "labels": [
         "p1",
         "graphics"
       ],
-      "body": "## Objective\nPin reviewed upstream components and verify appropriate driver capabilities.\n\n## Dependencies\nE01\n\n## Acceptance criteria\nOriginal test scene renders correctly; driver requirements and unresolved cases documented.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+      "body": "## Objective\nPin reviewed upstream components and verify appropriate driver capabilities.\n\n## Dependencies\nE01\n\n## Acceptance criteria\nOriginal test scene renders correctly; driver requirements and unresolved cases documented.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required.",
+      "github_issue_number": 29,
+      "github_issue_url": "https://github.com/bsmokeee/ConcordNT/issues/29",
+      "github_dependencies": [
+        {
+          "id": "E01",
+          "number": 25,
+          "url": "https://github.com/bsmokeee/ConcordNT/issues/25"
+        }
+      ]
     },
     {
       "id": "E03",
@@ -444,12 +722,26 @@
       ],
       "scope": "Execute matched offline/authorized workload suite; compare against baseline without assuming advantage.",
       "acceptance": "Report frame times, CPU, peak RAM, input path and reproducibility; raw data included.",
-      "status": "proposed",
+      "status": "open_at_publication",
       "labels": [
         "p1",
         "performance"
       ],
-      "body": "## Objective\nExecute matched offline/authorized workload suite; compare against baseline without assuming advantage.\n\n## Dependencies\nE01, A09\n\n## Acceptance criteria\nReport frame times, CPU, peak RAM, input path and reproducibility; raw data included.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+      "body": "## Objective\nExecute matched offline/authorized workload suite; compare against baseline without assuming advantage.\n\n## Dependencies\nE01, A09\n\n## Acceptance criteria\nReport frame times, CPU, peak RAM, input path and reproducibility; raw data included.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required.",
+      "github_issue_number": 30,
+      "github_issue_url": "https://github.com/bsmokeee/ConcordNT/issues/30",
+      "github_dependencies": [
+        {
+          "id": "E01",
+          "number": 25,
+          "url": "https://github.com/bsmokeee/ConcordNT/issues/25"
+        },
+        {
+          "id": "A09",
+          "number": 13,
+          "url": "https://github.com/bsmokeee/ConcordNT/issues/13"
+        }
+      ]
     },
     {
       "id": "E04",
@@ -463,12 +755,31 @@
       ],
       "scope": "Track per-title versions and legitimate test conditions. Distinguish offline, officially supported and unsupported multiplayer.",
       "acceptance": "Only evidenced test results and official support; unknowns remain unverified.",
-      "status": "proposed",
+      "status": "open_at_publication",
       "labels": [
         "p2",
         "testing"
       ],
-      "body": "## Objective\nTrack per-title versions and legitimate test conditions. Distinguish offline, officially supported and unsupported multiplayer.\n\n## Dependencies\nE01, E02, A06\n\n## Acceptance criteria\nOnly evidenced test results and official support; unknowns remain unverified.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+      "body": "## Objective\nTrack per-title versions and legitimate test conditions. Distinguish offline, officially supported and unsupported multiplayer.\n\n## Dependencies\nE01, E02, A06\n\n## Acceptance criteria\nOnly evidenced test results and official support; unknowns remain unverified.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required.",
+      "github_issue_number": 31,
+      "github_issue_url": "https://github.com/bsmokeee/ConcordNT/issues/31",
+      "github_dependencies": [
+        {
+          "id": "E01",
+          "number": 25,
+          "url": "https://github.com/bsmokeee/ConcordNT/issues/25"
+        },
+        {
+          "id": "E02",
+          "number": 29,
+          "url": "https://github.com/bsmokeee/ConcordNT/issues/29"
+        },
+        {
+          "id": "A06",
+          "number": 11,
+          "url": "https://github.com/bsmokeee/ConcordNT/issues/11"
+        }
+      ]
     },
     {
       "id": "F01",
@@ -480,12 +791,21 @@
       ],
       "scope": "Design component trust boundaries, secure deployment, least privilege and fail-closed behavior.",
       "acceptance": "Human review; documented security boundaries and recovery; no relaxation of kernel protections.",
-      "status": "proposed",
+      "status": "open_at_publication",
       "labels": [
         "p0",
         "security"
       ],
-      "body": "## Objective\nDesign component trust boundaries, secure deployment, least privilege and fail-closed behavior.\n\n## Dependencies\nA03\n\n## Acceptance criteria\nHuman review; documented security boundaries and recovery; no relaxation of kernel protections.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+      "body": "## Objective\nDesign component trust boundaries, secure deployment, least privilege and fail-closed behavior.\n\n## Dependencies\nA03\n\n## Acceptance criteria\nHuman review; documented security boundaries and recovery; no relaxation of kernel protections.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required.",
+      "github_issue_number": 7,
+      "github_issue_url": "https://github.com/bsmokeee/ConcordNT/issues/7",
+      "github_dependencies": [
+        {
+          "id": "A03",
+          "number": 5,
+          "url": "https://github.com/bsmokeee/ConcordNT/issues/5"
+        }
+      ]
     },
     {
       "id": "F02",
@@ -498,12 +818,26 @@
       ],
       "scope": "Compare official requirements, native Linux options and approval processes. No protected binaries or unsupported live enforcement testing.",
       "acceptance": "Evidence table with supported/unsupported/approval-needed and defined permission gates.",
-      "status": "proposed",
+      "status": "open_at_publication",
       "labels": [
         "p1",
         "vendor"
       ],
-      "body": "## Objective\nCompare official requirements, native Linux options and approval processes. No protected binaries or unsupported live enforcement testing.\n\n## Dependencies\nA08, F01\n\n## Acceptance criteria\nEvidence table with supported/unsupported/approval-needed and defined permission gates.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+      "body": "## Objective\nCompare official requirements, native Linux options and approval processes. No protected binaries or unsupported live enforcement testing.\n\n## Dependencies\nA08, F01\n\n## Acceptance criteria\nEvidence table with supported/unsupported/approval-needed and defined permission gates.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required.",
+      "github_issue_number": 9,
+      "github_issue_url": "https://github.com/bsmokeee/ConcordNT/issues/9",
+      "github_dependencies": [
+        {
+          "id": "A08",
+          "number": 3,
+          "url": "https://github.com/bsmokeee/ConcordNT/issues/3"
+        },
+        {
+          "id": "F01",
+          "number": 7,
+          "url": "https://github.com/bsmokeee/ConcordNT/issues/7"
+        }
+      ]
     },
     {
       "id": "F03",
@@ -516,12 +850,26 @@
       ],
       "scope": "Prefer native Linux drivers; assess safe documented user-space APIs and vendor-provided integration.",
       "acceptance": "Policy documents capability boundaries; arbitrary unreviewed kernel driver execution excluded.",
-      "status": "proposed",
+      "status": "open_at_publication",
       "labels": [
         "p1",
         "drivers"
       ],
-      "body": "## Objective\nPrefer native Linux drivers; assess safe documented user-space APIs and vendor-provided integration.\n\n## Dependencies\nF01, C06\n\n## Acceptance criteria\nPolicy documents capability boundaries; arbitrary unreviewed kernel driver execution excluded.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+      "body": "## Objective\nPrefer native Linux drivers; assess safe documented user-space APIs and vendor-provided integration.\n\n## Dependencies\nF01, C06\n\n## Acceptance criteria\nPolicy documents capability boundaries; arbitrary unreviewed kernel driver execution excluded.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required.",
+      "github_issue_number": 26,
+      "github_issue_url": "https://github.com/bsmokeee/ConcordNT/issues/26",
+      "github_dependencies": [
+        {
+          "id": "F01",
+          "number": 7,
+          "url": "https://github.com/bsmokeee/ConcordNT/issues/7"
+        },
+        {
+          "id": "C06",
+          "number": 22,
+          "url": "https://github.com/bsmokeee/ConcordNT/issues/22"
+        }
+      ]
     },
     {
       "id": "G01",
@@ -534,12 +882,26 @@
       ],
       "scope": "Use upstream distribution components, signed releases and recovery paths; initial x86-64 image.",
       "acceptance": "Boot and benign fixture tests on authorized test hardware; unchanged Linux kernel authority; rollback validated.",
-      "status": "proposed",
+      "status": "open_at_publication",
       "labels": [
         "p2",
         "release"
       ],
-      "body": "## Objective\nUse upstream distribution components, signed releases and recovery paths; initial x86-64 image.\n\n## Dependencies\nD03, F01\n\n## Acceptance criteria\nBoot and benign fixture tests on authorized test hardware; unchanged Linux kernel authority; rollback validated.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+      "body": "## Objective\nUse upstream distribution components, signed releases and recovery paths; initial x86-64 image.\n\n## Dependencies\nD03, F01\n\n## Acceptance criteria\nBoot and benign fixture tests on authorized test hardware; unchanged Linux kernel authority; rollback validated.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required.",
+      "github_issue_number": 28,
+      "github_issue_url": "https://github.com/bsmokeee/ConcordNT/issues/28",
+      "github_dependencies": [
+        {
+          "id": "D03",
+          "number": 23,
+          "url": "https://github.com/bsmokeee/ConcordNT/issues/23"
+        },
+        {
+          "id": "F01",
+          "number": 7,
+          "url": "https://github.com/bsmokeee/ConcordNT/issues/7"
+        }
+      ]
     },
     {
       "id": "G02",
@@ -553,12 +915,31 @@
       ],
       "scope": "Document tested devices, application versions, blocked functions, provenance, performance results and vendor-specific approvals.",
       "acceptance": "Auditable manifest, no unsupported promises, reproducible builds.",
-      "status": "proposed",
+      "status": "open_at_publication",
       "labels": [
         "p2",
         "release"
       ],
-      "body": "## Objective\nDocument tested devices, application versions, blocked functions, provenance, performance results and vendor-specific approvals.\n\n## Dependencies\nE04, G01, A02\n\n## Acceptance criteria\nAuditable manifest, no unsupported promises, reproducible builds.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required."
+      "body": "## Objective\nDocument tested devices, application versions, blocked functions, provenance, performance results and vendor-specific approvals.\n\n## Dependencies\nE04, G01, A02\n\n## Acceptance criteria\nAuditable manifest, no unsupported promises, reproducible builds.\n\nRead AGENTS.md. Document source provenance and test evidence; independent human review required.",
+      "github_issue_number": 32,
+      "github_issue_url": "https://github.com/bsmokeee/ConcordNT/issues/32",
+      "github_dependencies": [
+        {
+          "id": "E04",
+          "number": 31,
+          "url": "https://github.com/bsmokeee/ConcordNT/issues/31"
+        },
+        {
+          "id": "G01",
+          "number": 28,
+          "url": "https://github.com/bsmokeee/ConcordNT/issues/28"
+        },
+        {
+          "id": "A02",
+          "number": 1,
+          "url": "https://github.com/bsmokeee/ConcordNT/issues/1"
+        }
+      ]
     }
   ]
 }

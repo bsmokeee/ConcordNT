@@ -21,6 +21,16 @@ Find tasks in the [GitHub issue tracker](https://github.com/bsmokeee/ConcordNT/i
 - [Security](SECURITY.md) — safe development and vendor-authorized compatibility.
 - [Licensing and provenance](docs/LICENSE-POLICY.md).
 
+## Start contributing today
+
+The initial 32-issue backlog is live. The independent entry points are:
+- [#4 — Audit the historical Longene implementation](https://github.com/bsmokeee/ConcordNT/issues/4)
+- [#1 — Review upstream licensing and dependency ledger](https://github.com/bsmokeee/ConcordNT/issues/1)
+- [#2 — Establish contributor governance](https://github.com/bsmokeee/ConcordNT/issues/2)
+- [#3 — Establish authorized vendor collaboration plan](https://github.com/bsmokeee/ConcordNT/issues/3)
+
+Please choose an unclaimed task, follow AGENTS.md, and submit reviewable evidence. Open does not mean ready: dependency links must be checked first.
+
 ## What we need from contributors
 
 Linux kernel engineers, Win32/NT specialists, graphics developers, packaging engineers, test and documentation contributors, and people willing to direct their AI coding agents to small, clearly defined tasks. The first priority is reliable evidence and reproducible tests.
