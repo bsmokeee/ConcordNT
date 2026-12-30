@@ -1,0 +1,414 @@
+{
+  "schema_version": 1,
+  "project": "Concord Explorer",
+  "audit_date": "2026-12-29",
+  "parent_issue": 54,
+  "audit_issue": 55,
+  "review_status": "draft_pending_independent_review",
+  "scope": "Selected upstream architecture, native platform, performance, packaging, policies, license and test-source review; not a full per-file license/security audit.",
+  "total_reviewed_files": 74,
+  "decision": "Native Linux ELF, original product; qualify narrowly selected RustyFiles components, independently implement where preferable; reference only for Rexplorer and Arke.",
+  "release_approval": false,
+  "prerequisite_issues": [
+    1,
+    5,
+    8,
+    13,
+    19,
+    21,
+    27
+  ],
+  "candidates": [
+    {
+      "key": "rustyfiles",
+      "name": "RustyFiles",
+      "role": "selective_reuse_candidate_only",
+      "linux": "native_beta_wayland_x11",
+      "license": "MIT (root); separate third-party terms",
+      "qualify_issue": 56,
+      "repo": "gelenmedya/rustyfiles",
+      "revision": "43b9c39f8d17d134f45b6630b9a396e0b14d9c7a",
+      "commit_date_utc": "2026-12-29T22:50:38Z",
+      "source_files": [
+        {
+          "path": "README.md",
+          "url": "https://github.com/gelenmedya/rustyfiles/blob/43b9c39f8d17d134f45b6630b9a396e0b14d9c7a/README.md"
+        },
+        {
+          "path": "LICENSE",
+          "url": "https://github.com/gelenmedya/rustyfiles/blob/43b9c39f8d17d134f45b6630b9a396e0b14d9c7a/LICENSE"
+        },
+        {
+          "path": "AGENTS.md",
+          "url": "https://github.com/gelenmedya/rustyfiles/blob/43b9c39f8d17d134f45b6630b9a396e0b14d9c7a/AGENTS.md"
+        },
+        {
+          "path": "CONTRIBUTING.md",
+          "url": "https://github.com/gelenmedya/rustyfiles/blob/43b9c39f8d17d134f45b6630b9a396e0b14d9c7a/CONTRIBUTING.md"
+        },
+        {
+          "path": "SECURITY.md",
+          "url": "https://github.com/gelenmedya/rustyfiles/blob/43b9c39f8d17d134f45b6630b9a396e0b14d9c7a/SECURITY.md"
+        },
+        {
+          "path": "PRIVACY.md",
+          "url": "https://github.com/gelenmedya/rustyfiles/blob/43b9c39f8d17d134f45b6630b9a396e0b14d9c7a/PRIVACY.md"
+        },
+        {
+          "path": "THIRD-PARTY-NOTICES.md",
+          "url": "https://github.com/gelenmedya/rustyfiles/blob/43b9c39f8d17d134f45b6630b9a396e0b14d9c7a/THIRD-PARTY-NOTICES.md"
+        },
+        {
+          "path": "Cargo.toml",
+          "url": "https://github.com/gelenmedya/rustyfiles/blob/43b9c39f8d17d134f45b6630b9a396e0b14d9c7a/Cargo.toml"
+        },
+        {
+          "path": "deny.toml",
+          "url": "https://github.com/gelenmedya/rustyfiles/blob/43b9c39f8d17d134f45b6630b9a396e0b14d9c7a/deny.toml"
+        },
+        {
+          "path": "docs/contributing/architecture.md",
+          "url": "https://github.com/gelenmedya/rustyfiles/blob/43b9c39f8d17d134f45b6630b9a396e0b14d9c7a/docs/contributing/architecture.md"
+        },
+        {
+          "path": "docs/contributing/performance-and-memory.md",
+          "url": "https://github.com/gelenmedya/rustyfiles/blob/43b9c39f8d17d134f45b6630b9a396e0b14d9c7a/docs/contributing/performance-and-memory.md"
+        },
+        {
+          "path": "crates/rf-linux/Cargo.toml",
+          "url": "https://github.com/gelenmedya/rustyfiles/blob/43b9c39f8d17d134f45b6630b9a396e0b14d9c7a/crates/rf-linux/Cargo.toml"
+        },
+        {
+          "path": "crates/rf-app/Cargo.toml",
+          "url": "https://github.com/gelenmedya/rustyfiles/blob/43b9c39f8d17d134f45b6630b9a396e0b14d9c7a/crates/rf-app/Cargo.toml"
+        },
+        {
+          "path": "crates/rf-core/Cargo.toml",
+          "url": "https://github.com/gelenmedya/rustyfiles/blob/43b9c39f8d17d134f45b6630b9a396e0b14d9c7a/crates/rf-core/Cargo.toml"
+        },
+        {
+          "path": "crates/rf-linux/src/lib.rs",
+          "url": "https://github.com/gelenmedya/rustyfiles/blob/43b9c39f8d17d134f45b6630b9a396e0b14d9c7a/crates/rf-linux/src/lib.rs"
+        },
+        {
+          "path": "crates/rf-linux/src/ops.rs",
+          "url": "https://github.com/gelenmedya/rustyfiles/blob/43b9c39f8d17d134f45b6630b9a396e0b14d9c7a/crates/rf-linux/src/ops.rs"
+        },
+        {
+          "path": "crates/rf-linux/src/openwith.rs",
+          "url": "https://github.com/gelenmedya/rustyfiles/blob/43b9c39f8d17d134f45b6630b9a396e0b14d9c7a/crates/rf-linux/src/openwith.rs"
+        },
+        {
+          "path": "crates/rf-linux/src/inotify.rs",
+          "url": "https://github.com/gelenmedya/rustyfiles/blob/43b9c39f8d17d134f45b6630b9a396e0b14d9c7a/crates/rf-linux/src/inotify.rs"
+        },
+        {
+          "path": "crates/rf-linux/src/indexer.rs",
+          "url": "https://github.com/gelenmedya/rustyfiles/blob/43b9c39f8d17d134f45b6630b9a396e0b14d9c7a/crates/rf-linux/src/indexer.rs"
+        },
+        {
+          "path": "crates/rf-linux/src/gvfs.rs",
+          "url": "https://github.com/gelenmedya/rustyfiles/blob/43b9c39f8d17d134f45b6630b9a396e0b14d9c7a/crates/rf-linux/src/gvfs.rs"
+        },
+        {
+          "path": "crates/rf-linux/src/devices.rs",
+          "url": "https://github.com/gelenmedya/rustyfiles/blob/43b9c39f8d17d134f45b6630b9a396e0b14d9c7a/crates/rf-linux/src/devices.rs"
+        },
+        {
+          "path": "crates/rf-core/src/freedesktop_trash.rs",
+          "url": "https://github.com/gelenmedya/rustyfiles/blob/43b9c39f8d17d134f45b6630b9a396e0b14d9c7a/crates/rf-core/src/freedesktop_trash.rs"
+        },
+        {
+          "path": "crates/rf-app/src/linux_stubs.rs",
+          "url": "https://github.com/gelenmedya/rustyfiles/blob/43b9c39f8d17d134f45b6630b9a396e0b14d9c7a/crates/rf-app/src/linux_stubs.rs"
+        },
+        {
+          "path": "crates/rf-app/src/bench.rs",
+          "url": "https://github.com/gelenmedya/rustyfiles/blob/43b9c39f8d17d134f45b6630b9a396e0b14d9c7a/crates/rf-app/src/bench.rs"
+        },
+        {
+          "path": "crates/rf-core/tests/properties.rs",
+          "url": "https://github.com/gelenmedya/rustyfiles/blob/43b9c39f8d17d134f45b6630b9a396e0b14d9c7a/crates/rf-core/tests/properties.rs"
+        },
+        {
+          "path": "packaging/linux/rustyfiles.desktop",
+          "url": "https://github.com/gelenmedya/rustyfiles/blob/43b9c39f8d17d134f45b6630b9a396e0b14d9c7a/packaging/linux/rustyfiles.desktop"
+        },
+        {
+          "path": ".github/workflows/ci.yml",
+          "url": "https://github.com/gelenmedya/rustyfiles/blob/43b9c39f8d17d134f45b6630b9a396e0b14d9c7a/.github/workflows/ci.yml"
+        },
+        {
+          "path": "packaging/linux/build-deb.sh",
+          "url": "https://github.com/gelenmedya/rustyfiles/blob/43b9c39f8d17d134f45b6630b9a396e0b14d9c7a/packaging/linux/build-deb.sh"
+        }
+      ],
+      "source_import_approved": false,
+      "redistribution_approved": false,
+      "runtime_tested": false
+    },
+    {
+      "key": "rexplorer",
+      "name": "Rexplorer",
+      "role": "reference_only",
+      "linux": "Windows-specific UI and file operation backend; no native Linux port established",
+      "license": "MIT (root); separate third-party terms",
+      "qualify_issue": null,
+      "repo": "CodingDiego/rexplorer",
+      "revision": "edc6414f75f8365612043d72847259d1667f3064",
+      "commit_date_utc": "2026-12-28T17:03:58Z",
+      "source_files": [
+        {
+          "path": "README.md",
+          "url": "https://github.com/CodingDiego/rexplorer/blob/edc6414f75f8365612043d72847259d1667f3064/README.md"
+        },
+        {
+          "path": "LICENSE",
+          "url": "https://github.com/CodingDiego/rexplorer/blob/edc6414f75f8365612043d72847259d1667f3064/LICENSE"
+        },
+        {
+          "path": "CONTRIBUTING.md",
+          "url": "https://github.com/CodingDiego/rexplorer/blob/edc6414f75f8365612043d72847259d1667f3064/CONTRIBUTING.md"
+        },
+        {
+          "path": "SECURITY.md",
+          "url": "https://github.com/CodingDiego/rexplorer/blob/edc6414f75f8365612043d72847259d1667f3064/SECURITY.md"
+        },
+        {
+          "path": "THIRD-PARTY-NOTICES.md",
+          "url": "https://github.com/CodingDiego/rexplorer/blob/edc6414f75f8365612043d72847259d1667f3064/THIRD-PARTY-NOTICES.md"
+        },
+        {
+          "path": "Cargo.toml",
+          "url": "https://github.com/CodingDiego/rexplorer/blob/edc6414f75f8365612043d72847259d1667f3064/Cargo.toml"
+        },
+        {
+          "path": "docs/ARCHITECTURE.md",
+          "url": "https://github.com/CodingDiego/rexplorer/blob/edc6414f75f8365612043d72847259d1667f3064/docs/ARCHITECTURE.md"
+        },
+        {
+          "path": "docs/EXPLORER-PARITY.md",
+          "url": "https://github.com/CodingDiego/rexplorer/blob/edc6414f75f8365612043d72847259d1667f3064/docs/EXPLORER-PARITY.md"
+        },
+        {
+          "path": "scripts/bench-folders.md",
+          "url": "https://github.com/CodingDiego/rexplorer/blob/edc6414f75f8365612043d72847259d1667f3064/scripts/bench-folders.md"
+        },
+        {
+          "path": "scripts/bench-results.md",
+          "url": "https://github.com/CodingDiego/rexplorer/blob/edc6414f75f8365612043d72847259d1667f3064/scripts/bench-results.md"
+        },
+        {
+          "path": "scripts/budgets.ps1",
+          "url": "https://github.com/CodingDiego/rexplorer/blob/edc6414f75f8365612043d72847259d1667f3064/scripts/budgets.ps1"
+        },
+        {
+          "path": "crates/app/Cargo.toml",
+          "url": "https://github.com/CodingDiego/rexplorer/blob/edc6414f75f8365612043d72847259d1667f3064/crates/app/Cargo.toml"
+        },
+        {
+          "path": "crates/core/Cargo.toml",
+          "url": "https://github.com/CodingDiego/rexplorer/blob/edc6414f75f8365612043d72847259d1667f3064/crates/core/Cargo.toml"
+        },
+        {
+          "path": ".github/workflows/ci.yml",
+          "url": "https://github.com/CodingDiego/rexplorer/blob/edc6414f75f8365612043d72847259d1667f3064/.github/workflows/ci.yml"
+        },
+        {
+          "path": "crates/app/src/list.rs",
+          "url": "https://github.com/CodingDiego/rexplorer/blob/edc6414f75f8365612043d72847259d1667f3064/crates/app/src/list.rs"
+        },
+        {
+          "path": "crates/app/src/mailbox.rs",
+          "url": "https://github.com/CodingDiego/rexplorer/blob/edc6414f75f8365612043d72847259d1667f3064/crates/app/src/mailbox.rs"
+        },
+        {
+          "path": "crates/core/src/folder.rs",
+          "url": "https://github.com/CodingDiego/rexplorer/blob/edc6414f75f8365612043d72847259d1667f3064/crates/core/src/folder.rs"
+        },
+        {
+          "path": "crates/core/src/item.rs",
+          "url": "https://github.com/CodingDiego/rexplorer/blob/edc6414f75f8365612043d72847259d1667f3064/crates/core/src/item.rs"
+        },
+        {
+          "path": "crates/core/tests/data_ops.rs",
+          "url": "https://github.com/CodingDiego/rexplorer/blob/edc6414f75f8365612043d72847259d1667f3064/crates/core/tests/data_ops.rs"
+        }
+      ],
+      "source_import_approved": false,
+      "redistribution_approved": false,
+      "runtime_tested": false
+    },
+    {
+      "key": "arke",
+      "name": "Arke",
+      "role": "reference_only",
+      "linux": "native Linux preview; incomplete platform integration",
+      "license": "AGPL-3.0-only (root); NOTICE and trademark conditions; third-party terms",
+      "qualify_issue": null,
+      "repo": "Koimsurai/Arke",
+      "revision": "00edfa5389300ec144a1b2aa86dfda242087c554",
+      "commit_date_utc": "2026-12-28T07:03:34Z",
+      "source_files": [
+        {
+          "path": "README.md",
+          "url": "https://github.com/Koimsurai/Arke/blob/00edfa5389300ec144a1b2aa86dfda242087c554/README.md"
+        },
+        {
+          "path": "LICENSE",
+          "url": "https://github.com/Koimsurai/Arke/blob/00edfa5389300ec144a1b2aa86dfda242087c554/LICENSE"
+        },
+        {
+          "path": "NOTICE",
+          "url": "https://github.com/Koimsurai/Arke/blob/00edfa5389300ec144a1b2aa86dfda242087c554/NOTICE"
+        },
+        {
+          "path": "TRADEMARK.md",
+          "url": "https://github.com/Koimsurai/Arke/blob/00edfa5389300ec144a1b2aa86dfda242087c554/TRADEMARK.md"
+        },
+        {
+          "path": "CONTRIBUTING.md",
+          "url": "https://github.com/Koimsurai/Arke/blob/00edfa5389300ec144a1b2aa86dfda242087c554/CONTRIBUTING.md"
+        },
+        {
+          "path": "SECURITY.md",
+          "url": "https://github.com/Koimsurai/Arke/blob/00edfa5389300ec144a1b2aa86dfda242087c554/SECURITY.md"
+        },
+        {
+          "path": "THIRD_PARTY_NOTICES.md",
+          "url": "https://github.com/Koimsurai/Arke/blob/00edfa5389300ec144a1b2aa86dfda242087c554/THIRD_PARTY_NOTICES.md"
+        },
+        {
+          "path": "Cargo.toml",
+          "url": "https://github.com/Koimsurai/Arke/blob/00edfa5389300ec144a1b2aa86dfda242087c554/Cargo.toml"
+        },
+        {
+          "path": "deny.toml",
+          "url": "https://github.com/Koimsurai/Arke/blob/00edfa5389300ec144a1b2aa86dfda242087c554/deny.toml"
+        },
+        {
+          "path": "docs/architecture.md",
+          "url": "https://github.com/Koimsurai/Arke/blob/00edfa5389300ec144a1b2aa86dfda242087c554/docs/architecture.md"
+        },
+        {
+          "path": "docs/benchmarks.md",
+          "url": "https://github.com/Koimsurai/Arke/blob/00edfa5389300ec144a1b2aa86dfda242087c554/docs/benchmarks.md"
+        },
+        {
+          "path": "docs/search.md",
+          "url": "https://github.com/Koimsurai/Arke/blob/00edfa5389300ec144a1b2aa86dfda242087c554/docs/search.md"
+        },
+        {
+          "path": "docs/integration.md",
+          "url": "https://github.com/Koimsurai/Arke/blob/00edfa5389300ec144a1b2aa86dfda242087c554/docs/integration.md"
+        },
+        {
+          "path": "docs/what-arke-wont-do.md",
+          "url": "https://github.com/Koimsurai/Arke/blob/00edfa5389300ec144a1b2aa86dfda242087c554/docs/what-arke-wont-do.md"
+        },
+        {
+          "path": ".github/workflows/ci.yml",
+          "url": "https://github.com/Koimsurai/Arke/blob/00edfa5389300ec144a1b2aa86dfda242087c554/.github/workflows/ci.yml"
+        },
+        {
+          "path": "crates/core/Cargo.toml",
+          "url": "https://github.com/Koimsurai/Arke/blob/00edfa5389300ec144a1b2aa86dfda242087c554/crates/core/Cargo.toml"
+        },
+        {
+          "path": "crates/platform/Cargo.toml",
+          "url": "https://github.com/Koimsurai/Arke/blob/00edfa5389300ec144a1b2aa86dfda242087c554/crates/platform/Cargo.toml"
+        },
+        {
+          "path": "crates/app/Cargo.toml",
+          "url": "https://github.com/Koimsurai/Arke/blob/00edfa5389300ec144a1b2aa86dfda242087c554/crates/app/Cargo.toml"
+        },
+        {
+          "path": "crates/platform/src/linux.rs",
+          "url": "https://github.com/Koimsurai/Arke/blob/00edfa5389300ec144a1b2aa86dfda242087c554/crates/platform/src/linux.rs"
+        },
+        {
+          "path": "crates/core/src/loader.rs",
+          "url": "https://github.com/Koimsurai/Arke/blob/00edfa5389300ec144a1b2aa86dfda242087c554/crates/core/src/loader.rs"
+        },
+        {
+          "path": "crates/core/src/fs.rs",
+          "url": "https://github.com/Koimsurai/Arke/blob/00edfa5389300ec144a1b2aa86dfda242087c554/crates/core/src/fs.rs"
+        },
+        {
+          "path": "crates/core/src/search.rs",
+          "url": "https://github.com/Koimsurai/Arke/blob/00edfa5389300ec144a1b2aa86dfda242087c554/crates/core/src/search.rs"
+        },
+        {
+          "path": "crates/app/src/low_memory.rs",
+          "url": "https://github.com/Koimsurai/Arke/blob/00edfa5389300ec144a1b2aa86dfda242087c554/crates/app/src/low_memory.rs"
+        },
+        {
+          "path": "crates/app/src/op_queue.rs",
+          "url": "https://github.com/Koimsurai/Arke/blob/00edfa5389300ec144a1b2aa86dfda242087c554/crates/app/src/op_queue.rs"
+        },
+        {
+          "path": "crates/app/src/bench_list.rs",
+          "url": "https://github.com/Koimsurai/Arke/blob/00edfa5389300ec144a1b2aa86dfda242087c554/crates/app/src/bench_list.rs"
+        },
+        {
+          "path": "packaging/linux/README.md",
+          "url": "https://github.com/Koimsurai/Arke/blob/00edfa5389300ec144a1b2aa86dfda242087c554/packaging/linux/README.md"
+        },
+        {
+          "path": "packaging/linux/smoke-test.sh",
+          "url": "https://github.com/Koimsurai/Arke/blob/00edfa5389300ec144a1b2aa86dfda242087c554/packaging/linux/smoke-test.sh"
+        }
+      ],
+      "source_import_approved": false,
+      "redistribution_approved": false,
+      "runtime_tested": false
+    }
+  ],
+  "work_packages": [
+    {
+      "issue": 56,
+      "title": "[D08] Qualify a minimal native RustyFiles-derived build and dependency boundary",
+      "url": "https://github.com/bsmokeee/ConcordNT/issues/56"
+    },
+    {
+      "issue": 57,
+      "title": "[D09] Build the original lean Concord Explorer native frontend",
+      "url": "https://github.com/bsmokeee/ConcordNT/issues/57"
+    },
+    {
+      "issue": 58,
+      "title": "[D10] Qualify safe high-throughput native file operations and recovery",
+      "url": "https://github.com/bsmokeee/ConcordNT/issues/58"
+    },
+    {
+      "issue": 59,
+      "title": "[D11] Implement bounded search, watching, indexing and metadata caching",
+      "url": "https://github.com/bsmokeee/ConcordNT/issues/59"
+    },
+    {
+      "issue": 60,
+      "title": "[D12] Integrate Concord Explorer with the native desktop, devices and file-manager interfaces",
+      "url": "https://github.com/bsmokeee/ConcordNT/issues/60"
+    },
+    {
+      "issue": 61,
+      "title": "[D13] Connect native file associations and PE/ELF/MSI launch to Concord Explorer",
+      "url": "https://github.com/bsmokeee/ConcordNT/issues/61"
+    },
+    {
+      "issue": 62,
+      "title": "[D14] Enforce a minimal privacy, security and update boundary for Concord Explorer",
+      "url": "https://github.com/bsmokeee/ConcordNT/issues/62"
+    },
+    {
+      "issue": 63,
+      "title": "[D15] Benchmark Concord Explorer against native baselines and verify correctness",
+      "url": "https://github.com/bsmokeee/ConcordNT/issues/63"
+    },
+    {
+      "issue": 64,
+      "title": "[D16] Ship Concord Explorer as the default file manager with recovery and acceptance tests",
+      "url": "https://github.com/bsmokeee/ConcordNT/issues/64"
+    }
+  ]
+}
