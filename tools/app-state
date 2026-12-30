@@ -1,0 +1,80 @@
+#!/bin/bash
+# SPDX-License-Identifier: MIT
+# B03: cooperative, per-user application state. Never run as a service or as root.
+set -euo pipefail
+locale_set=${LC_ALL+x} old_locale=${LC_ALL-}
+export LC_ALL=C
+umask 077
+
+die() { printf 'app-state: %s\n' "$1" >&2; exit 1; }
+usage() { die 'usage: app-state {create|uninstall|restore} ID | with ID /absolute/command [args...]'; }
+
+private() {
+    [[ -d $1 && ! -L $1 && $(/usr/bin/stat -c '%u:%a' -- "$1") == "$EUID:700" ]] ||
+        die "expected private owned directory: $1"
+}
+
+present() { [[ -e $1 || -L $1 ]]; }
+
+container() {
+    if [[ $op == create ]] && ! present "$1"; then
+        /usr/bin/mkdir -m 700 -- "$1" 2>/dev/null || present "$1" || die 'cannot create container'
+    fi
+    private "$1"
+}
+
+(( EUID != 0 )) || die 'use a standard account'
+(( $# >= 2 )) || usage
+op=$1 id=$2
+shift 2
+[[ $id =~ ^[a-z][a-z0-9-]{0,47}$ ]] || die 'invalid app ID'
+case $op in
+    create|uninstall|restore) (( $# == 0 )) || usage ;;
+    with) [[ $# -ge 1 && $1 == /* ]] || usage ;;
+    *) usage ;;
+esac
+
+[[ ${HOME-} == /* && -d $HOME && -O $HOME && ! -L $HOME &&
+   $(/usr/bin/realpath -e -- "$HOME") == "$HOME" ]] || die 'invalid home'
+mode=$(/usr/bin/stat -c %a -- "$HOME")
+(( (8#$mode & 0022) == 0 )) || die 'home is writable by other users'
+root=$HOME/.concordnt-apps
+app=$root/$id
+container "$root"
+container "$app"
+exec 9<"$app"
+/usr/bin/flock -n 9 || die 'app busy'
+
+active=$app/active
+removed=$app/removed
+parts=(prefix config data cache state)
+if present "$active" && present "$removed"; then die 'conflicting profiles'; fi
+
+if [[ $op == create ]]; then
+    if present "$active" || present "$removed"; then die 'profile already exists'; fi
+    # Publish only a complete tree. An interrupted staging directory stays private.
+    stage=$(/usr/bin/mktemp -d -- "$app/.new.XXXXXXXX")
+    for part in "${parts[@]}"; do /usr/bin/mkdir -m 700 -- "$stage/$part"; done
+    /usr/bin/mv -T -- "$stage" "$active"
+    exit 0
+fi
+
+source=$active
+if [[ $op == restore ]]; then source=$removed; fi
+private "$source"
+for part in "${parts[@]}"; do private "$source/$part"; done
+
+case $op in
+    uninstall) /usr/bin/mv -T -- "$active" "$removed" ;;
+    restore) /usr/bin/mv -T -- "$removed" "$active" ;;
+    with)
+        export WINEPREFIX=$active/prefix
+        export XDG_CONFIG_HOME=$active/config XDG_DATA_HOME=$active/data
+        export XDG_CACHE_HOME=$active/cache XDG_STATE_HOME=$active/state
+        # Keep the lock in this supervisor, not in the app's background helpers.
+        if [[ $locale_set ]]; then export LC_ALL=$old_locale; else unset LC_ALL; fi
+        rc=0
+        "$@" 9<&- || rc=$?
+        exit "$rc"
+        ;;
+esac
