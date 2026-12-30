@@ -21,7 +21,27 @@ manifest=$(realpath -e -- "$2")
 mkdir -- "$3" || die 'output must be a new directory'
 out=$(realpath -e -- "$3")
 [[ $out =~ ^/[A-Za-z0-9_./-]+$ ]] || die 'output path must be simple'
-exec > >(tee "$out/run.log") 2>&1
+# Keep original streams open until the producer has finished. A logger failure
+# is part of the transaction's result, including on producer error paths.
+finish_logs() {
+    local producer=$1 sink=0
+    trap - EXIT
+    exec 1>&3 2>&4 3>&- 4>&-
+    wait "$log_pid" || sink=$?
+    if (( producer != 0 || sink != 0 || build_complete != 1 )); then
+        printf 'REFUSED: producer=%d log_sink=%d build_complete=%d\n' "$producer" "$sink" "$build_complete" >&2 || :
+        if (( producer != 0 )); then exit "$producer"; fi
+        if (( sink != 0 )); then exit "$sink"; fi
+        exit 1
+    fi
+    # Verdict goes to the original stdout only, after the sink has closed.
+    printf 'result=PASS (two builds, one provisioned Ubuntu root; research only)\n'
+}
+build_complete=0
+exec 3>&1 4>&2
+exec > >(tee --output-error=warn "$out/run.log") 2>&1
+log_pid=$!
+trap 'finish_logs "$?"' EXIT
 hash() { sha256sum -- "$1" | cut -d ' ' -f1; }
 printf 'uid=%s kernel=%s\n' "$EUID" "$(uname -sr)"
 [[ $(hash "$actions") == c9e7b79e178e7dd5669c07fb3728786da289115bb920db56c0ec828a1f595e7b ]] ||
@@ -41,6 +61,9 @@ sha256sum "$here/probe.c" "$out/"{actions.tsv,installed.tsv,verified-files.sha25
 printf 'package_projection=PASS\n'
 
 # Independently prepared canonical-file hashes, NOT hashes learned from this root.
+last_byte=$(tail -c 1 -- "$out/verified-files.sha256" | od -An -tu1 | tr -d '[:space:]') ||
+    die 'cannot read verified-files manifest terminator'
+[[ $last_byte == 10 ]] || die 'verified-files manifest must end in LF'
 declare -A expected
 while IFS= read -r line; do
     [[ $line =~ ^([a-f0-9]{64})\ \ (/usr/(bin|lib|libexec|include)/[A-Za-z0-9_./+-]+)$ ]] ||
@@ -171,4 +194,4 @@ done
 cmp "$out/build-a/probe" "$out/build-b/probe" || die 'build bytes differ'
 cmp "$out/build-a/probe.stdout" "$out/build-b/probe.stdout" || die 'output differs'
 sort -u "$out/observed-files.sha256" -o "$out/observed-files.sha256"
-printf 'result=PASS (two builds, one provisioned Ubuntu root; research only)\n'
+build_complete=1
