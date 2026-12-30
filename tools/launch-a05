@@ -1,0 +1,34 @@
+#!/bin/sh
+# SPDX-License-Identifier: MIT
+# B01 lab entry point for the single reviewed A05 console PE.
+set -eu
+PATH=/usr/bin:/bin
+export PATH
+
+refuse() {
+    printf 'launch-a05: %s\n' "$1" >&2
+    exit 126
+}
+
+check_file() {
+    [ -f "$1" ] && [ ! -L "$1" ] || refuse "$3 missing or indirect"
+    sum=$(sha256sum <"$1") || refuse "cannot read $3"
+    [ "${sum%% *}" = "$2" ] || refuse "unexpected $3"
+}
+
+[ "$(id -u)" != 0 ] || refuse 'use an unprivileged test account'
+case ${1-} in /*) ;; *) refuse 'expected an absolute path to console.exe' ;; esac
+case ${CONCORDNT_WINE_BIN-} in /*) ;; *) refuse 'set CONCORDNT_WINE_BIN' ;; esac
+case ${WINEPREFIX-} in /*) ;; *) refuse 'set a private WINEPREFIX' ;; esac
+[ -f "$WINEPREFIX/system.reg" ] || refuse 'initialize the test prefix first'
+
+bin=$CONCORDNT_WINE_BIN
+check_file "$1" e55fe4c14f82ea5a87a05982b6e1dcea47668635fb3f24850e8a286f88e3d2be 'A05 console'
+check_file "$bin/wine" 0f3a7085de3c80201caa35015d70304f88872727e709002b2f73b5537b796c7b 'loader'
+check_file "$bin/wineserver" 5cd165352a18c7992b10bcf66aa5a0df8d6f00dbe03271f03d4f56dbd84d5673 'server'
+[ -x "$bin/wine" ] && [ -x "$bin/wineserver" ] || refuse 'runtime is not executable'
+
+# Carry only the lab settings. Forward argv and all three streams unchanged.
+exec env -i PATH="/usr/bin:/bin" HOME="$HOME" LC_ALL=C TZ=UTC \
+    WINEPREFIX="$WINEPREFIX" WINESERVER="$bin/wineserver" \
+    WINEDEBUG=-all WINEDLLOVERRIDES='mscoree,mshtml=' "$bin/wine" "$@"
