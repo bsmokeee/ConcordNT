@@ -14,6 +14,16 @@ The editor represents a Windows app, Concord Explorer a Linux app and Summit Run
 
 Start initially focuses Search. Tab proceeds through the list toggle, matching apps, recent entries if present, account and power. Shift+Tab reverses that order. Account and power explain why real actions are unavailable. Escape goes back one layer. F6 lists open windows, including minimized ones, with the previous app first. Tab to choose another. These in-page shortcuts avoid requiring the host Windows key or Alt+Tab. Browsers and input methods can reserve keys. Use the visible controls when needed.
 
+## Run and Device Manager
+
+Use **Ctrl+Shift+Space** in the page or search for **Run** in Start. The host retains Win+R. Enter `devmgmt.msc` and press Enter. The focused item is **Network adapters**. Press Right to expand, Down to select the fictional Ethernet adapter, Shift+F10 for the context menu, Enter for Properties and Right for Driver. Tab visits the page, OK and Cancel, skipping both disabled driver actions. Escape returns to the selected adapter. Left moves up to the category and Left again collapses it. Closing Device Manager returns to the previous app.
+
+For the pointer route use Start search for **Device Manager** or **devmgmt.msc**. Select the category, right-click the adapter, choose Properties and open Driver. The Action menu provides another route. A single simulated Device Manager window is shared between routes. Returning to an open window retains its selection.
+
+For error recovery enter an unknown name in Run. OK returns to the selected original text. Browse lists only the five simulated aliases in [utilities.js](utilities.js). Escape backs out without changing the field. Open copies the selected alias into Run. Pressing OK there invokes the in-page action. Run remembers only the last successful alias in memory. It accepts an optional pair of surrounding double quotes, including `"Summit Run"`. Additional arguments and other text are rejected. The runner never passes the field to a shell, operating system or file picker.
+
+The behavioral references are Microsoft's [Device Manager overview](https://learn.microsoft.com/en-us/windows-hardware/drivers/install/using-device-manager) and [Run entry route](https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/usbview). The adapter, provider and driver values are fictional. This prototype neither reads hardware nor changes any driver.
+
 ## Reference sheet
 
 Comparison targets are Windows 10 Pro 22H2 [19045.4046](https://learn.microsoft.com/en-us/windows/release-health/release-information) for desktop surfaces and Windows 11 Pro 23H2 [22631.3155](https://learn.microsoft.com/en-us/windows/release-health/windows11-release-information) for Start and taskbar only. Both are February 2024 builds. The intended comparison uses stock components, light theme, en-US and the same screen, scale and input mode for each pair. Microsoft documents [Start](https://support.microsoft.com/en-us/windows/experience/personalization/customize-the-windows-start-menu), [taskbar alignment](https://support.microsoft.com/en-us/windows/customize-the-taskbar-in-windows-0657a50f-0cc7-dbfd-ae6b-05020b195b07) and [shortcuts](https://support.microsoft.com/en-us/windows/keyboard-shortcuts-in-windows-dcc61a57-8ff0-cffe-9796-cb9706c75eec). These are behavioral references. **No screenshots or measurements from those Windows builds were taken.** Exact parity remains unverified.
@@ -42,7 +52,7 @@ Chromium 159.0.4402.78
 1920 1080 1.5 PASS
 ```
 
-The test launches a temporary sandboxed browser with offline contexts and blocks requests outside the local study. At each size it also reloads with forced colors, reduced motion and `?labels=de` for two long German controls. These are label stress cases only. I inspected the editor, Start, game and small high-contrast flyouts. No horizontal clipping appeared in the checked controls. Native select rendering, zoom, other fonts, real keyboards, assistive technology, touch, mixed displays and human usability remain unverified.
+The test launches a temporary sandboxed browser with offline contexts and blocks requests outside the local study. At each size it also reloads with forced colors, reduced motion and `?labels=de` for two long German controls. These are label stress cases only. I inspected the editor, Start, game, small high-contrast flyouts, Run and the Driver tab. No horizontal clipping appeared in the checked controls. Native select rendering, zoom, other fonts, real keyboards, assistive technology, touch, mixed displays and human usability remain unverified.
 
 | [Coverage](https://github.com/bsmokeee/ConcordNT/issues/88) | Observed task and correction | Still open |
 | --- | --- | --- |
@@ -54,8 +64,12 @@ The test launches a temporary sandboxed browser with offline contexts and blocks
 | W05.01 · Explorer | Documents opens the same note. Only named actions work. The folder tree is illustrative. | Ribbon, navigation, filesystem, permission and property dialogs |
 | W06.01 · Control Panel | Category and Large icons reach the simulated controls directly. | Intermediate applets, Small icons, search and actual settings |
 | W14.06 · Focus | A duplicate handler initially dropped Start on Escape from Power. Back now restores the originating control. Tab wraps in the dialog. | Human keyboard and screen-reader evidence, RTL and full translations |
+| W03.04 · Run | A name with extra text was refused and preserved. Browse Cancel retained it. Browse Open returned a valid alias. Exact Run search wins over Summit Run. | Full history, environment expansion, real files and native shortcuts |
+| W07.01 · Device Manager | Start and Run focus the network category on fresh entry. Keyboard expansion, selection, context menu, pointer and collapse passed. | Other categories, views, hidden devices, refresh and live inventory |
+| W07.02 · Properties | General and Driver accept arrow keys and pointer input. Escape and Cancel restore the same adapter. Forced colors and reduced motion passed the Driver geometry check. | Other property pages, provider extensions and real hardware |
+| W07.03 · Driver actions | Update and rollback were disabled and skipped in tab order. | Authorization, real changes, errors and restart behavior |
 
-The Run, device, network and registry walkthroughs in #83 remain separate follow-up work. No inventory item is certified.
+Network and registry walkthroughs in #83 remain separate follow-up work. No inventory item is certified.
 
 ## Editable sources and rights
 
