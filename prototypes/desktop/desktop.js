@@ -215,8 +215,9 @@ function start() {
 }
 function switcher() {
   if (!stack.length) return start();
-  const ordered = stack.slice().reverse();
-  if (active && ordered.length > 1) ordered.push(ordered.shift());
+  // Minimized windows stay in the stack even when a lower window becomes active.
+  const ordered = stack.filter(id => id !== active).reverse();
+  if (active) ordered.push(active);
   show("switcher", "Switch windows", ordered.map(id =>
     `<button data-open="${id}">${icon(id)}${apps[id].title}</button>`).join(""));
 }

@@ -131,6 +131,13 @@ async function journey(page, width, height, scale) {
   await click("#advance");
   assert.match(await q("#progress").textContent(), /Checkpoint 2/);
   assert.ok(await q("#banner").isHidden());
+  await click('#game [aria-label=Minimize]');
+  assert.deepEqual(await state(), edited);
+  await key("F6");
+  assert.ok(await focused('#overlay [data-open=game]'));
+  await key("Enter");
+  assert.ok(await focused("#advance"));
+  assert.match(await q("#progress").textContent(), /Checkpoint 2/);
   await click("#pause");
   assert.ok(await q("#advance").isDisabled());
   await click("#pause");

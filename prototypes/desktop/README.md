@@ -48,7 +48,7 @@ The test launches a temporary sandboxed browser with offline contexts and blocks
 | --- | --- | --- |
 | W03.02 · Start | All apps, pin and search reach the same game. Enter initially advanced a checkpoint during launch. Consuming Enter in Search keeps the counter at zero. | Full search, account and power behavior |
 | W03.03 · Taskbar | Centering passed within 1 px. Running buttons minimize or restore the same window. | Grouping multiple windows of one app, previews and pin editing |
-| W03.06 · Switching | F6 and the taskbar preserve progress, the edit and backward selection. Immediate typing confirms the caret. | Native switching, snapping, drag, resize and virtual desktops |
+| W03.06 · Switching | F6 and the taskbar preserve progress, the edit and backward selection. Immediate typing confirms the caret. F6 initially focused the editor after minimizing the game. Putting the active app last by identity restores the previous game checkpoint. | Native switching, snapping, drag, resize and virtual desktops |
 | W03.07 · Tray | Silence removes a visible banner and suppresses the next one. The second output and new volume survive reopening. | Complete notification history, audio stack, calendar and device policy |
 | W04.01 · Window, menu and dialog | Maximize, restore, File menu dismissal, failed launch and unsaved close cancellation return to the document. | Full menus, system menu, other error paths and disabled states |
 | W05.01 · Explorer | Documents opens the same note. Only named actions work. The folder tree is illustrative. | Ribbon, navigation, filesystem, permission and property dialogs |
