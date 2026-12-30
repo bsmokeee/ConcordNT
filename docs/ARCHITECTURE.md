@@ -18,7 +18,7 @@ Linux is the sole privileged system authority. An independent NT/Win32 personali
     Linux-native CPU, GPU, storage, networking, security, power management
 ```
 
-## 2. Baseline (proposed, 2026-12-29)
+## 2. Baseline (research proposal dated 2026-12-29)
 
 - Linux 7.3 LTS primary; Linux 6.18 LTS secondary; latest upstream mainline (7.4 on the research date) forward-compatibility track. Reconfirm supported release series before release.
 - x86-64 PE32+ initially; 32-bit PE/WoW64 after core semantics are validated.
@@ -26,7 +26,9 @@ Linux is the sole privileged system authority. An independent NT/Win32 personali
 - Existing hardware drivers, graphics stack, compositor, audio, networking, package management and Linux security remain authoritative.
 - Use a reproducible pinned dependency manifest; update each dependency independently with integration tests.
 
-Proposed exact release and userspace candidates, source pins, configuration requirements, and update policy are in [ADR 0001](adr/0001-baseline.md) and the [candidate manifest](baseline-candidates.json). The prerequisite research reports are accepted and merged: #1 licensing ledger ([PR #34](https://github.com/bsmokeee/ConcordNT/pull/34)) and #4 Longene audit ([PR #36](https://github.com/bsmokeee/ConcordNT/pull/36)); both issues are closed. ADR 0001 and the candidate manifest remain proposed, with [independent technical review](https://github.com/bsmokeee/ConcordNT/pull/37#issuecomment-8203411480) changes awaiting independent re-review under [PR #67](https://github.com/bsmokeee/ConcordNT/pull/67). The review may be performed by an independent person or separate AI reviewer (disclose AI involvement); owner-directed merge authority and all required specialized reviews/checks remain intact. Acceptance of the reports is not approval of source import, build pins, artifact/signature verification, runtime compatibility, redistribution or release. These gates remain open, including the exact Wine 11.0 package notice inventory in #8.
+Proposed exact release and userspace candidates, source pins, configuration requirements, and update policy are in [ADR 0001](adr/0001-baseline.md) and the [candidate manifest](baseline-candidates.json). The project accepted the #1 licensing ledger ([PR #34](https://github.com/bsmokeee/ConcordNT/pull/34)) and #4 Longene audit ([PR #36](https://github.com/bsmokeee/ConcordNT/pull/36)) as research. Both issues are closed. The [first review](https://github.com/bsmokeee/ConcordNT/pull/37#issuecomment-8203411480) requested changes. [Independent re-review](https://github.com/bsmokeee/ConcordNT/pull/37#issuecomment-8204526055) passed on `57e20d661838e5851bb7665cd71604a12ac4bb8c`. [PR #37 merged](https://github.com/bsmokeee/ConcordNT/commit/247ba32b743ae45e34889c11b645e56f9ab25e20) and #5 closed for research only.
+
+The later [Ubuntu input checks](https://github.com/bsmokeee/ConcordNT/issues/8#issuecomment-8214982492) and [Wine 11.0 source audit](https://github.com/bsmokeee/ConcordNT/pull/72#issuecomment-8213987232) provide separate evidence. #8 still needs the actual Wine 11.0 package and notice inventory. Build pins, source import, artifact and signature checks, licensing, runtime compatibility, redistribution and release remain open. [PR #67](https://github.com/bsmokeee/ConcordNT/pull/67) retains independent review by a person or separate AI reviewer, AI disclosure, required specialized checks and explicit owner direction for agent-executed merges.
 
 Source: https://www.kernel.org/releases.html and https://www.kernel.org/ . Upstream dates and maintenance windows may change.
 

@@ -2,7 +2,18 @@
   "schema_version": 1,
   "as_of": "2026-12-29",
   "issue": 5,
-  "status": "proposed-for-review",
+  "status": "accepted-for-research-only",
+  "research_review": {
+    "url": "https://github.com/bsmokeee/ConcordNT/pull/37#issuecomment-8204526055",
+    "head": "57e20d661838e5851bb7665cd71604a12ac4bb8c",
+    "reviewer_role": "AI coordinator independent of draft author",
+    "verdict": "pass_for_research_only",
+    "merge_url": "https://github.com/bsmokeee/ConcordNT/commit/247ba32b743ae45e34889c11b645e56f9ab25e20"
+  },
+  "later_evidence": {
+    "ubuntu_inputs": "https://github.com/bsmokeee/ConcordNT/issues/8#issuecomment-8214982492",
+    "wine_source_audit": "https://github.com/bsmokeee/ConcordNT/pull/72#issuecomment-8213987232"
+  },
   "purpose": "Research pin candidates and expected configuration only; not production lockfile or import approval",
   "prerequisites": [
     {
