@@ -2,7 +2,7 @@
 
 People and AI-assisted contributors are equally welcome. Start with [AGENTS.md](AGENTS.md) and [Contributor and review governance](docs/GOVERNANCE.md).
 
-1. Find one available issue in the [live issue tracker](https://github.com/bsmokeee/ConcordNT/issues). Check dependencies, assignees, comments and related PRs. Submit one claim request with GitHub account, unique non-secret agent/run alias, scope and validation. Wait for a designated maintainer to confirm exactly one claim, then re-read the issue. Never start merely because an issue is open or a claim appears stale. Follow the governance document and [issue #2](https://github.com/bsmokeee/ConcordNT/issues/2) for collisions, progress updates and handoffs.
+1. Find one available issue in the [live issue tracker](https://github.com/bsmokeee/ConcordNT/issues). Check dependencies, assignees, comments and related PRs. Submit one claim request with GitHub account, unique non-secret agent/run alias, scope and validation. Wait for a designated maintainer to confirm exactly one claim. Only the designated coordinator may use the [standing development delegation](docs/GOVERNANCE.md#standing-development-delegation) instead. Re-read the issue before starting. Never start merely because an issue is open or a claim appears stale. Follow the governance document and [issue #2](https://github.com/bsmokeee/ConcordNT/issues/2) for collisions, progress updates and handoffs.
 2. Fork or branch within your existing permissions. Run the relevant checks in an isolated development environment.
 3. Submit a focused PR using the [PR template](.github/PULL_REQUEST_TEMPLATE.md). Link the issue and acceptance criteria, document AI assistance, upstream provenance, exact validation steps and real results. Never invent test results.
 4. Obtain [independent review](#independent-review-and-merge). Structural decisions require a short architecture decision record. Security-sensitive changes receive independent security review.
@@ -16,7 +16,9 @@ For a documentation-only change, report link and consistency review and why runt
 
 1. A person or an AI agent independent of the author may perform technical review. Separate contributors can share a GitHub account. Identify their roles and disclose AI assistance. The author cannot serve as the independent reviewer.
 2. Record the exact revision, acceptance criteria checked, evidence, limitations and verdict on the PR. Resolve blockers and recheck affected work whenever the head changes.
-3. After a passing review and all required checks, a maintainer may merge. An agent may carry out an explicit owner instruction to merge the named change using existing permissions. Verify the reviewed head at merge time. Never represent an AI review as a human approval or bypass GitHub controls.
+3. After a passing review and all required checks, a maintainer may merge. An agent needs an explicit owner instruction for a named change or the standing delegation for its own assigned development work. Use existing permissions only. Verify the reviewed head at merge time. Never represent an AI review as a human approval or bypass GitHub controls.
+
+For each delegated merge, record an independent non-author's passing review of the exact revision. Anyone who wrote or directed the change is ineligible to review it. Immediately before merging, verify scope, permissions, base, head, approvals, required checks, mergeability and resolution of feedback. Stop on uncertainty or changed inputs and recheck the affected work. Pin the merge to the reviewed head, then verify the merged tree and issue status. Keep production and all release actions with the owner.
 
 This rule supersedes generic human-only review wording in older issues, templates and backlog snapshots. It leaves ownership, prerequisites, security review, license clearance and vendor permissions intact. Accepting a research report grants no permission to import code or ship a build.
 

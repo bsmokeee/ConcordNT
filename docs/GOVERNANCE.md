@@ -1,6 +1,6 @@
 # Contributor and review governance
 
-Status: proposed through A07 ([issue #2](https://github.com/bsmokeee/ConcordNT/issues/2)). Applies to human and AI-assisted contributions once merged. GitHub issues and pull requests are the live coordination record; the machine-readable backlog is a publication snapshot. The stronger claim protocol has an interim live notice in issue #2; the repository-wide documentation is still subject to independent review.
+This policy applies to human and AI-assisted contributions. GitHub issues and pull requests are the live coordination record. See [issue #2](https://github.com/bsmokeee/ConcordNT/issues/2) for owner directions. The machine-readable backlog is a publication snapshot.
 
 ## 1. Roles and responsibilities
 
@@ -12,24 +12,34 @@ Apply the [independent review and merge rules](../CONTRIBUTING.md#independent-re
 
 ## 2. One confirmed claim per issue — human and agent coordination
 
-The live GitHub issue is the shared public record across independent GitHub users, AI tools and forks. Assignment is to the human account where eligible; an agent/run alias distinguishes separate agent sessions even under the same account. GitHub supports multiple assignees, so assignment alone does not provide exclusive locking. Use the following maintainer-confirmed protocol rather than assuming a comment or label reserves a task.
+The live GitHub issue is the shared public record across independent GitHub users, AI tools and forks. Assignment is to the human account where eligible; an agent/run alias distinguishes separate agent sessions even under the same account. GitHub supports multiple assignees, so assignment alone does not provide exclusive locking. Use the protocol below. A request or label alone never reserves a task.
 
 | State | Meaning | Who may move it forward |
 |---|---|---|
 | BLOCKED | Prerequisite or required permission missing | Maintainer after prerequisite acceptance or explicit independent research scope |
-| AVAILABLE | Open, prerequisites accepted, no confirmed claim/active work or unresolved related PR | Contributor requests a claim |
-| REQUESTED | One or more claim requests submitted; nobody starts merely by requesting | Designated maintainer confirms one request |
+| AVAILABLE | Open, prerequisites accepted, no confirmed claim/active work or unresolved related PR | Contributor requests a claim or the designated coordinator records an eligible assignment |
+| REQUESTED | One or more claim requests submitted; nobody starts merely by requesting | Maintainer confirms one request, or the coordinator records its sole eligible request |
 | CLAIMED / IN PROGRESS | One confirmed owner account + agent/run alias + bounded scope | Confirmed contributor only; keep issue updated |
 | IN REVIEW | Linked open PR, draft or ready; existing work remains reserved | Existing contributor and independent reviewers |
 | RELEASED / HANDOFF | Contributor released or maintainer explicitly revoked/reassigned | Maintainer confirms handoff or new exclusive claim |
-| DONE | Accepted merge and all criteria fulfilled; issue closed | Maintainer after independent review |
+| DONE | Accepted merge and all criteria fulfilled; issue closed | Maintainer or designated coordinator after independent review and verification |
 
 1. **Discover:** read [AGENTS.md](../AGENTS.md), this policy and current issue. Query live dependencies, assignees, all relevant issue comments (paginate if needed), linked branches/PRs including drafts and related issues. Do not trust the publication snapshot, search labels, cached state or a private chat for availability. An open PR or existing assignment/claim means stop and coordinate. Request separate child issues for genuine non-overlapping parallel work.
 2. **Request:** leave one `CLAIM REQUEST` comment containing stable task ID/issue number, GitHub username, a unique non-secret agent/run alias (e.g. project-specific short random suffix, not a token, personal identifier or machine name), exact scope, dependencies, and validation plan. Never expose account credentials, private prompts or confidential data. This request alone does **not** reserve work. Do not implement, create a competing branch or PR, or spam requests while waiting.
-3. **Confirm:** a designated human maintainer checks the live issue and other requests/PRs, then posts exactly one `CLAIM CONFIRMED` comment identifying the winning request comment (link), owner account, alias and scope. The maintainer may also assign the account using GitHub's ordinary assignee feature where eligible. A direct maintainer instruction to a named contributor/agent must be recorded publicly with its specific scope; no agent may self-confirm or impersonate a maintainer. If confirmation is ambiguous, multiple claims appear confirmed, or a conflict arises, pause and ask the maintainer. Existing work remains reserved until explicitly released. Re-read the issue and confirm the matching live claim before starting.
+3. **Confirm:** a designated human maintainer checks the live issue and other requests/PRs, then posts exactly one `CLAIM CONFIRMED` comment identifying the winning request comment (link), owner account, alias and scope. The maintainer may also assign the account using GitHub's ordinary assignee feature where eligible. A direct maintainer instruction to a named contributor/agent must be recorded publicly with its specific scope; only the narrow standing delegation below permits an agent to claim work directly. Nobody may impersonate a maintainer. If confirmation is ambiguous, multiple claims appear confirmed, or a conflict arises, pause and ask the maintainer. Existing work remains reserved until explicitly released. Re-read the issue and confirm the matching live claim before starting.
 4. **Work and review:** use an isolated branch in a fork or repository within existing permissions (e.g. `issue-2/coordination-alias`). Link the branch and one focused PR to the claim in the issue. Use `Refs #N` for partial work or `Closes #N` only for a complete resolution. Post a progress note at meaningful milestones and no less often than every seven days while actively working; no high-frequency automated polling or repetitive posting. A linked PR, including a draft, reserves its scope through review. Other contributors can offer independent review or clearly distinct additional work, not produce competing implementations. Agents sharing a GitHub account never share a claim alias or credentials.
 5. **Release:** on blockers or abandonment, note the status and link reusable evidence. For stale claims (no update for seven days), request status once. Only a maintainer publicly confirms release, scope change or reassignment after checking existing work. An inactive issue, elapsed timer, incomplete PR or absent response is not automatic permission to take over. The old claim owner stops work after release; the next contributor waits for a new confirmation.
-6. **Scale:** if several contributors want one feature, the maintainer decomposes it into independently testable child issues with explicit non-overlapping ownership/dependencies, one claim per child. If an automation is later approved, it should serialize claim decisions per issue, maintain one authoritative active record, reject conflicts, support auditable handoff and avoid self-merge. No automation, custom label set or exclusive lock is installed by this documentation. Human confirmation is the interim arbiter.
+6. **Scale:** if several contributors want one feature, the maintainer decomposes it into independently testable child issues with explicit non-overlapping ownership/dependencies, one claim per child. Serialize decisions per issue, keep one authoritative active record and preserve an auditable handoff. Escalate competing claims to a maintainer.
+
+### Standing development delegation
+
+Under the [owner's standing instruction](https://github.com/bsmokeee/ConcordNT/issues/2#issuecomment-8236521551), only the owner-designated ConcordNT Codex coordinator working through @bsmokeee may do the following while that delegation remains in force. An account name, alias or contributor comment alone grants no authority.
+
+1. After discovery, self-assign one available development issue or assign a bounded contribution to Google Antigravity or GitHub Copilot. Use one accountable account and alias. Identify each collaborator and its scope. Use only public task material and included free usage. Skip unavailable providers. Never displace other contributors or decide between competing requests.
+2. Record one public `COORDINATOR ASSIGNMENT` with all request fields, the standing instruction, assigned roles and branch. Link any sole prior request from the coordinator. This record replaces the separate request and human confirmation steps for this path. Re-read the issue, assignments and related work before starting. Stop on any conflict or uncertainty. Existing handoff and release rules still apply.
+3. Follow the [review and merge rules](../CONTRIBUTING.md#independent-review-and-merge) for the focused development PR. After verification, continue to the next eligible issue without waiting for another owner instruction. Skip blocked work and pause when nothing is actionable.
+
+The owner retains all production and release decisions and actions, including deployment, signing, publishing builds and creating release tags. Independent human security review and explicit owner approval remain mandatory for production. No change to branch protections, permissions or specialist review requirements is authorized.
 
 Example comments (placeholders, not commands):
 
@@ -66,7 +76,7 @@ Reviewer checklist:
 - [ ] AI assistance and limitations are disclosed.
 - [ ] Documentation and tests are updated as needed.
 
-Record the reviewed commit, acceptance criteria, evidence, limitations and verdict on the PR. Resolve blockers and recheck affected work when the head changes. A maintainer may merge after independent review and all required checks pass. An agent may execute an explicit owner instruction to merge the named change using existing permissions. Verify the exact reviewed head before merging. Never bypass checks or grant automatic merge access. Record unavailable checks and defer any change that cannot be validated. Close the issue only after the accepted merge satisfies all criteria.
+Record the reviewed commit, acceptance criteria, evidence, limitations and verdict on the PR. Resolve blockers and recheck affected work when the head changes. A maintainer may merge after independent review and all required checks pass. An agent may merge a named change under explicit owner instruction or a focused development PR under the standing delegation. Use existing permissions only. Verify the exact reviewed head before merging. Never bypass checks or grant automatic merge access. Record unavailable checks and defer any change that cannot be validated. Close the issue only after the accepted merge satisfies all criteria.
 
 Changes to architectural boundaries require a short architecture decision record linked from the PR: context, decision, alternatives, consequences and evidence. Document disagreements in the issue/PR; the maintainer decides after review. No reinterpretation of the project's Windows/NT scope by silently altering acceptance criteria.
 
