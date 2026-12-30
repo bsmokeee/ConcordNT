@@ -1,0 +1,671 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-12-29",
+  "issue": 6,
+  "parent_licensing_issue": 1,
+  "licensing_pr": 34,
+  "status": "independent read-only survey; no production dependency approval",
+  "note": "Additive candidate ledger, separate from the initial 27 registry/merged #34 ledger entries; #1 closed after research acceptance. #68 covers only the original 27 entries. Route any later selection, provenance, build, license and adoption review through the candidate's owning integration issue; no new task or approval. Immutable default-branch evidence snapshots are not stable production build pins. Test existence is not a passing test result. Recheck licenses, selected files and transitive dependencies, release provenance, compatibility, and upstream policy before any use.",
+  "projects": [
+    {
+      "name": "FAudio",
+      "repository": "https://github.com/FNA-XNA/FAudio",
+      "area": "DirectX audio",
+      "related_issues": [
+        48
+      ],
+      "priority": "high",
+      "disposition": "runtime-candidate",
+      "evidence_revision": "416790340e817b0a23d24d141ff8df222d33376d",
+      "evidence_revision_date": "2026-12-26",
+      "observed_default_branch": "master",
+      "archived": false,
+      "disabled": false,
+      "observed_pushed_at": "2026-12-26T15:10:41Z",
+      "license_observation": "Zlib per README and root license; audit selected files and SDL dependency.",
+      "documented_capability": "XAudio2, X3DAudio, XAPO, XACT3 implementation; SDL >=3.2.0 dependency documented.",
+      "test_inventory": "README describes optional BUILD_TESTS; inspected tests/ listing with xaudio2.c and Makefile. No run.",
+      "contribution_policy": "Prohibits AI-generated code contributions; human must independently verify issues. PR template confirms human authorship; no AI-authored upstream code.",
+      "recommended_next_action": "Evaluate existing Wine/Proton incorporation first, then qualify original audio fixtures through native audio services. Do not assume DirectSound or DirectMusic coverage; avoid duplicate copies.",
+      "evidence": [
+        {
+          "path": "README",
+          "kind": "file",
+          "url": "https://github.com/FNA-XNA/FAudio/blob/416790340e817b0a23d24d141ff8df222d33376d/README"
+        },
+        {
+          "path": "LICENSE",
+          "kind": "file",
+          "url": "https://github.com/FNA-XNA/FAudio/blob/416790340e817b0a23d24d141ff8df222d33376d/LICENSE"
+        },
+        {
+          "path": "AGENTS.md",
+          "kind": "file",
+          "url": "https://github.com/FNA-XNA/FAudio/blob/416790340e817b0a23d24d141ff8df222d33376d/AGENTS.md"
+        },
+        {
+          "path": ".github/PULL_REQUEST_TEMPLATE.md",
+          "kind": "file",
+          "url": "https://github.com/FNA-XNA/FAudio/blob/416790340e817b0a23d24d141ff8df222d33376d/.github/PULL_REQUEST_TEMPLATE.md"
+        },
+        {
+          "path": "tests",
+          "kind": "directory",
+          "url": "https://github.com/FNA-XNA/FAudio/tree/416790340e817b0a23d24d141ff8df222d33376d/tests"
+        }
+      ],
+      "review_status": "candidate-only / independent review pending",
+      "build_revision": null,
+      "source_import_approved": false,
+      "redistribution_approved": false,
+      "runtime_tested": false
+    },
+    {
+      "name": "DirectXShaderCompiler",
+      "repository": "https://github.com/microsoft/DirectXShaderCompiler",
+      "area": "shader tooling",
+      "related_issues": [
+        46
+      ],
+      "priority": "high",
+      "disposition": "toolchain-candidate",
+      "evidence_revision": "9c9779de3d7a60f9ff6bf7e3fdc566dd32de8956",
+      "evidence_revision_date": "2026-12-19",
+      "observed_default_branch": "main",
+      "archived": false,
+      "disabled": false,
+      "observed_pushed_at": "2026-12-28T12:14:18Z",
+      "license_observation": "University of Illinois/NCSA LLVM release license with component-specific third-party terms; pinned ThirdPartyNotices.txt is evidence, review selected files and notices before adoption.",
+      "documented_capability": "HLSL compiler with DXIL and SPIR-V targets; LLVM-derived compiler, not complete D3DCompiler/DirectX runtime.",
+      "test_inventory": "Observed test/ and unittests/ listings; AGENTS notes inherited test discovery limitations. No run.",
+      "contribution_policy": "CLA; substantial changes coordinated; human review/accountability required; label substantial tool-generated content under AIToolPolicy.md (distinct from human review); cloud agent work in forks.",
+      "recommended_next_action": "Evaluate build-tool and application-facing compiler interface separately; confirm actual compiler/ABI and shader model coverage. Never redistribute proprietary SDK DLLs on this basis.",
+      "evidence": [
+        {
+          "path": "README.md",
+          "kind": "file",
+          "url": "https://github.com/microsoft/DirectXShaderCompiler/blob/9c9779de3d7a60f9ff6bf7e3fdc566dd32de8956/README.md"
+        },
+        {
+          "path": "LICENSE.TXT",
+          "kind": "file",
+          "url": "https://github.com/microsoft/DirectXShaderCompiler/blob/9c9779de3d7a60f9ff6bf7e3fdc566dd32de8956/LICENSE.TXT"
+        },
+        {
+          "path": "ThirdPartyNotices.txt",
+          "kind": "file",
+          "url": "https://github.com/microsoft/DirectXShaderCompiler/blob/9c9779de3d7a60f9ff6bf7e3fdc566dd32de8956/ThirdPartyNotices.txt"
+        },
+        {
+          "path": "AIToolPolicy.md",
+          "kind": "file",
+          "url": "https://github.com/microsoft/DirectXShaderCompiler/blob/9c9779de3d7a60f9ff6bf7e3fdc566dd32de8956/AIToolPolicy.md"
+        },
+        {
+          "path": "AGENTS.md",
+          "kind": "file",
+          "url": "https://github.com/microsoft/DirectXShaderCompiler/blob/9c9779de3d7a60f9ff6bf7e3fdc566dd32de8956/AGENTS.md"
+        },
+        {
+          "path": "CONTRIBUTING.md",
+          "kind": "file",
+          "url": "https://github.com/microsoft/DirectXShaderCompiler/blob/9c9779de3d7a60f9ff6bf7e3fdc566dd32de8956/CONTRIBUTING.md"
+        },
+        {
+          "path": "test",
+          "kind": "directory",
+          "url": "https://github.com/microsoft/DirectXShaderCompiler/tree/9c9779de3d7a60f9ff6bf7e3fdc566dd32de8956/test"
+        },
+        {
+          "path": "unittests",
+          "kind": "directory",
+          "url": "https://github.com/microsoft/DirectXShaderCompiler/tree/9c9779de3d7a60f9ff6bf7e3fdc566dd32de8956/unittests"
+        }
+      ],
+      "review_status": "candidate-only / independent review pending",
+      "build_revision": null,
+      "source_import_approved": false,
+      "redistribution_approved": false,
+      "runtime_tested": false
+    },
+    {
+      "name": "DirectX-Headers",
+      "repository": "https://github.com/microsoft/DirectX-Headers",
+      "area": "D3D12 header tooling",
+      "related_issues": [
+        29,
+        46,
+        50
+      ],
+      "priority": "high",
+      "disposition": "toolchain-candidate",
+      "evidence_revision": "364a2f4446b845e2046b3121a5d315e9e4e12f78",
+      "evidence_revision_date": "2026-12-23",
+      "observed_default_branch": "main",
+      "archived": false,
+      "disabled": false,
+      "observed_pushed_at": "2026-12-23T04:31:05Z",
+      "license_observation": "MIT root license. Audit individual header and bundled dependency rights.",
+      "documented_capability": "Official D3D12 declarations and helpers, not the DirectX implementation. Linux/WSL shim explicitly has different ABI conventions.",
+      "test_inventory": "Observed test/ listing with feature_check_test.cpp, test.cpp and CMake/Meson. No run.",
+      "contribution_policy": "README: contributions usually require CLA; no separate AI policy identified in reviewed files; verify live policy before upstream contribution.",
+      "recommended_next_action": "Compare existing MinGW/Wine headers; qualify PE ABI and use approved headers only where needed. Exclude WSL-specific ABI from the native PE path, no WSL/KVM dependency.",
+      "evidence": [
+        {
+          "path": "README.md",
+          "kind": "file",
+          "url": "https://github.com/microsoft/DirectX-Headers/blob/364a2f4446b845e2046b3121a5d315e9e4e12f78/README.md"
+        },
+        {
+          "path": "LICENSE",
+          "kind": "file",
+          "url": "https://github.com/microsoft/DirectX-Headers/blob/364a2f4446b845e2046b3121a5d315e9e4e12f78/LICENSE"
+        },
+        {
+          "path": "test",
+          "kind": "directory",
+          "url": "https://github.com/microsoft/DirectX-Headers/tree/364a2f4446b845e2046b3121a5d315e9e4e12f78/test"
+        }
+      ],
+      "review_status": "candidate-only / independent review pending",
+      "build_revision": null,
+      "source_import_approved": false,
+      "redistribution_approved": false,
+      "runtime_tested": false
+    },
+    {
+      "name": "SPIRV-Tools",
+      "repository": "https://github.com/KhronosGroup/SPIRV-Tools",
+      "area": "shader validation tooling",
+      "related_issues": [
+        46,
+        50
+      ],
+      "priority": "high",
+      "disposition": "developer-tool-candidate",
+      "evidence_revision": "4276f839c27e956aa71fe0e509b149070c3bfcfa",
+      "evidence_revision_date": "2026-12-28",
+      "observed_default_branch": "main",
+      "archived": false,
+      "disabled": false,
+      "observed_pushed_at": "2026-12-29T07:12:12Z",
+      "license_observation": "Apache-2.0 root license; audit dependency revisions and notices.",
+      "documented_capability": "Assembler, disassembler, validator and optimizer for SPIR-V; existing backend dependency/tool, not HLSL compiler.",
+      "test_inventory": "Observed source and test/ contents including assembly, binary, parser and API tests. No run.",
+      "contribution_policy": "CONTRIBUTING requires CLA, reproducer/tests and style review. No specific AI permission established by inspected policy.",
+      "recommended_next_action": "Use selected version as build/test tool; validate generated original shaders and report diagnostics. Avoid installing redundant runtime tools or reimplementing backend shader translation.",
+      "evidence": [
+        {
+          "path": "README.md",
+          "kind": "file",
+          "url": "https://github.com/KhronosGroup/SPIRV-Tools/blob/4276f839c27e956aa71fe0e509b149070c3bfcfa/README.md"
+        },
+        {
+          "path": "LICENSE",
+          "kind": "file",
+          "url": "https://github.com/KhronosGroup/SPIRV-Tools/blob/4276f839c27e956aa71fe0e509b149070c3bfcfa/LICENSE"
+        },
+        {
+          "path": "CONTRIBUTING.md",
+          "kind": "file",
+          "url": "https://github.com/KhronosGroup/SPIRV-Tools/blob/4276f839c27e956aa71fe0e509b149070c3bfcfa/CONTRIBUTING.md"
+        },
+        {
+          "path": "test",
+          "kind": "directory",
+          "url": "https://github.com/KhronosGroup/SPIRV-Tools/tree/4276f839c27e956aa71fe0e509b149070c3bfcfa/test"
+        }
+      ],
+      "review_status": "candidate-only / independent review pending",
+      "build_revision": null,
+      "source_import_approved": false,
+      "redistribution_approved": false,
+      "runtime_tested": false
+    },
+    {
+      "name": "Vulkan-Loader",
+      "repository": "https://github.com/KhronosGroup/Vulkan-Loader",
+      "area": "native graphics loader",
+      "related_issues": [
+        44,
+        45
+      ],
+      "priority": "high",
+      "disposition": "native-package-candidate",
+      "evidence_revision": "b56f13ff99988510f25a1a902ad24b78baee49cf",
+      "evidence_revision_date": "2026-12-21",
+      "observed_default_branch": "main",
+      "archived": false,
+      "disabled": false,
+      "observed_pushed_at": "2026-12-21T19:46:07Z",
+      "license_observation": "Mostly Apache-2.0; LICENSES listing also contains MIT variants, HPND-Kevlin-Henney and CC-BY-4.0; audit applicable files.",
+      "documented_capability": "Native Vulkan driver/ICD selection and instance/layer routing; not a GPU driver or DXGI implementation.",
+      "test_inventory": "Observed tests/ listing with adapter, regression and loader behavior suites. No run.",
+      "contribution_policy": "CONTRIBUTING describes upstream coordination, fork/PR, tests, style and maintainer CI. No explicit AI allowance verified.",
+      "recommended_next_action": "Use distro-qualified loader and existing GPU drivers; verify against official component version requirements and actual hardware. No redundant custom loader or system-wide overrides.",
+      "evidence": [
+        {
+          "path": "README.md",
+          "kind": "file",
+          "url": "https://github.com/KhronosGroup/Vulkan-Loader/blob/b56f13ff99988510f25a1a902ad24b78baee49cf/README.md"
+        },
+        {
+          "path": "LICENSE.txt",
+          "kind": "file",
+          "url": "https://github.com/KhronosGroup/Vulkan-Loader/blob/b56f13ff99988510f25a1a902ad24b78baee49cf/LICENSE.txt"
+        },
+        {
+          "path": "LICENSES",
+          "kind": "directory",
+          "url": "https://github.com/KhronosGroup/Vulkan-Loader/tree/b56f13ff99988510f25a1a902ad24b78baee49cf/LICENSES"
+        },
+        {
+          "path": "CONTRIBUTING.md",
+          "kind": "file",
+          "url": "https://github.com/KhronosGroup/Vulkan-Loader/blob/b56f13ff99988510f25a1a902ad24b78baee49cf/CONTRIBUTING.md"
+        },
+        {
+          "path": "tests",
+          "kind": "directory",
+          "url": "https://github.com/KhronosGroup/Vulkan-Loader/tree/b56f13ff99988510f25a1a902ad24b78baee49cf/tests"
+        }
+      ],
+      "review_status": "candidate-only / independent review pending",
+      "build_revision": null,
+      "source_import_approved": false,
+      "redistribution_approved": false,
+      "runtime_tested": false
+    },
+    {
+      "name": "Vulkan-ValidationLayers",
+      "repository": "https://github.com/KhronosGroup/Vulkan-ValidationLayers",
+      "area": "graphics developer testing",
+      "related_issues": [
+        45,
+        50
+      ],
+      "priority": "high",
+      "disposition": "developer-tool-candidate",
+      "evidence_revision": "c34697386027f6882080c9b0dba061d9509abf55",
+      "evidence_revision_date": "2026-12-29",
+      "observed_default_branch": "main",
+      "archived": false,
+      "disabled": false,
+      "observed_pushed_at": "2026-12-29T13:40:26Z",
+      "license_observation": "Mostly Apache-2.0, with separate license files/exceptions for MIT, BSD-2-Clause, BSL-1.0 and LLVM exception; per-file review.",
+      "documented_capability": "Vulkan API usage diagnostics and validation for graphics development, not application feature support or a production requirement.",
+      "test_inventory": "Observed tests/ structure including unit/, framework/ and ICD test facilities. No run.",
+      "contribution_policy": "CONTRIBUTING and AGENTS require suitable reproducers/tests and truthful actual results, with agent-specific guidance. No unsolicited submissions.",
+      "recommended_next_action": "Install only in an explicitly reviewed development profile; verify against original graphics fixtures; do not enable overhead-inducing layers by default or use with protected games.",
+      "evidence": [
+        {
+          "path": "README.md",
+          "kind": "file",
+          "url": "https://github.com/KhronosGroup/Vulkan-ValidationLayers/blob/c34697386027f6882080c9b0dba061d9509abf55/README.md"
+        },
+        {
+          "path": "LICENSE.txt",
+          "kind": "file",
+          "url": "https://github.com/KhronosGroup/Vulkan-ValidationLayers/blob/c34697386027f6882080c9b0dba061d9509abf55/LICENSE.txt"
+        },
+        {
+          "path": "LICENSES",
+          "kind": "directory",
+          "url": "https://github.com/KhronosGroup/Vulkan-ValidationLayers/tree/c34697386027f6882080c9b0dba061d9509abf55/LICENSES"
+        },
+        {
+          "path": "CONTRIBUTING.md",
+          "kind": "file",
+          "url": "https://github.com/KhronosGroup/Vulkan-ValidationLayers/blob/c34697386027f6882080c9b0dba061d9509abf55/CONTRIBUTING.md"
+        },
+        {
+          "path": "AGENTS.md",
+          "kind": "file",
+          "url": "https://github.com/KhronosGroup/Vulkan-ValidationLayers/blob/c34697386027f6882080c9b0dba061d9509abf55/AGENTS.md"
+        },
+        {
+          "path": "tests",
+          "kind": "directory",
+          "url": "https://github.com/KhronosGroup/Vulkan-ValidationLayers/tree/c34697386027f6882080c9b0dba061d9509abf55/tests"
+        }
+      ],
+      "review_status": "candidate-only / independent review pending",
+      "build_revision": null,
+      "source_import_approved": false,
+      "redistribution_approved": false,
+      "runtime_tested": false
+    },
+    {
+      "name": "SDL",
+      "repository": "https://github.com/libsdl-org/SDL",
+      "area": "input/device reference",
+      "related_issues": [
+        49
+      ],
+      "priority": "medium",
+      "disposition": "native-package-candidate",
+      "evidence_revision": "ba0ca277b2fbddb0f80eb8be520a657129bf63c2",
+      "evidence_revision_date": "2026-12-29",
+      "observed_default_branch": "main",
+      "archived": false,
+      "disabled": false,
+      "observed_pushed_at": "2026-12-29T21:17:25Z",
+      "license_observation": "Zlib root license; per-file and dependency review.",
+      "documented_capability": "Cross-platform media/device library; FAudio names SDL3 dependency. Candidate for ordinary input/gamepad integration, not a replacement Linux input system.",
+      "test_inventory": "Observed test/ tree including multimedia and device fixtures. No run.",
+      "contribution_policy": "AGENTS prohibits generative AI in upstream contributions including comments/issues and PRs; PR template confirms human-authored code only.",
+      "recommended_next_action": "Prefer approved system SDL if applicable; validate real devices and permissions through #21/#24. Humans alone may author upstream contributions; no AI-generated upstream reports.",
+      "evidence": [
+        {
+          "path": "README.md",
+          "kind": "file",
+          "url": "https://github.com/libsdl-org/SDL/blob/ba0ca277b2fbddb0f80eb8be520a657129bf63c2/README.md"
+        },
+        {
+          "path": "LICENSE.txt",
+          "kind": "file",
+          "url": "https://github.com/libsdl-org/SDL/blob/ba0ca277b2fbddb0f80eb8be520a657129bf63c2/LICENSE.txt"
+        },
+        {
+          "path": "AGENTS.md",
+          "kind": "file",
+          "url": "https://github.com/libsdl-org/SDL/blob/ba0ca277b2fbddb0f80eb8be520a657129bf63c2/AGENTS.md"
+        },
+        {
+          "path": ".github/PULL_REQUEST_TEMPLATE.md",
+          "kind": "file",
+          "url": "https://github.com/libsdl-org/SDL/blob/ba0ca277b2fbddb0f80eb8be520a657129bf63c2/.github/PULL_REQUEST_TEMPLATE.md"
+        },
+        {
+          "path": "test",
+          "kind": "directory",
+          "url": "https://github.com/libsdl-org/SDL/tree/ba0ca277b2fbddb0f80eb8be520a657129bf63c2/test"
+        }
+      ],
+      "review_status": "candidate-only / independent review pending",
+      "build_revision": null,
+      "source_import_approved": false,
+      "redistribution_approved": false,
+      "runtime_tested": false
+    },
+    {
+      "name": "umu-launcher",
+      "repository": "https://github.com/Open-Wine-Components/umu-launcher",
+      "area": "standalone Proton launch orchestration",
+      "related_issues": [
+        12,
+        15,
+        44
+      ],
+      "priority": "high",
+      "disposition": "design-reference",
+      "evidence_revision": "abb308d92fa4c4bdb6ba55f3ef346082fd35f454",
+      "evidence_revision_date": "2026-12-29",
+      "observed_default_branch": "main",
+      "archived": false,
+      "disabled": false,
+      "observed_pushed_at": "2026-12-29T21:30:50Z",
+      "license_observation": "GPLv3 license file; exact file/linked component license and downloaded runtime provenance review required.",
+      "documented_capability": "Launches Proton outside Steam using a userspace containerized runtime and per-game configuration. Not a VM, but not a required core OS dependency or general PE launcher.",
+      "test_inventory": "Observed tests/ including offline, configuration, install and update tests. No run.",
+      "contribution_policy": "README welcomes contributions and specifies tooling; reports for unsupported compatibility tools go to those tools' maintainers first (README.md line 91). No specific AI permission identified. Review policy before contacting.",
+      "recommended_next_action": "Learn automatic profile resolution and versioned runtime orchestration as design reference only for #12/#15/#44. Automatic runtime downloads (README.md lines 56–61), Steam runtime licensing/configuration, trust, size and overhead require qualification; do not adopt UMU as the #12 launcher or source import.",
+      "evidence": [
+        {
+          "path": "README.md",
+          "kind": "file",
+          "url": "https://github.com/Open-Wine-Components/umu-launcher/blob/abb308d92fa4c4bdb6ba55f3ef346082fd35f454/README.md"
+        },
+        {
+          "path": "LICENSE",
+          "kind": "file",
+          "url": "https://github.com/Open-Wine-Components/umu-launcher/blob/abb308d92fa4c4bdb6ba55f3ef346082fd35f454/LICENSE"
+        },
+        {
+          "path": "pyproject.toml",
+          "kind": "file",
+          "url": "https://github.com/Open-Wine-Components/umu-launcher/blob/abb308d92fa4c4bdb6ba55f3ef346082fd35f454/pyproject.toml"
+        },
+        {
+          "path": "tests",
+          "kind": "directory",
+          "url": "https://github.com/Open-Wine-Components/umu-launcher/tree/abb308d92fa4c4bdb6ba55f3ef346082fd35f454/tests"
+        }
+      ],
+      "review_status": "candidate-only / independent review pending",
+      "build_revision": null,
+      "source_import_approved": false,
+      "redistribution_approved": false,
+      "runtime_tested": false
+    },
+    {
+      "name": "MangoHud",
+      "repository": "https://github.com/flightlessmango/MangoHud",
+      "area": "performance instrumentation",
+      "related_issues": [
+        13,
+        30
+      ],
+      "priority": "medium",
+      "disposition": "developer-tool-candidate",
+      "evidence_revision": "bfb68085df9f11341284360d946697f88dd2c50c",
+      "evidence_revision_date": "2026-12-28",
+      "observed_default_branch": "master",
+      "archived": false,
+      "disabled": false,
+      "observed_pushed_at": "2026-12-28T19:23:29Z",
+      "license_observation": "MIT root license; submodules, graphics and monitoring dependencies require review.",
+      "documented_capability": "Vulkan/OpenGL performance overlay and frame metrics logging; optional measurement tool, not runtime necessity.",
+      "test_inventory": "Observed tests/ with AMD GPU metrics and test_amdgpu.cpp; Meson tests option documented. No run.",
+      "contribution_policy": "No root explicit contribution/AI policy in inspected README or root/.github listing. Verify current rules with maintainer before any submission.",
+      "recommended_next_action": "Use only in original offline or authorized benchmark fixtures, quantify instrumentation overhead, record raw data and disable by default. No protected-game experimentation.",
+      "evidence": [
+        {
+          "path": "README.md",
+          "kind": "file",
+          "url": "https://github.com/flightlessmango/MangoHud/blob/bfb68085df9f11341284360d946697f88dd2c50c/README.md"
+        },
+        {
+          "path": "LICENSE",
+          "kind": "file",
+          "url": "https://github.com/flightlessmango/MangoHud/blob/bfb68085df9f11341284360d946697f88dd2c50c/LICENSE"
+        },
+        {
+          "path": "meson.build",
+          "kind": "file",
+          "url": "https://github.com/flightlessmango/MangoHud/blob/bfb68085df9f11341284360d946697f88dd2c50c/meson.build"
+        },
+        {
+          "path": "tests",
+          "kind": "directory",
+          "url": "https://github.com/flightlessmango/MangoHud/tree/bfb68085df9f11341284360d946697f88dd2c50c/tests"
+        },
+        {
+          "path": ".github",
+          "kind": "directory",
+          "url": "https://github.com/flightlessmango/MangoHud/tree/bfb68085df9f11341284360d946697f88dd2c50c/.github"
+        }
+      ],
+      "review_status": "candidate-only / independent review pending",
+      "build_revision": null,
+      "source_import_approved": false,
+      "redistribution_approved": false,
+      "runtime_tested": false
+    },
+    {
+      "name": "GameMode",
+      "repository": "https://github.com/FeralInteractive/gamemode",
+      "area": "optional reversible performance profiles",
+      "related_issues": [
+        30
+      ],
+      "priority": "low",
+      "disposition": "optional-hold",
+      "evidence_revision": "a74b8106a2236d1f2696aa44c93bc4c8ef13b42e",
+      "evidence_revision_date": "2026-06-15",
+      "observed_default_branch": "master",
+      "archived": false,
+      "disabled": false,
+      "observed_pushed_at": "2026-06-15T12:02:25Z",
+      "license_observation": "BSD-3-Clause root license; audit all selected modules and configuration helpers.",
+      "documented_capability": "Linux daemon/library allowing temporarily requested performance policies; some options change CPU/GPU and host settings. Last reviewed head June 2026, older than other candidates; not proof of abandonment.",
+      "test_inventory": "README describes self-test; inspected build-and-test workflow invokes Meson tests. No run.",
+      "contribution_policy": "No explicit root contribution/AI policy in reviewed files; verify before any submission.",
+      "recommended_next_action": "Hold until security design and measured baseline; only opt-in, reversible, vendor-safe policies with permission and rollback. No overclocking, security weakening, privileged blanket tuning or guaranteed speed gains.",
+      "evidence": [
+        {
+          "path": "README.md",
+          "kind": "file",
+          "url": "https://github.com/FeralInteractive/gamemode/blob/a74b8106a2236d1f2696aa44c93bc4c8ef13b42e/README.md"
+        },
+        {
+          "path": "LICENSE.txt",
+          "kind": "file",
+          "url": "https://github.com/FeralInteractive/gamemode/blob/a74b8106a2236d1f2696aa44c93bc4c8ef13b42e/LICENSE.txt"
+        },
+        {
+          "path": "meson.build",
+          "kind": "file",
+          "url": "https://github.com/FeralInteractive/gamemode/blob/a74b8106a2236d1f2696aa44c93bc4c8ef13b42e/meson.build"
+        },
+        {
+          "path": ".github/workflows/build-and-test.yml",
+          "kind": "file",
+          "url": "https://github.com/FeralInteractive/gamemode/blob/a74b8106a2236d1f2696aa44c93bc4c8ef13b42e/.github/workflows/build-and-test.yml"
+        }
+      ],
+      "review_status": "candidate-only / independent review pending",
+      "build_revision": null,
+      "source_import_approved": false,
+      "redistribution_approved": false,
+      "runtime_tested": false
+    },
+    {
+      "name": "xdg-desktop-portal",
+      "repository": "https://github.com/flatpak/xdg-desktop-portal",
+      "area": "native desktop permissions/API",
+      "related_issues": [
+        21,
+        23,
+        27,
+        41
+      ],
+      "priority": "high",
+      "disposition": "native-package-candidate",
+      "evidence_revision": "383383e02538af1487e14b9e2acda7a3684bc410",
+      "evidence_revision_date": "2026-12-18",
+      "observed_default_branch": "main",
+      "archived": false,
+      "disabled": false,
+      "observed_pushed_at": "2026-12-28T18:50:10Z",
+      "license_observation": "LGPL-2.1-or-later found in README and sampled file-chooser source; LICENSES includes GPL-2.0-or-later, MIT, CC0 and font license. Audit package selection.",
+      "documented_capability": "Documented D-Bus portals and desktop-specific backends for permission-mediated native services such as file chooser and URI opening.",
+      "test_inventory": "Observed tests/ includes permission database, file/document portal and other test cases. No run.",
+      "contribution_policy": "Contributor docs describe fork, tested commits and merge requirements; no specific AI permission verified.",
+      "recommended_next_action": "Use compatible native portals where appropriate for ordinary OS interactions, preserve consent and backend boundaries. Do not claim portal integration is a comprehensive PE sandbox.",
+      "evidence": [
+        {
+          "path": "README.md",
+          "kind": "file",
+          "url": "https://github.com/flatpak/xdg-desktop-portal/blob/383383e02538af1487e14b9e2acda7a3684bc410/README.md"
+        },
+        {
+          "path": "LICENSES/LGPL-2.1-or-later.txt",
+          "kind": "file",
+          "url": "https://github.com/flatpak/xdg-desktop-portal/blob/383383e02538af1487e14b9e2acda7a3684bc410/LICENSES/LGPL-2.1-or-later.txt"
+        },
+        {
+          "path": "LICENSES",
+          "kind": "directory",
+          "url": "https://github.com/flatpak/xdg-desktop-portal/tree/383383e02538af1487e14b9e2acda7a3684bc410/LICENSES"
+        },
+        {
+          "path": "desktop-portal/file-chooser.c",
+          "kind": "file",
+          "url": "https://github.com/flatpak/xdg-desktop-portal/blob/383383e02538af1487e14b9e2acda7a3684bc410/desktop-portal/file-chooser.c"
+        },
+        {
+          "path": "doc/for-contributors.rst",
+          "kind": "file",
+          "url": "https://github.com/flatpak/xdg-desktop-portal/blob/383383e02538af1487e14b9e2acda7a3684bc410/doc/for-contributors.rst"
+        },
+        {
+          "path": "doc/pull-requests.rst",
+          "kind": "file",
+          "url": "https://github.com/flatpak/xdg-desktop-portal/blob/383383e02538af1487e14b9e2acda7a3684bc410/doc/pull-requests.rst"
+        },
+        {
+          "path": "doc/merge-requirements.rst",
+          "kind": "file",
+          "url": "https://github.com/flatpak/xdg-desktop-portal/blob/383383e02538af1487e14b9e2acda7a3684bc410/doc/merge-requirements.rst"
+        },
+        {
+          "path": "tests",
+          "kind": "directory",
+          "url": "https://github.com/flatpak/xdg-desktop-portal/tree/383383e02538af1487e14b9e2acda7a3684bc410/tests"
+        }
+      ],
+      "review_status": "candidate-only / independent review pending",
+      "build_revision": null,
+      "source_import_approved": false,
+      "redistribution_approved": false,
+      "runtime_tested": false
+    },
+    {
+      "name": "Vulkan-Headers",
+      "repository": "https://github.com/KhronosGroup/Vulkan-Headers",
+      "area": "Vulkan ABI definitions",
+      "related_issues": [
+        25,
+        29,
+        45,
+        50
+      ],
+      "priority": "medium",
+      "disposition": "toolchain-candidate",
+      "evidence_revision": "b32b336a4e540ca06c830c48deee337b6f5bca20",
+      "evidence_revision_date": "2026-12-18",
+      "observed_default_branch": "main",
+      "archived": false,
+      "disabled": false,
+      "observed_pushed_at": "2026-12-18T03:53:12Z",
+      "license_observation": "Apache-2.0 and MIT per LICENSE.md; generated/source-project notices and exceptional files require review.",
+      "documented_capability": "Vulkan ABI declarations, registry and generated headers. Toolchain dependency; does not implement Vulkan drivers or API behavior.",
+      "test_inventory": "Observed tests/ with C/C++ header and integration tests. No run.",
+      "contribution_policy": "CLA and explicit AI-assisted contribution policy require contributor's original creative direction/review and no known third-party restriction. Most generated files belong to Vulkan-Docs or Vulkan-Hpp.",
+      "recommended_next_action": "Use a matching approved package version for selected loader/backends; no independent fork or duplicate header import. Send any upstream changes only to appropriate project through humans.",
+      "evidence": [
+        {
+          "path": "README.md",
+          "kind": "file",
+          "url": "https://github.com/KhronosGroup/Vulkan-Headers/blob/b32b336a4e540ca06c830c48deee337b6f5bca20/README.md"
+        },
+        {
+          "path": "LICENSE.md",
+          "kind": "file",
+          "url": "https://github.com/KhronosGroup/Vulkan-Headers/blob/b32b336a4e540ca06c830c48deee337b6f5bca20/LICENSE.md"
+        },
+        {
+          "path": "LICENSES",
+          "kind": "directory",
+          "url": "https://github.com/KhronosGroup/Vulkan-Headers/tree/b32b336a4e540ca06c830c48deee337b6f5bca20/LICENSES"
+        },
+        {
+          "path": "CONTRIBUTING.md",
+          "kind": "file",
+          "url": "https://github.com/KhronosGroup/Vulkan-Headers/blob/b32b336a4e540ca06c830c48deee337b6f5bca20/CONTRIBUTING.md"
+        },
+        {
+          "path": "tests",
+          "kind": "directory",
+          "url": "https://github.com/KhronosGroup/Vulkan-Headers/tree/b32b336a4e540ca06c830c48deee337b6f5bca20/tests"
+        }
+      ],
+      "review_status": "candidate-only / independent review pending",
+      "build_revision": null,
+      "source_import_approved": false,
+      "redistribution_approved": false,
+      "runtime_tested": false
+    }
+  ]
+}
