@@ -1,0 +1,158 @@
+/* SPDX-License-Identifier: MIT */
+* {box-sizing:border-box}
+:root {font:13px "Segoe UI",Tahoma,sans-serif;color:#121519;--bar:48px;--accent:#0067b8}
+body {margin:0;overflow:hidden;background:#32648a url(lake.svg) center/cover fixed}
+.library {position:absolute}
+[hidden] {display:none!important}
+button, input, select, textarea {font:inherit;color:inherit}
+button {background:none;border:1px solid transparent;padding:5px 9px;cursor:default}
+button:hover:not(:disabled) {background-color:#e5f3ff;border-color:#c9e3fb}
+button:active:not(:disabled) {background-color:#cce5ff}
+button:disabled {color:GrayText}
+button:focus-visible, input:focus-visible, select:focus-visible {outline:2px solid #0072c6;outline-offset:-2px}
+svg {width:20px;height:20px;flex-shrink:0;vertical-align:middle}
+#desktop {position:relative;height:calc(100dvh - var(--bar));isolation:isolate}
+#shortcuts {display:flex;flex-direction:column;align-items:center;width:94px;padding:10px 0;gap:12px}
+#shortcuts button {width:82px;color:white;text-shadow:0 1px 3px #000,0 1px 5px #102042;line-height:16px;padding:4px 2px}
+#shortcuts button:hover,#shortcuts button:focus-visible {background:#ffffff33;border-color:#ffffff66;outline-color:white}
+#shortcuts svg {display:block;margin:0 auto 5px;width:42px;height:42px;filter:drop-shadow(0 2px 1px #0003)}
+.window {position:absolute;left:clamp(97px,19vw,380px);top:15%;width:clamp(565px,54vw,850px);height:min(67%,520px);
+  display:flex;flex-direction:column;background:white;border:1px solid #858585;box-shadow:0 8px 24px #0004;overflow:hidden}
+.window.active {border-color:#245f91;box-shadow:0 13px 40px #03172a50,0 2px 5px #0003}
+#files {left:13vw;top:9%;height:min(78%,555px);width:min(67vw,830px)}
+#panel {left:24vw;top:20%;height:min(59%,425px);width:min(69vw,720px)}
+#game {left:15vw;top:10%;width:min(72vw,1040px);height:min(79%,660px)}
+.window.zoomed:not([hidden]) {inset:0!important;width:100%!important;height:100%!important}
+.title {height:31px;display:flex;align-items:center;flex-shrink:0;color:#656565;user-select:none}
+.active .title {color:#101010}
+.title svg {height:17px;width:17px;margin:0 6px}
+.title span {flex:auto}
+.title button {font:14px "Segoe UI",sans-serif;width:46px;height:100%;padding:0}
+.title button:hover {background:#e5e5e5;border-color:transparent}
+.title .close {font:20px Arial}
+.title .close:hover {background:#c42b1c;color:white}
+.menu {display:flex;border-bottom:1px solid #eee;flex-shrink:0}
+.menu button {padding:1px 6px 2px}
+#document {font:15px/1.26 Consolas,"Courier New",monospace;padding:2px 4px;flex:1;resize:none;
+  white-space:pre-wrap;min-height:0;overflow-y:scroll;border:0;outline:0;color:#101010;background:#fff;tab-size:4}
+.status {display:flex;align-items:center;flex-shrink:0;border-top:1px solid #dedede;padding:3px 12px;height:23px;background:#f1f1f1;font-size:12px}
+.status span+span {border-left:1px solid #d7d7d7;padding:0 14px}
+#message {flex:1}
+.path {margin:7px 9px;border:1px solid #c6c6c6;padding:5px 14px;color:#1a4166}
+.explorer {flex:1;display:grid;grid-template-columns:150px 1fr;overflow:auto;padding:9px}
+.explorer>div:first-child {border-right:1px solid #dadada;line-height:24px;padding:8px}
+.explorer button,.columns {display:block;width:100%;text-align:left;padding:4px 14px}
+.columns {color:#376288;border-bottom:1px solid #ddd}
+.settings {padding:12px 25px;overflow:auto}
+.settings label {float:right}
+.settings h2 {font-size:17px;font-weight:400;color:#003399;margin:0 0 24px}
+#applets button {color:#006e18;display:flex;align-items:center;font-size:16px;gap:16px}
+#applets svg {width:34px;height:34px;color:#1864ae}
+#applets.large {display:flex;flex-wrap:wrap}
+#applets.large button {flex-direction:column;font-size:13px}
+.course {flex:1;background:linear-gradient(90deg,#001838e6,#00183880 53%,transparent 99%),url(lake.svg) center/cover;
+  color:white;padding:6%;overflow:auto;display:flex;flex-direction:column;justify-content:safe center;align-items:flex-start}
+.course div {color:#ffdc93;font-weight:600;letter-spacing:2px}
+.course h1 {margin:5px 0;font:italic 900 clamp(38px,5vw,84px)/1 "Arial Black",sans-serif;letter-spacing:-.04em}
+.course p {font-size:16px}
+.course button {margin:4px 0;font-size:15px;font-weight:600;padding:8px 18px;background:#ffffffe6;color:#102239}
+.course button:disabled {opacity:.6}
+#advance:not(:disabled) {background:#ffd577}
+footer {position:relative;height:var(--bar);background:#ecf3faed;backdrop-filter:blur(25px);display:grid;
+  grid-template-columns:1fr auto 1fr;align-items:center;border-top:1px solid #ffffff91;user-select:none}
+footer nav,#tray {display:flex;align-items:center;gap:3px}
+footer button {position:relative;border-radius:4px;height:40px;width:44px;display:grid;place-items:center;padding:0}
+footer button:hover:not(:disabled),footer button:focus-visible,footer button[aria-pressed=true] {background:#ffffffa8;border-color:#fff9}
+footer svg {height:26px;width:26px}
+#pinned .open::after {content:"";position:absolute;bottom:0;height:3px;width:6px;background:#64727e;border-radius:3px}
+#pinned .open[aria-pressed=true]::after {width:16px;background:var(--accent)}
+#guide {justify-self:start;margin-left:12px;padding:0 8px;width:auto;height:30px;color:#31455a;font-size:12px}
+#guide::before {content:"ConcordNT";font-weight:600}
+#guide {display:flex;gap:6px;align-items:center}
+#tray {justify-self:end;padding-right:10px}
+#tray button {min-width:33px;width:auto;padding:0 5px}
+#tray svg {width:18px;height:18px}
+#tray button[data-tray=clock] {text-align:right;font-size:12px}
+#tray .badge::after {content:"";position:absolute;background:#126ab9;right:1px;top:6px;border:1px solid white;border-radius:50%;width:8px;height:8px}
+dialog {position:fixed;margin:auto;padding:0;max-height:calc(100dvh - var(--bar) - 8px);max-width:95vw;
+  border:1px solid #666;box-shadow:0 10px 35px #001e3859;color:#111;background:white;overscroll-behavior:contain}
+dialog::backdrop {background:transparent}
+dialog h2 {font-size:16px;font-weight:500;margin:0}
+dialog p {line-height:1.55}
+dialog.start {inset:auto 0 calc(var(--bar) + 10px);width:min(620px,96vw);height:min(600px,100dvh - var(--bar) - 20px);
+  border-radius:9px;background:#f4f8fdf7;backdrop-filter:blur(34px);border-color:#fff9}
+.start[open] {display:flex;flex-direction:column}
+.search {margin:28px 34px 14px;display:flex;align-items:center;background:white;border:1px solid #ccc;
+  border-radius:22px;padding:0 12px;gap:8px;flex-shrink:0}
+.search:focus-within {box-shadow:0 0 0 2px #1676bd}
+.search svg {width:16px;color:#366491}
+#search {width:100%;height:32px;border:0;background:none;outline:none}
+#results {overflow:auto;padding:0 30px 12px;flex:1}
+.heading {margin:18px 18px 10px;display:flex;align-items:center;justify-content:space-between}
+.heading h2 {font-weight:600;font-size:14px}
+.heading button {border:1px solid #0002;border-radius:5px;background:#fff;padding:3px 9px;font-size:12px}
+.pins {display:grid;grid-template-columns:repeat(6,1fr)}
+.start button {border-radius:5px}
+.start button:hover {background:#fff;border-color:#0001}
+.pins button {min-width:0;overflow-wrap:anywhere;display:grid;justify-items:center;align-content:start;gap:6px;padding:12px 3px;font-size:12px}
+.start button svg {width:34px;height:34px}
+.start button[data-tray] svg {color:#145f9a}
+.pins + .heading {margin-top:clamp(12px, calc(45dvh - 185px), 135px)}
+.recents {display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.recents button,.list button {display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 16px}
+small {display:block;color:#566170;font-size:12px}
+.account {padding:11px 48px;display:flex;justify-content:space-between;background:#e6edf5;border-top:1px solid #0001}
+.account button {display:flex;align-items:center;gap:9px}
+.account button svg {width:17px;height:17px}
+.avatar {border-radius:100%;background:#315a7d;color:white;display:grid;place-items:center;width:30px;height:30px}
+dialog.flyout {inset:auto 0 var(--bar) auto;width:360px;padding:17px;overflow:auto;border-color:#969696;background:#f1f1f1}
+#banner {position:fixed;bottom:calc(var(--bar) + 12px);right:12px;background:#212932ed;padding:18px;color:white;pointer-events:none;box-shadow:0 4px 14px #0004}
+.flyout h2 {margin-bottom:14px}
+.flyout label {display:block;margin:10px 0}
+.flyout select,.flyout input[type=range] {width:100%;display:block;margin:10px 0;accent-color:var(--accent)}
+.flyout article {background:white;padding:14px;margin-bottom:12px}
+.flyout button,.action {border:1px solid #aaa;background:#dedede;padding:5px 16px;min-width:80px}
+.flyout button[aria-pressed=true] {background:#0067b8;color:white}
+.flyout button[aria-pressed=true]:hover {background:#004981}
+.flyout time {font-size:36px;font-weight:300}
+dialog.box {width:400px}
+.box h2 {padding:8px;font-size:13px}
+.box article {padding:10px 22px 16px}
+.box article strong {color:#003399;font-weight:400;font-size:17px}
+.actions {display:flex;justify-content:flex-end;gap:8px;background:#f0f0f0;padding:11px}
+dialog.popup {inset:var(--top) auto auto var(--left);margin:0;min-width:175px;padding:2px;background:#f2f2f2;border-color:#999}
+.popup button {display:block;width:100%;text-align:left;padding:4px 24px}
+dialog.switcher {color:white;background:#1b2431ed;padding:16px}
+.switcher button {width:165px;padding:20px 5px}
+.switcher svg {display:block;width:48px;height:48px;margin:0 auto 12px}
+.switcher button:hover,.switcher button:focus-visible {background:#ffffff23;outline:2px solid white}
+@media (max-height:580px) {
+  .window {top:7%;height:86%}
+  .search {margin:15px 34px 4px}
+  .heading {margin:10px 16px 6px}
+  .account {padding:5px 40px}
+  .pins button {padding:6px 2px}
+  .recents button {padding:5px}
+  #shortcuts {gap:4px}
+}
+@media (max-width:940px) {
+  #guide::before {content:none}
+  footer nav {gap:0}
+  .window {left:14vw;width:68vw}
+}
+@media (max-width:680px) {
+  .window,#files,#panel,#game {left:2vw;width:96vw}
+  #tray [data-tray=clock],#pinned [data-alt] {display:none}
+  footer {display:flex;justify-content:space-between}
+  footer button {width:36px}
+  .pins {grid-template-columns:repeat(3,1fr)}
+  #results {padding:0 8px}
+  .status span+span {padding:0 4px}
+}
+@media (forced-colors:active) {
+  .window,footer,dialog,.course,#shortcuts button,.start,.flyout {background:Canvas!important;color:CanvasText!important;border:1px solid CanvasText;text-shadow:none}
+  button:focus-visible,input:focus-visible,select:focus-visible,.search:focus-within,.switcher button:focus-visible {outline:2px solid Highlight}
+  #pinned .open::after,#tray .badge::after {background:Highlight}
+  #document:focus {outline:2px solid Highlight;outline-offset:-2px}
+  #pinned .open[aria-pressed=true] {border-color:Highlight}
+}

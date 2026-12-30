@@ -1,0 +1,129 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>ConcordNT · Desktop simulation</title>
+  <link rel="stylesheet" href="desktop.css">
+  <script src="desktop.js" defer></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" class="library">
+ <defs>
+  <linearGradient id="blue" x2=".3" y2="1"><stop stop-color="#40c8ff"/><stop offset="1" stop-color="#0059cf"/></linearGradient>
+  <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#ffe68a"/><stop offset="1" stop-color="#ee9b13"/></linearGradient>
+  <linearGradient id="peak" x2=".3" y2="1"><stop stop-color="#ffb64c"/><stop offset="1" stop-color="#ed4d21"/></linearGradient>
+ </defs>
+ <symbol id="i-start" viewBox="0 0 32 32">
+  <path fill="url(#blue)" d="M16 1 30 9l-6 4-8-5-8 5v7l8 5 8-5 6 3-14 8L2 23V9Z"/>
+  <path fill="#1950a9" d="m16 11 8 5-8 5-5-3v-4Z"/>
+ </symbol>
+ <symbol id="i-editor" viewBox="0 0 32 32">
+  <rect x="4" y="3" width="24" height="28" rx="2" fill="#1264a0"/>
+  <rect x="5" y="4" width="22" height="25" rx="1" fill="#f5fcff"/>
+  <path stroke="#839eb4" d="M9 13h14M9 17h14M9 21h14M9 25h9"/>
+  <path fill="url(#blue)" d="M4 3h24v7H4z"/>
+  <path d="M9 1v5m5-5v5m5-5v5m5-5v5" stroke="#324766" stroke-width="2"/>
+ </symbol>
+ <symbol id="i-files" viewBox="0 0 32 32">
+  <path fill="#d9830c" d="M1 6q0-2 2-2h10l4 4h12q2 0 2 2v16H1Z"/>
+  <path fill="#edf7ff" d="M3 9h26v10H3z"/>
+  <path fill="url(#gold)" d="M1 12h12l3-2h15v16q0 2-2 2H3q-2 0-2-2Z"/>
+  <path fill="#1863af" d="M4 21h24v6H4z"/><path fill="#489ae5" d="M4 21h24v3H4z"/>
+ </symbol>
+ <symbol id="i-panel" viewBox="0 0 32 32">
+  <rect x="1" y="4" width="30" height="23" rx="1" fill="#155b99"/>
+  <path fill="url(#blue)" d="M2 5h28v20H2Z"/>
+  <path d="M5 10h22M5 15h22M5 20h22" stroke="white" stroke-width="1.7"/>
+  <path d="M12 7v6m9-1v6m-11-1v6" stroke="#244678" stroke-width="3.5"/>
+ </symbol>
+ <symbol id="i-game" viewBox="0 0 32 32">
+  <rect width="30" height="30" x="1" y="1" rx="6" fill="url(#peak)"/>
+  <circle cx="21" cy="10" r="5" fill="#fff1b3"/>
+  <path fill="#143459" d="m1 24 12-16 6 9 4-5 8 12v2q0 5-6 5H7q-6 0-6-6Z"/>
+  <path fill="white" d="M6 21 13 8l6 9-5-3-2 4-1-2zm14-5 3-4 5 8-5-4-2 3Z"/>
+  <path fill="#67d6f0" d="m15 19 4 4-5 2 10 6h-9l-6-6 7-3Z"/>
+ </symbol>
+ <symbol id="i-sound" viewBox="0 0 24 24">
+  <path d="M2 9h4l6-5v16l-6-5H2zm13-2q5 5 0 10m3-13q8 8 0 16" stroke="currentColor" fill="none" stroke-width="1.6"/>
+ </symbol>
+ <symbol id="i-bell" viewBox="0 0 24 24">
+  <path d="M3 4h18v13h-4v4l-5-4H3Z" fill="none" stroke="currentColor" stroke-width="1.7"/>
+  <path d="M6 9h12M6 12h9" stroke="currentColor"/>
+ </symbol>
+ <symbol id="i-search" viewBox="0 0 24 24">
+  <circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="1.7"/>
+  <path d="m15 15 7 7" stroke="currentColor" stroke-width="2"/>
+ </symbol>
+ <symbol id="i-switch" viewBox="0 0 24 24">
+  <rect x="7" y="3" width="16" height="14" rx="2" fill="#93aec1"/>
+  <rect x="1" y="7" width="16" height="14" rx="2" fill="#203040"/>
+ </symbol>
+ <symbol id="i-power" viewBox="0 0 24 24">
+  <path d="M12 2v10M7 5a9 9 0 1 0 10 0" stroke="currentColor" stroke-width="2" fill="none"/>
+ </symbol>
+</svg>
+<main aria-label="Simulated desktop" id="desktop">
+  <nav id="shortcuts" aria-label="Desktop shortcuts"></nav>
+  <section id="editor" class="window" aria-label="Notepad">
+    <div id="menus" class="menu"></div>
+    <textarea id="document" spellcheck="false" autocomplete="off" aria-label="Trail notes.txt" wrap="soft">NORTH RIDGE   /   Saturday hike
+--------------------------------
+
+07:30   Meet by the old boathouse
+08:15   Take the lakeside trail
+10:00   Break at the lookout
+
+Pack list
+  Map, water, sunscreen
+  Camera and spare battery
+
+Remember to check the ferry times.</textarea>
+    <div class="status"><span id="message" role="status"></span><span id="caret"></span><span>100%</span><span>Windows (CRLF)</span><span>UTF-8</span></div>
+  </section>
+  <section id="files" class="window" aria-label="Concord Explorer" hidden>
+    <div class="menu"><button data-open="editor">Open notes</button><button data-open="panel">Control Panel</button></div>
+    <div class="path">This PC　›　Documents</div>
+    <div class="explorer">
+      <div>Quick access<br>　Desktop<br>　Documents<br>　Pictures<br><br>This PC</div>
+      <div><div class="columns">Name</div><button data-open="editor">Trail notes.txt</button>
+        <button data-open="game">Summit Run</button><button data-failure>Summit Run (missing shortcut)</button></div>
+    </div>
+    <div class="status">3 items</div>
+  </section>
+  <section id="panel" class="window" aria-label="Control Panel" hidden>
+    <div class="path">Control Panel</div>
+    <div class="settings">
+      <label>View by <select id="view"><option>Category</option><option>Large icons</option></select></label>
+      <h2>Adjust your computer's settings</h2>
+      <div id="applets">
+        <button data-tray="sound"><svg aria-hidden="true"><use href="#i-sound"/></svg><span>Hardware and Sound</span></button>
+        <button data-tray="alerts"><svg aria-hidden="true"><use href="#i-bell"/></svg><span>System and Security</span></button>
+      </div>
+    </div>
+  </section>
+  <section id="game" class="window" aria-label="Summit Run" hidden>
+    <div class="course">
+      <div>OFFLINE　 /　 NORTH RIDGE</div>
+      <h1>SUMMIT RUN</h1>
+      <p id="progress" aria-live="polite"></p>
+      <button id="advance">Next checkpoint</button>
+      <button id="pause">Pause</button>
+    </div>
+  </section>
+</main>
+<aside id="banner" role="status" hidden></aside>
+<footer aria-label="Taskbar">
+  <button id="guide" title="Simulation and keyboard guide">Simulation</button>
+  <nav id="pinned" aria-label="Applications"></nav>
+  <div id="tray">
+    <button data-tray="sound" aria-label="Sound"><svg aria-hidden="true"><use href="#i-sound"/></svg></button>
+    <button data-tray="clock" aria-label="Clock and calendar">7:42 AM<br>6/12/2027</button>
+    <button data-tray="alerts" aria-label="Notifications"><svg aria-hidden="true"><use href="#i-bell"/></svg></button>
+  </div>
+</footer>
+<dialog id="overlay" aria-label="Desktop panel"></dialog>
+</body>
+</html>
