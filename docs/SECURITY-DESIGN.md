@@ -1,6 +1,6 @@
 # F01 — Security architecture and trusted updates
 
-**Status:** proposed, documentation only (2026-12-29). Relates to [issue #7](https://github.com/bsmokeee/ConcordNT/issues/7). [Issue #5](https://github.com/bsmokeee/ConcordNT/issues/5) is still open and its proposed baseline is in [draft PR #37](https://github.com/bsmokeee/ConcordNT/pull/37). No baseline, release keys, security profile, packaging method, vendor integration or implementation is approved here. Finalize this design after prerequisite acceptance and independent human security review.
+**Status:** proposed, documentation only (2026-12-29). Relates to [issue #7](https://github.com/bsmokeee/ConcordNT/issues/7). On the original research date, [issue #5](https://github.com/bsmokeee/ConcordNT/issues/5) was open and the baseline was proposed in draft #37. Since then, [PR #37 merged](https://github.com/bsmokeee/ConcordNT/commit/247ba32b743ae45e34889c11b645e56f9ab25e20) and #5 closed as research only. Reevaluate the baseline-dependent assumptions against [ADR 0001](https://github.com/bsmokeee/ConcordNT/blob/bf8acd0e61b79dee9dc8aa405d4fb59a0fdd4ef3/docs/adr/0001-baseline.md); no production baseline, release keys, security profile, packaging method, vendor integration or implementation is approved here. Finalize this design only after outstanding prerequisites and independent human security review.
 
 ## 1. Product and trust objectives
 
@@ -72,7 +72,7 @@ Keep Linux-native hardware drivers and documented kernel interfaces. Do not load
 - Confirm successful startup and health checks before declaring an update active. Retain a separately authenticated previously qualified recovery state and sufficient storage; preserve documents and app data. Version and test state migrations before activation; avoid irreversible migration until recovery strategy is proven. On failure boot an authorized known-good state or signed repair environment. Recovery cannot reactivate a revoked or below-security-floor build as a trusted normal release. Recovery metadata and key repair must have a reviewed authenticated path even after network failure.
 - Show ordinary desktop update/download/restart controls, concise verification failure explanations and recovery choices. Offline operation should not be disabled merely because an update server is unavailable; protected-session requirements remain vendor-defined, and unavailable authorization is not success.
 
-Open choices: base distro and production tool versions from #5; boot chain and signing eligibility; authenticated system partition strategy; transactional package or A/B image based deployment, boot and disk layout, health criteria, compatibility and recovery floor, migration/rollback scope, key revocation procedure and storage/performance overhead. #28 owns image/recovery implementation; #8 owns rootless development builds. Neither is implemented here.
+Open choices: base distro and production tool versions to qualify against the research-only #5 baseline; boot chain and signing eligibility; authenticated system partition strategy; transactional package or A/B image based deployment, boot and disk layout, health criteria, compatibility and recovery floor, migration/rollback scope, key revocation procedure and storage/performance overhead. #28 owns image/recovery implementation; #8 owns rootless development builds. Neither is implemented here.
 
 ## 7. Competitive gaming integrity (Vanguard, FACEIT and others)
 
@@ -107,7 +107,9 @@ All entries below are **NOT RUN**. Use only original benign test PE/ELF and MSI/
 
 ### Review gates
 
-- [ ] #5 accepted; reevaluate all baseline-dependent assumptions; dependencies and rights/provenance cleared.
+- [x] #5 baseline research accepted; [PR #37 merged](https://github.com/bsmokeee/ConcordNT/commit/247ba32b743ae45e34889c11b645e56f9ab25e20). No production adoption or implementation approval implied.
+- [ ] Reevaluate all baseline-dependent assumptions against [ADR 0001](https://github.com/bsmokeee/ConcordNT/blob/bf8acd0e61b79dee9dc8aa405d4fb59a0fdd4ef3/docs/adr/0001-baseline.md) and record any changes to this design.
+- [ ] Dependencies and rights/provenance cleared; qualify and review outstanding production deployment choices (including the open choices in section 6).
 - [ ] Independent human security reviewer confirms boundaries, residual risks, fail-closed and recovery requirements.
 - [ ] Relevant follow-up issue owners translate requirements into measurable implementation-specific acceptance criteria and document evidence; no scope creep or automatic privilege changes.
 - [ ] Before any release, #28/#32 validate signed deployment/recovery and manifest, V01–V16 applicable tests run and limitations recorded. Vendor-dependent claims additionally need explicit approval and authorized real validation under #9/#26; synthetic tests are insufficient.
