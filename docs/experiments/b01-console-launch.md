@@ -86,4 +86,6 @@ I used a second clean root for the [combined test](../../tests/test_launch_a05.s
 
 Each group returned 0, 0, 0, 0, 37, 64, 64. The fixture hashes were stable throughout. The test retained each raw record in the new results directory. I checked five explicit refusals with status 126 for the ELF as input, a relative path, an absent prefix and substituted loader and server files. The combined private evidence archive SHA-256 was `313cbfe3caceadfe25f583956e956830e608d7092bb4a1c5e0969f721b096c08`.
 
+The first combined run could reuse the direct run's Wine server. Google Antigravity identified that gap during a text-only review of the test sequence. I added a bounded `wineserver -w` before the first adapter case and repeated the test in a fresh root. The existing server exited before C01, with the prefix still initialized. All 28 observations matched the first run and all five refusals passed. The updated private archive SHA-256 was `7dfb64d5a1da223dee18bd68232baaf3526f775bf622898645b0c86a989159a4`.
+
 This measures a single original console program on the development baseline. General PE loading, GUI behavior, desktop integration, a standalone installation, bare-metal behavior and performance remain untested. I used Codex for the launcher, test and measurements.

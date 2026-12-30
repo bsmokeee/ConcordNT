@@ -52,6 +52,9 @@ for group in before wine adapter after; do
         before|after) cmd=("$elf"); eol=$'\n' ;;
         wine) cmd=("$CONCORDNT_WINE_BIN/wine" "$pe") ;;
         adapter)
+            # Let the direct run's server exit so the launcher must start its own.
+            timeout -k 5 45 "$CONCORDNT_WINE_BIN/wineserver" -w
+            echo "Direct Wine server exited before adapter C01"
             cp "$pe" "$results/console with spaces.exe"
             cmd=("$adapter" "$results/console with spaces.exe") ;;
     esac
