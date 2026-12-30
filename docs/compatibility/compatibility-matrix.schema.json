@@ -1,0 +1,416 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/bsmokeee/ConcordNT/docs/compatibility/compatibility-matrix.schema.json",
+  "title": "ConcordNT compatibility evidence matrix",
+  "type": "object",
+  "required": [
+    "$schema",
+    "schema_version",
+    "matrix_version",
+    "as_of",
+    "status",
+    "target",
+    "sources",
+    "evidence",
+    "rows"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "minLength": 1
+    },
+    "schema_version": {
+      "const": "1.0.0"
+    },
+    "matrix_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date"
+    },
+    "status": {
+      "enum": [
+        "proposed-research-only",
+        "reviewed"
+      ]
+    },
+    "target": {
+      "type": "object",
+      "required": [
+        "kernel",
+        "architecture",
+        "baseline_accepted",
+        "baseline_ref",
+        "fixture_pr",
+        "support_promotion_enabled"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kernel": {
+          "const": "Linux only"
+        },
+        "architecture": {
+          "type": "string",
+          "minLength": 1
+        },
+        "baseline_accepted": {
+          "type": "boolean"
+        },
+        "baseline_ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fixture_pr": {
+          "type": "string",
+          "minLength": 1
+        },
+        "support_promotion_enabled": {
+          "type": "boolean"
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "url",
+          "kind",
+          "accessed"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[SP][0-9]{2,}$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "kind": {
+            "enum": [
+              "public-documentation",
+              "project-policy",
+              "project-research",
+              "reviewed-test-reference",
+              "vendor-authorization"
+            ]
+          },
+          "accessed": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "environment",
+          "kind",
+          "result",
+          "case_id",
+          "fixture_id",
+          "url",
+          "revision",
+          "source_sha256",
+          "artifact_sha256",
+          "approved_baseline",
+          "human_reviewed",
+          "authorization",
+          "scope_ids",
+          "observed",
+          "notes"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^E[0-9]{2,}$"
+          },
+          "environment": {
+            "enum": [
+              "format-only-local",
+              "native-linux-experiment",
+              "local-research",
+              "windows-reference",
+              "stock-wine",
+              "concordnt"
+            ]
+          },
+          "kind": {
+            "enum": [
+              "format-check",
+              "behavioral-test",
+              "not-run"
+            ]
+          },
+          "result": {
+            "enum": [
+              "pass",
+              "fail",
+              "not-run"
+            ]
+          },
+          "case_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fixture_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "revision": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}$"
+          },
+          "source_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "artifact_sha256": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "approved_baseline": {
+            "type": "boolean"
+          },
+          "human_reviewed": {
+            "type": "boolean"
+          },
+          "authorization": {
+            "enum": [
+              "not-applicable",
+              "authorized",
+              "unverified"
+            ]
+          },
+          "scope_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "observed": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "notes": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "rows": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "priority",
+          "title",
+          "interfaces",
+          "issues",
+          "source_ids",
+          "context_evidence_ids",
+          "planned_tests",
+          "expected_behavior",
+          "error_domain",
+          "error_contract",
+          "status",
+          "basis",
+          "reference_evidence_ids",
+          "target_evidence_ids",
+          "vendor_approval",
+          "approval_public_ref",
+          "coverage_note"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Z]+-[0-9]{2,}$"
+          },
+          "kind": {
+            "enum": [
+              "abi",
+              "win32",
+              "nt",
+              "integration",
+              "policy",
+              "vendor"
+            ]
+          },
+          "priority": {
+            "enum": [
+              "P0",
+              "P1",
+              "P2"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "interfaces": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true,
+            "minItems": 1
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "source_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true,
+            "minItems": 1
+          },
+          "context_evidence_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "planned_tests": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true,
+            "minItems": 1
+          },
+          "expected_behavior": {
+            "type": "string",
+            "minLength": 1
+          },
+          "error_domain": {
+            "enum": [
+              "loader",
+              "abi-contract",
+              "exception",
+              "process-exit",
+              "win32-last-error",
+              "win32-code",
+              "ntstatus",
+              "hresult",
+              "wait-result",
+              "winsock",
+              "installer-code",
+              "native-policy",
+              "vendor-policy"
+            ]
+          },
+          "error_contract": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "implemented",
+              "partial",
+              "unsupported",
+              "untested",
+              "vendor-blocked"
+            ]
+          },
+          "basis": {
+            "enum": [
+              "not-run",
+              "insufficient-evidence",
+              "measured",
+              "measured-incompatible",
+              "policy-excluded",
+              "vendor-approval-missing"
+            ]
+          },
+          "reference_evidence_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "target_evidence_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "vendor_approval": {
+            "enum": [
+              "not-applicable",
+              "missing",
+              "approved"
+            ]
+          },
+          "approval_public_ref": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "coverage_note": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

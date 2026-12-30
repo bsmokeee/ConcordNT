@@ -1,0 +1,477 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-12-29",
+  "issue": 5,
+  "status": "accepted-for-research-only",
+  "research_review": {
+    "url": "https://github.com/bsmokeee/ConcordNT/pull/37#issuecomment-8204526055",
+    "head": "57e20d661838e5851bb7665cd71604a12ac4bb8c",
+    "reviewer_role": "AI coordinator independent of draft author",
+    "verdict": "pass_for_research_only",
+    "merge_url": "https://github.com/bsmokeee/ConcordNT/commit/247ba32b743ae45e34889c11b645e56f9ab25e20"
+  },
+  "later_evidence": {
+    "ubuntu_inputs": "https://github.com/bsmokeee/ConcordNT/issues/8#issuecomment-8214982492",
+    "wine_source_audit": "https://github.com/bsmokeee/ConcordNT/pull/72#issuecomment-8213987232"
+  },
+  "purpose": "Research pin candidates and expected configuration only; not production lockfile or import approval",
+  "prerequisites": [
+    {
+      "issue": 1,
+      "pr": 34,
+      "accepted": true,
+      "issue_state": "closed",
+      "report_merged": true,
+      "report_url": "https://github.com/bsmokeee/ConcordNT/pull/34",
+      "report_merge_commit": "e1a4476508d3401eb40970afca27e69e92ff3381",
+      "acceptance_scope": "research report only; no build pins, source import, redistribution or release approved"
+    },
+    {
+      "issue": 4,
+      "pr": 36,
+      "accepted": true,
+      "issue_state": "closed",
+      "report_merged": true,
+      "report_url": "https://github.com/bsmokeee/ConcordNT/pull/36",
+      "report_merge_commit": "ed39b576f64bc86bb78fbe57b06057a49bb8df78",
+      "acceptance_scope": "research report only; no build pins, source import, redistribution or release approved"
+    }
+  ],
+  "kernel_candidates": [
+    {
+      "track": "primary",
+      "series": "7.3",
+      "tag": "v7.3.11",
+      "release_date": "2026-12-23",
+      "projected_eol_month": "2028-10",
+      "notes": "supported longterm",
+      "repository": "gregkh/linux",
+      "observed_commit": "5e357b17c0c27529e0b1b9f1cf9abac3050b4d6f",
+      "canonical_tag_url": "https://git.kernel.org/stable/h/v7.3.11",
+      "canonical_tag_verified": false,
+      "source_evidence": [
+        {
+          "path": "Makefile",
+          "blob_sha": "182a83fc2b729bffad0f2421a1d8a4a8ab95da49",
+          "url": "https://github.com/gregkh/linux/blob/5e357b17c0c27529e0b1b9f1cf9abac3050b4d6f/Makefile"
+        },
+        {
+          "path": "drivers/misc/Kconfig",
+          "blob_sha": "7364931dad3a1f2bb2ba5aa86dc9917239f45aa7",
+          "url": "https://github.com/gregkh/linux/blob/5e357b17c0c27529e0b1b9f1cf9abac3050b4d6f/drivers/misc/Kconfig"
+        },
+        {
+          "path": "arch/x86/configs/x86_64_defconfig",
+          "blob_sha": "269f7d808be4ec0db6d84031f58a0cecbf8c2396",
+          "url": "https://github.com/gregkh/linux/blob/5e357b17c0c27529e0b1b9f1cf9abac3050b4d6f/arch/x86/configs/x86_64_defconfig"
+        },
+        {
+          "path": "include/uapi/linux/ntsync.h",
+          "blob_sha": "6d06793512b150a80018618b698537a0e3793e54",
+          "url": "https://github.com/gregkh/linux/blob/5e357b17c0c27529e0b1b9f1cf9abac3050b4d6f/include/uapi/linux/ntsync.h"
+        }
+      ],
+      "ntsync_kconfig_present": true,
+      "ntsync_depends_on_broken": false,
+      "defconfig_explicit_ntsync_setting": null,
+      "import_approved": false,
+      "build_verified": false
+    },
+    {
+      "track": "secondary",
+      "series": "6.18",
+      "tag": "v6.18.71",
+      "release_date": "2026-12-23",
+      "projected_eol_month": "2028-12",
+      "notes": "supported longterm",
+      "repository": "gregkh/linux",
+      "observed_commit": "68322516d3972657bbf338e17fd1dcad276aa2ad",
+      "canonical_tag_url": "https://git.kernel.org/stable/h/v6.18.71",
+      "canonical_tag_verified": false,
+      "source_evidence": [
+        {
+          "path": "Makefile",
+          "blob_sha": "47dcbabd88b155c0191068731219e6488a35955d",
+          "url": "https://github.com/gregkh/linux/blob/68322516d3972657bbf338e17fd1dcad276aa2ad/Makefile"
+        },
+        {
+          "path": "drivers/misc/Kconfig",
+          "blob_sha": "b9c11f67315f0bc0b5a4a4100ebd315fac25927e",
+          "url": "https://github.com/gregkh/linux/blob/68322516d3972657bbf338e17fd1dcad276aa2ad/drivers/misc/Kconfig"
+        },
+        {
+          "path": "arch/x86/configs/x86_64_defconfig",
+          "blob_sha": "7d7310cdf8b0ab26fb8a8e2e96bc9e300f366cbd",
+          "url": "https://github.com/gregkh/linux/blob/68322516d3972657bbf338e17fd1dcad276aa2ad/arch/x86/configs/x86_64_defconfig"
+        },
+        {
+          "path": "include/uapi/linux/ntsync.h",
+          "blob_sha": "6d06793512b150a80018618b698537a0e3793e54",
+          "url": "https://github.com/gregkh/linux/blob/68322516d3972657bbf338e17fd1dcad276aa2ad/include/uapi/linux/ntsync.h"
+        }
+      ],
+      "ntsync_kconfig_present": true,
+      "ntsync_depends_on_broken": false,
+      "defconfig_explicit_ntsync_setting": null,
+      "import_approved": false,
+      "build_verified": false
+    },
+    {
+      "track": "forward-test",
+      "series": "7.4",
+      "tag": "v7.4",
+      "release_date": "2026-12-20",
+      "projected_eol_month": null,
+      "notes": "mainline; no longterm commitment established",
+      "repository": "torvalds/linux",
+      "observed_commit": "87b69755cfd30f028f8f8822a7f1ea88036f7d88",
+      "canonical_tag_url": "https://git.kernel.org/torvalds/h/v7.4",
+      "canonical_tag_verified": false,
+      "source_evidence": [
+        {
+          "path": "Makefile",
+          "blob_sha": "18847727059ff15046d92d455c6dbeb564c512bb",
+          "url": "https://github.com/torvalds/linux/blob/87b69755cfd30f028f8f8822a7f1ea88036f7d88/Makefile"
+        },
+        {
+          "path": "drivers/misc/Kconfig",
+          "blob_sha": "c40e89cc57243eea5e772548765e29601dc11cd5",
+          "url": "https://github.com/torvalds/linux/blob/87b69755cfd30f028f8f8822a7f1ea88036f7d88/drivers/misc/Kconfig"
+        },
+        {
+          "path": "arch/x86/configs/x86_64_defconfig",
+          "blob_sha": "e6896aeb77d81daf19a5066c8a235b925293f549",
+          "url": "https://github.com/torvalds/linux/blob/87b69755cfd30f028f8f8822a7f1ea88036f7d88/arch/x86/configs/x86_64_defconfig"
+        },
+        {
+          "path": "include/uapi/linux/ntsync.h",
+          "blob_sha": "6d06793512b150a80018618b698537a0e3793e54",
+          "url": "https://github.com/torvalds/linux/blob/87b69755cfd30f028f8f8822a7f1ea88036f7d88/include/uapi/linux/ntsync.h"
+        }
+      ],
+      "ntsync_kconfig_present": true,
+      "ntsync_depends_on_broken": false,
+      "defconfig_explicit_ntsync_setting": null,
+      "import_approved": false,
+      "build_verified": false
+    },
+    {
+      "track": "fallback-reference-only",
+      "series": "6.12",
+      "tag": "v6.12.123",
+      "release_date": "2026-12-19",
+      "projected_eol_month": "2028-12",
+      "notes": "supported longterm; no usable stock NTSync",
+      "repository": "gregkh/linux",
+      "observed_commit": "013075f5de70b3c9e3d12bd3fd15e18faad91552",
+      "canonical_tag_url": "https://git.kernel.org/stable/h/v6.12.123",
+      "canonical_tag_verified": false,
+      "source_evidence": [
+        {
+          "path": "Makefile",
+          "blob_sha": "3b2ed155815e01290b86fed2470d743037e79a92",
+          "url": "https://github.com/gregkh/linux/blob/013075f5de70b3c9e3d12bd3fd15e18faad91552/Makefile"
+        },
+        {
+          "path": "drivers/misc/Kconfig",
+          "blob_sha": "3fe7e2a9bd294da562cf553d958772dcb49bbc89",
+          "url": "https://github.com/gregkh/linux/blob/013075f5de70b3c9e3d12bd3fd15e18faad91552/drivers/misc/Kconfig"
+        },
+        {
+          "path": "arch/x86/configs/x86_64_defconfig",
+          "blob_sha": "61e25f6209ed48cb71d08c71ee156361daf62bca",
+          "url": "https://github.com/gregkh/linux/blob/013075f5de70b3c9e3d12bd3fd15e18faad91552/arch/x86/configs/x86_64_defconfig"
+        },
+        {
+          "path": "include/uapi/linux/ntsync.h",
+          "blob_sha": "dcfa38fdc93c61271b602ee6c2052d7f98d03662",
+          "url": "https://github.com/gregkh/linux/blob/013075f5de70b3c9e3d12bd3fd15e18faad91552/include/uapi/linux/ntsync.h"
+        }
+      ],
+      "ntsync_kconfig_present": true,
+      "ntsync_depends_on_broken": true,
+      "defconfig_explicit_ntsync_setting": null,
+      "import_approved": false,
+      "build_verified": false
+    }
+  ],
+  "primary_config": {
+    "architecture": "x86_64",
+    "base": "arch/x86/configs/x86_64_defconfig",
+    "base_blob_sha": "269f7d808be4ec0db6d84031f58a0cecbf8c2396",
+    "primary_expected_ntsync": "CONFIG_NTSYNC=m",
+    "fallback_expected_ntsync": "CONFIG_NTSYNC not set",
+    "source_patches": [],
+    "full_resolved_config_sha256": null,
+    "security_review_required": true
+  },
+  "userspace": {
+    "selection": "Ubuntu Base 26.04.1 LTS (Resolute), amd64, development/reference userspace",
+    "artifact": "ubuntu-base-26.04.1-base-amd64.tar.gz",
+    "url": "https://cdimage.ubuntu.com/ubuntu-base/releases/26.04/release/ubuntu-base-26.04.1-base-amd64.tar.gz",
+    "published_sha256": "a496a960472ce474a59590b8987d3a1135d3cbef1991f3b1abe8cacfea8bf85a",
+    "checksum_url": "https://cdimage.ubuntu.com/ubuntu-base/releases/26.04/release/SHA256SUMS",
+    "signature_url": "https://cdimage.ubuntu.com/ubuntu-base/releases/26.04/release/SHA256SUMS.gpg",
+    "artifact_downloaded": false,
+    "checksum_signature_verified": false,
+    "artifact_hash_verified": false,
+    "standard_support_approx": "2031-04",
+    "snapshot_request_utc": "20261228T000000Z",
+    "snapshot_metadata_verified": false,
+    "full_package_lock": null,
+    "redistribution_approved": false,
+    "alternative": "Debian 13 (Trixie), amd64; exact artifact and package lock to be proposed only if selected"
+  },
+  "runtime": {
+    "selection": "Wine 11.0 upstream stable source candidate",
+    "tag": "wine-11.0",
+    "repository": "wine-mirror/wine",
+    "observed_commit": "db11d0fe6a169c457e23d007e20404643d067aa8",
+    "canonical_release_source": "https://www.winehq.org/news/2026011301",
+    "canonical_tarball_url": "https://dl.winehq.org/wine/source/11.0/wine-11.0.tar.xz",
+    "canonical_revision_equivalence_verified": false,
+    "artifact_hash_verified": false,
+    "source_license": "LGPL-2.1-or-later project declaration; per-file/transitive review required",
+    "prototype_architecture": "x86-64 PE32+ on Linux x86-64",
+    "fallback": "Wine's supported userspace synchronization path, verify permitted fixtures with NTSync absent",
+    "import_approved": false,
+    "redistribution_approved": false,
+    "build_verified": false,
+    "ledger_research_revision": {
+      "pr": 34,
+      "commit": "4b6832c74120862389b8a273a68a00efd1fbc288",
+      "url": "https://github.com/wine-mirror/wine/tree/4b6832c74120862389b8a273a68a00efd1fbc288",
+      "status": "eligible_for_evaluation",
+      "build_revision": null,
+      "source_import_approved": false,
+      "redistribution_approved": false
+    },
+    "longene_research_reference": {
+      "pr": 36,
+      "commit": "db11d0fe6a169c457e23d007e20404643d067aa8",
+      "scope": "modern counterpart research; no parity or build approval"
+    },
+    "reviewer_notice_comparison": {
+      "source": "https://github.com/bsmokeee/ConcordNT/pull/37#issuecomment-8203411480",
+      "reviewed_head": "d1a630f7183110b09ea47271fb3f6913530ec19b",
+      "attribution": "independent reviewer-reported; not repeated by draft author",
+      "matching_samples": [
+        "LICENSE",
+        "COPYING.LIB",
+        "loader/main.c leading comment block",
+        "server/object.c leading comment block"
+      ],
+      "ledger_root_notices_url": "https://github.com/wine-mirror/wine/blob/4b6832c74120862389b8a273a68a00efd1fbc288/NOTICES.md",
+      "runtime_recursive_tree_url": "https://api.github.com/repos/wine-mirror/wine/git/trees/db11d0fe6a169c457e23d007e20404643d067aa8?recursive=1",
+      "runtime_tree_entries": 12422,
+      "runtime_tree_truncated": false,
+      "runtime_root_notices_present": false,
+      "example_notice_urls": [
+        "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/libs/capstone/LICENSE.TXT",
+        "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/libs/lcms2/COPYING",
+        "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/libs/xml2/COPYING"
+      ],
+      "scope": "source-tree observation only; actual archive/package contents and shipped libraries not established"
+    },
+    "package_specific_inventory": {
+      "issue": 8,
+      "status": "pending",
+      "required": "Selected authenticated source archive and resulting package file manifests at proposed revision, paths/hashes, per-file/transitive licenses and notices, bundled libraries/fonts, dependency closure, modifications, LGPL obligations and distribution method; obtain qualified review and explicit scope approval.",
+      "selected_archive_verified": false,
+      "selected_package_verified": false,
+      "per_file_notice_audit_complete": false,
+      "artifact_signature_verified": false,
+      "build_revision": null,
+      "package_lock": null
+    },
+    "runtime_verified": false
+  },
+  "gaming_reference": {
+    "selection": "Proton 11.0-3 comparison only",
+    "repository": "ValveSoftware/Proton",
+    "tag": "proton-11.0-3",
+    "observed_commit": "e78e12322b45bb31e95420a98d41e9aa13c2c07f",
+    "published_date": "2026-11-24",
+    "submodule_pins_verified": false,
+    "import_approved": false,
+    "redistribution_approved": false
+  },
+  "excluded": [
+    "VM/guest NT kernel/CPU emulation in product runtime",
+    "historical Longene privileged module",
+    "unreviewed third-party Windows kernel drivers",
+    "protected-service testing absent explicit permission"
+  ],
+  "sources": [
+    {
+      "id": "K1",
+      "title": "Current releases",
+      "url": "https://www.kernel.org/",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "K2",
+      "title": "Projected longterm maintenance",
+      "url": "https://www.kernel.org/releases.html",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "K3",
+      "title": "NTSync public userspace API",
+      "url": "https://docs.kernel.org/userspace-api/ntsync.html",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "K4",
+      "title": "Kernel licensing and syscall boundary",
+      "url": "https://docs.kernel.org/process/license-rules.html",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "K5",
+      "title": "Kernel internal interface stability policy",
+      "url": "https://docs.kernel.org/process/stable-api-nonsense.html",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "W1",
+      "title": "Wine 11.0 stable release",
+      "url": "https://www.winehq.org/news/2026011301",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "W2",
+      "title": "Wine 11.0 full release notes",
+      "url": "https://list.winehq.org/hyperkitty/list/wine-releases%40list.winehq.org/message/UL6L2GJ55VYUJ5KUMBZ3TZSXRFJ52QG6/",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "W3",
+      "title": "Wine 12.0 RC2 development release",
+      "url": "https://www.winehq.org/news/2026121101",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "W4",
+      "title": "Wine 11.0 license (mirror revision)",
+      "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/LICENSE",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "W5",
+      "title": "Wine 11.0 source version (mirror revision)",
+      "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/VERSION",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "W6",
+      "title": "Wine 11.0 README (mirror revision)",
+      "url": "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/README.md",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "P1",
+      "title": "Proton 11.0-3 published release",
+      "url": "https://github.com/ValveSoftware/Proton/releases/tag/proton-11.0-3",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "P2",
+      "title": "Proton license manifest",
+      "url": "https://github.com/ValveSoftware/Proton/blob/e78e12322b45bb31e95420a98d41e9aa13c2c07f/LICENSE",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "U1",
+      "title": "Ubuntu 26.04 LTS release notes and support horizon",
+      "url": "https://documentation.ubuntu.com/release-notes/26.04/index.html",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "U2",
+      "title": "Ubuntu Base release index",
+      "url": "https://cdimage.ubuntu.com/ubuntu-base/releases/26.04/release/",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "U3",
+      "title": "Published SHA256SUMS",
+      "url": "https://cdimage.ubuntu.com/ubuntu-base/releases/26.04/release/SHA256SUMS",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "U4",
+      "title": "Ubuntu snapshot service documentation",
+      "url": "https://ubuntu.com/os/docs/latest/how-to/software/updates/snapshot-service/",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "U5",
+      "title": "Ubuntu intellectual property policy",
+      "url": "https://canonical.com/legal/intellectual-property-policy",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "U6",
+      "title": "Ubuntu stock Wine package",
+      "url": "https://packages.ubuntu.com/en/resolute/wine",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "U7",
+      "title": "Ubuntu Win64 compiler package candidate",
+      "url": "https://packages.ubuntu.com/en/resolute/devel/gcc-mingw-w64-x86-64",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "D1",
+      "title": "Debian 13 release information",
+      "url": "https://www.debian.org/releases/trixie/",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "D2",
+      "title": "Debian package snapshot documentation",
+      "url": "https://snapshot.debian.org/",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "D3",
+      "title": "Debian Wine package",
+      "url": "https://packages.debian.org/trixie/wine",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "E1",
+      "title": "Epic EAC Linux v2 Fortnite beta / distro outreach",
+      "url": "https://onlineservices.epicgames.com/news/eac-linux-v2-brings-fortnite-to-linux-in-beta",
+      "accessed": "2026-12-29"
+    }
+  ],
+  "implementation_authorized": false,
+  "runtime_testing": "not performed",
+  "production_pins_approved": false,
+  "requires_independent_review": true,
+  "review_policy": {
+    "pr": 67,
+    "merged": true,
+    "url": "https://github.com/bsmokeee/ConcordNT/pull/67",
+    "merge_commit": "7d0dd4ae44348dd5e795482c1b4138778eaafa50",
+    "technical_reviewer": "person or separate AI independent of author; identify roles and disclose AI assistance",
+    "required_checks_and_specialized_reviews_retained": true,
+    "author_self_review_allowed": false,
+    "agent_merge_requires_explicit_owner_instruction": true,
+    "prior_review": {
+      "url": "https://github.com/bsmokeee/ConcordNT/pull/37#issuecomment-8203411480",
+      "head": "d1a630f7183110b09ea47271fb3f6913530ec19b",
+      "reviewer_role": "AI-assisted coordinator independent of draft author",
+      "verdict": "changes_requested"
+    },
+    "changed_head_requires_independent_re_review": true
+  },
+  "release_approved": false,
+  "redistribution_approved": false,
+  "source_import_approved": false,
+  "artifact_signature_verification_complete": false,
+  "build_verified": false
+}

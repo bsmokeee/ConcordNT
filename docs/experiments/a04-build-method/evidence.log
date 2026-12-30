@@ -1,0 +1,23 @@
+effective_uid=1000
+architecture=x86_64
+host_kernel=6.18.64
+compiler=14.2.0 (x86_64-linux-gnu)
+linker=GNU ld (GNU Binutils for Debian) 2.44
+libc=glibc 2.41
+source_sha256=1d3701ecd0a3c9659828943eaaece1ebff227f59511329956b403e95ca20cb21  probe.c
+Checking observed toolchain file hashes (not a complete package lock)...
+toolchain_hash_check=PASS
+compile_build-a=gcc -std=c17 -O2 -g -Wall -Wextra -Werror -fPIE -pie -ffile-prefix-map=BUILD_DIR=. -Wl,-z,relro,-z,now -Wl,--build-id=sha1 probe.c -o probe
+  Class:                             ELF64
+  Type:                              DYN (Position-Independent Executable file)
+  Machine:                           Advanced Micro Devices X86-64
+run_build-a=ConcordNT A04 build probe: OK
+sha256_build-a=ec315ae350175a717b0282a45f4227998c0f017f49ae22761f06190c568fd243  probe
+compile_build-b=gcc -std=c17 -O2 -g -Wall -Wextra -Werror -fPIE -pie -ffile-prefix-map=BUILD_DIR=. -Wl,-z,relro,-z,now -Wl,--build-id=sha1 probe.c -o probe
+  Class:                             ELF64
+  Type:                              DYN (Position-Independent Executable file)
+  Machine:                           Advanced Micro Devices X86-64
+run_build-b=ConcordNT A04 build probe: OK
+sha256_build-b=ec315ae350175a717b0282a45f4227998c0f017f49ae22761f06190c568fd243  probe
+bit_for_bit_comparison=PASS
+result=PASS (same observed environment; research probe only)

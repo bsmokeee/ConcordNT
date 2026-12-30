@@ -10,4 +10,4 @@ Anti-cheat goals are restricted to genuine, transparent, vendor-authorized compa
 
 No secrets, personal data, proprietary software assets or copyrighted Windows source in issues, logs or artifacts.
 
-For the proposed security architecture, trust-boundary inventory, update/recovery design and future validation plan, see [F01 — Security architecture and trusted updates](docs/SECURITY-DESIGN.md). This is a draft design, not evidence of implementation or vendor approval.
+For the proposed security architecture, trust-boundary inventory, update/recovery design and future validation plan, see [F01 — Security architecture and trusted updates](docs/SECURITY-DESIGN.md). The design grants no implementation, release or vendor approval. [Production requires independent human security review and explicit human approval](CONTRIBUTING.md#security-design-review).

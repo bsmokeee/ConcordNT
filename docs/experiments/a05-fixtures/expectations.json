@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "note": "Expected original fixture behavior, not reference measurements. Text comparison normalizes CRLF to LF; raw bytes also recorded.",
+  "console_cases": [
+    {"id":"C01-hello","argv":[],"stdin":"","stdout":"ConcordNT A05 console\n","stderr":"","exit":0,"files_after":[]},
+    {"id":"C02-arguments","argv":["args","alpha beta",""],"stdin":"","stdout":"arg1=[alpha beta]\narg2=[]\n","stderr":"","exit":0,"files_after":[]},
+    {"id":"C03-stdin-eof","argv":["stdin"],"stdin":"alpha beta\n","stdout":"stdin: alpha beta\n","stderr":"","exit":0,"files_after":[]},
+    {"id":"C04-file-roundtrip","argv":["file"],"stdin":"","stdout":"file: round trip and cleanup OK\n","stderr":"","exit":0,"files_after":[]},
+    {"id":"C05-intentional-error","argv":["error"],"stdin":"","stdout":"","stderr":"fixture: intentional failure\n","exit":37,"files_after":[]},
+    {"id":"C06-invalid-mode","argv":["unknown"],"stdin":"","stdout":"","stderr":"fixture: unsupported arguments\n","exit":64,"files_after":[]},
+    {"id":"C07-incomplete-args","argv":["args","alpha beta"],"stdin":"","stdout":"","stderr":"fixture: unsupported arguments\n","exit":64,"files_after":[]}
+  ],
+  "gui_manual": {
+    "id":"G01-window",
+    "title":"ConcordNT A05 GUI",
+    "marker":"A05: interactive window",
+    "steps":["Launch in an authorized interactive desktop", "Observe window title and marker", "Resize or uncover window and verify marker repaints", "Use ordinary close control", "Verify program exits with code 0"],
+    "exit":0
+  },
+  "format_only": {"id":"P01-static-pe-header","machine":34404,"optional_magic":523,"subsystem":3,"execute":false}
+}

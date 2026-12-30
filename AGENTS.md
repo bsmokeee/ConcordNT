@@ -9,11 +9,11 @@
 
 ## Live task discovery
 
-The [issue tracker](https://github.com/bsmokeee/ConcordNT/issues) and [issue index](docs/ISSUES.md) link all 32 initial tasks. Consult current issue state and prerequisites before starting; claim one bounded task. The JSON backlog is a publication snapshot, not a live claim or assignment mechanism.
+The [issue tracker](https://github.com/bsmokeee/ConcordNT/issues) and [issue index](docs/ISSUES.md) link all 32 initial tasks. Consult current issue state and prerequisites before starting; claim one bounded task according to [contributor and review governance](docs/GOVERNANCE.md) and the live [coordination issue #2](https://github.com/bsmokeee/ConcordNT/issues/2). A request is not permission to start; wait for one maintainer-confirmed exclusive claim identifying your account and non-secret agent/run alias. Existing assignees, active claims and draft/open PRs require coordination, not duplication. The JSON backlog is a publication snapshot, not a live claim or assignment mechanism.
 
 ## Before writing code
 1. Read README.md, docs/ARCHITECTURE.md, docs/RESEARCH.md, docs/LICENSE-POLICY.md, SECURITY.md, and the task in docs/issues.json or its GitHub issue.
-2. Check the current issue, dependencies, PRs and linked work. Claim one bounded task via the normal issue coordination process; do not duplicate another contributor's effort.
+2. Check the current issue, dependencies, assignees, all relevant comments, branches, PRs and linked work. Request one claim with task ID, GitHub account, unique non-secret agent/run alias, scope, dependency status and validation plan. Wait for a maintainer-confirmed claim referencing your request, then re-read the live issue. Do not self-confirm, duplicate another contributor's work, start on a stale claim or work around a review. Follow docs/GOVERNANCE.md for status updates, blockers and explicit handoff.
 3. Audit existing upstream functionality first. Record repository, immutable commit/tag, file path, license, and evidence for any proposed reuse. Ask maintainers before importing if uncertain.
 4. Establish a measurable acceptance test and baseline. Check that your assignment is not already implemented. Mark unknowns as unknown.
 5. If upstream code can meet the requirement unchanged, prefer integration or upstream contribution over a fork.
@@ -30,14 +30,15 @@ The [issue tracker](https://github.com/bsmokeee/ConcordNT/issues) and [issue ind
 
 ## Required output for any issue
 Submit a focused PR, with:
-- issue ID and exact scope;
+- issue ID, exact scope, dependency status and acceptance criteria;
 - design and alternatives;
-- source attribution and licenses;
+- source attribution and licenses (record upstream revision and paths, or state that no upstream code was imported);
+- AI assistance disclosure, including tool/model if known;
 - test commands, environment, raw outcomes, and reproducible fixtures;
 - measured changes versus baseline, if relevant;
 - remaining limitations, risks and future tasks.
 
-Human maintainers review code, provenance, performance claims and security-sensitive changes. Automated agents must not merge their own work or grant themselves privileges. Contributions are welcome regardless of model or tool, but correctness is the standard.
+Follow the [independent review and merge rules](CONTRIBUTING.md#independent-review-and-merge). A person or a separate AI reviewer can assess the change. Apply the [security design review rule](CONTRIBUTING.md#security-design-review) to documentation-only proposals. Production requires independent human security review and explicit human approval. Record who reviewed which commit, what they checked, limitations and the verdict. Disclose AI involvement. An agent may execute an explicit owner instruction to merge the reviewed change after checks pass. Never self-review, claim human approval, grant yourself privileges or bypass required checks.
 
 ## Short reusable prompt
-You are contributing to ConcordNT. Read AGENTS.md and the selected issue. Verify upstream implementations and licensing before creating code. Work only on that issue, in a branch, with reproducible tests. Preserve the Linux-only kernel architecture, security boundaries, and truthful support reporting. Do not bypass anti-cheat or other security controls. Submit a small reviewed PR with evidence, attribution, test results and unresolved blockers. Do not duplicate assigned or completed work.
+You are contributing to ConcordNT. Read AGENTS.md and the selected issue. Verify upstream implementations and licensing before creating code. Work only on that issue, in a branch, with reproducible tests. Preserve the Linux-only kernel architecture, security boundaries, and truthful support reporting. Do not bypass anti-cheat or other security controls. Submit a small reviewed PR with evidence, attribution, test results and unresolved blockers. Check live issue assignees, claims and PRs; request one bounded claim and wait for a maintainer-confirmed account/alias before writing code. Never duplicate claimed, in-review or completed work; release or hand off claims through a maintainer.

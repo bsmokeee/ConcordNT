@@ -1,6 +1,8 @@
 # F01 — Security architecture and trusted updates
 
-**Status:** proposed, documentation only (2026-12-29). Relates to [issue #7](https://github.com/bsmokeee/ConcordNT/issues/7). On the original research date, [issue #5](https://github.com/bsmokeee/ConcordNT/issues/5) was open and the baseline was proposed in draft #37. Since then, [PR #37 merged](https://github.com/bsmokeee/ConcordNT/commit/247ba32b743ae45e34889c11b645e56f9ab25e20) and #5 closed as research only. Reevaluate the baseline-dependent assumptions against [ADR 0001](https://github.com/bsmokeee/ConcordNT/blob/bf8acd0e61b79dee9dc8aa405d4fb59a0fdd4ef3/docs/adr/0001-baseline.md); no production baseline, release keys, security profile, packaging method, vendor integration or implementation is approved here. Finalize this design only after outstanding prerequisites and independent human security review.
+**Scope.** [F01 / #7](https://github.com/bsmokeee/ConcordNT/issues/7) sets design requirements for security and recovery. The [independent design review](https://github.com/bsmokeee/ConcordNT/pull/38) covers this document only. Production requires independent human security review and explicit human approval under the [security design review rule](../CONTRIBUTING.md#security-design-review). This proposal authorizes no implementation, keys, deployment, recovery operations or vendor integration.
+
+**Research history.** On 2026-12-29, [#5](https://github.com/bsmokeee/ConcordNT/issues/5) was open and #37 was a draft. [PR #37 merged](https://github.com/bsmokeee/ConcordNT/commit/247ba32b743ae45e34889c11b645e56f9ab25e20) and #5 closed for research only.
 
 ## 1. Product and trust objectives
 
@@ -53,7 +55,7 @@ Preferred: a native, low-privilege app-management and launcher workflow that orc
 4. Register installed apps, launchers, identity, granted permissions and uninstall metadata in the normal app-management experience. User can review and revoke optional access. Preserve user data and unrelated applications during removal. If an application cannot be safely isolated under an approved profile, do not mark it supported.
 5. Distinguish OS/runtime updates (trusted distribution channel) from third-party application updates (still untrusted app content). Never use an arbitrary EXE/MSI as a privileged OS updater. Display clear unsupported-driver and installation-error states without suggesting security settings be disabled.
 
-Alternatives: standalone manual Wine setup is insufficient for the product goal; a dedicated prefix alone does not enforce access; moving large runtime parts into privileged space increases failure and review scope. Existing supervised Linux confinement/portals are a candidate, not a claim that every desktop or PE application works with them. Native apps from external sources merit comparable trust treatment. First qualify simple benign fixtures, then expand compatibility based on actual tests. Coordinate #12, #15, #17, #19, #21, #23, #24 and #27. No changes to existing issue dependencies in this draft.
+Alternatives: standalone manual Wine setup is insufficient for the product goal; a dedicated prefix alone does not enforce access; moving large runtime parts into privileged space increases failure and review scope. Existing supervised Linux confinement/portals are a candidate, not a claim that every desktop or PE application works with them. Native apps from external sources merit comparable trust treatment. First qualify simple benign fixtures, then expand compatibility based on actual tests. Coordinate #12, #15, #17, #19, #21, #23, #24 and #27. Existing issue dependencies remain unchanged.
 
 ## 5. Boot, native drivers and privileged operations
 
@@ -84,6 +86,19 @@ No real anti-cheat implementation, measurements, data collection, service, key, 
 
 ## 8. Future acceptance tests
 
+### Reassessment against the research baseline
+
+[ADR 0001](adr/0001-baseline.md) proposes Linux 7.3 LTS starting at 7.3.11, Ubuntu Base 26.04.1 LTS amd64 and upstream Wine 11.0 for x86-64 PE applications. Linux retains responsibility for access control in both configurations. The [four matching non-root builds in #8](https://github.com/bsmokeee/ConcordNT/issues/8#issuecomment-8230861156) establish repeatability for a development probe. They establish no app isolation, boot integrity or update authorization. The compatibility fixtures in #10, #12, #14 and #16 do not satisfy V01–V16.
+
+V16 now requires two independently recorded references using the same benign applications, accounts and permission policies.
+
+- **Module configuration.** Request stock `CONFIG_NTSYNC=m`. Record the resolved kernel configuration, module verification and load state, permitted device access and the synchronization backend actually used. Test denied access separately. Never widen access to enable a fixture.
+- **Fallback configuration.** Build a separate kernel with NTSync unselected. Record the resolved configuration and Wine's observed fallback or explicit unsupported result. Check that fallback preserves the same restrictions on files, devices and native services.
+
+For each reference and the proposed deployment, record boot authentication, module policy, process privileges and effective confinement. Compare each application's allowed and denied operations. Record differences and withhold support if a required protection is missing or cannot be verified. Neither configuration selects a production boot chain, packaging strategy, signing authority or recovery floor.
+
+### Validation plan
+
 All entries below are **NOT RUN**. Use only original benign test PE/ELF and MSI/EXE fixtures, synthetic local policy outcomes and test-only update signing material, isolated from personal data and production keys. The test plan specifies outcomes, not exploitation or bypass procedures. For every future run, record pinned source and fixture revisions, actual environment, commands, raw results, expected vs observed behavior and deviations. A mock never establishes real vendor approval.
 
 | ID | Benign validation | Acceptance |
@@ -98,19 +113,19 @@ All entries below are **NOT RUN**. Use only original benign test PE/ELF and MSI/
 | V08 | Local test releases with valid and invalid signatures or mismatched hashes | Only authenticated matching allowed release can stage; failures retain approved installed state |
 | V09 | Test-only expired, old, revoked or incompatible release records | Updates rejected per policy; legitimate permitted recovery path works |
 | V10 | Review reproducible-build evidence and test-only role approval | Documented input hashes/SBOM, approvals, no production signing secrets; no self-approved release |
-| V11 | Controlled interruption and failed startup in disposable test installation | No loss of synthetic user data; authorized recovery remains available; no invalid release declared healthy |
-| V12 | Compatible and failed synthetic app-state migrations | Successful migration verified; failed migration recoverable without corrupting unrelated state |
+| V11 | Interrupt an update and simulate failed startup with eligible, revoked and below-floor fallback images in a disposable system | Preserve synthetic user data and reject unhealthy activation. Boot only an authenticated, currently authorized fallback. If none qualifies, permit only independently authenticated and authorized repair. If repair cannot be verified, stop and report the failure. |
+| V12 | Exercise compatible, failed and interrupted synthetic app-state migrations | Verify the new state before activation. On failure, recover compatible user data and keep unrelated state intact without restoring a revoked or below-floor system. |
 | V13 | Local synthetic protected-session policy outcomes only | Unsupported, unavailable and denied cases refuse protected session; approval fixture is not vendor evidence |
 | V14 | Synthetic policy false-positive/remediation scenarios | Clear reason, appeal/recovery path and ordinary OS/data access preserved |
 | V15 | Inspect logs and exported local diagnostic fixtures | No unnecessary sensitive data, sharing explicit and redacted |
-| V16 | Compare accepted baseline and eventual candidate's security configuration and benign PE/ELF fixtures | No weakened kernel protections or broad compatibility privilege; document actual differences |
+| V16 | Compare the deployment with both research references above using matched PE/ELF fixtures | Record both actual backends and any unsupported results. Demonstrate equivalent enforcement of required permissions with no weaker kernel protection or additional app privilege. |
 
-### Review gates
+### Design review and outstanding approvals
 
-- [x] #5 baseline research accepted; [PR #37 merged](https://github.com/bsmokeee/ConcordNT/commit/247ba32b743ae45e34889c11b645e56f9ab25e20). No production adoption or implementation approval implied.
-- [ ] Reevaluate all baseline-dependent assumptions against [ADR 0001](https://github.com/bsmokeee/ConcordNT/blob/bf8acd0e61b79dee9dc8aa405d4fb59a0fdd4ef3/docs/adr/0001-baseline.md) and record any changes to this design.
-- [ ] Dependencies and rights/provenance cleared; qualify and review outstanding production deployment choices (including the open choices in section 6).
-- [ ] Independent human security reviewer confirms boundaries, residual risks, fail-closed and recovery requirements.
+The baseline reassessment above changes the evidence required by V16. The seven trust boundaries still apply. Record the independent review of the exact design revision, residual risks, limitations and verdict on [PR #38](https://github.com/bsmokeee/ConcordNT/pull/38). Acceptance of the proposal leaves the following work open.
+
+- [ ] Clear the actual dependencies, rights and provenance. Qualify the outstanding deployment and recovery choices in section 6.
+- [ ] Before production deployment or release, obtain independent human security review and explicit human approval of the actual implementation, configuration and validation evidence. Record the reviewer, revision, evidence and decision, including failure handling, remaining risks and recovery. Keys, signing and operations each retain their own approval requirements.
 - [ ] Relevant follow-up issue owners translate requirements into measurable implementation-specific acceptance criteria and document evidence; no scope creep or automatic privilege changes.
 - [ ] Before any release, #28/#32 validate signed deployment/recovery and manifest, V01–V16 applicable tests run and limitations recorded. Vendor-dependent claims additionally need explicit approval and authorized real validation under #9/#26; synthetic tests are insufficient.
 
@@ -128,4 +143,4 @@ All accessed 2026-12-29; upstream documentation is changeable. These are design 
 - S8 — [RAUC basics](https://rauc.readthedocs.io/en/latest/basic.html): signed image bundle and boot integration candidate, not selected.
 - S9 — [Wine project bug discussion on security](https://www.winehq.org/pipermail/wine-bugs/2020-August/540307.html): historical project discussion supports treating Wine as not a sandbox; attempted canonical FAQ retrieval redirected to access-denied; no attempt to bypass, current FAQ not verified.
 
-Reviewed repository policies and live issues/PRs. No third-party source, executable, SDK or key imported; no tests run or security settings changed. Sources and policy are original summary/requirements under the repository MIT documentation policy. Independent human review remains mandatory.
+Reviewed repository policies and live issues/PRs. No third-party source, executable, SDK or key imported; no tests run or security settings changed. Sources and policy are original summary/requirements under the repository MIT documentation policy. Independent human security review and explicit human approval remain mandatory for production.

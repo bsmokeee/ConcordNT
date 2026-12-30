@@ -1,0 +1,2076 @@
+{
+  "$schema": "./compatibility-matrix.schema.json",
+  "schema_version": "1.0.0",
+  "matrix_version": "0.1.0-draft",
+  "as_of": "2026-12-29",
+  "status": "proposed-research-only",
+  "target": {
+    "kernel": "Linux only",
+    "architecture": "x86-64 (PE32+ initial; PE32 future track)",
+    "baseline_accepted": false,
+    "baseline_ref": "https://github.com/bsmokeee/ConcordNT/pull/37",
+    "fixture_pr": "https://github.com/bsmokeee/ConcordNT/pull/40",
+    "support_promotion_enabled": false
+  },
+  "sources": [
+    {
+      "id": "S01",
+      "title": "PE/COFF specification",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/debug/pe-format",
+      "kind": "public-documentation",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "S02",
+      "title": "x64 calling convention",
+      "url": "https://learn.microsoft.com/en-us/cpp/build/x64-calling-convention",
+      "kind": "public-documentation",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "S03",
+      "title": "Dynamic-link library functions",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/dlls/dynamic-link-library-functions",
+      "kind": "public-documentation",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "S04",
+      "title": "Structured exception handling",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/debug/structured-exception-handling",
+      "kind": "public-documentation",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "S05",
+      "title": "WOW64 and 32-bit applications",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/winprog64/running-32-bit-applications",
+      "kind": "public-documentation",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "S06",
+      "title": "Process and thread functions",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/procthread/process-and-thread-functions",
+      "kind": "public-documentation",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "S07",
+      "title": "Console functions",
+      "url": "https://learn.microsoft.com/en-us/windows/console/console-functions",
+      "kind": "public-documentation",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "S08",
+      "title": "Handle and object functions",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/sysinfo/handle-and-object-functions",
+      "kind": "public-documentation",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "S09",
+      "title": "NtClose public reference",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winternl/nf-winternl-ntclose",
+      "kind": "public-documentation",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "S10",
+      "title": "NtQueryInformationProcess public reference",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winternl/nf-winternl-ntqueryinformationprocess",
+      "kind": "public-documentation",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "S11",
+      "title": "Memory management functions",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/memory/memory-management-functions",
+      "kind": "public-documentation",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "S12",
+      "title": "Synchronization functions",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/sync/synchronization-functions",
+      "kind": "public-documentation",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "S13",
+      "title": "Linux NTSync userspace interface",
+      "url": "https://docs.kernel.org/userspace-api/ntsync.html",
+      "kind": "public-documentation",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "S14",
+      "title": "File management functions",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/fileio/file-management-functions",
+      "kind": "public-documentation",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "S15",
+      "title": "NtCreateFile public reference",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winternl/nf-winternl-ntcreatefile",
+      "kind": "public-documentation",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "S16",
+      "title": "Authorization functions",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/secauthz/authorization-functions",
+      "kind": "public-documentation",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "S17",
+      "title": "Registry functions",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/sysinfo/registry-functions",
+      "kind": "public-documentation",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "S18",
+      "title": "Service functions",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/services/service-functions",
+      "kind": "public-documentation",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "S19",
+      "title": "GetLastError thread-local contract",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/errhandlingapi/nf-errhandlingapi-getlasterror",
+      "kind": "public-documentation",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "S20",
+      "title": "NTSTATUS categories",
+      "url": "https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/using-ntstatus-values",
+      "kind": "public-documentation",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "S21",
+      "title": "RtlNtStatusToDosError conversion",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winternl/nf-winternl-rtlntstatustodoserror",
+      "kind": "public-documentation",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "S22",
+      "title": "HRESULT_FROM_WIN32",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winerror/nf-winerror-hresult_from_win32",
+      "kind": "public-documentation",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "S23",
+      "title": "Create a window",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/learnwin32/creating-a-window",
+      "kind": "public-documentation",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "S24",
+      "title": "GetMessageW contract",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getmessagew",
+      "kind": "public-documentation",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "S25",
+      "title": "Painting and drawing functions",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/gdi/painting-and-drawing-functions",
+      "kind": "public-documentation",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "S26",
+      "title": "Clipboard functions",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/dataxchg/clipboard-functions",
+      "kind": "public-documentation",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "S27",
+      "title": "Raw input overview",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/inputdev/raw-input",
+      "kind": "public-documentation",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "S28",
+      "title": "CoInitializeEx",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/combaseapi/nf-combaseapi-coinitializeex",
+      "kind": "public-documentation",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "S29",
+      "title": "CoCreateInstance",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/combaseapi/nf-combaseapi-cocreateinstance",
+      "kind": "public-documentation",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "S30",
+      "title": "Windows Sockets 2",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/winsock/windows-sockets-start-page-2",
+      "kind": "public-documentation",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "S31",
+      "title": "WASAPI",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/coreaudio/wasapi",
+      "kind": "public-documentation",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "S32",
+      "title": "Windows Installer functions",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/msi/installer-functions",
+      "kind": "public-documentation",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "S33",
+      "title": "D3D11 reference",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/direct3d11/d3d11-graphics-reference",
+      "kind": "public-documentation",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "S34",
+      "title": "D3D12 graphics",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/direct3d12/direct3d-12-graphics",
+      "kind": "public-documentation",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "S35",
+      "title": "System error codes",
+      "url": "https://learn.microsoft.com/en-us/windows/win32/debug/system-error-codes",
+      "kind": "public-documentation",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "P01",
+      "title": "Repository architecture and security constraints",
+      "url": "https://github.com/bsmokeee/ConcordNT/blob/cf27c67cc5ee880201dcf3975574e7179e4bfc43/SECURITY.md",
+      "kind": "project-policy",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "P02",
+      "title": "Driver-dependent support issue",
+      "url": "https://github.com/bsmokeee/ConcordNT/issues/26",
+      "kind": "project-policy",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "P03",
+      "title": "Classic Control Panel requirement",
+      "url": "https://github.com/bsmokeee/ConcordNT/issues/41",
+      "kind": "project-policy",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "P04",
+      "title": "Owner-directed vendor plan (unaccepted draft, no permission)",
+      "url": "https://github.com/bsmokeee/ConcordNT/blob/0dc8ed6e469466cc614fd91bf3f0f08a54b62a1c/docs/VENDOR-COLLABORATION.md",
+      "kind": "project-research",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "P05",
+      "title": "Integrated installer requirement",
+      "url": "https://github.com/bsmokeee/ConcordNT/issues/23",
+      "kind": "project-policy",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "P06",
+      "title": "A05 expectations, not measurements",
+      "url": "https://github.com/bsmokeee/ConcordNT/blob/1d75725d61d92ad5290baf3e3d39644f0d0bba8d/docs/experiments/a05-fixtures/expectations.json",
+      "kind": "project-research",
+      "accessed": "2026-12-29"
+    },
+    {
+      "id": "P07",
+      "title": "A03 candidate pins, not approved",
+      "url": "https://github.com/bsmokeee/ConcordNT/blob/d1a630f7183110b09ea47271fb3f6913530ec19b/docs/baseline-candidates.json",
+      "kind": "project-research",
+      "accessed": "2026-12-29"
+    }
+  ],
+  "evidence": [
+    {
+      "url": "https://github.com/bsmokeee/ConcordNT/blob/1d75725d61d92ad5290baf3e3d39644f0d0bba8d/docs/experiments/a05-fixtures/evidence.json",
+      "revision": "1d75725d61d92ad5290baf3e3d39644f0d0bba8d",
+      "source_sha256": "e2a91b2d437451e35dbfa6fab5324a8edb7d6f7c54665e2d6506537260970040",
+      "approved_baseline": false,
+      "human_reviewed": false,
+      "scope_ids": [],
+      "fixture_id": "pe-format.S",
+      "observed": {
+        "format": "PE32+",
+        "machine": 34404,
+        "optional_magic": 523,
+        "sections": 3,
+        "subsystem": 3,
+        "timestamp": 0
+      },
+      "artifact_sha256": "97cd71d0d6da4052f30d45205fefa1dc5790f04aafe7964638382e01d2213049",
+      "id": "E01",
+      "environment": "format-only-local",
+      "kind": "format-check",
+      "result": "pass",
+      "case_id": "A05-P01-static-pe-header",
+      "notes": "Static header check; fixture not executed. No API behavioral evidence.",
+      "authorization": "not-applicable"
+    },
+    {
+      "url": "https://github.com/bsmokeee/ConcordNT/blob/1d75725d61d92ad5290baf3e3d39644f0d0bba8d/docs/experiments/a05-fixtures/evidence.json",
+      "revision": "1d75725d61d92ad5290baf3e3d39644f0d0bba8d",
+      "source_sha256": "e2a91b2d437451e35dbfa6fab5324a8edb7d6f7c54665e2d6506537260970040",
+      "approved_baseline": false,
+      "human_reviewed": false,
+      "scope_ids": [],
+      "fixture_id": "console.c (native ELF)",
+      "observed": {
+        "exit": 0,
+        "files_after": [],
+        "stderr": "",
+        "stdout": "ConcordNT A05 console\n",
+        "raw_stdout_hex": "436f6e636f72644e542041303520636f6e736f6c650a",
+        "raw_stderr_hex": ""
+      },
+      "artifact_sha256": "8c8bb867e97ba0b8305528d244aa25bfe58b44ae518cebbf93d0a24d08744b3c",
+      "id": "E02",
+      "environment": "native-linux-experiment",
+      "kind": "behavioral-test",
+      "result": "pass",
+      "case_id": "A05-C01-hello",
+      "notes": "Measured native ELF case in draft A05; not Windows or ConcordNT API behavior.",
+      "authorization": "not-applicable"
+    },
+    {
+      "url": "https://github.com/bsmokeee/ConcordNT/blob/1d75725d61d92ad5290baf3e3d39644f0d0bba8d/docs/experiments/a05-fixtures/evidence.json",
+      "revision": "1d75725d61d92ad5290baf3e3d39644f0d0bba8d",
+      "source_sha256": "e2a91b2d437451e35dbfa6fab5324a8edb7d6f7c54665e2d6506537260970040",
+      "approved_baseline": false,
+      "human_reviewed": false,
+      "scope_ids": [],
+      "fixture_id": "console.c (native ELF)",
+      "observed": {
+        "exit": 0,
+        "files_after": [],
+        "stderr": "",
+        "stdout": "arg1=[alpha beta]\narg2=[]\n",
+        "raw_stdout_hex": "617267313d5b616c70686120626574615d0a617267323d5b5d0a",
+        "raw_stderr_hex": ""
+      },
+      "artifact_sha256": "8c8bb867e97ba0b8305528d244aa25bfe58b44ae518cebbf93d0a24d08744b3c",
+      "id": "E03",
+      "environment": "native-linux-experiment",
+      "kind": "behavioral-test",
+      "result": "pass",
+      "case_id": "A05-C02-arguments",
+      "notes": "Measured native ELF case in draft A05; not Windows or ConcordNT API behavior.",
+      "authorization": "not-applicable"
+    },
+    {
+      "url": "https://github.com/bsmokeee/ConcordNT/blob/1d75725d61d92ad5290baf3e3d39644f0d0bba8d/docs/experiments/a05-fixtures/evidence.json",
+      "revision": "1d75725d61d92ad5290baf3e3d39644f0d0bba8d",
+      "source_sha256": "e2a91b2d437451e35dbfa6fab5324a8edb7d6f7c54665e2d6506537260970040",
+      "approved_baseline": false,
+      "human_reviewed": false,
+      "scope_ids": [],
+      "fixture_id": "console.c (native ELF)",
+      "observed": {
+        "exit": 0,
+        "files_after": [],
+        "stderr": "",
+        "stdout": "stdin: alpha beta\n",
+        "raw_stdout_hex": "737464696e3a20616c70686120626574610a",
+        "raw_stderr_hex": ""
+      },
+      "artifact_sha256": "8c8bb867e97ba0b8305528d244aa25bfe58b44ae518cebbf93d0a24d08744b3c",
+      "id": "E04",
+      "environment": "native-linux-experiment",
+      "kind": "behavioral-test",
+      "result": "pass",
+      "case_id": "A05-C03-stdin-eof",
+      "notes": "Measured native ELF case in draft A05; not Windows or ConcordNT API behavior.",
+      "authorization": "not-applicable"
+    },
+    {
+      "url": "https://github.com/bsmokeee/ConcordNT/blob/1d75725d61d92ad5290baf3e3d39644f0d0bba8d/docs/experiments/a05-fixtures/evidence.json",
+      "revision": "1d75725d61d92ad5290baf3e3d39644f0d0bba8d",
+      "source_sha256": "e2a91b2d437451e35dbfa6fab5324a8edb7d6f7c54665e2d6506537260970040",
+      "approved_baseline": false,
+      "human_reviewed": false,
+      "scope_ids": [],
+      "fixture_id": "console.c (native ELF)",
+      "observed": {
+        "exit": 0,
+        "files_after": [],
+        "stderr": "",
+        "stdout": "file: round trip and cleanup OK\n",
+        "raw_stdout_hex": "66696c653a20726f756e64207472697020616e6420636c65616e7570204f4b0a",
+        "raw_stderr_hex": ""
+      },
+      "artifact_sha256": "8c8bb867e97ba0b8305528d244aa25bfe58b44ae518cebbf93d0a24d08744b3c",
+      "id": "E05",
+      "environment": "native-linux-experiment",
+      "kind": "behavioral-test",
+      "result": "pass",
+      "case_id": "A05-C04-file-roundtrip",
+      "notes": "Measured native ELF case in draft A05; not Windows or ConcordNT API behavior.",
+      "authorization": "not-applicable"
+    },
+    {
+      "url": "https://github.com/bsmokeee/ConcordNT/blob/1d75725d61d92ad5290baf3e3d39644f0d0bba8d/docs/experiments/a05-fixtures/evidence.json",
+      "revision": "1d75725d61d92ad5290baf3e3d39644f0d0bba8d",
+      "source_sha256": "e2a91b2d437451e35dbfa6fab5324a8edb7d6f7c54665e2d6506537260970040",
+      "approved_baseline": false,
+      "human_reviewed": false,
+      "scope_ids": [],
+      "fixture_id": "console.c (native ELF)",
+      "observed": {
+        "exit": 37,
+        "files_after": [],
+        "stderr": "fixture: intentional failure\n",
+        "stdout": "",
+        "raw_stdout_hex": "",
+        "raw_stderr_hex": "666978747572653a20696e74656e74696f6e616c206661696c7572650a"
+      },
+      "artifact_sha256": "8c8bb867e97ba0b8305528d244aa25bfe58b44ae518cebbf93d0a24d08744b3c",
+      "id": "E06",
+      "environment": "native-linux-experiment",
+      "kind": "behavioral-test",
+      "result": "pass",
+      "case_id": "A05-C05-intentional-error",
+      "notes": "Measured native ELF case in draft A05; not Windows or ConcordNT API behavior.",
+      "authorization": "not-applicable"
+    },
+    {
+      "url": "https://github.com/bsmokeee/ConcordNT/blob/1d75725d61d92ad5290baf3e3d39644f0d0bba8d/docs/experiments/a05-fixtures/evidence.json",
+      "revision": "1d75725d61d92ad5290baf3e3d39644f0d0bba8d",
+      "source_sha256": "e2a91b2d437451e35dbfa6fab5324a8edb7d6f7c54665e2d6506537260970040",
+      "approved_baseline": false,
+      "human_reviewed": false,
+      "scope_ids": [],
+      "fixture_id": "console.c (native ELF)",
+      "observed": {
+        "exit": 64,
+        "files_after": [],
+        "stderr": "fixture: unsupported arguments\n",
+        "stdout": "",
+        "raw_stdout_hex": "",
+        "raw_stderr_hex": "666978747572653a20756e737570706f7274656420617267756d656e74730a"
+      },
+      "artifact_sha256": "8c8bb867e97ba0b8305528d244aa25bfe58b44ae518cebbf93d0a24d08744b3c",
+      "id": "E07",
+      "environment": "native-linux-experiment",
+      "kind": "behavioral-test",
+      "result": "pass",
+      "case_id": "A05-C06-invalid-mode",
+      "notes": "Measured native ELF case in draft A05; not Windows or ConcordNT API behavior.",
+      "authorization": "not-applicable"
+    },
+    {
+      "url": "https://github.com/bsmokeee/ConcordNT/blob/1d75725d61d92ad5290baf3e3d39644f0d0bba8d/docs/experiments/a05-fixtures/evidence.json",
+      "revision": "1d75725d61d92ad5290baf3e3d39644f0d0bba8d",
+      "source_sha256": "e2a91b2d437451e35dbfa6fab5324a8edb7d6f7c54665e2d6506537260970040",
+      "approved_baseline": false,
+      "human_reviewed": false,
+      "scope_ids": [],
+      "fixture_id": "console.c (native ELF)",
+      "observed": {
+        "exit": 64,
+        "files_after": [],
+        "stderr": "fixture: unsupported arguments\n",
+        "stdout": "",
+        "raw_stdout_hex": "",
+        "raw_stderr_hex": "666978747572653a20756e737570706f7274656420617267756d656e74730a"
+      },
+      "artifact_sha256": "8c8bb867e97ba0b8305528d244aa25bfe58b44ae518cebbf93d0a24d08744b3c",
+      "id": "E08",
+      "environment": "native-linux-experiment",
+      "kind": "behavioral-test",
+      "result": "pass",
+      "case_id": "A05-C07-incomplete-args",
+      "notes": "Measured native ELF case in draft A05; not Windows or ConcordNT API behavior.",
+      "authorization": "not-applicable"
+    },
+    {
+      "url": "https://github.com/bsmokeee/ConcordNT/blob/1d75725d61d92ad5290baf3e3d39644f0d0bba8d/docs/experiments/a05-fixtures/evidence.json",
+      "revision": "1d75725d61d92ad5290baf3e3d39644f0d0bba8d",
+      "source_sha256": "e2a91b2d437451e35dbfa6fab5324a8edb7d6f7c54665e2d6506537260970040",
+      "approved_baseline": false,
+      "human_reviewed": false,
+      "scope_ids": [],
+      "fixture_id": "console.c (native ELF)",
+      "observed": {
+        "format": "ELF64",
+        "machine": 62,
+        "type": 3
+      },
+      "artifact_sha256": "8c8bb867e97ba0b8305528d244aa25bfe58b44ae518cebbf93d0a24d08744b3c",
+      "id": "E09",
+      "environment": "native-linux-experiment",
+      "kind": "format-check",
+      "result": "pass",
+      "case_id": "A05-ELF-console-build",
+      "notes": "Native ELF build and header; not Windows API behavior.",
+      "authorization": "not-applicable"
+    },
+    {
+      "url": "https://github.com/bsmokeee/ConcordNT/blob/1d75725d61d92ad5290baf3e3d39644f0d0bba8d/docs/experiments/a05-fixtures/evidence.json",
+      "revision": "1d75725d61d92ad5290baf3e3d39644f0d0bba8d",
+      "source_sha256": "e2a91b2d437451e35dbfa6fab5324a8edb7d6f7c54665e2d6506537260970040",
+      "approved_baseline": false,
+      "human_reviewed": false,
+      "scope_ids": [],
+      "fixture_id": "console.c (standard PE)",
+      "observed": null,
+      "artifact_sha256": null,
+      "id": "E10",
+      "environment": "local-research",
+      "kind": "not-run",
+      "result": "not-run",
+      "case_id": "A05-PE-console-build",
+      "notes": "MinGW compiler absent; standard PE console not built or run.",
+      "authorization": "not-applicable"
+    },
+    {
+      "url": "https://github.com/bsmokeee/ConcordNT/blob/1d75725d61d92ad5290baf3e3d39644f0d0bba8d/docs/experiments/a05-fixtures/evidence.json",
+      "revision": "1d75725d61d92ad5290baf3e3d39644f0d0bba8d",
+      "source_sha256": "e2a91b2d437451e35dbfa6fab5324a8edb7d6f7c54665e2d6506537260970040",
+      "approved_baseline": false,
+      "human_reviewed": false,
+      "scope_ids": [],
+      "fixture_id": "gui-win.c / gui-elf.c",
+      "observed": null,
+      "artifact_sha256": null,
+      "id": "E11",
+      "environment": "local-research",
+      "kind": "not-run",
+      "result": "not-run",
+      "case_id": "A05-G01-window",
+      "notes": "PE/ELF GUI prerequisites absent; no interactive GUI measurement.",
+      "authorization": "not-applicable"
+    },
+    {
+      "url": "https://github.com/bsmokeee/ConcordNT/blob/1d75725d61d92ad5290baf3e3d39644f0d0bba8d/docs/experiments/a05-fixtures/evidence.json",
+      "revision": "1d75725d61d92ad5290baf3e3d39644f0d0bba8d",
+      "source_sha256": "e2a91b2d437451e35dbfa6fab5324a8edb7d6f7c54665e2d6506537260970040",
+      "approved_baseline": false,
+      "human_reviewed": false,
+      "scope_ids": [],
+      "fixture_id": null,
+      "observed": null,
+      "artifact_sha256": null,
+      "id": "E12",
+      "environment": "windows-reference",
+      "kind": "not-run",
+      "result": "not-run",
+      "case_id": null,
+      "notes": "No licensed reference Windows test performed in A05.",
+      "authorization": "not-applicable"
+    },
+    {
+      "url": "https://github.com/bsmokeee/ConcordNT/blob/1d75725d61d92ad5290baf3e3d39644f0d0bba8d/docs/experiments/a05-fixtures/evidence.json",
+      "revision": "1d75725d61d92ad5290baf3e3d39644f0d0bba8d",
+      "source_sha256": "e2a91b2d437451e35dbfa6fab5324a8edb7d6f7c54665e2d6506537260970040",
+      "approved_baseline": false,
+      "human_reviewed": false,
+      "scope_ids": [],
+      "fixture_id": null,
+      "observed": null,
+      "artifact_sha256": null,
+      "id": "E13",
+      "environment": "concordnt",
+      "kind": "not-run",
+      "result": "not-run",
+      "case_id": null,
+      "notes": "No ConcordNT runtime execution; baseline and #10 unaccepted.",
+      "authorization": "not-applicable"
+    },
+    {
+      "url": "https://github.com/bsmokeee/ConcordNT/blob/1d75725d61d92ad5290baf3e3d39644f0d0bba8d/docs/experiments/a05-fixtures/evidence.json",
+      "revision": "1d75725d61d92ad5290baf3e3d39644f0d0bba8d",
+      "source_sha256": "e2a91b2d437451e35dbfa6fab5324a8edb7d6f7c54665e2d6506537260970040",
+      "approved_baseline": false,
+      "human_reviewed": false,
+      "scope_ids": [],
+      "fixture_id": null,
+      "observed": null,
+      "artifact_sha256": null,
+      "id": "E14",
+      "environment": "stock-wine",
+      "kind": "not-run",
+      "result": "not-run",
+      "case_id": null,
+      "notes": "No verified stock Wine runtime comparison in A05.",
+      "authorization": "not-applicable"
+    }
+  ],
+  "rows": [
+    {
+      "id": "ABI-01",
+      "kind": "abi",
+      "priority": "P0",
+      "title": "PE32+ image launch and relocation",
+      "interfaces": [
+        "PE32+ image loading",
+        "relocations",
+        "entry point"
+      ],
+      "issues": [
+        12,
+        14
+      ],
+      "source_ids": [
+        "S01"
+      ],
+      "context_evidence_ids": [
+        "E01",
+        "E10"
+      ],
+      "planned_tests": [
+        "PLAN-ABI-01",
+        "A05-C01-hello"
+      ],
+      "expected_behavior": "Load a standard, original AMD64 PE application with correct entry point/relocations; compare output and failure behavior with reference; static header validity does not establish launch.",
+      "error_domain": "loader",
+      "error_contract": "Use explicit launch failure and diagnostic; no invented application success.",
+      "status": "untested",
+      "basis": "not-run",
+      "reference_evidence_ids": [],
+      "target_evidence_ids": [],
+      "vendor_approval": "not-applicable",
+      "approval_public_ref": null,
+      "coverage_note": "Prediction only; no accepted Windows reference or ConcordNT behavior measurement."
+    },
+    {
+      "id": "ABI-02",
+      "kind": "abi",
+      "priority": "P0",
+      "title": "DLL resolution and exports",
+      "interfaces": [
+        "LoadLibraryW",
+        "GetProcAddress",
+        "FreeLibrary",
+        "PE imports"
+      ],
+      "issues": [
+        12,
+        14
+      ],
+      "source_ids": [
+        "S01",
+        "S03"
+      ],
+      "context_evidence_ids": [
+        "E10"
+      ],
+      "planned_tests": [
+        "PLAN-ABI-02"
+      ],
+      "expected_behavior": "Resolve original test DLL imports and exports, call a simple exported function and release library; check nonexistent import without broad host search permission.",
+      "error_domain": "win32-last-error",
+      "error_contract": "Follow each function return and last-error contract, including missing module/export.",
+      "status": "untested",
+      "basis": "not-run",
+      "reference_evidence_ids": [],
+      "target_evidence_ids": [],
+      "vendor_approval": "not-applicable",
+      "approval_public_ref": null,
+      "coverage_note": "Prediction only; no accepted Windows reference or ConcordNT behavior measurement."
+    },
+    {
+      "id": "ABI-03",
+      "kind": "abi",
+      "priority": "P0",
+      "title": "AMD64 calling convention",
+      "interfaces": [
+        "x64 ABI",
+        "argument and return conventions",
+        "stack alignment"
+      ],
+      "issues": [
+        14
+      ],
+      "source_ids": [
+        "S02"
+      ],
+      "context_evidence_ids": [],
+      "planned_tests": [
+        "PLAN-ABI-03"
+      ],
+      "expected_behavior": "Call original functions with mixed integer and floating-point values, check outputs and preserved state; no assumptions from CPU architecture alone.",
+      "error_domain": "abi-contract",
+      "error_contract": "A calling-convention mismatch is a test failure, not a supported call.",
+      "status": "untested",
+      "basis": "not-run",
+      "reference_evidence_ids": [],
+      "target_evidence_ids": [],
+      "vendor_approval": "not-applicable",
+      "approval_public_ref": null,
+      "coverage_note": "Prediction only; no accepted Windows reference or ConcordNT behavior measurement."
+    },
+    {
+      "id": "ABI-04",
+      "kind": "abi",
+      "priority": "P0",
+      "title": "TLS initialization and thread-local values",
+      "interfaces": [
+        "PE TLS",
+        "TlsAlloc",
+        "TlsSetValue",
+        "TlsGetValue",
+        "TlsFree"
+      ],
+      "issues": [
+        14,
+        18
+      ],
+      "source_ids": [
+        "S01",
+        "S06"
+      ],
+      "context_evidence_ids": [],
+      "planned_tests": [
+        "PLAN-ABI-04"
+      ],
+      "expected_behavior": "Check original process/thread-local values and lifetime; exercise supported init and cleanup paths.",
+      "error_domain": "win32-last-error",
+      "error_contract": "Check API-specific success/failure; legitimate zero TLS data is not automatically failure.",
+      "status": "untested",
+      "basis": "not-run",
+      "reference_evidence_ids": [],
+      "target_evidence_ids": [],
+      "vendor_approval": "not-applicable",
+      "approval_public_ref": null,
+      "coverage_note": "Prediction only; no accepted Windows reference or ConcordNT behavior measurement."
+    },
+    {
+      "id": "ABI-05",
+      "kind": "abi",
+      "priority": "P0",
+      "title": "Exception and unwind handling",
+      "interfaces": [
+        "SEH",
+        "x64 unwind metadata"
+      ],
+      "issues": [
+        14
+      ],
+      "source_ids": [
+        "S01",
+        "S02",
+        "S04"
+      ],
+      "context_evidence_ids": [],
+      "planned_tests": [
+        "PLAN-ABI-05"
+      ],
+      "expected_behavior": "Use original benign application-defined exceptions and controlled recovery; compare handler outcome and ensure unrelated state remains intact.",
+      "error_domain": "exception",
+      "error_contract": "Preserve documented exception/termination behavior; do not suppress failures.",
+      "status": "untested",
+      "basis": "not-run",
+      "reference_evidence_ids": [],
+      "target_evidence_ids": [],
+      "vendor_approval": "not-applicable",
+      "approval_public_ref": null,
+      "coverage_note": "Prediction only; no accepted Windows reference or ConcordNT behavior measurement."
+    },
+    {
+      "id": "ABI-06",
+      "kind": "abi",
+      "priority": "P2",
+      "title": "32-bit PE / WOW64 later track",
+      "interfaces": [
+        "PE32",
+        "WOW64"
+      ],
+      "issues": [
+        14
+      ],
+      "source_ids": [
+        "S01",
+        "S05"
+      ],
+      "context_evidence_ids": [],
+      "planned_tests": [
+        "PLAN-ABI-06"
+      ],
+      "expected_behavior": "Future separately qualified x86 application fixture on x86-64; not part of initial PE32+ release claim.",
+      "error_domain": "loader",
+      "error_contract": "Return explicit unsupported architecture where not qualified. No 32-bit support claim.",
+      "status": "untested",
+      "basis": "not-run",
+      "reference_evidence_ids": [],
+      "target_evidence_ids": [],
+      "vendor_approval": "not-applicable",
+      "approval_public_ref": null,
+      "coverage_note": "Prediction only; no accepted Windows reference or ConcordNT behavior measurement."
+    },
+    {
+      "id": "CON-01",
+      "kind": "win32",
+      "priority": "P0",
+      "title": "Console launch and arguments",
+      "interfaces": [
+        "GetCommandLineW",
+        "CRT argv startup"
+      ],
+      "issues": [
+        10,
+        12
+      ],
+      "source_ids": [
+        "S06",
+        "P06"
+      ],
+      "context_evidence_ids": [
+        "E02",
+        "E03",
+        "E10"
+      ],
+      "planned_tests": [
+        "A05-C01-hello",
+        "A05-C02-arguments",
+        "PLAN-CON-01"
+      ],
+      "expected_behavior": "Original Windows console fixture receives ordinary, quoted and empty arguments; compare actual reference output. Native ELF observations are only fixture context.",
+      "error_domain": "process-exit",
+      "error_contract": "Record real launcher/process exit and stdout/stderr; application-specific exit codes are not Win32 last error.",
+      "status": "untested",
+      "basis": "not-run",
+      "reference_evidence_ids": [],
+      "target_evidence_ids": [],
+      "vendor_approval": "not-applicable",
+      "approval_public_ref": null,
+      "coverage_note": "Prediction only; no accepted Windows reference or ConcordNT behavior measurement."
+    },
+    {
+      "id": "CON-02",
+      "kind": "win32",
+      "priority": "P0",
+      "title": "Standard handles and redirected text I/O",
+      "interfaces": [
+        "GetStdHandle",
+        "ReadFile",
+        "WriteFile",
+        "CRT streams"
+      ],
+      "issues": [
+        12,
+        19
+      ],
+      "source_ids": [
+        "S07",
+        "S14",
+        "P06"
+      ],
+      "context_evidence_ids": [
+        "E02",
+        "E04",
+        "E10"
+      ],
+      "planned_tests": [
+        "A05-C01-hello",
+        "A05-C03-stdin-eof",
+        "PLAN-CON-02"
+      ],
+      "expected_behavior": "Original PE console handles redirected input/output and EOF; preserve bytes subject to documented fixture CRLF normalization.",
+      "error_domain": "win32-last-error",
+      "error_contract": "Distinguish EOF, zero-byte success, API-specific error and process exit.",
+      "status": "untested",
+      "basis": "not-run",
+      "reference_evidence_ids": [],
+      "target_evidence_ids": [],
+      "vendor_approval": "not-applicable",
+      "approval_public_ref": null,
+      "coverage_note": "Prediction only; no accepted Windows reference or ConcordNT behavior measurement."
+    },
+    {
+      "id": "CON-03",
+      "kind": "win32",
+      "priority": "P0",
+      "title": "Process exit and error stream",
+      "interfaces": [
+        "ExitProcess",
+        "GetExitCodeProcess",
+        "CRT stderr"
+      ],
+      "issues": [
+        12,
+        18
+      ],
+      "source_ids": [
+        "S06",
+        "P06"
+      ],
+      "context_evidence_ids": [
+        "E06",
+        "E07",
+        "E08",
+        "E10"
+      ],
+      "planned_tests": [
+        "A05-C05-intentional-error",
+        "A05-C06-invalid-mode",
+        "A05-C07-incomplete-args"
+      ],
+      "expected_behavior": "Compare ordinary error-stream output and exact intentional exits 37/64 from the original fixture; values are fixture-defined.",
+      "error_domain": "process-exit",
+      "error_contract": "Preserve exit status and separate stderr, no silent success on failure.",
+      "status": "untested",
+      "basis": "not-run",
+      "reference_evidence_ids": [],
+      "target_evidence_ids": [],
+      "vendor_approval": "not-applicable",
+      "approval_public_ref": null,
+      "coverage_note": "Prediction only; no accepted Windows reference or ConcordNT behavior measurement."
+    },
+    {
+      "id": "OBJ-01",
+      "kind": "win32",
+      "priority": "P0",
+      "title": "Handle lifetime and duplication",
+      "interfaces": [
+        "CloseHandle",
+        "DuplicateHandle",
+        "GetHandleInformation"
+      ],
+      "issues": [
+        16
+      ],
+      "source_ids": [
+        "S08"
+      ],
+      "context_evidence_ids": [],
+      "planned_tests": [
+        "PLAN-OBJ-01"
+      ],
+      "expected_behavior": "Use handles to original temporary test objects; verify lifetime, duplication, inheritance and access scoping.",
+      "error_domain": "win32-last-error",
+      "error_contract": "Record documented return, error and resulting lifetime/rights; deny unauthorized operations.",
+      "status": "untested",
+      "basis": "not-run",
+      "reference_evidence_ids": [],
+      "target_evidence_ids": [],
+      "vendor_approval": "not-applicable",
+      "approval_public_ref": null,
+      "coverage_note": "Prediction only; no accepted Windows reference or ConcordNT behavior measurement."
+    },
+    {
+      "id": "OBJ-02",
+      "kind": "nt",
+      "priority": "P0",
+      "title": "Native handle close",
+      "interfaces": [
+        "NtClose"
+      ],
+      "issues": [
+        16
+      ],
+      "source_ids": [
+        "S09",
+        "S20"
+      ],
+      "context_evidence_ids": [],
+      "planned_tests": [
+        "PLAN-OBJ-02"
+      ],
+      "expected_behavior": "Use original valid handle and documented invalid cases; compare public NT contract and reference status.",
+      "error_domain": "ntstatus",
+      "error_contract": "Keep NTSTATUS distinct; do not translate it into Boolean or last error implicitly.",
+      "status": "untested",
+      "basis": "not-run",
+      "reference_evidence_ids": [],
+      "target_evidence_ids": [],
+      "vendor_approval": "not-applicable",
+      "approval_public_ref": null,
+      "coverage_note": "Prediction only; no accepted Windows reference or ConcordNT behavior measurement."
+    },
+    {
+      "id": "PROC-01",
+      "kind": "win32",
+      "priority": "P0",
+      "title": "Child process lifecycle",
+      "interfaces": [
+        "CreateProcessW",
+        "WaitForSingleObject",
+        "GetExitCodeProcess"
+      ],
+      "issues": [
+        18
+      ],
+      "source_ids": [
+        "S06",
+        "S12"
+      ],
+      "context_evidence_ids": [],
+      "planned_tests": [
+        "PLAN-PROC-01"
+      ],
+      "expected_behavior": "Start only original child fixture, observe lifecycle, inheritance and exit; verify clean teardown and isolation.",
+      "error_domain": "win32-last-error",
+      "error_contract": "Return documented failure or wait result; record real child exit.",
+      "status": "untested",
+      "basis": "not-run",
+      "reference_evidence_ids": [],
+      "target_evidence_ids": [],
+      "vendor_approval": "not-applicable",
+      "approval_public_ref": null,
+      "coverage_note": "Prediction only; no accepted Windows reference or ConcordNT behavior measurement."
+    },
+    {
+      "id": "PROC-02",
+      "kind": "win32",
+      "priority": "P0",
+      "title": "Thread lifecycle",
+      "interfaces": [
+        "CreateThread",
+        "GetExitCodeThread",
+        "WaitForSingleObject"
+      ],
+      "issues": [
+        18
+      ],
+      "source_ids": [
+        "S06",
+        "S12"
+      ],
+      "context_evidence_ids": [],
+      "planned_tests": [
+        "PLAN-PROC-02"
+      ],
+      "expected_behavior": "Own-process benign threads finish with known result; compare waits and resource cleanup.",
+      "error_domain": "win32-last-error",
+      "error_contract": "Preserve API-specific result and error; no arbitrary other-process access.",
+      "status": "untested",
+      "basis": "not-run",
+      "reference_evidence_ids": [],
+      "target_evidence_ids": [],
+      "vendor_approval": "not-applicable",
+      "approval_public_ref": null,
+      "coverage_note": "Prediction only; no accepted Windows reference or ConcordNT behavior measurement."
+    },
+    {
+      "id": "PROC-03",
+      "kind": "nt",
+      "priority": "P1",
+      "title": "Native process information (documented subset)",
+      "interfaces": [
+        "NtQueryInformationProcess"
+      ],
+      "issues": [
+        18
+      ],
+      "source_ids": [
+        "S10",
+        "S20"
+      ],
+      "context_evidence_ids": [],
+      "planned_tests": [
+        "PLAN-PROC-03"
+      ],
+      "expected_behavior": "Only a documented information class on the fixture's own process; prefer stable Win32 APIs where suitable. Validate size, outcome and returned information on reference.",
+      "error_domain": "ntstatus",
+      "error_contract": "Record actual NTSTATUS/length; no unsupported or private process information claims.",
+      "status": "untested",
+      "basis": "not-run",
+      "reference_evidence_ids": [],
+      "target_evidence_ids": [],
+      "vendor_approval": "not-applicable",
+      "approval_public_ref": null,
+      "coverage_note": "Prediction only; no accepted Windows reference or ConcordNT behavior measurement."
+    },
+    {
+      "id": "MEM-01",
+      "kind": "win32",
+      "priority": "P0",
+      "title": "Virtual memory allocation and release",
+      "interfaces": [
+        "VirtualAlloc",
+        "VirtualFree",
+        "VirtualQuery"
+      ],
+      "issues": [
+        18
+      ],
+      "source_ids": [
+        "S11"
+      ],
+      "context_evidence_ids": [],
+      "planned_tests": [
+        "PLAN-MEM-01"
+      ],
+      "expected_behavior": "Allocate and release ordinary non-executable test data; verify memory lifecycle and correct query behavior.",
+      "error_domain": "win32-last-error",
+      "error_contract": "Observe documented pointer/Boolean and error on failed allocation or release.",
+      "status": "untested",
+      "basis": "not-run",
+      "reference_evidence_ids": [],
+      "target_evidence_ids": [],
+      "vendor_approval": "not-applicable",
+      "approval_public_ref": null,
+      "coverage_note": "Prediction only; no accepted Windows reference or ConcordNT behavior measurement."
+    },
+    {
+      "id": "MEM-02",
+      "kind": "win32",
+      "priority": "P1",
+      "title": "File mapping lifecycle",
+      "interfaces": [
+        "CreateFileMappingW",
+        "MapViewOfFile",
+        "UnmapViewOfFile"
+      ],
+      "issues": [
+        18,
+        19
+      ],
+      "source_ids": [
+        "S14",
+        "S11"
+      ],
+      "context_evidence_ids": [],
+      "planned_tests": [
+        "PLAN-MEM-02"
+      ],
+      "expected_behavior": "Map only fixture-owned ordinary temporary data; verify bytes and cleanup with defined access.",
+      "error_domain": "win32-last-error",
+      "error_contract": "Preserve actual view result, failure and access boundaries.",
+      "status": "untested",
+      "basis": "not-run",
+      "reference_evidence_ids": [],
+      "target_evidence_ids": [],
+      "vendor_approval": "not-applicable",
+      "approval_public_ref": null,
+      "coverage_note": "Prediction only; no accepted Windows reference or ConcordNT behavior measurement."
+    },
+    {
+      "id": "SYNC-01",
+      "kind": "win32",
+      "priority": "P0",
+      "title": "Event semantics",
+      "interfaces": [
+        "CreateEventW",
+        "SetEvent",
+        "ResetEvent",
+        "WaitForSingleObject"
+      ],
+      "issues": [
+        16,
+        20
+      ],
+      "source_ids": [
+        "S12",
+        "S13"
+      ],
+      "context_evidence_ids": [],
+      "planned_tests": [
+        "PLAN-SYNC-01"
+      ],
+      "expected_behavior": "Check ordinary manual/auto-reset event behavior with original threads; measure separately with qualified NTSync or supported fallback.",
+      "error_domain": "wait-result",
+      "error_contract": "Distinguish signaled, timeout and failure per API; no false wake-up.",
+      "status": "untested",
+      "basis": "not-run",
+      "reference_evidence_ids": [],
+      "target_evidence_ids": [],
+      "vendor_approval": "not-applicable",
+      "approval_public_ref": null,
+      "coverage_note": "Prediction only; no accepted Windows reference or ConcordNT behavior measurement."
+    },
+    {
+      "id": "SYNC-02",
+      "kind": "win32",
+      "priority": "P1",
+      "title": "Mutexes and semaphores",
+      "interfaces": [
+        "CreateMutexW",
+        "ReleaseMutex",
+        "CreateSemaphoreW",
+        "ReleaseSemaphore"
+      ],
+      "issues": [
+        20
+      ],
+      "source_ids": [
+        "S12",
+        "S13"
+      ],
+      "context_evidence_ids": [],
+      "planned_tests": [
+        "PLAN-SYNC-02"
+      ],
+      "expected_behavior": "Verify ownership/count behavior and ordinary cleanup on benign fixture objects, including reference owner-death semantics where applicable.",
+      "error_domain": "wait-result",
+      "error_contract": "Record wait/release outcome and failure; do not assume an upstream primitive proves parity.",
+      "status": "untested",
+      "basis": "not-run",
+      "reference_evidence_ids": [],
+      "target_evidence_ids": [],
+      "vendor_approval": "not-applicable",
+      "approval_public_ref": null,
+      "coverage_note": "Prediction only; no accepted Windows reference or ConcordNT behavior measurement."
+    },
+    {
+      "id": "SYNC-03",
+      "kind": "win32",
+      "priority": "P1",
+      "title": "Multiple waits and timeout",
+      "interfaces": [
+        "WaitForMultipleObjects",
+        "WaitForSingleObject"
+      ],
+      "issues": [
+        20
+      ],
+      "source_ids": [
+        "S12",
+        "S13"
+      ],
+      "context_evidence_ids": [],
+      "planned_tests": [
+        "PLAN-SYNC-03"
+      ],
+      "expected_behavior": "Compare wait-any/all and bounded timeout behavior of local fixtures in qualified fallback and NTSync profiles.",
+      "error_domain": "wait-result",
+      "error_contract": "Timeout and abandoned result are not automatically failures or successes; follow contract.",
+      "status": "untested",
+      "basis": "not-run",
+      "reference_evidence_ids": [],
+      "target_evidence_ids": [],
+      "vendor_approval": "not-applicable",
+      "approval_public_ref": null,
+      "coverage_note": "Prediction only; no accepted Windows reference or ConcordNT behavior measurement."
+    },
+    {
+      "id": "FILE-01",
+      "kind": "win32",
+      "priority": "P0",
+      "title": "Temporary file read/write/cleanup",
+      "interfaces": [
+        "CreateFileW",
+        "ReadFile",
+        "WriteFile",
+        "DeleteFileW"
+      ],
+      "issues": [
+        19
+      ],
+      "source_ids": [
+        "S14",
+        "P06"
+      ],
+      "context_evidence_ids": [
+        "E05",
+        "E10"
+      ],
+      "planned_tests": [
+        "A05-C04-file-roundtrip",
+        "PLAN-FILE-01"
+      ],
+      "expected_behavior": "Compare known binary bytes, EOF and cleanup in isolated fixture directory; C CRT test is not direct evidence of these specific APIs.",
+      "error_domain": "win32-last-error",
+      "error_contract": "Record documented handle sentinel, counts, errors and cleanup.",
+      "status": "untested",
+      "basis": "not-run",
+      "reference_evidence_ids": [],
+      "target_evidence_ids": [],
+      "vendor_approval": "not-applicable",
+      "approval_public_ref": null,
+      "coverage_note": "Prediction only; no accepted Windows reference or ConcordNT behavior measurement."
+    },
+    {
+      "id": "FILE-02",
+      "kind": "win32",
+      "priority": "P1",
+      "title": "Paths, sharing and locks",
+      "interfaces": [
+        "CreateFileW",
+        "LockFileEx",
+        "UnlockFileEx",
+        "GetFileAttributesW"
+      ],
+      "issues": [
+        19
+      ],
+      "source_ids": [
+        "S14"
+      ],
+      "context_evidence_ids": [],
+      "planned_tests": [
+        "PLAN-FILE-02"
+      ],
+      "expected_behavior": "Check documented sharing, path/case semantics and locking under original temporary fixtures without broader host access.",
+      "error_domain": "win32-last-error",
+      "error_contract": "Preserve documented access/sharing errors and avoid unapproved host permission changes.",
+      "status": "untested",
+      "basis": "not-run",
+      "reference_evidence_ids": [],
+      "target_evidence_ids": [],
+      "vendor_approval": "not-applicable",
+      "approval_public_ref": null,
+      "coverage_note": "Prediction only; no accepted Windows reference or ConcordNT behavior measurement."
+    },
+    {
+      "id": "FILE-03",
+      "kind": "nt",
+      "priority": "P1",
+      "title": "Native file open/create (documented subset)",
+      "interfaces": [
+        "NtCreateFile"
+      ],
+      "issues": [
+        19
+      ],
+      "source_ids": [
+        "S15",
+        "S20"
+      ],
+      "context_evidence_ids": [],
+      "planned_tests": [
+        "PLAN-FILE-03"
+      ],
+      "expected_behavior": "Use public API contract for an isolated fixture-owned file only; compare return status and output information.",
+      "error_domain": "ntstatus",
+      "error_contract": "Record NTSTATUS and documented I/O status; do not infer it from unrelated CRT pass.",
+      "status": "untested",
+      "basis": "not-run",
+      "reference_evidence_ids": [],
+      "target_evidence_ids": [],
+      "vendor_approval": "not-applicable",
+      "approval_public_ref": null,
+      "coverage_note": "Prediction only; no accepted Windows reference or ConcordNT behavior measurement."
+    },
+    {
+      "id": "FILE-04",
+      "kind": "win32",
+      "priority": "P1",
+      "title": "Scoped authorization",
+      "interfaces": [
+        "AccessCheck",
+        "GetLastError"
+      ],
+      "issues": [
+        7,
+        19
+      ],
+      "source_ids": [
+        "S16",
+        "S19"
+      ],
+      "context_evidence_ids": [],
+      "planned_tests": [
+        "PLAN-FILE-04"
+      ],
+      "expected_behavior": "Use synthetic local permissions and review host enforcement; no broad privilege grants or data outside fixture.",
+      "error_domain": "win32-last-error",
+      "error_contract": "Distinguish function failure from an access decision that denies access; preserve Linux authority.",
+      "status": "untested",
+      "basis": "not-run",
+      "reference_evidence_ids": [],
+      "target_evidence_ids": [],
+      "vendor_approval": "not-applicable",
+      "approval_public_ref": null,
+      "coverage_note": "Prediction only; no accepted Windows reference or ConcordNT behavior measurement."
+    },
+    {
+      "id": "REG-01",
+      "kind": "win32",
+      "priority": "P1",
+      "title": "Per-application registry data",
+      "interfaces": [
+        "RegCreateKeyExW",
+        "RegSetValueExW",
+        "RegQueryValueExW",
+        "RegCloseKey"
+      ],
+      "issues": [
+        15,
+        17
+      ],
+      "source_ids": [
+        "S17"
+      ],
+      "context_evidence_ids": [],
+      "planned_tests": [
+        "PLAN-REG-01"
+      ],
+      "expected_behavior": "Create/read/delete isolated original app state and compare type/length/persistence; no machine-wide changes.",
+      "error_domain": "win32-code",
+      "error_contract": "Registry LSTATUS carries the documented direct error code; do not assume GetLastError.",
+      "status": "untested",
+      "basis": "not-run",
+      "reference_evidence_ids": [],
+      "target_evidence_ids": [],
+      "vendor_approval": "not-applicable",
+      "approval_public_ref": null,
+      "coverage_note": "Prediction only; no accepted Windows reference or ConcordNT behavior measurement."
+    },
+    {
+      "id": "SVC-01",
+      "kind": "win32",
+      "priority": "P1",
+      "title": "Application service lifecycle",
+      "interfaces": [
+        "OpenSCManagerW",
+        "StartServiceCtrlDispatcherW",
+        "QueryServiceStatusEx"
+      ],
+      "issues": [
+        7,
+        17
+      ],
+      "source_ids": [
+        "S18"
+      ],
+      "context_evidence_ids": [],
+      "planned_tests": [
+        "PLAN-SVC-01"
+      ],
+      "expected_behavior": "Future approved unprivileged benign app service fixture with correct state and teardown; no arbitrary Windows drivers or native privileged service installation.",
+      "error_domain": "win32-last-error",
+      "error_contract": "Reject unsupported or unauthorized service actions truthfully.",
+      "status": "untested",
+      "basis": "not-run",
+      "reference_evidence_ids": [],
+      "target_evidence_ids": [],
+      "vendor_approval": "not-applicable",
+      "approval_public_ref": null,
+      "coverage_note": "Prediction only; no accepted Windows reference or ConcordNT behavior measurement."
+    },
+    {
+      "id": "ERR-01",
+      "kind": "win32",
+      "priority": "P0",
+      "title": "Thread-local last error",
+      "interfaces": [
+        "GetLastError",
+        "SetLastError"
+      ],
+      "issues": [
+        14,
+        18
+      ],
+      "source_ids": [
+        "S19",
+        "S35"
+      ],
+      "context_evidence_ids": [],
+      "planned_tests": [
+        "PLAN-ERR-01"
+      ],
+      "expected_behavior": "Verify per-thread values and documented conditions under which selected functions set or leave errors; read immediately where valid.",
+      "error_domain": "win32-last-error",
+      "error_contract": "Do not clear or invent last error universally; success can also set it for some APIs.",
+      "status": "untested",
+      "basis": "not-run",
+      "reference_evidence_ids": [],
+      "target_evidence_ids": [],
+      "vendor_approval": "not-applicable",
+      "approval_public_ref": null,
+      "coverage_note": "Prediction only; no accepted Windows reference or ConcordNT behavior measurement."
+    },
+    {
+      "id": "ERR-02",
+      "kind": "nt",
+      "priority": "P0",
+      "title": "Native status and explicit translation",
+      "interfaces": [
+        "NTSTATUS",
+        "RtlNtStatusToDosError"
+      ],
+      "issues": [
+        14,
+        16
+      ],
+      "source_ids": [
+        "S20",
+        "S21"
+      ],
+      "context_evidence_ids": [],
+      "planned_tests": [
+        "PLAN-ERR-02"
+      ],
+      "expected_behavior": "Compare documented NTSTATUS categories and selected public mappings, including unmapped behavior; separate native values from Win32 values.",
+      "error_domain": "ntstatus",
+      "error_contract": "Convert only at specified boundary; no assumed inverse mapping or success-to-failure shortcut.",
+      "status": "untested",
+      "basis": "not-run",
+      "reference_evidence_ids": [],
+      "target_evidence_ids": [],
+      "vendor_approval": "not-applicable",
+      "approval_public_ref": null,
+      "coverage_note": "Prediction only; no accepted Windows reference or ConcordNT behavior measurement."
+    },
+    {
+      "id": "ERR-03",
+      "kind": "win32",
+      "priority": "P1",
+      "title": "HRESULT and Win32 conversion",
+      "interfaces": [
+        "HRESULT",
+        "HRESULT_FROM_WIN32"
+      ],
+      "issues": [
+        14,
+        21
+      ],
+      "source_ids": [
+        "S22",
+        "S35"
+      ],
+      "context_evidence_ids": [],
+      "planned_tests": [
+        "PLAN-ERR-03"
+      ],
+      "expected_behavior": "Check selected documented conversion/result contracts and actual failure/success handling in original fixture.",
+      "error_domain": "hresult",
+      "error_contract": "Keep HRESULT as its own domain; do not conflate all positive nonzero results with failures.",
+      "status": "untested",
+      "basis": "not-run",
+      "reference_evidence_ids": [],
+      "target_evidence_ids": [],
+      "vendor_approval": "not-applicable",
+      "approval_public_ref": null,
+      "coverage_note": "Prediction only; no accepted Windows reference or ConcordNT behavior measurement."
+    },
+    {
+      "id": "GUI-01",
+      "kind": "win32",
+      "priority": "P1",
+      "title": "Window creation, painting and close",
+      "interfaces": [
+        "RegisterClassExW",
+        "CreateWindowExW",
+        "ShowWindow",
+        "BeginPaint",
+        "TextOutW",
+        "EndPaint"
+      ],
+      "issues": [
+        21
+      ],
+      "source_ids": [
+        "S23",
+        "S25",
+        "P06"
+      ],
+      "context_evidence_ids": [
+        "E11"
+      ],
+      "planned_tests": [
+        "A05-G01-window",
+        "PLAN-GUI-01"
+      ],
+      "expected_behavior": "Observe original GUI title/marker, repaint and close on authorized reference and target desktop.",
+      "error_domain": "win32-last-error",
+      "error_contract": "Apply function-specific return/error rules and do not claim GUI support from a process start.",
+      "status": "untested",
+      "basis": "not-run",
+      "reference_evidence_ids": [],
+      "target_evidence_ids": [],
+      "vendor_approval": "not-applicable",
+      "approval_public_ref": null,
+      "coverage_note": "Prediction only; no accepted Windows reference or ConcordNT behavior measurement."
+    },
+    {
+      "id": "GUI-02",
+      "kind": "win32",
+      "priority": "P1",
+      "title": "Message loop",
+      "interfaces": [
+        "GetMessageW",
+        "TranslateMessage",
+        "DispatchMessageW",
+        "PostQuitMessage"
+      ],
+      "issues": [
+        21
+      ],
+      "source_ids": [
+        "S24",
+        "S23"
+      ],
+      "context_evidence_ids": [
+        "E11"
+      ],
+      "planned_tests": [
+        "A05-G01-window",
+        "PLAN-GUI-02"
+      ],
+      "expected_behavior": "Compare benign message dispatch and close/quit behavior; separately record documented error condition.",
+      "error_domain": "win32-last-error",
+      "error_contract": "GetMessageW return distinguishes message, quit and -1 error; no Boolean-only interpretation.",
+      "status": "untested",
+      "basis": "not-run",
+      "reference_evidence_ids": [],
+      "target_evidence_ids": [],
+      "vendor_approval": "not-applicable",
+      "approval_public_ref": null,
+      "coverage_note": "Prediction only; no accepted Windows reference or ConcordNT behavior measurement."
+    },
+    {
+      "id": "GUI-03",
+      "kind": "win32",
+      "priority": "P1",
+      "title": "Clipboard interoperability",
+      "interfaces": [
+        "OpenClipboard",
+        "GetClipboardData",
+        "SetClipboardData",
+        "CloseClipboard"
+      ],
+      "issues": [
+        7,
+        21
+      ],
+      "source_ids": [
+        "S26"
+      ],
+      "context_evidence_ids": [],
+      "planned_tests": [
+        "PLAN-GUI-03"
+      ],
+      "expected_behavior": "Exchange original test text only with consent in authorized desktop; verify ownership and scoped access.",
+      "error_domain": "win32-last-error",
+      "error_contract": "Report access denial or unavailable format without broad host data exposure.",
+      "status": "untested",
+      "basis": "not-run",
+      "reference_evidence_ids": [],
+      "target_evidence_ids": [],
+      "vendor_approval": "not-applicable",
+      "approval_public_ref": null,
+      "coverage_note": "Prediction only; no accepted Windows reference or ConcordNT behavior measurement."
+    },
+    {
+      "id": "GUI-04",
+      "kind": "win32",
+      "priority": "P1",
+      "title": "Ordinary foreground input",
+      "interfaces": [
+        "RegisterRawInputDevices",
+        "GetRawInputData"
+      ],
+      "issues": [
+        21,
+        24
+      ],
+      "source_ids": [
+        "S27"
+      ],
+      "context_evidence_ids": [],
+      "planned_tests": [
+        "PLAN-GUI-04"
+      ],
+      "expected_behavior": "Authorized foreground application receives user input through approved desktop path; no background surveillance or injection.",
+      "error_domain": "win32-last-error",
+      "error_contract": "Record unsupported or denied device access; no security policy relaxation.",
+      "status": "untested",
+      "basis": "not-run",
+      "reference_evidence_ids": [],
+      "target_evidence_ids": [],
+      "vendor_approval": "not-applicable",
+      "approval_public_ref": null,
+      "coverage_note": "Prediction only; no accepted Windows reference or ConcordNT behavior measurement."
+    },
+    {
+      "id": "COM-01",
+      "kind": "win32",
+      "priority": "P1",
+      "title": "Local COM activation",
+      "interfaces": [
+        "CoInitializeEx",
+        "CoCreateInstance",
+        "CoUninitialize"
+      ],
+      "issues": [
+        21
+      ],
+      "source_ids": [
+        "S28",
+        "S29"
+      ],
+      "context_evidence_ids": [],
+      "planned_tests": [
+        "PLAN-COM-01"
+      ],
+      "expected_behavior": "Original reviewed local benign COM component, initialization and interface lifetime on reference and target.",
+      "error_domain": "hresult",
+      "error_contract": "Preserve HRESULT and documented activation/initialization result.",
+      "status": "untested",
+      "basis": "not-run",
+      "reference_evidence_ids": [],
+      "target_evidence_ids": [],
+      "vendor_approval": "not-applicable",
+      "approval_public_ref": null,
+      "coverage_note": "Prediction only; no accepted Windows reference or ConcordNT behavior measurement."
+    },
+    {
+      "id": "NET-01",
+      "kind": "win32",
+      "priority": "P1",
+      "title": "Socket I/O (local fixture)",
+      "interfaces": [
+        "WSAStartup",
+        "socket",
+        "send",
+        "recv",
+        "closesocket",
+        "WSAGetLastError"
+      ],
+      "issues": [
+        19,
+        24
+      ],
+      "source_ids": [
+        "S30"
+      ],
+      "context_evidence_ids": [],
+      "planned_tests": [
+        "PLAN-NET-01"
+      ],
+      "expected_behavior": "Original local loopback data exchange and clean resource lifecycle under approved network permission; no external targets.",
+      "error_domain": "winsock",
+      "error_contract": "Use Winsock-specific return and error source rather than generic last error.",
+      "status": "untested",
+      "basis": "not-run",
+      "reference_evidence_ids": [],
+      "target_evidence_ids": [],
+      "vendor_approval": "not-applicable",
+      "approval_public_ref": null,
+      "coverage_note": "Prediction only; no accepted Windows reference or ConcordNT behavior measurement."
+    },
+    {
+      "id": "AUDIO-01",
+      "kind": "win32",
+      "priority": "P1",
+      "title": "WASAPI audio rendering",
+      "interfaces": [
+        "IAudioClient",
+        "IAudioRenderClient"
+      ],
+      "issues": [
+        24
+      ],
+      "source_ids": [
+        "S31"
+      ],
+      "context_evidence_ids": [],
+      "planned_tests": [
+        "PLAN-AUDIO-01"
+      ],
+      "expected_behavior": "Authorized original test tone to selected device through native audio services; compare lifecycle and errors.",
+      "error_domain": "hresult",
+      "error_contract": "Record actual device/interface result; no broad device access.",
+      "status": "untested",
+      "basis": "not-run",
+      "reference_evidence_ids": [],
+      "target_evidence_ids": [],
+      "vendor_approval": "not-applicable",
+      "approval_public_ref": null,
+      "coverage_note": "Prediction only; no accepted Windows reference or ConcordNT behavior measurement."
+    },
+    {
+      "id": "MSI-01",
+      "kind": "integration",
+      "priority": "P1",
+      "title": "Integrated EXE/MSI install and uninstall",
+      "interfaces": [
+        "Windows Installer functions",
+        "EXE setup workflow"
+      ],
+      "issues": [
+        23,
+        27
+      ],
+      "source_ids": [
+        "S32",
+        "P05"
+      ],
+      "context_evidence_ids": [],
+      "planned_tests": [
+        "PLAN-MSI-01"
+      ],
+      "expected_behavior": "Original MSI and EXE fixtures install, launch and uninstall through normal desktop without manual Wine setup; record each separately.",
+      "error_domain": "installer-code",
+      "error_contract": "Capture real installer exit and rollback/cleanup; deny unsafe elevation.",
+      "status": "untested",
+      "basis": "not-run",
+      "reference_evidence_ids": [],
+      "target_evidence_ids": [],
+      "vendor_approval": "not-applicable",
+      "approval_public_ref": null,
+      "coverage_note": "Prediction only; no accepted Windows reference or ConcordNT behavior measurement."
+    },
+    {
+      "id": "DESK-01",
+      "kind": "integration",
+      "priority": "P1",
+      "title": "Classic Control Panel and unified app management",
+      "interfaces": [
+        "ConcordNT native administration entry point",
+        "unified PE/ELF app list"
+      ],
+      "issues": [
+        27,
+        41
+      ],
+      "source_ids": [
+        "P03",
+        "P05"
+      ],
+      "context_evidence_ids": [],
+      "planned_tests": [
+        "PLAN-DESK-01"
+      ],
+      "expected_behavior": "Original classic category/icon/list navigation with real native settings and app management; underlying runtime invisible to ordinary users.",
+      "error_domain": "native-policy",
+      "error_contract": "Show real native permission, unsupported, and operation results; no simulated setting success.",
+      "status": "untested",
+      "basis": "not-run",
+      "reference_evidence_ids": [],
+      "target_evidence_ids": [],
+      "vendor_approval": "not-applicable",
+      "approval_public_ref": null,
+      "coverage_note": "Prediction only; no accepted Windows reference or ConcordNT behavior measurement."
+    },
+    {
+      "id": "GFX-01",
+      "kind": "integration",
+      "priority": "P1",
+      "title": "Offline D3D11 rendering",
+      "interfaces": [
+        "D3D11CreateDevice",
+        "D3D11 rendering"
+      ],
+      "issues": [
+        25
+      ],
+      "source_ids": [
+        "S33"
+      ],
+      "context_evidence_ids": [],
+      "planned_tests": [
+        "PLAN-GFX-01"
+      ],
+      "expected_behavior": "Original offline graphics fixture with actual valid output on approved DXVK/native driver stack; measure separately from launch.",
+      "error_domain": "hresult",
+      "error_contract": "Capture real device/rendering outcome and errors; no source import approval implied.",
+      "status": "untested",
+      "basis": "not-run",
+      "reference_evidence_ids": [],
+      "target_evidence_ids": [],
+      "vendor_approval": "not-applicable",
+      "approval_public_ref": null,
+      "coverage_note": "Prediction only; no accepted Windows reference or ConcordNT behavior measurement."
+    },
+    {
+      "id": "GFX-02",
+      "kind": "integration",
+      "priority": "P1",
+      "title": "Offline D3D12 rendering",
+      "interfaces": [
+        "D3D12CreateDevice",
+        "D3D12 rendering"
+      ],
+      "issues": [
+        29
+      ],
+      "source_ids": [
+        "S34"
+      ],
+      "context_evidence_ids": [],
+      "planned_tests": [
+        "PLAN-GFX-02"
+      ],
+      "expected_behavior": "Original offline fixture on approved VKD3D-Proton/native driver stack; verify actual output and device capabilities.",
+      "error_domain": "hresult",
+      "error_contract": "Report unsupported capabilities and actual errors.",
+      "status": "untested",
+      "basis": "not-run",
+      "reference_evidence_ids": [],
+      "target_evidence_ids": [],
+      "vendor_approval": "not-applicable",
+      "approval_public_ref": null,
+      "coverage_note": "Prediction only; no accepted Windows reference or ConcordNT behavior measurement."
+    },
+    {
+      "id": "DRV-01",
+      "kind": "policy",
+      "priority": "P0",
+      "title": "Arbitrary unreviewed Windows kernel drivers",
+      "interfaces": [
+        "Unapproved NT kernel driver execution"
+      ],
+      "issues": [
+        7,
+        22,
+        26
+      ],
+      "source_ids": [
+        "P01",
+        "P02"
+      ],
+      "context_evidence_ids": [],
+      "planned_tests": [
+        "PLAN-DRV-POLICY"
+      ],
+      "expected_behavior": "Not part of the supported architecture; favor native Linux drivers and separately reviewed vendor-authorized interfaces.",
+      "error_domain": "native-policy",
+      "error_contract": "Explicitly deny unapproved privileged paths; no purported driver success.",
+      "status": "unsupported",
+      "basis": "policy-excluded",
+      "reference_evidence_ids": [],
+      "target_evidence_ids": [],
+      "vendor_approval": "not-applicable",
+      "approval_public_ref": null,
+      "coverage_note": "Excluded by current project policy; not a tested driver outcome."
+    },
+    {
+      "id": "VND-01",
+      "kind": "vendor",
+      "priority": "P1",
+      "title": "Riot Vanguard",
+      "interfaces": [
+        "Vendor-authorized protected session"
+      ],
+      "issues": [
+        3,
+        9,
+        26
+      ],
+      "source_ids": [
+        "P01",
+        "P04"
+      ],
+      "context_evidence_ids": [],
+      "planned_tests": [
+        "PLAN-VENDOR-AUTHORIZATION"
+      ],
+      "expected_behavior": "No ConcordNT vendor authorization established; seek documented cooperation and independently reviewed scope before permitted tests.",
+      "error_domain": "vendor-policy",
+      "error_contract": "Protected session unavailable without required vendor acceptance; preserve ordinary OS access.",
+      "status": "vendor-blocked",
+      "basis": "vendor-approval-missing",
+      "reference_evidence_ids": [],
+      "target_evidence_ids": [],
+      "vendor_approval": "missing",
+      "approval_public_ref": null,
+      "coverage_note": "Missing project-specific vendor authorization; not a statement of universal vendor Linux support."
+    },
+    {
+      "id": "VND-02",
+      "kind": "vendor",
+      "priority": "P1",
+      "title": "FACEIT Anti-Cheat",
+      "interfaces": [
+        "Vendor-authorized protected session"
+      ],
+      "issues": [
+        3,
+        9,
+        26
+      ],
+      "source_ids": [
+        "P01",
+        "P04"
+      ],
+      "context_evidence_ids": [],
+      "planned_tests": [
+        "PLAN-VENDOR-AUTHORIZATION"
+      ],
+      "expected_behavior": "No ConcordNT vendor authorization established; only genuine, transparent vendor cooperation and permitted evaluation.",
+      "error_domain": "vendor-policy",
+      "error_contract": "No false attestation or bypass; distinguish approval-needed from verified support.",
+      "status": "vendor-blocked",
+      "basis": "vendor-approval-missing",
+      "reference_evidence_ids": [],
+      "target_evidence_ids": [],
+      "vendor_approval": "missing",
+      "approval_public_ref": null,
+      "coverage_note": "Missing project-specific vendor authorization; not a statement of universal vendor Linux support."
+    },
+    {
+      "id": "VND-03",
+      "kind": "vendor",
+      "priority": "P1",
+      "title": "Easy Anti-Cheat",
+      "interfaces": [
+        "Vendor and game-specific authorized session"
+      ],
+      "issues": [
+        3,
+        9,
+        26
+      ],
+      "source_ids": [
+        "P01",
+        "P04"
+      ],
+      "context_evidence_ids": [],
+      "planned_tests": [
+        "PLAN-VENDOR-AUTHORIZATION"
+      ],
+      "expected_behavior": "Existing support elsewhere does not establish authorization or a tested result for ConcordNT and the particular title.",
+      "error_domain": "vendor-policy",
+      "error_contract": "Protected play only within verified approved scope; no unapproved test.",
+      "status": "vendor-blocked",
+      "basis": "vendor-approval-missing",
+      "reference_evidence_ids": [],
+      "target_evidence_ids": [],
+      "vendor_approval": "missing",
+      "approval_public_ref": null,
+      "coverage_note": "Missing project-specific vendor authorization; not a statement of universal vendor Linux support."
+    },
+    {
+      "id": "VND-04",
+      "kind": "vendor",
+      "priority": "P1",
+      "title": "BattlEye",
+      "interfaces": [
+        "Vendor and game-specific authorized session"
+      ],
+      "issues": [
+        3,
+        9,
+        26
+      ],
+      "source_ids": [
+        "P01",
+        "P04"
+      ],
+      "context_evidence_ids": [],
+      "planned_tests": [
+        "PLAN-VENDOR-AUTHORIZATION"
+      ],
+      "expected_behavior": "No ConcordNT approval recorded; existing platform support does not establish a particular title's support here.",
+      "error_domain": "vendor-policy",
+      "error_contract": "Do not claim support from launch or bypass checks.",
+      "status": "vendor-blocked",
+      "basis": "vendor-approval-missing",
+      "reference_evidence_ids": [],
+      "target_evidence_ids": [],
+      "vendor_approval": "missing",
+      "approval_public_ref": null,
+      "coverage_note": "Missing project-specific vendor authorization; not a statement of universal vendor Linux support."
+    }
+  ]
+}

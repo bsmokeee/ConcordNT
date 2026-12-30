@@ -1,0 +1,351 @@
+{
+  "builds": [
+    {
+      "commands": [
+        [
+          "gcc",
+          "-std=c17",
+          "-O2",
+          "-Wall",
+          "-Wextra",
+          "-Werror",
+          "-fPIE",
+          "-pie",
+          "-Wl,-z,relro,-z,now",
+          "console.c",
+          "-o",
+          "console"
+        ]
+      ],
+      "id": "ELF-console",
+      "identical_bytes": true,
+      "runs": [
+        {
+          "command_logs": [
+            {
+              "exit": 0,
+              "stderr": "",
+              "stdout": ""
+            }
+          ],
+          "header": {
+            "format": "ELF64",
+            "machine": 62,
+            "type": 3
+          },
+          "run": 1,
+          "sha256": "8c8bb867e97ba0b8305528d244aa25bfe58b44ae518cebbf93d0a24d08744b3c"
+        },
+        {
+          "command_logs": [
+            {
+              "exit": 0,
+              "stderr": "",
+              "stdout": ""
+            }
+          ],
+          "header": {
+            "format": "ELF64",
+            "machine": 62,
+            "type": 3
+          },
+          "run": 2,
+          "sha256": "8c8bb867e97ba0b8305528d244aa25bfe58b44ae518cebbf93d0a24d08744b3c"
+        }
+      ],
+      "source_sha256": "c8a3d66f3fd17677ce9bf662fcccb2cca06e84b30483e6dfd0bf2f7b5e7555e8",
+      "status": "PASS"
+    },
+    {
+      "commands": [
+        [
+          "as",
+          "--64",
+          "pe-format.S",
+          "-o",
+          "probe-elf.o"
+        ],
+        [
+          "objcopy",
+          "-O",
+          "pe-x86-64",
+          "probe-elf.o",
+          "probe-coff.o"
+        ],
+        [
+          "ld",
+          "-mi386pep",
+          "--subsystem",
+          "console",
+          "--no-insert-timestamp",
+          "-e",
+          "fixture_entry",
+          "probe-coff.o",
+          "-o",
+          "format.exe"
+        ]
+      ],
+      "id": "PE-format-only",
+      "identical_bytes": true,
+      "runs": [
+        {
+          "command_logs": [
+            {
+              "exit": 0,
+              "stderr": "",
+              "stdout": ""
+            },
+            {
+              "exit": 0,
+              "stderr": "",
+              "stdout": ""
+            },
+            {
+              "exit": 0,
+              "stderr": "",
+              "stdout": ""
+            }
+          ],
+          "header": {
+            "format": "PE32+",
+            "machine": 34404,
+            "optional_magic": 523,
+            "sections": 3,
+            "subsystem": 3,
+            "timestamp": 0
+          },
+          "run": 1,
+          "sha256": "97cd71d0d6da4052f30d45205fefa1dc5790f04aafe7964638382e01d2213049"
+        },
+        {
+          "command_logs": [
+            {
+              "exit": 0,
+              "stderr": "",
+              "stdout": ""
+            },
+            {
+              "exit": 0,
+              "stderr": "",
+              "stdout": ""
+            },
+            {
+              "exit": 0,
+              "stderr": "",
+              "stdout": ""
+            }
+          ],
+          "header": {
+            "format": "PE32+",
+            "machine": 34404,
+            "optional_magic": 523,
+            "sections": 3,
+            "subsystem": 3,
+            "timestamp": 0
+          },
+          "run": 2,
+          "sha256": "97cd71d0d6da4052f30d45205fefa1dc5790f04aafe7964638382e01d2213049"
+        }
+      ],
+      "source_sha256": "1c1c6d4b02e50e4ebe7a6b37d7f8510c372502ddc1eb4fef25a22fa30afefb2a",
+      "status": "PASS"
+    },
+    {
+      "id": "PE-console",
+      "reason": "MinGW-w64 x86-64 compiler absent",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "PE-GUI",
+      "reason": "MinGW-w64 x86-64 compiler absent",
+      "status": "NOT_RUN"
+    },
+    {
+      "id": "ELF-GUI",
+      "reason": "X11 development metadata or compiler absent",
+      "status": "NOT_RUN"
+    }
+  ],
+  "concordnt_runtime": "NOT_RUN",
+  "console_observations": [
+    {
+      "expected": {
+        "exit": 0,
+        "files_after": [],
+        "stderr": "",
+        "stdout": "ConcordNT A05 console\n"
+      },
+      "id": "C01-hello",
+      "observed": {
+        "exit": 0,
+        "files_after": [],
+        "stderr": "",
+        "stdout": "ConcordNT A05 console\n"
+      },
+      "raw_stderr_hex": "",
+      "raw_stdout_hex": "436f6e636f72644e542041303520636f6e736f6c650a",
+      "status": "PASS",
+      "target": "native-ELF"
+    },
+    {
+      "expected": {
+        "exit": 0,
+        "files_after": [],
+        "stderr": "",
+        "stdout": "arg1=[alpha beta]\narg2=[]\n"
+      },
+      "id": "C02-arguments",
+      "observed": {
+        "exit": 0,
+        "files_after": [],
+        "stderr": "",
+        "stdout": "arg1=[alpha beta]\narg2=[]\n"
+      },
+      "raw_stderr_hex": "",
+      "raw_stdout_hex": "617267313d5b616c70686120626574615d0a617267323d5b5d0a",
+      "status": "PASS",
+      "target": "native-ELF"
+    },
+    {
+      "expected": {
+        "exit": 0,
+        "files_after": [],
+        "stderr": "",
+        "stdout": "stdin: alpha beta\n"
+      },
+      "id": "C03-stdin-eof",
+      "observed": {
+        "exit": 0,
+        "files_after": [],
+        "stderr": "",
+        "stdout": "stdin: alpha beta\n"
+      },
+      "raw_stderr_hex": "",
+      "raw_stdout_hex": "737464696e3a20616c70686120626574610a",
+      "status": "PASS",
+      "target": "native-ELF"
+    },
+    {
+      "expected": {
+        "exit": 0,
+        "files_after": [],
+        "stderr": "",
+        "stdout": "file: round trip and cleanup OK\n"
+      },
+      "id": "C04-file-roundtrip",
+      "observed": {
+        "exit": 0,
+        "files_after": [],
+        "stderr": "",
+        "stdout": "file: round trip and cleanup OK\n"
+      },
+      "raw_stderr_hex": "",
+      "raw_stdout_hex": "66696c653a20726f756e64207472697020616e6420636c65616e7570204f4b0a",
+      "status": "PASS",
+      "target": "native-ELF"
+    },
+    {
+      "expected": {
+        "exit": 37,
+        "files_after": [],
+        "stderr": "fixture: intentional failure\n",
+        "stdout": ""
+      },
+      "id": "C05-intentional-error",
+      "observed": {
+        "exit": 37,
+        "files_after": [],
+        "stderr": "fixture: intentional failure\n",
+        "stdout": ""
+      },
+      "raw_stderr_hex": "666978747572653a20696e74656e74696f6e616c206661696c7572650a",
+      "raw_stdout_hex": "",
+      "status": "PASS",
+      "target": "native-ELF"
+    },
+    {
+      "expected": {
+        "exit": 64,
+        "files_after": [],
+        "stderr": "fixture: unsupported arguments\n",
+        "stdout": ""
+      },
+      "id": "C06-invalid-mode",
+      "observed": {
+        "exit": 64,
+        "files_after": [],
+        "stderr": "fixture: unsupported arguments\n",
+        "stdout": ""
+      },
+      "raw_stderr_hex": "666978747572653a20756e737570706f7274656420617267756d656e74730a",
+      "raw_stdout_hex": "",
+      "status": "PASS",
+      "target": "native-ELF"
+    },
+    {
+      "expected": {
+        "exit": 64,
+        "files_after": [],
+        "stderr": "fixture: unsupported arguments\n",
+        "stdout": ""
+      },
+      "id": "C07-incomplete-args",
+      "observed": {
+        "exit": 64,
+        "files_after": [],
+        "stderr": "fixture: unsupported arguments\n",
+        "stdout": ""
+      },
+      "raw_stderr_hex": "666978747572653a20756e737570706f7274656420617267756d656e74730a",
+      "raw_stdout_hex": "",
+      "status": "PASS",
+      "target": "native-ELF"
+    }
+  ],
+  "environment": {
+    "kernel": "6.18.64",
+    "machine": "x86_64",
+    "python": "3.12.16",
+    "tools": {
+      "as": "GNU assembler (GNU Binutils for Debian) 2.44",
+      "gcc": "gcc (Debian 14.2.0-19) 14.2.0",
+      "ld": "GNU ld (GNU Binutils for Debian) 2.44",
+      "objcopy": "GNU objcopy (GNU Binutils for Debian) 2.44",
+      "objdump": "GNU objdump (GNU Binutils for Debian) 2.44",
+      "pkg-config": "1.8.1",
+      "x86_64-w64-mingw32-gcc": null
+    },
+    "uid": 1000,
+    "wine_available": false
+  },
+  "gui_observations": [
+    {
+      "reason": "manual authorized desktop validation required",
+      "status": "NOT_RUN",
+      "target": "native-ELF"
+    },
+    {
+      "reason": "manual authorized desktop validation required",
+      "status": "NOT_RUN",
+      "target": "native-Windows"
+    },
+    {
+      "reason": "manual authorized desktop validation required",
+      "status": "NOT_RUN",
+      "target": "ConcordNT-PE"
+    }
+  ],
+  "pe_format_execution": "PROHIBITED_BY_FIXTURE_SCOPE",
+  "pe_format_objdump": "\nformat.exe:     file format pei-x86-64\narchitecture: i386:x86-64, flags 0x00000133:\nHAS_RELOC, EXEC_P, HAS_SYMS, HAS_LOCALS, D_PAGED\nstart address 0x0000000140001000\n\n",
+  "reference_windows": "NOT_RUN",
+  "result": "PARTIAL_LOCAL_RESEARCH_ONLY",
+  "scope": "A05 independent research; not ConcordNT conformance",
+  "source_sha256": {
+    "console.c": "c8a3d66f3fd17677ce9bf662fcccb2cca06e84b30483e6dfd0bf2f7b5e7555e8",
+    "expectations.json": "c9eb1164d115d8483cd707d2f6787add72ce48193ddcc098bdc1ef4c803a412d",
+    "gui-elf.c": "b2bff455bb14bf6988f67e6c386bed13c4de896001e4bcd659c027ca2cebe99d",
+    "gui-win.c": "a39c3fec8d0794f9e43e3b2dd4e22e0c2783443ddb17915119650b691fc7f9e3",
+    "pe-format.S": "1c1c6d4b02e50e4ebe7a6b37d7f8510c372502ddc1eb4fef25a22fa30afefb2a",
+    "run-fixtures.py": "38b5fb574b624dbe8f3bdfc162c1cd29c7853b077ffea1472975e7953b08618b"
+  }
+}
