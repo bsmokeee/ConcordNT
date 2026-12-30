@@ -19,6 +19,7 @@ Find tasks in the [GitHub issue tracker](https://github.com/bsmokeee/ConcordNT/i
 - [Issue backlog](docs/ISSUES.md) / [machine-readable backlog](docs/issues.json).
 - [Contributing](CONTRIBUTING.md) — one focused contribution per issue, reproducible tests, review.
 - [Security](SECURITY.md) — safe development and vendor-authorized compatibility.
+- [Vendor collaboration plan](docs/VENDOR-COLLABORATION.md) — official Linux anti-cheat routes, permission gates and evidence checklist.
 - [Licensing and provenance](docs/LICENSE-POLICY.md).
 
 ## Start contributing today
