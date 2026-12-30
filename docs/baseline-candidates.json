@@ -8,12 +8,22 @@
     {
       "issue": 1,
       "pr": 34,
-      "accepted": false
+      "accepted": true,
+      "issue_state": "closed",
+      "report_merged": true,
+      "report_url": "https://github.com/bsmokeee/ConcordNT/pull/34",
+      "report_merge_commit": "e1a4476508d3401eb40970afca27e69e92ff3381",
+      "acceptance_scope": "research report only; no build pins, source import, redistribution or release approved"
     },
     {
       "issue": 4,
       "pr": 36,
-      "accepted": false
+      "accepted": true,
+      "issue_state": "closed",
+      "report_merged": true,
+      "report_url": "https://github.com/bsmokeee/ConcordNT/pull/36",
+      "report_merge_commit": "ed39b576f64bc86bb78fbe57b06057a49bb8df78",
+      "acceptance_scope": "research report only; no build pins, source import, redistribution or release approved"
     }
   ],
   "kernel_candidates": [
@@ -215,7 +225,55 @@
     "fallback": "Wine's supported userspace synchronization path, verify permitted fixtures with NTSync absent",
     "import_approved": false,
     "redistribution_approved": false,
-    "build_verified": false
+    "build_verified": false,
+    "ledger_research_revision": {
+      "pr": 34,
+      "commit": "4b6832c74120862389b8a273a68a00efd1fbc288",
+      "url": "https://github.com/wine-mirror/wine/tree/4b6832c74120862389b8a273a68a00efd1fbc288",
+      "status": "eligible_for_evaluation",
+      "build_revision": null,
+      "source_import_approved": false,
+      "redistribution_approved": false
+    },
+    "longene_research_reference": {
+      "pr": 36,
+      "commit": "db11d0fe6a169c457e23d007e20404643d067aa8",
+      "scope": "modern counterpart research; no parity or build approval"
+    },
+    "reviewer_notice_comparison": {
+      "source": "https://github.com/bsmokeee/ConcordNT/pull/37#issuecomment-8203411480",
+      "reviewed_head": "d1a630f7183110b09ea47271fb3f6913530ec19b",
+      "attribution": "independent reviewer-reported; not repeated by draft author",
+      "matching_samples": [
+        "LICENSE",
+        "COPYING.LIB",
+        "loader/main.c leading comment block",
+        "server/object.c leading comment block"
+      ],
+      "ledger_root_notices_url": "https://github.com/wine-mirror/wine/blob/4b6832c74120862389b8a273a68a00efd1fbc288/NOTICES.md",
+      "runtime_recursive_tree_url": "https://api.github.com/repos/wine-mirror/wine/git/trees/db11d0fe6a169c457e23d007e20404643d067aa8?recursive=1",
+      "runtime_tree_entries": 12422,
+      "runtime_tree_truncated": false,
+      "runtime_root_notices_present": false,
+      "example_notice_urls": [
+        "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/libs/capstone/LICENSE.TXT",
+        "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/libs/lcms2/COPYING",
+        "https://github.com/wine-mirror/wine/blob/db11d0fe6a169c457e23d007e20404643d067aa8/libs/xml2/COPYING"
+      ],
+      "scope": "source-tree observation only; actual archive/package contents and shipped libraries not established"
+    },
+    "package_specific_inventory": {
+      "issue": 8,
+      "status": "pending",
+      "required": "Selected authenticated source archive and resulting package file manifests at proposed revision, paths/hashes, per-file/transitive licenses and notices, bundled libraries/fonts, dependency closure, modifications, LGPL obligations and distribution method; obtain qualified review and explicit scope approval.",
+      "selected_archive_verified": false,
+      "selected_package_verified": false,
+      "per_file_notice_audit_complete": false,
+      "artifact_signature_verified": false,
+      "build_revision": null,
+      "package_lock": null
+    },
+    "runtime_verified": false
   },
   "gaming_reference": {
     "selection": "Proton 11.0-3 comparison only",
@@ -382,5 +440,27 @@
   "implementation_authorized": false,
   "runtime_testing": "not performed",
   "production_pins_approved": false,
-  "requires_independent_review": true
+  "requires_independent_review": true,
+  "review_policy": {
+    "pr": 67,
+    "merged": true,
+    "url": "https://github.com/bsmokeee/ConcordNT/pull/67",
+    "merge_commit": "7d0dd4ae44348dd5e795482c1b4138778eaafa50",
+    "technical_reviewer": "person or separate AI independent of author; identify roles and disclose AI assistance",
+    "required_checks_and_specialized_reviews_retained": true,
+    "author_self_review_allowed": false,
+    "agent_merge_requires_explicit_owner_instruction": true,
+    "prior_review": {
+      "url": "https://github.com/bsmokeee/ConcordNT/pull/37#issuecomment-8203411480",
+      "head": "d1a630f7183110b09ea47271fb3f6913530ec19b",
+      "reviewer_role": "AI-assisted coordinator independent of draft author",
+      "verdict": "changes_requested"
+    },
+    "changed_head_requires_independent_re_review": true
+  },
+  "release_approved": false,
+  "redistribution_approved": false,
+  "source_import_approved": false,
+  "artifact_signature_verification_complete": false,
+  "build_verified": false
 }
