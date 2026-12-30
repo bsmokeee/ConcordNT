@@ -13,6 +13,11 @@ def block(i, b, c):
     return {"block_id": str(i), "baseline": good(b), "candidate": good(c)}
 
 
+def summarize(rows, relative):
+    # Existing synthetic cases define their entire schedule here, not from real measurements.
+    return paired(rows, relative, [row["block_id"] for row in rows])
+
+
 class A09Test(unittest.TestCase):
     def test_quantile(self):
         self.assertEqual(quantile([40, 10, 20, 30], .25), 17.5)
@@ -44,7 +49,7 @@ class A09Test(unittest.TestCase):
                 frames(seq)
 
     def test_complete_pairs_signed_delta(self):
-        result = paired([block(i, 10+i, 8+i) for i in range(5)], True)
+        result = summarize([block(i, 10+i, 8+i) for i in range(5)], True)
         self.assertEqual(result["complete_pairs"], 5)
         self.assertTrue(result["all_scheduled_complete"])
         self.assertEqual(result["candidate_minus_baseline"]["median"], -2)
@@ -53,17 +58,21 @@ class A09Test(unittest.TestCase):
 
     def test_deterministic_bootstrap(self):
         rows = [block(i, 10+i, 12+i) for i in range(10)]
-        a = paired(rows, True)
-        b = paired(rows, True)
+        a = summarize(rows, True)
+        b = summarize(rows, True)
         self.assertEqual(a, b)
         self.assertEqual(a["median_delta_bootstrap_95"]["low"], 2)
         self.assertEqual(a["median_delta_bootstrap_95"]["high"], 2)
+        negative = summarize([block(i, 20, 18) for i in range(10)], True)
+        self.assertEqual(negative["candidate_minus_baseline"]["median"], -2)
+        self.assertEqual(negative["median_delta_bootstrap_95"]["low"], -2)
+        self.assertEqual(negative["median_delta_bootstrap_95"]["high"], -2)
 
     def test_incomplete_with_ten_other_pairs(self):
         rows = [block(i, 10, 12) for i in range(10)]
         rows.append({"block_id": "failed", "baseline": good(10),
                      "candidate": {"status": "failed", "value": None, "reason": "synthetic crash"}})
-        result = paired(rows, True)
+        result = summarize(rows, True)
         self.assertEqual(result["scheduled_blocks"], 11)
         self.assertEqual(result["complete_pairs"], 10)
         self.assertEqual(result["status_counts"]["candidate"]["failed"], 1)
@@ -71,27 +80,46 @@ class A09Test(unittest.TestCase):
         self.assertIsNone(result["median_delta_bootstrap_95"])
         self.assertEqual(result["incomplete_blocks"][0]["block_id"], "failed")
 
+    def test_missing_or_unexpected_preregistered_block(self):
+        rows = [block(i, 20, 18) for i in range(10)]
+        schedule = [str(i) for i in range(10)] + ["failed-eleventh"]
+        # Ten successful submitted pairs must not conceal the scheduled failed eleventh block.
+        with self.assertRaisesRegex(ValueError, "missing=.*failed-eleventh"):
+            paired(rows, True, schedule)
+        with self.assertRaisesRegex(ValueError, "unexpected"):
+            paired(rows, True, schedule[:9])
+        for invalid in (None, [], ["0", "0"]):
+            with self.subTest(schedule=invalid), self.assertRaises(ValueError):
+                paired(rows, True, invalid)
+        rows.append({"block_id": "failed-eleventh", "baseline": good(20),
+                     "candidate": {"status": "failed", "value": None, "reason": "synthetic crash"}})
+        result = paired(rows, True, schedule)
+        self.assertEqual(result["scheduled_blocks"], 11)
+        self.assertEqual(result["complete_pairs"], 10)
+        self.assertFalse(result["all_scheduled_complete"])
+        self.assertIsNone(result["median_delta_bootstrap_95"])
+
     def test_zero_baseline(self):
-        result = paired([block(0, 0, 3)], True)
+        result = summarize([block(0, 0, 3)], True)
         self.assertEqual(result["candidate_minus_baseline"]["median"], 3)
         self.assertEqual(result["paired_relative_pct"]["n"], 0)
         self.assertEqual(result["relative_zero_baseline_pairs"], 1)
 
-    def test_signed_metric_absolute_only(self):
-        self.assertEqual(paired([block(0, -4, -1)], False)["candidate_minus_baseline"]["median"], 3)
-        self.assertIsNone(paired([block(0, -4, -1)], False)["paired_relative_pct"])
+    def test_signed_metric_no_relative_pct(self):
+        self.assertEqual(summarize([block(0, -4, -1)], False)["candidate_minus_baseline"]["median"], 3)
+        self.assertIsNone(summarize([block(0, -4, -1)], False)["paired_relative_pct"])
         with self.assertRaises(ValueError):
-            paired([block(0, -4, -1)], True)
+            summarize([block(0, -4, -1)], True)
 
     def test_reject_duplicate_and_malformed(self):
         with self.assertRaises(ValueError):
-            paired([block(0, 1, 2), block(0, 2, 3)], False)
+            paired([block(0, 1, 2), block(0, 2, 3)], False, ["0"])
         bad = {"block_id": "bad", "baseline": good(1),
                "candidate": {"status": "unsupported", "value": 0, "reason": "synthetic"}}
         with self.assertRaises(ValueError):
-            paired([bad], False)
+            summarize([bad], False)
         with self.assertRaises(ValueError):
-            paired([{"block_id": "bad", "baseline": good(1), "candidate": {"status": "failed", "value": None}}], False)
+            summarize([{"block_id": "bad", "baseline": good(1), "candidate": {"status": "failed", "value": None}}], False)
 
     def test_evidence_label_and_trace_gate(self):
         data = {"schema_version": 1, "evidence_kind": "synthetic", "metric_definition_id": "present_v1",

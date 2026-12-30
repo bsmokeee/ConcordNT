@@ -66,9 +66,14 @@ def outcome(row):
     return None
 
 
-def paired(blocks, relative):
+def paired(blocks, relative, scheduled_block_ids):
     if not isinstance(blocks, list) or not blocks or not isinstance(relative, bool):
         raise ValueError("Nonempty blocks and explicit relative boolean required")
+    if (not isinstance(scheduled_block_ids, list) or not scheduled_block_ids or
+            any(not isinstance(bid, str) or not bid.strip() for bid in scheduled_block_ids) or
+            len(set(scheduled_block_ids)) != len(scheduled_block_ids)):
+        raise ValueError("Unique nonempty preregistered scheduled block IDs required")
+    schedule = set(scheduled_block_ids)
     ids = set()
     baseline, candidate, delta, pct, incomplete = [], [], [], [], []
     counts = {side: {s: 0 for s in sorted(STATUSES)} for side in ("baseline", "candidate")}
@@ -93,16 +98,20 @@ def paired(blocks, relative):
         delta.append(number(c-b))
         if relative and b > 0:
             pct.append(number(100*(c-b)/b))
+    if ids != schedule:
+        raise ValueError(f"Submitted block IDs differ from preregistered plan: "
+                         f"missing={sorted(schedule - ids)}, unexpected={sorted(ids - schedule)}")
     interval = None
-    # Do not allow conditional complete-case interval if any scheduled block failed.
+    # Use signed candidate-minus-baseline deltas in the original unit.
+    # Suppress the interval if any preregistered block is incomplete.
     if len(delta) >= 10 and not incomplete:
         rng = random.Random(SEED)
         draws = [statistics.median(rng.choices(delta, k=len(delta)))
                  for _ in range(BOOTSTRAP_DRAWS)]
         interval = {"low": quantile(draws, .025), "high": quantile(draws, .975),
                     "seed": SEED, "draws": BOOTSTRAP_DRAWS,
-                    "note": "Exploratory percentile bootstrap; assumes independent paired blocks"}
-    return {"scheduled_blocks": len(blocks), "complete_pairs": len(delta),
+                    "note": "Exploratory percentile bootstrap of median signed paired difference in the original unit; assumes independent paired blocks"}
+    return {"scheduled_blocks": len(scheduled_block_ids), "complete_pairs": len(delta),
             "minimum_five_complete": len(delta) >= 5,
             "all_scheduled_complete": not incomplete,
             "status_counts": counts, "incomplete_blocks": incomplete,
@@ -112,7 +121,7 @@ def paired(blocks, relative):
             "paired_relative_pct": describe(pct) if relative else None,
             "relative_zero_baseline_pairs": len(delta)-len(pct) if relative else None,
             "median_delta_bootstrap_95": interval,
-            "note": "Descriptive complete-pair statistics only; no compatibility or speed verdict"}
+            "note": "Descriptive complete-pair statistics only; reconcile plan and correctness independently; no compatibility or speed verdict"}
 
 
 def required_text(obj, key):
@@ -146,7 +155,7 @@ def analyze(mode, data):
         if data.get("direction") not in {"higher", "lower"}:
             raise ValueError("Explicit metric direction required")
         metadata["direction"] = data["direction"]
-        result = paired(data.get("blocks"), data.get("relative"))
+        result = paired(data.get("blocks"), data.get("relative"), data.get("scheduled_block_ids"))
     else:
         raise ValueError("Unknown mode")
     return {**metadata, "summary": result}
