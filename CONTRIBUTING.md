@@ -19,3 +19,11 @@ For a documentation-only change, report link and consistency review and why runt
 3. After a passing review and all required checks, a maintainer may merge. An agent may carry out an explicit owner instruction to merge the named change using existing permissions. Verify the reviewed head at merge time. Never represent an AI review as a human approval or bypass GitHub controls.
 
 This rule supersedes generic human-only review wording in older issues, templates and backlog snapshots. It leaves ownership, prerequisites, security review, license clearance and vendor permissions intact. Accepting a research report grants no permission to import code or ship a build.
+
+### Security design review
+
+An independent person or AI agent may perform the security review when the **entire change** is a design proposal and its supporting documentation. This applies to earlier design tasks such as [F01](https://github.com/bsmokeee/ConcordNT/issues/7) that specified human review of the proposal. The reviewer must be independent of both authorship and direction. Record the exact revision, reviewer and AI involvement, trust boundaries, failure and recovery behavior, residual risks, evidence, limitations and verdict on the PR.
+
+Merging the proposal accepts the documented design only. If a change also implements or enables behavior, changes access or enforcement, or authorizes an operational action, this exception does not apply. Keep all applicable implementation, security and specialist reviews.
+
+**Production requires independent human security review and explicit human approval** of the actual implementation, configuration and validation evidence before deployment or release. Record the reviewer, exact revision, evidence and decision. Design acceptance cannot authorize production keys, signing, deployment, recovery operations, a release or vendor access. Each retains its own approval requirements.
