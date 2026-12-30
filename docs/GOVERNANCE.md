@@ -62,7 +62,7 @@ Reviewer checklist:
 - [ ] Relevant acceptance criteria are satisfied, or incomplete criteria are clearly marked.
 - [ ] Evidence is reproducible and claims match actual results.
 - [ ] Provenance and licenses are clear; any upstream reuse was authorized under project policy.
-- [ ] Security boundaries and the Linux-only runtime design are preserved. If relevant, request an independent security review according to [SECURITY.md](../SECURITY.md).
+- [ ] Security boundaries and the Linux-only runtime design are preserved. Apply [security policy](../SECURITY.md) and the [security design review rule](../CONTRIBUTING.md#security-design-review). Check the whole change for operational effects. Require independent human security review and explicit human approval for production.
 - [ ] AI assistance and limitations are disclosed.
 - [ ] Documentation and tests are updated as needed.
 
