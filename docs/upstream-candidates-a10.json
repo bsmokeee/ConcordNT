@@ -5,7 +5,7 @@
   "parent_licensing_issue": 1,
   "licensing_pr": 34,
   "status": "independent read-only survey; no production dependency approval",
-  "note": "Additive candidate ledger; do not replace the initial 27 entries or pending #34 ledger. Immutable default-branch evidence snapshots are not stable production build pins. Test existence is not a passing test result. Recheck licenses, selected files and transitive dependencies, release provenance, compatibility, and upstream policy before any use.",
+  "note": "Additive candidate ledger, separate from the initial 27 registry/merged #34 ledger entries; #1 closed after research acceptance. #68 covers only the original 27 entries. Route any later selection, provenance, build, license and adoption review through the candidate's owning integration issue; no new task or approval. Immutable default-branch evidence snapshots are not stable production build pins. Test existence is not a passing test result. Recheck licenses, selected files and transitive dependencies, release provenance, compatibility, and upstream policy before any use.",
   "projects": [
     {
       "name": "FAudio",
@@ -75,10 +75,10 @@
       "archived": false,
       "disabled": false,
       "observed_pushed_at": "2026-12-28T12:14:18Z",
-      "license_observation": "University of Illinois/NCSA LLVM release license with component-specific third-party terms; review ThirdPartyNotices and selected files before adoption.",
+      "license_observation": "University of Illinois/NCSA LLVM release license with component-specific third-party terms; pinned ThirdPartyNotices.txt is evidence, review selected files and notices before adoption.",
       "documented_capability": "HLSL compiler with DXIL and SPIR-V targets; LLVM-derived compiler, not complete D3DCompiler/DirectX runtime.",
       "test_inventory": "Observed test/ and unittests/ listings; AGENTS notes inherited test discovery limitations. No run.",
-      "contribution_policy": "CLA; substantial changes coordinated; human review/accountability and AI disclosure required; cloud agent work in forks.",
+      "contribution_policy": "CLA; substantial changes coordinated; human review/accountability required; label substantial tool-generated content under AIToolPolicy.md (distinct from human review); cloud agent work in forks.",
       "recommended_next_action": "Evaluate build-tool and application-facing compiler interface separately; confirm actual compiler/ABI and shader model coverage. Never redistribute proprietary SDK DLLs on this basis.",
       "evidence": [
         {
@@ -90,6 +90,11 @@
           "path": "LICENSE.TXT",
           "kind": "file",
           "url": "https://github.com/microsoft/DirectXShaderCompiler/blob/9c9779de3d7a60f9ff6bf7e3fdc566dd32de8956/LICENSE.TXT"
+        },
+        {
+          "path": "ThirdPartyNotices.txt",
+          "kind": "file",
+          "url": "https://github.com/microsoft/DirectXShaderCompiler/blob/9c9779de3d7a60f9ff6bf7e3fdc566dd32de8956/ThirdPartyNotices.txt"
         },
         {
           "path": "AIToolPolicy.md",
@@ -403,8 +408,8 @@
       "license_observation": "GPLv3 license file; exact file/linked component license and downloaded runtime provenance review required.",
       "documented_capability": "Launches Proton outside Steam using a userspace containerized runtime and per-game configuration. Not a VM, but not a required core OS dependency or general PE launcher.",
       "test_inventory": "Observed tests/ including offline, configuration, install and update tests. No run.",
-      "contribution_policy": "README welcomes contributions and specifies tooling; no specific AI permission identified. Review policy before contacting.",
-      "recommended_next_action": "Learn automatic profile resolution and versioned runtime orchestration for #12/#15/#44. Default automatic downloads, Steam runtime licensing/configuration, trust, size and overhead require qualification. Prefer design reference until separately approved; no code import.",
+      "contribution_policy": "README welcomes contributions and specifies tooling; reports for unsupported compatibility tools go to those tools' maintainers first (README.md line 91). No specific AI permission identified. Review policy before contacting.",
+      "recommended_next_action": "Learn automatic profile resolution and versioned runtime orchestration as design reference only for #12/#15/#44. Automatic runtime downloads (README.md lines 56–61), Steam runtime licensing/configuration, trust, size and overhead require qualification; do not adopt UMU as the #12 launcher or source import.",
       "evidence": [
         {
           "path": "README.md",
