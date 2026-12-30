@@ -1,0 +1,62 @@
+# ConcordNT desktop study · Work → game → work
+
+I built the first [D18](https://github.com/bsmokeee/ConcordNT/issues/83) journey as a **local simulation**. Open [index.html](index.html) from a checkout in an isolated browser. No build or server is needed. The Simulation button shows the keyboard guide. Use fictional text only. Save keeps a copy in the page. Reload discards everything.
+
+The editor represents a Windows app, Concord Explorer a Linux app and Summit Run an offline game. All three are page elements. Game progress advances only when requested. Audio, quiet hours, files, the account, clock and power controls have no effect on a device. No app launches, login, file access, clipboard API, telemetry or remote resources are required. This adds no service, shell or release feature.
+
+## Try it
+
+1. Type in **Trail notes.txt** and select a few characters. Leave the change unsaved. Open Start with **Ctrl+Space** or its centered button. Type **Summit Run** and press Enter. Alternatively use the pinned tile or taskbar.
+2. Press Enter to advance one checkpoint. The simulated banner leaves the game focused. Press **F6** and Enter to return to the editor. Check that typing replaces exactly the text you selected.
+3. Open Start and search for **Notifications**. Press Enter, then Space to silence banners. Escape returns to the editor. Repeat with **Sound**. Press Down to choose headphones, Tab to reach volume, Right to increase it, then Escape. The tray buttons open the same controls.
+4. Use the game taskbar button. Advance another checkpoint. Progress should continue and the second banner should stay hidden. Close the game. Use Start → Recommended → **Summit Run / Missing shortcut**. The error offers a way back to your app. The pinned game still works.
+5. Open Documents through Concord Explorer. Choose Control Panel and try its Category and Large icons views. Close both. The original document and unsaved edit should still be present.
+
+Start initially focuses Search. Tab proceeds through the list toggle, matching apps, recent entries if present, account and power. Shift+Tab reverses that order. Account and power explain why real actions are unavailable. Escape goes back one layer. F6 lists open windows, including minimized ones, with the previous app first. Tab to choose another. These in-page shortcuts avoid requiring the host Windows key or Alt+Tab. Browsers and input methods can reserve keys. Use the visible controls when needed.
+
+## Reference sheet
+
+Comparison targets are Windows 10 Pro 22H2 [19045.4046](https://learn.microsoft.com/en-us/windows/release-health/release-information) for desktop surfaces and Windows 11 Pro 23H2 [22631.3155](https://learn.microsoft.com/en-us/windows/release-health/windows11-release-information) for Start and taskbar only. Both are February 2024 builds. The intended comparison uses stock components, light theme, en-US and the same screen, scale and input mode for each pair. Microsoft documents [Start](https://support.microsoft.com/en-us/windows/experience/personalization/customize-the-windows-start-menu), [taskbar alignment](https://support.microsoft.com/en-us/windows/customize-the-taskbar-in-windows-0657a50f-0cc7-dbfd-ae6b-05020b195b07) and [shortcuts](https://support.microsoft.com/en-us/windows/keyboard-shortcuts-in-windows-dcc61a57-8ff0-cffe-9796-cb9706c75eec). These are behavioral references. **No screenshots or measurements from those Windows builds were taken.** Exact parity remains unverified.
+
+I measured these prototype rectangles in CSS pixels, rounded to the nearest pixel. Each entry gives left, top, width and height. I divided screen dimensions by scale and rounded down to obtain the browser viewport. This approximates available space and does not exercise Windows DPI handling.
+
+| Screen and scale | Taskbar | Center group | Start | Normal editor |
+| --- | --- | --- | --- | --- |
+| 1280×720 at 100% | 0,672,1280,48 | 477,677,326,40 | 330,62,620,600 | 243,101,691,450 |
+| 1280×720 at 150% | 0,432,853,48 | 273,437,308,40 | 117,10,620,412 | 119,30,580,372 |
+| 1920×1080 at 100% | 0,1032,1920,48 | 797,1037,326,40 | 650,422,620,600 | 365,155,850,520 |
+| 1920×1080 at 150% | 0,672,1280,48 | 477,677,326,40 | 330,62,620,600 | 243,101,691,450 |
+
+I used 13 px system UI text, 15 px monospace document text, a 31 px title bar, 46 px caption controls, a one-pixel square frame and a 400 px launch dialog. Start has 34 px app icons and a six-column pin grid. Taskbar icons are 26 px in 44×40 buttons. A longer underline marks the active window. Menus, the window switcher, dialog and tray flyouts keep square corners. Focus uses a visible outline or text caret. There is no animated motion. An ordinary banner lasts four seconds, never takes focus and can be silenced.
+
+## Checks and remaining gaps
+
+I ran [check.cjs](check.cjs) on 2026-12-30 with Node 24.22.3, Playwright 1.62.1 and headless Edge 159.0.4402.78. Use an existing Playwright installation resolvable by Node and assign `D18_BROWSER` to the absolute browser executable if needed. Run from the repository root.
+
+```text
+node prototypes/desktop/check.cjs
+Chromium 159.0.4402.78
+1280 720 1 PASS
+1280 720 1.5 PASS
+1920 1080 1 PASS
+1920 1080 1.5 PASS
+```
+
+The test launches a temporary sandboxed browser with offline contexts and blocks requests outside the local study. At each size it also reloads with forced colors, reduced motion and `?labels=de` for two long German controls. These are label stress cases only. I inspected the editor, Start, game and small high-contrast flyouts. No horizontal clipping appeared in the checked controls. Native select rendering, zoom, other fonts, real keyboards, assistive technology, touch, mixed displays and human usability remain unverified.
+
+| [Coverage](https://github.com/bsmokeee/ConcordNT/issues/88) | Observed task and correction | Still open |
+| --- | --- | --- |
+| W03.02 · Start | All apps, pin and search reach the same game. Enter initially advanced a checkpoint during launch. Consuming Enter in Search keeps the counter at zero. | Full search, account and power behavior |
+| W03.03 · Taskbar | Centering passed within 1 px. Running buttons minimize or restore the same window. | Grouping multiple windows of one app, previews and pin editing |
+| W03.06 · Switching | F6 and the taskbar preserve progress, the edit and backward selection. Immediate typing confirms the caret. F6 initially focused the editor after minimizing the game. Putting the active app last by identity restores the previous game checkpoint. | Native switching, snapping, drag, resize and virtual desktops |
+| W03.07 · Tray | Silence removes a visible banner and suppresses the next one. The second output and new volume survive reopening. | Complete notification history, audio stack, calendar and device policy |
+| W04.01 · Window, menu and dialog | Maximize, restore, File menu dismissal, failed launch and unsaved close cancellation return to the document. | Full menus, system menu, other error paths and disabled states |
+| W05.01 · Explorer | Documents opens the same note. Only named actions work. The folder tree is illustrative. | Ribbon, navigation, filesystem, permission and property dialogs |
+| W06.01 · Control Panel | Category and Large icons reach the simulated controls directly. | Intermediate applets, Small icons, search and actual settings |
+| W14.06 · Focus | A duplicate handler initially dropped Start on Escape from Power. Back now restores the originating control. Tab wraps in the dialog. | Human keyboard and screen-reader evidence, RTL and full translations |
+
+The Run, device, network and registry walkthroughs in #83 remain separate follow-up work. No inventory item is certified.
+
+## Editable sources and rights
+
+[Markup and vector icons](index.html), [wallpaper](lake.svg), [styles](desktop.css), [interactions](desktop.js) and [test](check.cjs) are original MIT-licensed study files. The temporary C glyph identifies the study and leaves [the branding work](https://github.com/bsmokeee/ConcordNT/pull/94) separate. Fonts resolve locally with generic fallbacks. No Microsoft artwork, fonts, binaries, sounds or screenshots are distributed. I used Codex for implementation, Google Antigravity for interaction pitfalls and GitHub Copilot for a draft selection test. I corrected its reversed selection offsets and checked the actual direction and replacement text.
