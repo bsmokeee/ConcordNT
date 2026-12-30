@@ -156,3 +156,34 @@ dialog.switcher {color:white;background:#1b2431ed;padding:16px}
   #document:focus {outline:2px solid Highlight;outline-offset:-2px}
   #pinned .open[aria-pressed=true] {border-color:Highlight}
 }
+
+/* Classic utility surfaces */
+dialog.run {inset:auto auto calc(var(--bar) + 8px) 10px;margin:0}
+.run h2 svg {width:17px;height:17px}
+.run article {padding-top:0}
+.run label {display:flex;gap:16px;align-items:center}
+.run input {flex:1;min-width:0;padding:4px}
+#choices {width:100%;margin-top:8px}
+#manager {left:16vw;top:9%;height:min(75%,520px)}
+#manager .deviceTree {border:1px solid #b8b8b8;overflow:auto;padding:8px;flex:1}
+.deviceTree strong,.deviceTree span,#ethernet {display:block;width:max-content;padding:3px 6px}
+.deviceTree strong {font-weight:600}
+#adapters {margin-left:15px;outline:none}
+#adapters>span::before {content:"›";margin-right:9px}
+#adapters[aria-expanded=true]>span::before {content:"⌄"}
+#ethernet {margin-left:27px}
+#adapters[aria-selected=true]>span,#ethernet[aria-selected=true] {background:#cde8ff}
+#adapters:focus>span,#ethernet:focus {outline:1px dotted currentColor}
+.properties {width:420px;background:#eee;overflow:auto}
+.properties h2 {background:white}
+.properties [role=tablist] {margin:12px 10px 0}
+.properties [role=tab] {border:1px solid #aaa;border-bottom:0;background:#eee}
+.properties [aria-selected=true] {background:white}
+.properties article {border:1px solid #aaa;margin:0 10px;background:white;min-height:205px;padding:16px}
+.properties article:focus-visible {outline:2px solid Highlight;outline-offset:-3px}
+.properties article p:last-child {margin-bottom:0}
+@media (forced-colors:active) {
+  [role=tab][aria-selected=true],#adapters[aria-selected=true]>span,#ethernet[aria-selected=true] {
+    color:HighlightText;background:Highlight
+  }
+}

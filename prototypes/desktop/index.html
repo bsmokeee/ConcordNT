@@ -8,6 +8,7 @@
   <title>ConcordNT · Desktop simulation</title>
   <link rel="stylesheet" href="desktop.css">
   <script src="desktop.js" defer></script>
+  <script src="utilities.js" defer></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" class="library">
@@ -38,6 +39,17 @@
   <path fill="url(#blue)" d="M2 5h28v20H2Z"/>
   <path d="M5 10h22M5 15h22M5 20h22" stroke="white" stroke-width="1.7"/>
   <path d="M12 7v6m9-1v6m-11-1v6" stroke="#244678" stroke-width="3.5"/>
+ </symbol>
+ <symbol id="i-manager" viewBox="0 0 32 32">
+  <rect x="1" y="3" width="26" height="19" rx="1" fill="#3a4b57"/>
+  <path fill="url(#blue)" d="M3 5h22v14H3z"/>
+  <path fill="#657d8b" d="M11 22h5v4h6v2H5v-2h6z"/>
+  <rect x="19" y="13" width="12" height="16" rx="1" fill="#18a47e"/>
+  <path d="M22 17h6v5h-6z" fill="#d5fff2"/><path stroke="white" d="M22 25h4"/>
+ </symbol>
+ <symbol id="i-run" viewBox="0 0 32 32">
+  <path fill="#4e739a" d="M1 6h30v21H1z"/><path fill="#edf9ff" d="M2 10h28v16H2z"/>
+  <path fill="#20a069" d="M5 17h8v-4l7 5-7 5v-4H5z"/>
  </symbol>
  <symbol id="i-game" viewBox="0 0 32 32">
   <rect width="30" height="30" x="1" y="1" rx="6" fill="url(#peak)"/>
@@ -103,6 +115,23 @@ Remember to check the ferry times.</textarea>
         <button data-tray="alerts"><svg aria-hidden="true"><use href="#i-bell"/></svg><span>System and Security</span></button>
       </div>
     </div>
+  </section>
+  <section id="manager" class="window" aria-label="Device Manager" hidden>
+    <div class="menu"><button id="deviceAction">Action</button></div>
+    <div class="deviceTree">
+      <strong>STUDY-PC</strong>
+      <div role="tree" aria-label="Device types">
+        <div role="treeitem" aria-label="Network adapters" tabindex="0" aria-expanded="false" id="adapters">
+          <span>Network adapters</span>
+          <div role="group" id="interfaces" hidden>
+            <div role="treeitem" id="ethernet" tabindex="-1">
+              <svg aria-hidden="true"><use href="#i-manager"/></svg>Ridgeway Ethernet Adapter
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="status">Simulation · Fictional hardware</div>
   </section>
   <section id="game" class="window" aria-label="Summit Run" hidden>
     <div class="course">

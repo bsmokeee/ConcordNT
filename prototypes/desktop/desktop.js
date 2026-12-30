@@ -6,15 +6,17 @@ const byId = id => document.getElementById(id);
 const overlay = byId("overlay");
 const note = byId("document");
 const apps = {
+  manager: { name: "Device Manager", title: "Device Manager", target: "#manager [tabindex='0']" },
   files:  { name: "Concord Explorer", title: "Documents", target: "#files .explorer button" },
   editor: { name: "Notepad", title: "Trail notes.txt", target: "#document" },
   game:   { name: "Summit Run", title: "Summit Run", target: "#advance" },
   panel:  { name: "Control Panel", title: "Control Panel", target: "#view" },
 };
 const names = Object.keys(apps);
+const pinned = names.filter(id => id !== "manager");
 const stack = [];
 let active, saved = note.value, paused = false, stage = 0;
-let backToStart = null, bannerTimer;
+let overlayBack = null, bannerTimer;
 let selection = [0, 0, "forward"], quiet = false, dismissed = false;
 let volume = 54, output = 0, wordWrap = true, allApps = false;
 const long = location.search === "?labels=de";
@@ -27,7 +29,7 @@ const task = (name, label, attr) =>
   `<button title="${label}" aria-label="${label}" ${attr}>${icon(name)}</button>`;
 byId("pinned").innerHTML = task("start", "Start", 'id="start"') +
   task("search", "Search", 'id="find" data-alt') + task("switch", "Switch windows", 'id="switch"') +
-  names.map(id => task(id, apps[id].name, `data-task="${id}"`)).join("");
+  [...pinned, "manager"].map(id => task(id, apps[id].name, `data-task="${id}"`)).join("");
 byId("shortcuts").innerHTML = ["files", "panel", "editor", "game"].map(id =>
   `<button data-open="${id}">${icon(id)}${id === "editor" ? apps[id].title : apps[id].name}</button>`
 ).join("");
@@ -57,6 +59,7 @@ function focusApp() {
 function updateWindows() {
   for (const id of names) {
     const taskButton = document.querySelector(`[data-task="${id}"]`);
+    taskButton.hidden = !pinned.includes(id) && !stack.includes(id);
     taskButton.classList.toggle("open", stack.includes(id));
     taskButton.setAttribute("aria-pressed", String(id === active));
     byId(id).classList.toggle("active", id === active);
@@ -65,7 +68,7 @@ function updateWindows() {
 }
 function activate(id, focus = true) {
   if (overlay.open) overlay.close();
-  backToStart = null;
+  overlayBack = null;
   if (stack.includes(id)) stack.splice(stack.indexOf(id), 1);
   stack.push(id);
   active = id;
@@ -76,6 +79,7 @@ function activate(id, focus = true) {
 function hide(id, close) {
   if (close) {
     stack.splice(stack.indexOf(id), 1);
+    if (id === "manager") resetTree();
     if (id === "game") {
       paused = false;
       stage = 0;
@@ -123,7 +127,11 @@ function show(kind, name, html, target = "button") {
   overlay.querySelector(target)?.focus();
 }
 function dismiss() {
-  if (backToStart) return backToStart();
+  if (overlayBack) {
+    const back = overlayBack;
+    overlayBack = null;
+    return back();
+  }
   overlay.close();
   focusApp();
 }
@@ -135,7 +143,8 @@ overlay.addEventListener("click", event => {
 });
 overlay.addEventListener("keydown", event => {
   if (event.key !== "Tab") return;
-  const stops = overlay.querySelectorAll("input, select, button:not(:disabled)");
+  const stops = [...overlay.querySelectorAll("input, select, button:not(:disabled), [tabindex]")]
+    .filter(el => el.tabIndex >= 0 && !el.disabled && el.getClientRects().length);
   const first = stops[0], last = stops[stops.length - 1];
   if (document.activeElement === (event.shiftKey ? first : last)) {
     event.preventDefault();
@@ -155,7 +164,7 @@ function failedLaunch() {
     [["Return to app", focusApp]]);
 }
 function start() {
-  backToStart = null;
+  overlayBack = null;
   allApps = false;
   show("start", "Start", `<label class="search">${icon("search")}
     <input id="search" aria-label="Search apps" placeholder="Search for apps and documents" autocomplete="off"></label>
@@ -169,8 +178,14 @@ function start() {
       ...names.map(id => ({ id, name:apps[id].name, alias:apps[id].title, image:id })),
       { id:"sound", name:"Sound", image:"sound" }, { id:"alerts", name:"Notifications", image:"bell" }
     ];
-    const matches = entries.filter(item => [item.name, item.alias].join(" ").toLowerCase().includes(query));
+    if (query || allApps) {
+      entries.find(item => item.id === "manager").alias = "devmgmt.msc";
+      entries.push({id:"run", name:"Run", image:"run"});
+    }
+    const matches = entries.filter(item => (query || allApps || item.id !== "manager") &&
+      [item.name, item.alias].join(" ").toLowerCase().includes(query));
     if (allApps) matches.sort((a,b) => a.name.localeCompare(b.name));
+    if (query) matches.sort((a,b) => Number(b.name.toLowerCase() === query) - Number(a.name.toLowerCase() === query));
     const heading = query ? "Results" : allApps ? "All apps" : "Pinned";
     byId("results").innerHTML = `<div class="heading"><h2>${heading}</h2>
       <button id="more">${query ? "Clear" : allApps ? "‹ Back" : "All apps　›"}</button></div>
@@ -201,14 +216,14 @@ function start() {
   function unavailable(id, title, detail) {
     const previous = search.value;
     const list = allApps;
-    backToStart = () => {
+    overlayBack = () => {
       start();
       if (list) byId("more").click();
       byId("search").value = previous;
       byId("search").oninput();
       byId(id).focus();
     };
-    box(title, title + " controls are unavailable", detail, [["Back", backToStart]]);
+    box(title, title + " controls are unavailable", detail, [["Back", overlayBack]]);
   }
   byId("account").onclick = () => unavailable("account","Account","Alex is a fictional local account. No sign-in data is used.");
   byId("power").onclick = () => unavailable("power","Power","This study cannot shut down, restart or sleep a device.");
@@ -307,7 +322,7 @@ byId("view").onchange = event => {
   });
 };
 byId("guide").onclick = () => box("ConcordNT · Desktop simulation", "Keyboard guide",
-  "Ctrl+Space opens Start. F6 switches windows. Tab moves between controls and Escape returns to your app. All actions are simulated. Use only fictional text. Reload to reset.");
+  "Ctrl+Space opens Start. Ctrl+Shift+Space opens Run. F6 switches windows. Tab moves between controls and Escape returns to your app. All actions are simulated. Use only fictional text. Reload to reset.");
 byId("start").onclick = byId("find").onclick = start;
 byId("switch").onclick = switcher;
 document.addEventListener("click", event => {
@@ -316,12 +331,12 @@ document.addEventListener("click", event => {
   const {open, task, tray, failure} = button.dataset;
   if (open) activate(open);
   if (task) active === task ? hide(task, false) : activate(task);
-  if (tray) ({sound, clock, alerts:notifications})[tray]();
+  if (tray) ({sound, clock, alerts:notifications, run:runBox})[tray]();
   if (failure !== undefined) failedLaunch();
 });
 document.addEventListener("keydown", event => {
   if (event.isComposing || event.repeat || overlay.open) return;
-  if (event.ctrlKey && event.code === "Space") { event.preventDefault(); start(); }
+  if (event.ctrlKey && event.code === "Space") { event.preventDefault(); event.shiftKey ? runBox() : start(); }
   if (event.key === "F6") { event.preventDefault(); switcher(); }
   if (event.ctrlKey && event.key === "s" && active === "editor") { event.preventDefault(); save(); }
 });
