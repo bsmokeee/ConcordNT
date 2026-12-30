@@ -1,5 +1,7 @@
 # ConcordNT
 
+![Official ConcordNT gold logo](assets/branding/concordnt-gold-logo.png)
+
 **One Linux kernel. Two application ecosystems.**
 
 ConcordNT is a proposed open-source operating-system integration project. Its goal is to make Windows-compatible and Linux applications first-class citizens of one Linux-based system, with no Windows guest OS, hypervisor, KVM, or CPU emulation on the supported x86-64 runtime path.
@@ -12,6 +14,7 @@ The project will reuse existing open-source technology rather than rewrite it: m
 
 Find tasks in the [GitHub issue tracker](https://github.com/bsmokeee/ConcordNT/issues). Search terms: Linux NT compatibility, native Windows PE execution on Linux, Win32 ABI, NT subsystem, Linux Unified Kernel successor, Wine and Proton integration.
 
+- [Official branding and boot animation](assets/branding/README.md)
 - [Agent instructions](AGENTS.md) — required for AI-assisted contributors.
 - [Technical evidence and comparison](docs/RESEARCH.md) — what existing projects achieved and where our approach differs.
 - [Architecture](docs/ARCHITECTURE.md) — proposed boundaries and choices.
