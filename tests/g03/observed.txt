@@ -1,0 +1,54 @@
+G03 / Ubuntu Base 26.04.1 amd64 / offline TCG / Xvfb / synthetic userspace
+SHA-256 of evidence archive bdb81c679b12bbc1481c3bbc746753ae6fb5ed8325ac453f267d62f93d1c536d
+SHA-256 of qemu c685be563d0e139596a8aa9ddb6be7236e205ab104b89a69a7798d1b319d11bc
+SHA-256 of root 69030e3e086e45d6f6980c63b1f4b56fd5ebd58e6d8f0ff30368b4980f5618ec
+SHA-256 of kernel fc837bd51ccd3f92b3ac8d62cd7bf04e1f64e9f7d37fb96103cacac659e6bce3
+SHA-256 of D03 dependency inventory 362cbe92e6614b26cd8fbf6dbcc2887de110a8555349c25dd586eb1ccc4ff037
+122 base packages, 110 supplemental hashes, 232 installed records matched
+Both dpkg audits empty. WineHQ signature and Wine 11.0 archive matched.
+uid=1208(a04) gid=1208(a04) groups=1208(a04)
+9aa508f9ac0861f54611365b019dd9d64d8e2a37888cf6d2c317ec2ab43ac8fa  /lab/g03/app-state
+efddfeb3b8b877401ffa7c2bd9ab018101c7ac8e857171a9a17ba4a7a3c4726c  /lab/g03/file-history
+a9266301d33b02bce2b377c31824b107ef67061434ba2d9b61690ba01ef70246  /lab/g03/reader.c
+020aeb483f1c48897a234ab4df4b401968b2bf8f4833699a280ae2db45c496ad  /lab/g03/run.sh
+d0552c1568344df5b9cbf2b10099476620f0b4887dfa9da20fd9c4cad6b0c00e  /lab/g03/scenario.py
+wine-11.0
+x86_64-w64-mingw32-gcc-posix (GCC) 13-posix
+Python 3.14.4
+wine: OK
+wineserver: OK
+2d3aeb9163cc4edd7892110eb127cff805191dc749c47306d86f35feb116291f  reader
+64dd11727b460020707642095ff9cc80941e03b98a24c7aef8498084866254b7  reader.exe
+save r1 exit 0 Saved r1
+PASS interrupted after first readback, only a private pending folder
+save r2 exit 0 Saved r2
+save r1 exit 1 file-history: destination already exists
+preview r1 Copy1 exit 0 windows.ini 19 bytes 0600 1208:1208 different
+Revision r1 created_ns=1798693064291508270 -> Recovered/Copy1
+Notes.txt 11 bytes 0600 1208:1208 different
+native.ini 18 bytes 0600 1208:1208 different
+windows.ini 19 bytes 0600 1208:1208 different
+restore r1 Copy1 exit 2 Cancelled
+PASS new empty destination appeared during confirmation, preserved
+restore r1 Copy1 exit 0 Recovered Copy1
+restore r2 Copy2 exit 0 Recovered Copy2
+restore r1 Copy2 exit 1 file-history: destination already exists
+restore r1 Full exit 1 file-history: insufficient space
+restore r1 Retry exit 0 Recovered Retry
+restore r2 Missing exit 1 file-history: incomplete or unexpected backup files
+restore r2 Damaged exit 1 file-history: revision integrity mismatch
+restore future Unsupported exit 1 file-history: unsupported settings version or fields
+save extra exit 1 file-history: unsupported settings version or fields
+save public exit 1 file-history: need a private owned regular file
+save linked exit 1 file-history: need a private owned regular file
+save busy exit 1 file-history: application busy
+PASS exact document and settings, uid/gid 1208, modes 0700/0600, newer originals intact
+PASS native reader revision 1 document and zoom 80
+PASS Windows reader revision 1 document and zoom 120
+PASS native reader revision 2 document and zoom 100
+PASS Windows reader revision 2 document and zoom 140
+Documents/Notes.txt: OK
+.concordnt-apps/native-reader/active/config/native.ini: OK
+.concordnt-apps/windows-reader/active/config/windows.ini: OK
+G03 checks passed
+B01_EXIT=0

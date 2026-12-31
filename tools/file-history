@@ -1,0 +1,198 @@
+#!/usr/bin/python3 -I
+# SPDX-License-Identifier: MIT
+"""Local development file history for the two G03 readers. No profile import."""
+import argparse
+import contextlib
+import ctypes
+import errno
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import stat
+import sys
+import tempfile
+import time
+
+
+DOC = "Notes.txt"
+APPS = {"native.ini": "native-reader", "windows.ini": "windows-reader"}
+FILES = (DOC, *APPS)
+OWNER = os.geteuid(), os.getegid()
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def directory(path):
+    info = path.lstat()
+    require(stat.S_ISDIR(info.st_mode) and stat.S_IMODE(info.st_mode) == 0o700
+            and (info.st_uid, info.st_gid) == OWNER, "need a private owned directory")
+    return path
+
+
+def private_file(info):
+    require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1
+            and stat.S_IMODE(info.st_mode) == 0o600
+            and (info.st_uid, info.st_gid) == OWNER, "need a private owned regular file")
+
+
+def read(path):
+    before = path.lstat()
+    private_file(before)
+    limit = 1024 * 1024 if path.name == DOC else 4096
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    with os.fdopen(fd, "rb") as stream:
+        start = os.fstat(fd)
+        private_file(start)
+        require(os.path.samestat(before, start), "file changed during selection")
+        data = stream.read(limit + 1)
+        end = os.fstat(fd)
+        require(len(data) <= limit, "file exceeds size limit")
+        require(start.st_ctime_ns == end.st_ctime_ns and len(data) == end.st_size,
+                "file changed during read")
+        return data
+
+
+def validate(data):
+    for name in APPS:
+        require(re.fullmatch(rb"version=1\nzoom=(80|100|120|140)\n", data[name]),
+                "unsupported settings version or fields")
+
+
+@contextlib.contextmanager
+def sources(home, *, allow_missing=False):
+    # Share B03's directory locks in fixed order. Missing originals are
+    # recoverable. Never scan a profile or follow a path from the manifest.
+    with contextlib.ExitStack() as locks:
+        data = {}
+        for name in FILES:
+            try:
+                if name == DOC:
+                    parent = directory(home / "Documents")
+                else:
+                    root = directory(home / ".concordnt-apps")
+                    app = directory(root / APPS[name])
+                    fd = os.open(app, os.O_DIRECTORY | os.O_NOFOLLOW)
+                    locks.callback(os.close, fd)
+                    fcntl.flock(fd, fcntl.LOCK_SH | fcntl.LOCK_NB)
+                    parent = directory(directory(app / "active") / "config")
+                data[name] = read(parent / name)
+            except FileNotFoundError:
+                if not allow_missing:
+                    raise
+        yield data
+
+
+def manifest(revision, data, created):
+    require(type(created) is int and 0 < created < 2**63, "invalid timestamp")
+    records = [{"name": name, "size": len(data[name]), "mode": "0600",
+                "sha256": hashlib.sha256(data[name]).hexdigest()} for name in FILES]
+    return json.dumps({"format": 1, "revision": revision, "created_ns": created,
+                       "uid": OWNER[0], "gid": OWNER[1], "files": records},
+                      sort_keys=True, separators=(",", ":")).encode("ascii") + b"\n"
+
+
+def snapshot(path):
+    directory(path)
+    require({f.name for f in path.iterdir()} == {*FILES, "manifest.json"},
+            "incomplete or unexpected backup files")
+    record = read(path / "manifest.json")
+    parsed = json.loads(record)
+    require(isinstance(parsed, dict), "invalid manifest")
+    created = parsed.get("created_ns")
+    data = {name: read(path / name) for name in FILES}
+    require(record == manifest(path.name, data, created), "revision integrity mismatch")
+    validate(data)
+    return created, data
+
+
+def write(path, data):
+    with path.open("xb") as stream:
+        stream.write(data)
+        stream.flush()
+        os.fsync(stream.fileno())
+    require(read(path) == data, "staging readback mismatch")
+
+
+def publish(target, data):
+    # All writes and readbacks precede a single same-filesystem publication.
+    # Never fall back to replacing an existing directory, even an empty one.
+    rename = ctypes.CDLL(None, use_errno=True).renameat2
+    rename.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_int,
+                       ctypes.c_char_p, ctypes.c_uint]
+    rename.restype = ctypes.c_int
+    stage = Path(tempfile.mkdtemp(prefix=".pending-", dir=target.parent))
+    try:
+        for name, payload in data.items():
+            write(stage / name, payload)
+        at_fdcwd, noreplace = -100, 1
+        if rename(at_fdcwd, os.fsencode(stage), at_fdcwd, os.fsencode(target), noreplace):
+            code = ctypes.get_errno()
+            raise OSError(code, os.strerror(code))
+    finally:
+        if stage.exists():
+            shutil.rmtree(stage)
+
+
+def run():
+    os.umask(0o077)
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="action", required=True)
+    for command in ("save", "preview", "restore"):
+        sub = commands.add_parser(command)
+        sub.add_argument("revision")
+        if command != "save":
+            sub.add_argument("destination")
+    args = parser.parse_args()
+    for name in (args.revision, getattr(args, "destination", "unused")):
+        require(re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,47}", name), "invalid name")
+    require(OWNER[0] != 0, "use a standard account")
+    home = Path(os.getenv("HOME", ""))
+    require(home.is_absolute() and home.resolve(strict=True) == home, "invalid home")
+    folder = directory(directory(home) / ".concordnt-history") / args.revision
+    if args.action == "save":
+        with sources(home) as data:
+            validate(data)
+            record = manifest(args.revision, data, time.time_ns())
+            publish(folder, {**data, "manifest.json": record})
+        print("Saved", args.revision)
+        return 0
+
+    created, saved = snapshot(folder)
+    dest = directory(home / "Recovered") / args.destination
+    require(not os.path.lexists(dest), "destination already exists")
+    print(f"Revision {args.revision} created_ns={created} -> Recovered/{dest.name}")
+    with sources(home, allow_missing=True) as current:
+        for name in FILES:
+            status = ("missing" if name not in current else
+                      "same" if current[name] == saved[name] else "different")
+            print(f"{name} {len(saved[name])} bytes 0600 {OWNER[0]}:{OWNER[1]} {status}")
+    if args.action == "preview":
+        return 0
+    print("Copy to the new folder? Type restore to proceed.", flush=True)
+    if sys.stdin.readline(16).strip() != "restore":
+        print("Cancelled")
+        return 2
+    # Publish exactly the in-memory revision just previewed.
+    publish(dest, saved)
+    print("Recovered", dest.name)
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(run())
+    except OSError as exc:
+        message = {errno.ENOSPC: "insufficient space", errno.EAGAIN: "application busy",
+                   errno.EEXIST: "destination already exists", errno.ENOENT: "missing input"}
+        sys.exit("file-history: " + message.get(exc.errno, exc.strerror or "I/O failure"))
+    except (UnicodeError, json.JSONDecodeError, RecursionError):
+        sys.exit("file-history: invalid manifest")
+    except ValueError as exc:
+        sys.exit("file-history: " + str(exc))
