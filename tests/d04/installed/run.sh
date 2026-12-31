@@ -11,6 +11,12 @@ cd "$HOME"
 sha256sum /lab/tests/d04/{installed,taskbar}/*
 sha256sum /lab/d03/* /lab/launch-a05 /lab/console{,.exe} /lab/apps/explorer/* /lab/tests/d13/*
 cmp /usr/libexec/concordnt/explorer-dispatch /lab/tests/d13/dispatch.py
+driver=/lab/tests/d04/installed/handoff.py
+if grep -Fxq 'concordnt.explorer-pair=1' < <(tr ' ' '\n' </proc/cmdline); then
+    sha256sum /lab/tests/d04/{shell.py,pins/*.py,native/native.py,commands/*.py}
+    sha256sum /lab/prototypes/desktop/start.png
+    driver=/lab/tests/d04/installed/paired.py
+fi
 mkdir stock winelab headers native build
 dpkg-deb -x /lab/wine.deb stock
 export CONCORDNT_WINE_BIN="$HOME/stock/opt/wine-stable/bin"
@@ -46,6 +52,6 @@ export G_DEBUG=fatal-criticals GIO_USE_VFS=local D13_GUEST=isolated D03_GUEST=is
 xvfb-run -n 77 -s "-screen 0 1280x800x24 -nolisten tcp" /bin/bash -eu -c '
     [[ $DISPLAY == :77 ]]
     python3 -B /lab/tests/d13/prepare.py prepare
-    exec python3 -B -u /lab/tests/d04/installed/handoff.py
-'
+    exec python3 -B -u "$1"
+' bash "$driver"
 echo 'D04 installed handoff passed'

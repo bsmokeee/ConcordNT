@@ -1,0 +1,148 @@
+D04 Explorer to installed pair / Ubuntu Base 26.04.1 amd64 / offline TCG / Xvfb / synthetic inputs
+1280x800 paired
+SHA-256 of evidence archive 135d4a4fb6637735c05bffe8a214e8e0cd4e0369af40726b34118ff38a2ed7e0
+SHA-256 of qemu c685be563d0e139596a8aa9ddb6be7236e205ab104b89a69a7798d1b319d11bc
+SHA-256 of root a670adfd5b16b0e2d9a4e7f35d98d16fa5733eb1034322f5f3e60df3826a3df5
+SHA-256 of kernel fc837bd51ccd3f92b3ac8d62cd7bf04e1f64e9f7d37fb96103cacac659e6bce3
+SHA-256 of D09 inputs 4934a4ca90fd6588c88032f0003b02aba4f8e015b29176d0dac01da243933346
+SHA-256 of D13 inputs 90a84a95660e54c93f1d2e1332012a7cd27ae15445a16334b113401f02709b62
+122 base packages, 233 supplemental hashes, 343 installed records matched
+Both dpkg audits empty. WineHQ signature and archive checked by guest setup.
+uid=1208(a04) gid=1208(a04) groups=1208(a04)
+Staged files, fixture build and test trace
+0c34918ac7c9300edc4ed6319d6e1457c4d3777bd7adf0d4c5be5a4cc040df53  /lab/tests/d04/installed/handoff.py
+7468bacd957e2827b2c4119301e90c26c689f81b31365811c6aa549932b997cb  /lab/tests/d04/installed/paired.py
+db73c319436c6b7263268d2fd04f6804eb27804f671eb81e5522161a661176db  /lab/tests/d04/installed/run.sh
+531dd292d82784114818e62de22b21ff2f56dbfda32278c6f2b77387a7e98ea6  /lab/tests/d04/taskbar/desktop_bar.py
+a92f9aad2a74a68b86fee26cb281dd0f0605c1fb49ccdeb2176b678c265ec518  /lab/tests/d04/taskbar/run.sh
+6b1cf39267c1775c37b43b01bb704614bd33bc9ef158c68625782b891421dd05  /lab/tests/d04/taskbar/sample.c
+292f05fb566572fdc3c3ffc6955d7aa5170a75b01cc112798e77e92db65ffd85  /lab/tests/d04/taskbar/workflow.py
+9aa508f9ac0861f54611365b019dd9d64d8e2a37888cf6d2c317ec2ab43ac8fa  /lab/d03/app-state
+fca2fae7b07a34437fdd9cafea7832203cbfe4ffff52d94207d2e5cb9416fb4a  /lab/d03/catalog.py
+34cd85db23c754eeb88eb7e8b9a452e748e15974e3d7e4e562f89d8751cd7548  /lab/d03/check.py
+e04b6b5aff3bcf00d6dec6fd1700631d76904abc7ecd2a3830b46ca807507475  /lab/d03/desktop.py
+532487681882f698553a684345af852b45d7c36a6b2d2b47e60fda67cbceeaa2  /lab/d03/fixture.c
+525f28cee370b415c5ecf98aab340425d96adc9b9609ede5fe66ea0a30c92ed3  /lab/d03/orbit.wxs
+e1a42b4c067245f7505eb8603448a5a9125104bb840e2446b97d5a2dcac57b8a  /lab/d03/run.sh
+0b68135bdc63f0276263648833f3bf84a762e95f57faa6ac5ff8fcb717679788  /lab/launch-a05
+68e1448542dfe1898fe7d373e59bf5b5746d13f8ecccc4202f02a8c4267bf6c6  /lab/console
+e55fe4c14f82ea5a87a05982b6e1dcea47668635fb3f24850e8a286f88e3d2be  /lab/console.exe
+d0965971eb1825cf191065ca5f80ea66d5edbb44d33bd08dc9dcf6f940c4da97  /lab/apps/explorer/actions.c
+01042c0aba7f3fc84417efeaaa2f9e19892f80719f5e98e527d20c4fe8341341  /lab/apps/explorer/build.sh
+55c569f19ee63e20fb64a6d2b3dc3cdbd1585368131b935bc9e7198eda1d11b4  /lab/apps/explorer/desktop.c
+57257cde343d5989e25fb27ff631414c1f30aeee560761a650b21b5939c42ea0  /lab/apps/explorer/explorer.css
+f781b53ef4329d2e2305a2bf61437ab96306118a9ea78880ebadaef4daf05cdb  /lab/apps/explorer/main.c
+14e296a7b27d3f373d1f41c83c226936e3ea70944cd897fa7632b4a28447ff38  /lab/apps/explorer/media.c
+2e89117424df893971e6504fdbfcd1420237a6e220e3962e4f4d66e83c2f44f5  /lab/apps/explorer/open.c
+fe4b4432a639ae1c905e4054255017547922dc4f65f28d62ae3644bbf56e4964  /lab/apps/explorer/org.concordnt.Explorer.desktop
+bea7798360073839367d912d35e559ec3a5bf6ea5c83135219fc24839d3c5d99  /lab/apps/explorer/pane.c
+bb8e6dcd6796917bc6b5a7d770cd9f3435a75ae6abde603f9bb4ba93cb1ad5a1  /lab/apps/explorer/scan.c
+448c1e1499fba0e737b3b29eff8bc0268dfaa9c2fcc77a82a2175406df2e6c65  /lab/apps/explorer/scan.h
+9bac52ba6779046ff6616860b28a5cab80b48e1f4e11e972b330b8f465777c76  /lab/apps/explorer/ui.h
+76da8a2f7232205be522775762aee2b7e9dd0b42686bb499d43092c638784b44  /lab/apps/explorer/window.c
+62a8d1b1fc9737c2299b634c19876a59142043cfc9f137f0b2140f23947739f6  /lab/tests/d13/dispatch.py
+eb7697290571a22d563489a251a565e15a7629657a4d9503e595774784263e0d  /lab/tests/d13/document.c
+577e426191d15bdb4282bb8fe0a7b9d464ce11479f6e6fc96f39180cec2db0de  /lab/tests/d13/drive.h
+e406f43c2bf097b5d2ee8bbd1139bf7068d4229e25c2f5ea29ba0baeb8c26988  /lab/tests/d13/prepare.py
+131d397799cc20d0ed45ccc83cdc3909bb6197fa80ecc283750e441e3bfd6ab4  /lab/tests/d13/run.sh
+e182b59f57b5986986ae08747c1af67cb39e49492db2b4292d9e163eabbde695  /lab/tests/d04/shell.py
+6d5610ee47e967f58adeb70cf0a4064b2ab2bb2f1b582fb3695fcc1baed71bde  /lab/tests/d04/pins/check_pins.py
+5242291d85265f40867094b7d08a9f87096611868c407ebf932e3b983cebe7fb  /lab/tests/d04/pins/pins.py
+1d29c99a887592805b1809f521d627e7fcfd9d9dfbd9777f0f185233b1685b6a  /lab/tests/d04/native/native.py
+49b10487464597ae0a2f3c5e244b98384e1c38225d93965dd2ef650c5b967f24  /lab/tests/d04/commands/check_commands.py
+2a9a5f5791ef476373323eaf6c99e01e35b40c8603892d4bf6a5f3e48107a8ae  /lab/tests/d04/commands/check_pair.py
+bc597daf008def8667c52db9ed8d088ecbc2547f5c298c398c058549c4987edb  /lab/tests/d04/commands/check_scale.py
+12f305072e4ce0c356a31faa19d75a6852d260e2635b5954721e024ee7adf64c  /lab/tests/d04/commands/commands.py
+41904c990af098b24d11793f29b35ea0fca9b8a5fc2b3b7c7c75f065f1e654b9  /lab/tests/d04/commands/tasks.py
+0ecc797ec422e094b5fa69fcb67522dd7261fc33552f739943ae4ada66556518  /lab/prototypes/desktop/start.png
+wine-11.0
+55414664c035b51871f939f6f2222ee182d5e9311a0d940eb05ac03557b82108  build/explorer
+7c61c1b2606c4f9c993c686c3b1fd5698d249c38cabf322608d7e6c5fd6ace60  build/launch-ui
+OrbitFile	OrbitProgram	Orbit.exe	334390			512	1
+ProductCode	{A9D84C0A-CC17-40D3-96CF-4B36E37306C9}
+68e1448542dfe1898fe7d373e59bf5b5746d13f8ecccc4202f02a8c4267bf6c6  Console with spaces.elf
+e55fe4c14f82ea5a87a05982b6e1dcea47668635fb3f24850e8a286f88e3d2be  Console with spaces.exe
+6729c484630c36edc0aaed90cf332a3b09aeff1af2237e58aa1b34951967e7fb  Orbit Setup.msi
+22ba5d5d8c4fdfab6903e3d0675bc006583722ab182448cf4b5f0b22d1016f65  Orbit.exe
+6f327f780e2a1d016581518e8c81b24fe1f0b2ee1562bc60729e8d0c38407c57  Reader.exe
+02cda8a8e649bddb0f7ae17d6bdd1ca9d31352727addd6790779c59a2792e37b  Sprout Setup.exe
+fc40e7fa5984d24acefa4a91fa8441d57790c780df473aeaf01b23494712cee8  Writer
+525f28cee370b415c5ecf98aab340425d96adc9b9609ede5fe66ea0a30c92ed3  orbit.wxs
+MESA-EGL: warning: DRI3 error: Could not get DRI3 device
+MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering
+BEGIN 0 Lab $ Ω.TXT
+DISPATCH Open org.concordnt.Native.desktop Lab $ Ω.TXT
+ELF exact document, access denied and save passed
+PASS 0 double-click Application finished.
+BEGIN 1 Denied Ω.TXT
+PASS 1 Open Access denied. Check your permissions.
+BEGIN 2 Unknown.xyz
+PASS 2 Open Unsupported file. No approved route.
+BEGIN 3 Link
+PASS 3 Open Unsupported location or item. Choose a reviewed file in the root folder.
+BEGIN 4 Orbit Setup.msi
+PASS 4 Open with Open with is for documents. Use Open to review this program.
+BEGIN 5 Orbit Setup.msi
+PASS 5 Open Cancel
+BEGIN 6 Sprout Setup.exe
+PASS 6 Open Cancel
+BEGIN 7 Sprout Setup.exe
+PASS 7 Open The selection or handler changed. Choose the file again.
+BEGIN 8 Console with spaces.elf
+DISPATCH Run org.concordnt.Linux.desktop Console with spaces.elf
+ELF console matched
+PASS 8 Open Application finished.
+BEGIN 9 Lab $ Ω.TXT
+DISPATCH Open org.concordnt.Reader.desktop Lab $ Ω.TXT
+Reader create exit 0
+PE exact document, access denied and save passed
+Reader with /home/a04/winelab/Trusted/Reader.exe Z:\home\a04\winelab\Files\Lab $ Ω.TXT exit 0
+Windows document cold
+PASS 9 Open with Application finished.
+BEGIN 10 Lab $ Ω.TXT
+DISPATCH Open org.concordnt.Reader.desktop Lab $ Ω.TXT
+PE exact document, access denied and save passed
+Reader with /home/a04/winelab/Trusted/Reader.exe Z:\home\a04\winelab\Files\Lab $ Ω.TXT exit 0
+Windows document existing
+PASS 10 Open with Application finished.
+BEGIN 11 Console with spaces.exe
+DISPATCH Run org.concordnt.Console.desktop Console with spaces.exe
+Console create exit 0
+Console with wineboot -i exit 0
+error: XDG_RUNTIME_DIR is invalid or not set in the environment.
+B01 console matched
+PASS 11 Open Application finished.
+BEGIN 12 Orbit Setup.msi
+DISPATCH Install org.concordnt.Orbit.desktop Orbit Setup.msi
+Orbit create exit 0
+Orbit with msiexec /i Z:\home\a04\winelab\Trusted\Orbit Setup.msi /qn /norestart exit 0
+Orbit product state 5
+Orbit with /home/a04/winelab/Trusted/Orbit.exe --installed exit 0
+PASS 12 double-click Installation confirmed.
+BEGIN 13 Sprout Setup.exe
+DISPATCH Install org.concordnt.Sprout.desktop Sprout Setup.exe
+Sprout create exit 0
+Sprout copied
+Sprout with /home/a04/winelab/Trusted/Sprout Setup.exe --install exit 0
+PASS 13 Open Installation confirmed.
+BEGIN 14 Lab $ Ω.TXT
+PASS 14 Open Cancel
+D13 UI checks passed
+PASS both installed targets and records, three saved files, defaults and original bytes
+PASS same Start search changed from empty to Orbit after GTK installation
+PASS filtered Start Orbit and confirmed Run Sprout, both installed copies locked
+Orbit window visible
+Orbit with /home/a04/winelab/.concordnt-apps/orbit/active/prefix/drive_c/users/a04/AppData/Local/Orbit.exe --taskbar <launch-id> exit 0
+Sprout window visible
+Sprout with /home/a04/winelab/.concordnt-apps/sprout/active/prefix/drive_c/users/a04/AppData/Local/Sprout.exe --taskbar <launch-id> exit 0
+PASS Win+T survivor, both locks released, installed identities intact without setup
+Orbit with msiexec /x Z:\home\a04\winelab\d03\Orbit Setup.msi /qn /norestart exit 0
+Orbit product state -1
+Orbit with /home/a04/winelab/d03/Orbit.exe --removed exit 0
+Orbit uninstall exit 0
+Sprout removed
+Sprout with /home/a04/winelab/d03/Sprout Setup.exe --uninstall exit 0
+Sprout uninstall exit 0
+PASS removal kept both notes, launcher policy and associations
+D04 installed handoff passed
+B01_EXIT=0
