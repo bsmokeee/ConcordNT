@@ -78,14 +78,18 @@ class Center(tk.Toplevel):
         self.configure(bg=dark, padx=pad, pady=pad)
         tk.Label(self, text="Action center", bg=dark, fg="white", anchor="w",
                  font=("DejaVu Sans", -round(18 * owner.scale))).pack(fill="x")
-        self.history = tk.Label(self, width=28, height=10, justify="left", anchor="nw",
-                                bg="#373b41", fg="white", padx=pad, pady=pad,
-                                font=("DejaVu Sans", -round(14 * owner.scale)))
+        self.history = tk.Listbox(self, width=28, height=5, exportselection=False,
+                                  bg="#373b41", fg="white", disabledforeground="white",
+                                  selectbackground="#005a9e", selectforeground="white",
+                                  highlightcolor="white", activestyle="underline",
+                                  font=("DejaVu Sans", -round(14 * owner.scale)))
         self.history.pack(fill="x", pady=pad)
+        self.history.bind("<Delete>", self.dismiss_one)
         self.quiet = ttk.Checkbutton(self, text="Quiet hours", variable=notices.quiet)
+        self.dismiss = ttk.Button(self, text="Dismiss selected", command=self.dismiss_one)
         self.clear = ttk.Button(self, text="Clear all", command=self.clear_all)
         self.close = ttk.Button(self, text="Close", command=self.finish)
-        for control in (self.quiet, self.clear, self.close):
+        for control in (self.quiet, self.dismiss, self.clear, self.close):
             control.pack(fill="x", pady=3)
             control.bind("<Return>", lambda event: event.widget.invoke())
         self.refresh()
@@ -102,9 +106,33 @@ class Center(tk.Toplevel):
         self.quiet.focus_force()
         notices.indicate(False)
 
-    def refresh(self):
-        self.history.configure(text="\n\n".join(self.notices.messages) or "No new notifications")
-        self.clear.configure(state="normal" if self.notices.messages else "disabled")
+    def refresh(self, index=0):
+        rows = self.history
+        rows.configure(state="normal")
+        rows.delete(0, "end")
+        messages = self.notices.messages
+        if messages:
+            rows.insert("end", *messages)
+            index = min(index, len(messages) - 1)
+            rows.selection_set(index)
+            rows.activate(index)
+            rows.selection_anchor(index)
+        else:
+            rows.insert("end", "No new notifications")
+            rows.configure(state="disabled")
+        for control in (self.dismiss, self.clear):
+            control.configure(state="normal" if messages else "disabled")
+
+    def dismiss_one(self, event=None):
+        # Two launches can have identical text. Remove the selected occurrence.
+        selection = self.history.curselection()
+        if self.notices.messages and selection:
+            index = selection[0]
+            del self.notices.messages[index]
+            self.refresh(index)
+            target = self.history if self.notices.messages else self.quiet
+            target.focus_set()
+        return "break"
 
     def clear_all(self):
         self.notices.messages.clear()
