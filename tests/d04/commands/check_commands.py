@@ -105,11 +105,19 @@ def open_task(pkg, route):
     print("PASS", route, pkg.name, "one registered task, ready and focus returned")
 
 
-def check():
-    root.update()
+def install():
     for pkg in (SPROUT, PEBBLE):
         ui.double_click(pkg.installer)
         ui.consent("Installed " + pkg.name)
+
+
+def check():
+    root.update()
+    if "concordnt.command-scale=1" in Path("/proc/cmdline").read_text().split():
+        # The two display runs share these exact guest installations.
+        assert all(catalog.registered(pkg) for pkg in (SPROUT, PEBBLE))
+    else:
+        install()
     ui.key(desk.start, "space")
     assert Shell.resolve("Linux console") == "Linux console"
     decline_and_replace(PEBBLE)
