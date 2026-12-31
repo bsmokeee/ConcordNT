@@ -7,11 +7,30 @@ from tkinter import ttk
 
 from catalog import Refused
 from native import NativeDesktop
-from shell import Shell
+from shell import Shell, UNAVAILABLE
 
 
 START_ICON = Path("/lab/prototypes/desktop/start.png")
 START_DIGEST = "0ecc797ec422e094b5fa69fcb67522dd7261fc33552f739943ae4ada66556518"
+
+
+def installed_name(text):
+    value = text.strip(" ")
+    if value.startswith('"') and value.endswith('"'):
+        return value[1:-1]
+    return value
+
+
+def unavailable_tool(text):
+    value = installed_name(text)
+    if not value.isascii():
+        return None
+    value = value.lower()
+    # Explorer has its own Home route in the paired desktop.
+    for alias, title in UNAVAILABLE.items():
+        if alias != "explorer" and value in (alias, title.lower()):
+            return title + " is unavailable in this session."
+    return None
 
 
 class InstalledSearch(Shell):
@@ -33,9 +52,7 @@ class InstalledSearch(Shell):
         return f'"{name}"'
 
     def resolve(self, text):
-        value = text.strip(" ")
-        if value.startswith('"') and value.endswith('"'):
-            value = value[1:-1]
+        value = installed_name(text)
         for title, name in self.programs.items():
             if value.isascii() and value.lower() in (title.lower(), name.lower()):
                 try:
@@ -44,7 +61,7 @@ class InstalledSearch(Shell):
                 except (OSError, ValueError, Refused):
                     pass
                 raise ValueError("The installed app changed. Check Start.")
-        raise ValueError("No installed match. Check the name or browse the list.")
+        raise ValueError(unavailable_tool(text) or "No installed match. Check the name or browse the list.")
 
     def dismiss(self):
         super().dismiss()

@@ -10,7 +10,7 @@ import tkinter as tk
 from tkinter import ttk
 
 from catalog import Refused
-from commands import CommandDesktop, InstalledSearch
+from commands import CommandDesktop, InstalledSearch, unavailable_tool
 from placement import Placement
 from switcher import WindowSwitcher
 
@@ -752,7 +752,7 @@ class PairDesktop(CommandDesktop):
         if self.home_title and self.selected() == self.home_title:
             return self.open_home(event)
         if pkg is None:
-            self.status.set("Choose an installed app for this lab.")
+            self.status.set(unavailable_tool(self.filter.get()) or "Choose an installed app for this lab.")
             return
         if pkg in self.tasks:
             self.status.set(pkg.name + " is already open or starting.")
