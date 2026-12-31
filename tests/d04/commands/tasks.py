@@ -18,6 +18,7 @@ from switcher import WindowSwitcher
 TASK_LIMIT = 2
 SWITCHING = ("revealing", "activating")
 NUMBER_KEYS = tuple(f"<Mod4-KeyPress-{digit}>" for digit in "1234567890")
+MINIMIZE_KEYS = ("<Mod4-m>", "<Mod4-M>")
 
 
 @dataclass(eq=False)
@@ -42,6 +43,7 @@ class PairDesktop(CommandDesktop):
         self.last_switch = None
         self.hint_task = None
         self.desktop_hidden = set()
+        self.minimized = set()
         self.desktop_button = None
         self.home_origin = None
         self.start_return = None
@@ -60,11 +62,11 @@ class PairDesktop(CommandDesktop):
         class InstalledHome(InstalledSearch, HomeShell):
             def __init__(self, owner, direct):
                 super().__init__(owner, direct)
-                # Swallow Win+X before Tk can type through a modal grab.
+                # Swallow shell shortcuts before Tk can type through a modal grab.
                 for field in (self.search, self.results):
                     field.bind("<Mod4-x>", "break")
                     field.bind("<Mod4-d>", "break")
-                    for key in NUMBER_KEYS:
+                    for key in NUMBER_KEYS + MINIMIZE_KEYS:
                         field.bind(key, "break")
 
             def open_run(self):
@@ -72,7 +74,7 @@ class PairDesktop(CommandDesktop):
                 if self.run:
                     self.entry.bind("<Mod4-x>", "break")
                     self.entry.bind("<Mod4-d>", "break")
-                    for key in NUMBER_KEYS:
+                    for key in NUMBER_KEYS + MINIMIZE_KEYS:
                         self.entry.bind(key, "break")
 
             def window(self, parent, title):
@@ -151,6 +153,8 @@ class PairDesktop(CommandDesktop):
             target.bind("<Control-Escape>", start_key)
             target.bind("<Mod4-x>", self.quick_links)
             target.bind("<Mod4-d>", self.show_desktop)
+            for key in MINIMIZE_KEYS:
+                target.bind(key, self.minimize_all)
             for key in NUMBER_KEYS:
                 target.bind(key, self.number_key)
             for key in ("<Mod1-Tab>", "<Mod1-ISO_Left_Tab>"):
@@ -603,16 +607,26 @@ class PairDesktop(CommandDesktop):
     def show_desktop(self, event=None):
         if not self.desktop_ready() or self.root.grab_current():
             return "break"
-        restoring = bool(self.desktop_hidden)
+        self.group_visibility(self.desktop_hidden, restore=bool(self.desktop_hidden))
+        return "break"
+
+    def minimize_all(self, event):
+        # Shift chooses undo even under Caps Lock. Ctrl and Alt are separate shortcuts.
+        if self.switch_ready() and not event.state & ~(0x40 | 0x01 | 0x02 | 0x10):
+            self.group_visibility(self.minimized, restore=bool(event.state & 0x01))
+        return "break"
+
+    def group_visibility(self, group, *, restore):
+        # Win+D and Win+M each remember only the windows they hid. Repeating
+        # Win+M adds any newly visible windows without toggling the rest.
         for pkg, task in self.tasks.items():
-            if restoring:
-                if task in self.desktop_hidden and task.phase == "hidden":
+            if restore:
+                if task in group and task.phase == "hidden":
                     self.request(pkg, task)
             elif task.phase == "shown":
                 self.request(pkg, task)
                 if task.phase == "hiding":
-                    self.desktop_hidden.add(task)
-        return "break"
+                    group.add(task)
 
     @staticmethod
     def send_request(task, signal, phase):
@@ -649,6 +663,7 @@ class PairDesktop(CommandDesktop):
             return
         # Manual actions supersede the shortcut for this exact window.
         self.desktop_hidden.discard(task)
+        self.minimized.discard(task)
         task.keyboard_return = not activate and self.root.focus_get() == task.button
         if activate:
             self.busy.set(True)
@@ -667,6 +682,7 @@ class PairDesktop(CommandDesktop):
             except (OSError, ValueError, Refused) as exc:
                 self.status.set(str(exc))
             self.desktop_hidden.discard(task)
+            self.minimized.discard(task)
             del self.tasks[pkg]
             if task is self.last_switch:
                 self.last_switch = None

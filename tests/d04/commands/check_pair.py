@@ -403,6 +403,8 @@ def check_home(editor):
     desk.start.event_generate("<ButtonRelease-3>", x=5, y=5)
     keys.press("x", 0x40)
     keys.press("d", 0x40)
+    keys.press("m", 0x40)
+    keys.press("M", 0x41)
     keys.press("1", 0x40)
     keys.press("2", 0x40)
     assert desk.desktop_button.instate(["disabled"])
@@ -709,6 +711,53 @@ def check_home(editor):
         assert app.channels() == channels and desk.recent == ["explorer"] + history
     observing = False
     print("PASS Win+1 Explorer refusal and success, busy and dialog guards, one call each")
+
+
+def check_minimize(first, second, *, partial=False):
+    a, b = desk.tasks[first], desk.tasks[second]
+    channels, history, query = app.channels(), desk.recent.copy(), desk.filter.get()
+    counts = a.requests, b.requests
+    assert not desk.minimized and not desk.desktop_hidden
+    assert b.phase == "shown" and a.phase == ("hidden" if partial else "shown")
+
+    def press(key, state):
+        desk.search.focus_force()
+        root.update()
+        desk.search.event_generate("<KeyPress>", keysym=key, state=state)
+
+    press("M", 0x41)  # No group yet.
+    press("m", 0x44)  # Ctrl+Win+M is a different command.
+    assert counts == (a.requests, b.requests)
+    press("m", 0x40)
+    hidden = {b} if partial else {a, b}
+    assert desk.minimized == hidden and all(t.phase == "hiding" for t in hidden)
+    desk.search.event_generate("<KeyPress>", keysym="M", state=0x41)
+    assert desk.minimized == hidden and all(t.phase == "hiding" for t in hidden)
+    until(lambda: a.phase == b.phase == "hidden")
+    press("m", 0x40)
+    assert desk.minimized == hidden and not desk.desktop_hidden
+    assert (a.requests, b.requests) == (counts[0] + int(not partial), counts[1] + 1)
+    if not partial:
+        # Manual restore removes a from undo. Win+D can hide it separately.
+        a.button.invoke()
+        until(lambda: a.phase == "shown")
+        assert desk.minimized == {b}
+        press("d", 0x40)
+        until(lambda: a.phase == "hidden")
+        assert desk.desktop_hidden == {a} and desk.minimized == {b}
+    press("M", 0x41)
+    until(lambda: b.phase == "shown")
+    assert not desk.minimized and a.phase == "hidden"
+    if not partial:
+        press("d", 0x40)
+        until(lambda: a.phase == "shown")
+    assert not desk.desktop_hidden and desk.tasks == {first: a, second: b}
+    assert (a.requests, b.requests) == (counts[0] + (0 if partial else 4), counts[1] + 2)
+    assert not list(a.channel.iterdir()) and not list(b.channel.iterdir())
+    assert locked(first) and locked(second) and app.channels() == channels
+    assert desk.recent == history and desk.filter.get() == query
+    print("PASS Win+M repeat and undo", first.name, second.name,
+          "prior hide" if partial else "separate Win+D group")
 
 
 def check_show_desktop(first, second, *, partial=False):
@@ -1359,9 +1408,11 @@ def overlap(first, second, retired=None):
         assert a.phase == "hidden" and locked(first) and locked(second)
         if desk.home_button:
             check_show_desktop(first, second, partial=True)
+            check_minimize(first, second, partial=True)
         toggle_note(a, "shown")
     if desk.home_button:
         check_show_desktop(first, second)
+        check_minimize(first, second)
         check_edge(first, second)
         check_marks(first, second)
         check_running_menu(first, second)
@@ -1541,6 +1592,12 @@ def routes(first, second, route):
     else:
         # Simulate the first peer exiting while the command panel still
         # remembers its button. No input is redirected through the grab.
+        if desk.home_button:
+            a.button.focus_force()
+            root.update()
+            keys.press("m", 0x40)
+            until(lambda: a.phase == b.phase == "hidden")
+            assert desk.minimized == {a, b}
         a.button.focus_force()
         root.update()
         keys.press("r", 0x40)
@@ -1551,10 +1608,20 @@ def routes(first, second, route):
         until(lambda: first not in desk.tasks)
         assert desk.dialog == panel.root and root.focus_get() == panel.entry
         assert not a.button.winfo_exists() and panel.previous == pin
+        if desk.home_button:
+            keys.press("M", 0x41)
+            assert desk.minimized == {b} and b.phase == "hidden"
         assert panel.origin.winfo_exists()
         keys.press("Escape")
         assert not desk.dialog and not keys.errors, (desk.dialog, keys.errors)
     assert root.focus_get() == pin and pin.winfo_viewable(), (root.focus_get(), pin)
+    if desk.home_button and route == "Search":
+        keys.press("M", 0x41)
+        until(lambda: b.phase == "shown")
+        assert not desk.minimized and not list(b.channel.iterdir())
+        pin.focus_force()
+        root.update()
+        print("PASS Win+M exit, Run blocks undo, only Sprout restored")
     check_bar(b, pin=pin, tab=True)
     assert not locked(first) and locked(second)
     if desk.home_button:
