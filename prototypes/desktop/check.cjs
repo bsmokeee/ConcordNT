@@ -68,9 +68,29 @@ async function journey(page, width, height, scale) {
     await page.keyboard.type(text);
     await key("Enter");
   }
-  const bar = await q("#pinned").boundingBox();
-  assert.ok(Math.abs(bar.x + bar.width/2 - Math.floor(width/scale)/2) < 1);
-  assert.equal(bar.y + bar.height <= Math.floor(height/scale), true);
+  // Geometry only. The study has no access to a reference desktop or its settings.
+  const sheet = {};
+  async function measure(name, selector) {
+    const rect = await q(selector).boundingBox();
+    assert.ok(rect && rect.width && rect.height, name + " must be visible");
+    const {x, y, width:w, height:h} = rect;
+    sheet[name] = [x, y, w, h].map(Math.round).join(",");
+    return rect;
+  }
+  async function checkBar(name, expected) {
+    const group = await measure(name, "#pinned");
+    const guide = await q("#guide").boundingBox();
+    const tray = await q("#tray").boundingBox();
+    const viewport = page.viewportSize();
+    assert.equal(await q("#pinned button:visible").count(), expected);
+    assert.ok(Math.abs(group.x + group.width/2 - viewport.width/2) < 1, name + " off center");
+    assert.ok(guide.x + guide.width <= group.x && group.x + group.width <= tray.x,
+      name + " overlaps a side control");
+    assert.ok(group.y + group.height <= viewport.height);
+  }
+  await measure("Taskbar", "footer");
+  await checkBar("Center group", 7);
+  await measure("Normal editor", "#editor");
   await fits("#editor, #shortcuts button, footer button, .status");
   assert.ok(await focused("#document"));
   await key("Control+End");
@@ -82,6 +102,7 @@ async function journey(page, width, height, scale) {
   await key("Control+Space");
   assert.ok(await focused("#search"));
   await fits("#overlay, #results button, #account, #power");
+  await measure("Start", "dialog.start");
   await key("Shift+Tab");
   assert.ok(await focused("#power"));
   await key("Enter");
@@ -156,10 +177,12 @@ async function journey(page, width, height, scale) {
   assert.ok(await q("#game").isHidden());
   assert.deepEqual(await state(), edited);
   await click("#menus button:first-child");
+  await measure("File menu", "dialog.popup");
   await fits("#overlay, #overlay button");
   await key("Escape");
   assert.deepEqual(await state(), edited);
   await click("#editor .close");
+  await measure("Unsaved dialog", "dialog.box");
   await key("Escape");
   assert.deepEqual(await state(), edited);
   await click("#editor .zoom");
@@ -170,7 +193,10 @@ async function journey(page, width, height, scale) {
   await click("[data-task=editor]");
   assert.deepEqual(await state(), edited);
   await click("[data-task=files]");
+  await measure("Explorer", "#files");
   await click("#files [data-open=panel]");
+  await measure("Control Panel", "#panel");
+  await measure("Sound category", "#applets [data-tray=sound]");
   await q("#view").selectOption("Large icons");
   await click("#applets [data-tray=sound]");
   assert.equal(await q("#output").evaluate(el => el.selectedIndex), 1);
@@ -497,6 +523,7 @@ async function journey(page, width, height, scale) {
   }
   await search("regedit");
   assert.ok(await focused(treeFocus));
+  await checkBar("Three utilities (forced colors)", 10);
   await click("#regTree button:first-child span");
   await q("#regTree button").nth(1).dblclick();
   await q("#regTree button").nth(2).click();
@@ -507,4 +534,8 @@ async function journey(page, width, height, scale) {
   await fits("#overlay, #regData, #regBack");
   await key("Escape");
   assert.ok(await focused(valueFocus));
+  if (process.argv.includes("--measure")) {
+    const screen = width + "×" + height + " at " + scale*100 + "%";
+    console.log("| " + [screen, ...Object.values(sheet)].join(" | ") + " |");
+  }
 }

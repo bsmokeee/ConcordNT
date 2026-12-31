@@ -51,12 +51,25 @@ Comparison targets are Windows 10 Pro 22H2 [19045.4046](https://learn.microsoft.
 
 I measured these prototype rectangles in CSS pixels, rounded to the nearest pixel. Each entry gives left, top, width and height. I divided screen dimensions by scale and rounded down to obtain the browser viewport. This approximates available space and does not exercise Windows DPI handling.
 
-| Screen and scale | Taskbar | Center group | Start | Normal editor |
-| --- | --- | --- | --- | --- |
-| 1280×720 at 100% | 0,672,1280,48 | 477,677,326,40 | 330,62,620,600 | 243,101,691,450 |
-| 1280×720 at 150% | 0,432,853,48 | 273,437,308,40 | 117,10,620,412 | 119,30,580,372 |
-| 1920×1080 at 100% | 0,1032,1920,48 | 797,1037,326,40 | 650,422,620,600 | 365,155,850,520 |
-| 1920×1080 at 150% | 0,672,1280,48 | 477,677,326,40 | 330,62,620,600 | 243,101,691,450 |
+The first five measurements use the initial page, the first opening of Start and the editor’s File menu. The center group includes three shell controls and four pinned apps.
+
+| Screen and scale | Taskbar | Center group | Normal editor | Start | File menu |
+| --- | --- | --- | --- | --- | --- |
+| 1280×720 at 100% | 0,672,1280,48 | 477,677,326,40 | 243,101,691,450 | 330,62,620,600 | 244,155,175,60 |
+| 1280×720 at 150% | 0,432,853,48 | 273,437,308,40 | 119,30,580,372 | 117,10,620,412 | 120,84,175,60 |
+| 1920×1080 at 100% | 0,1032,1920,48 | 797,1037,326,40 | 365,155,850,520 | 650,422,620,600 | 366,209,175,60 |
+| 1920×1080 at 150% | 0,672,1280,48 | 477,677,326,40 | 243,101,691,450 | 330,62,620,600 | 244,155,175,60 |
+
+The second set covers the editor’s unsaved-close dialog, Documents in Explorer, Control Panel in Category view and its Hardware and Sound button. The last column measures the centered group after reload with forced colors, reduced motion, the longer label fixture and all three utilities open. The three extra buttons are Device Manager, Network Connections and Registry Editor.
+
+| Screen and scale | Unsaved dialog | Explorer | Control Panel | Sound category | Three utilities (forced colors) |
+| --- | --- | --- | --- | --- | --- |
+| 1280×720 at 100% | 440,270,400,180 | 166,60,830,524 | 307,134,720,396 | 333,267,219,46 | 407,676,467,40 |
+| 1280×720 at 150% | 227,150,400,180 | 111,39,572,337 | 205,86,589,255 | 231,219,219,46 | 207,436,440,40 |
+| 1920×1080 at 100% | 760,450,400,180 | 250,93,830,555 | 461,206,720,425 | 487,339,219,46 | 727,1036,467,40 |
+| 1920×1080 at 150% | 440,270,400,180 | 166,60,830,524 | 307,134,720,396 | 333,267,219,46 | 407,676,467,40 |
+
+Run `node prototypes/desktop/check.cjs --measure` to print one row per configuration during the checks. Read across both tables in order, using the screen label once. The study checks that seven visible buttons initially and ten in the final layout stay centered within one CSS pixel and clear both the guide and the tray. These assertions use the unrounded rectangles. The printed dimensions record this run. They can change with browser or font metrics and are not Windows measurements.
 
 I used 13 px system UI text, 15 px monospace document text, a 31 px title bar, 46 px caption controls, a one-pixel square frame and a 400 px launch dialog. Start has 34 px app icons and a six-column pin grid. Taskbar icons are 26 px in 44×40 buttons. A longer underline marks the active window. Menus, the window switcher, dialog and tray flyouts keep square corners. Focus uses a visible outline or text caret. There is no animated motion. An ordinary banner lasts four seconds, never takes focus and can be silenced.
 
@@ -78,7 +91,7 @@ The test launches a temporary sandboxed browser with offline contexts and blocks
 | [Coverage](https://github.com/bsmokeee/ConcordNT/issues/88) | Observed task and correction | Still open |
 | --- | --- | --- |
 | W03.02 · Start | All apps, pin and search reach the same game. Enter initially advanced a checkpoint during launch. Consuming Enter in Search keeps the counter at zero. | Full search, account and power behavior |
-| W03.03 · Taskbar | Centering passed within 1 px. Running buttons minimize or restore the same window. | Grouping multiple windows of one app, previews and pin editing |
+| W03.03 · Taskbar | Both button counts stayed centered within 1 px without side overlap. Running buttons minimize or restore the same window. | Grouping multiple windows of one app, previews and pin editing |
 | W03.06 · Switching | F6 and the taskbar preserve progress, the edit and backward selection. Immediate typing confirms the caret. F6 initially focused the editor after minimizing the game. Putting the active app last by identity restores the previous game checkpoint. | Native switching, snapping, drag, resize and virtual desktops |
 | W03.07 · Tray | Silence removes a visible banner and suppresses the next one. The second output and new volume survive reopening. | Complete notification history, audio stack, calendar and device policy |
 | W04.01 · Window, menu and dialog | Maximize, restore, File menu dismissal, failed launch and unsaved close cancellation return to the document. | Full menus, system menu, other error paths and disabled states |
