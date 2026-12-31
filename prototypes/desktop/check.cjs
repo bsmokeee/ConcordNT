@@ -2,16 +2,16 @@
 const assert = require("node:assert/strict");
 const { chromium } = require("playwright");
 const path = require("node:path");
-const { readFileSync, realpathSync } = require("node:fs");
+const { readFileSync } = require("node:fs");
 const { createHash } = require("node:crypto");
 const { pathToFileURL } = require("node:url");
 
 const url = pathToFileURL(path.join(__dirname, "index.html")).href;
-const emblem = path.resolve(__dirname, "../../assets/branding/concordnt-gold-icon.png");
+const emblem = path.join(__dirname, "start.png");
 const emblemURL = pathToFileURL(emblem).href;
-assert.equal(realpathSync(emblem), emblem);
-assert.equal(createHash("sha256").update(readFileSync(emblem)).digest("hex"),
-  "db17b7c7704a476dd56ca77f46636e1c28e49dd27ea0f305a009495d62173bc0");
+const imageBytes = readFileSync(emblem);
+assert.equal(createHash("sha256").update(imageBytes).digest("hex"),
+  "0ecc797ec422e094b5fa69fcb67522dd7261fc33552f739943ae4ada66556518");
 async function run() {
   const browser = await chromium.launch({
     executablePath: process.env.D18_BROWSER,
@@ -30,7 +30,6 @@ async function run() {
         const errors = [];
         await context.route("**/*", route => {
           const address = route.request().url();
-          if (address === emblemURL && route.request().resourceType() === "image") return route.continue();
           if (address.startsWith(url.slice(0, url.lastIndexOf("/") + 1))) return route.continue();
           errors.push(address);
           return route.abort();
