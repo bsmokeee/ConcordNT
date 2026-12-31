@@ -347,3 +347,19 @@ Use the [compact 150% guest recipe](#paired-desktop-at-1280-by-720) and run `tim
 My first check caught Win+X typing into Run while its dialog held the grab. I blocked the shortcut at the Run and Search fields and checked that both retain typed text. The guest kept the task lock, search text, history and draft. Nine Home windows, eleven installed launches, one expected lock refusal and three removals passed. I checked 44 staged hashes, package inventories, audits, the Wine signature and archive digest.
 
 I used Codex, Google Antigravity for keyboard navigation and GitHub Copilot for dispatch isolation. Existing MIT fixtures and original Start artwork. This covers three W03.05 destinations on private Xvfb at 1280 × 720 and 150%. Administrative tools, power actions, access keys, global shortcuts, visual matching, physical input, screen readers and compositor focus remain open.
+
+## Access keys for quick links
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8254442301) · [Menu](tasks.py) · [Checks](check_pair.py) · [Trace](link-keys.txt)
+
+I underlined the E in Concord Explorer, the S in Search and the R in Run. Each letter invokes the existing menu entry, even with a different row highlighted. Only the open menu handles these letters. The X11 mask allows lock states and excludes Shift, Ctrl, Alt and Super combinations.
+
+Use the [compact 150% guest recipe](#paired-desktop-at-1280-by-720) and run `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh`.
+
+1. From Pebble, open Win+X. Try Z, Win+E, Ctrl+S, Alt+R and Shift+E. Expect the same menu, first row and local grab.
+2. Press S and type `ers` in Search. Check the text. Escape should return to Pebble’s task button. Use Win+X then R. Check the prior Run value and dismiss it. Neither path should launch a program.
+3. Press Win+X, Down and E. Search is highlighted when E opens Explorer. Check one provider call, unchanged handler files and history, then continue editing the same note.
+
+I verified the underline indices and focus transitions on private Xvfb at 1280 × 720 and 150%. Ten Home windows, eleven installed launches, the expected lock refusal and three removals passed. I checked 44 staged hashes, package inventories, audits, the Wine signature and archive digest.
+
+I used Codex and reused the focus and dispatch advice from Google Antigravity and GitHub Copilot on [#161](https://github.com/bsmokeee/ConcordNT/pull/161). Existing MIT fixtures and original Start artwork. These W03.05 results cover the English labels and supplied key events. Underline rendering, alternate layouts, lock-key behavior on hardware, compositor focus, assistive technology and reference parity remain open.

@@ -588,7 +588,9 @@ def check_home(editor):
         menu = desk.dialog
         assert isinstance(menu, tk.Menu) and root.focus_get() == root.grab_current() == menu
         assert menu.grab_status() == "local" and menu.index("active") == 0 and menu.index("end") == 2
-        assert [menu.entrycget(i, "label") for i in range(3)] == [NAME, "Search", "Run…"]
+        labels = [menu.entrycget(i, "label") for i in range(3)]
+        assert labels == [NAME, "Search", "Run…"]
+        assert [int(menu.entrycget(i, "underline")) for i in range(3)] == [NAME.index("E"), 0, 0]
         assert 0 <= menu.winfo_rootx() == desk.start.winfo_rootx()
         assert menu.winfo_rootx() + menu.winfo_width() <= root.winfo_screenwidth()
         assert 0 <= menu.winfo_rooty() < menu.winfo_rooty() + menu.winfo_height() <= desk.start.winfo_rooty()
@@ -624,13 +626,35 @@ def check_home(editor):
     assert not desk.dialog and root.focus_get() == editor.button
     print("PASS Win+X wraps and restores focus, Start right-click Search, keyboard Run, local grabs")
 
-    for handler, expected in ((other, "Concord Explorer is not the selected folder handler."),
-                              (explorer, "Concord Explorer closed")):
+    menu = links()
+    for letter, state in (("z", 0), ("e", 0x40), ("s", 0x04), ("r", 0x08), ("e", 0x01)):
+        keys.press(letter, state)
+        assert desk.dialog is menu and root.grab_current() == root.focus_get() == menu
+        assert menu.index("active") == 0 and len(calls) == count
+    keys.press("s")
+    assert not menu.winfo_exists() and root.focus_get() == desk.panel.search
+    for letter in "ers":
+        keys.press(letter)
+    assert desk.panel.query.get() == "ers" and root.grab_current() == desk.panel.root
+    keys.press("Escape")
+    assert not desk.dialog and root.focus_get() == editor.button
+    menu = links()
+    keys.press("r")
+    assert not menu.winfo_exists() and root.focus_get() == desk.panel.entry
+    assert desk.panel.value.get() == "explorer" and root.grab_current() == desk.panel.run
+    keys.press("Escape")
+    assert not desk.dialog and root.focus_get() == editor.button and len(calls) == count
+    print("PASS Win+X underlined keys, modified and unknown keys ignored, Search typing and Run recall")
+
+    def explorer_link(handler, expected, key):
         select(handler)
         before = [path.read_bytes() for path in files]
         count = len(calls)
         menu = links()
-        keys.press("Return")
+        if key == "e":
+            keys.press("Down")
+            assert menu.index("active") == 1
+        keys.press(key)
         assert not menu.winfo_exists() and not desk.dialog and not root.grab_current()
         until(lambda: not desk.busy.get())
         assert desk.status.get() == expected and calls[count:] == [[HOME_PROVIDER]]
@@ -638,8 +662,13 @@ def check_home(editor):
         assert root.focus_get() == editor.button and desk.filter.get() == "peb"
         assert desk.tasks == {PEBBLE: editor} and editor.phase == "shown" and locked(PEBBLE)
         assert app.channels() == channels and desk.recent == ["explorer"] + history
-    observing = False
+
+    explorer_link(other, "Concord Explorer is not the selected folder handler.", "Return")
+    explorer_link(explorer, "Concord Explorer closed", "Return")
     print("PASS Win+X Explorer refusal and success, one call each, Run and worker guards, editor intact")
+    explorer_link(explorer, "Concord Explorer closed", "e")
+    observing = False
+    print("PASS Win+X E opens Explorer once with Search highlighted, same editor and history")
 
 
 def overlap(first, second, retired=None):

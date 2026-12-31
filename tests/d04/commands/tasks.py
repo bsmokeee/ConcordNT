@@ -143,10 +143,22 @@ class PairDesktop(CommandDesktop):
                     action()
             return "break"
 
-        links = ((self.home_title, self.home_button.invoke), ("Search", self.commands),
-                 ("Run…", lambda: self.commands(True)))
-        for label, action in links:
-            menu.add_command(label=label, command=lambda run=action: finish(run))
+        links = (("E", self.home_title, self.home_button.invoke), ("S", "Search", self.commands),
+                 ("R", "Run…", lambda: self.commands(True)))
+        for letter, label, action in links:
+            menu.add_command(label=label, underline=label.index(letter),
+                             command=lambda run=action: finish(run))
+
+        def access(key):
+            # Accept plain letters, including Caps Lock or Num Lock on X11.
+            if key.state & ~(0x02 | 0x10):
+                return
+            for index, (letter, _, _) in enumerate(links):
+                if key.keysym.upper() == letter:
+                    menu.invoke(index)
+                    return
+
+        menu.bind("<KeyPress>", access)
 
         def move(key):
             step = 1 if key.keysym == "Down" else -1
