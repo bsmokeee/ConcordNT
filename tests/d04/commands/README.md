@@ -564,3 +564,15 @@ Use the [compact 150% recipe](#paired-desktop-at-1280-by-720) and run `timeout -
 Both orders and all five Switch to checks passed. At 150% the centered marks measured 10, 22 and 36 pixels across. The seven-button group kept its 1,145-pixel width. The note continued in the same buffer. I verified 47 staged hashes, eleven Home windows, eleven app launches, an expected lock refusal, three removals, package inventories, audits, Wine signature and archive digest.
 
 I used Codex, original MIT fixtures, Tk controls and project artwork. This W03.03 check uses synthetic input and private Xvfb. The hints contain shell state only. Live window previews, compositor focus tracking, assistive technology, physical input and visual parity remain open.
+
+## Minimize all and undo
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8258113051) · [Keys](tasks.py) · [Checks](check_pair.py) · [Trace](minimize-all.txt)
+
+I added Win+M for visible paired windows while the shell has focus. Repeating it keeps the first group minimized and can add newly visible windows. Win+Shift+M restores only the windows hidden by that shortcut. A previous manual hide stays in effect. Manually restoring a window or closing it takes it out of the group. Win+D remembers its own group.
+
+Use the [compact 150% recipe](#paired-desktop-at-1280-by-720) and run `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh`. Try both launch orders. Minimize both windows, restore the first from its button and hide it with Win+D. Undo Win+M and check that only the second comes back. Win+D should bring back the first. In the pinned Search case, close Pebble during Run. After dismissing Run, undo should bring back only Sprout.
+
+Both launch orders passed, including repeated minimize, early undo refusal, separate Win+D restoration and a previously hidden Pebble. The original note continued in the same buffer. I verified 47 staged hashes, eleven Home windows, eleven app launches, an expected lock refusal, three removals, package inventories, audits, Wine signature and archive digest.
+
+I used Codex, the existing MIT fixtures and project artwork. This W03.06 check uses synthetic keys in private Xvfb with cooperating clients. Each window responds independently. Global shortcuts, physical keyboard mapping, compositor behavior and screen readers remain open.
