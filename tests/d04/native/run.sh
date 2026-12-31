@@ -1,0 +1,51 @@
+#!/bin/bash
+# SPDX-License-Identifier: MIT
+# Disposable private D04 guest only.
+set -euo pipefail
+umask 077
+export PATH=/usr/bin:/bin LC_ALL=C.UTF-8 SOURCE_DATE_EPOCH=0 TZ=UTC
+[[ $# == 0 && $UID == 1208 && $HOME == /home/a04 && $(ls /sys/class/net) == lo ]]
+for lab in d13 d04 taskbar pins native; do grep -qw "concordnt.$lab=1" /proc/cmdline; done
+[[ -z ${DISPLAY-}${WAYLAND_DISPLAY-}${XDG_RUNTIME_DIR-}${DBUS_SESSION_BUS_ADDRESS-} && ! -e /dev/dri ]]
+cd "$HOME"
+here=/lab/tests/d04/taskbar
+sha256sum /lab/d03/* "$here"/* /lab/tests/d04/{pins,native}/*
+mkdir stock winelab headers native
+dpkg-deb -x /lab/wine.deb stock
+export CONCORDNT_WINE_BIN="$HOME/stock/opt/wine-stable/bin"
+"$CONCORDNT_WINE_BIN/wine" --version
+ln -s /usr/bin/x86_64-linux-gnu-ld.bfd native/ld
+ln -s /usr/bin/x86_64-linux-gnu-as native/as
+for pkg in /lab/headers/*.deb; do dpkg-deb -x "$pkg" headers; done
+inc=$HOME/headers/usr/include
+os=$HOME/headers/usr/lib/x86_64-linux-gnu
+flags=(-isystem "$os/glib-2.0/include" -isystem "$os/graphene-1.0/include")
+for dir in gtk-4.0 glib-2.0 cairo pango-1.0 graphene-1.0 gdk-pixbuf-2.0 harfbuzz freetype2 libpng16 fribidi pixman-1; do
+    flags+=(-isystem "$inc/$dir")
+done
+flags+=(-isystem "$inc")
+export HOME="$HOME/winelab"
+mkdir "$HOME/d03"
+cd "$HOME/d03"
+mkdir runtime
+x86_64-linux-gnu-gcc-15 -B/home/a04/native/ -std=c17 -O2 -pthread -Wall -Wextra -Werror \
+    -fPIE -pie -Wl,-z,relro,-z,now "${flags[@]}" /lab/tests/d04/native/pebble.c \
+    -l:libgtk-4.so.1 -l:libgobject-2.0.so.0 -l:libglib-2.0.so.0 -o Pebble.elf
+sha256sum Pebble.elf
+cc=(x86_64-w64-mingw32-gcc-posix -Wall -Wextra -Werror -O2 -municode
+    -Wl,--no-insert-timestamp "$here/sample.c" -luser32)
+"${cc[@]}" -lmsi -o Orbit.exe
+"${cc[@]}" -DSPROUT -lshell32 -o 'Sprout Setup.exe'
+cp /lab/d03/orbit.wxs .
+wixl -a x64 -o 'Orbit Setup.msi' orbit.wxs
+msiinfo export 'Orbit Setup.msi' File | grep -F 'Orbit.exe'
+sha256sum Orbit.exe 'Sprout Setup.exe' 'Orbit Setup.msi'
+export XDG_RUNTIME_DIR=$PWD/runtime D03_GUEST=isolated
+xvfb-run -n 77 -s "-screen 0 1280x800x24 -nolisten tcp" /bin/bash -eu -c '
+    python3 -B -u /lab/tests/d04/pins/check_pins.py save
+    GTK_A11Y=test GDK_BACKEND=x11 GSK_RENDERER=cairo GSETTINGS_BACKEND=memory \
+        G_DEBUG=fatal-criticals GIO_USE_VFS=local D04_NATIVE=isolated \
+        python3 -B -u /lab/tests/d04/native/check_native.py
+    python3 -B -u /lab/tests/d04/pins/check_pins.py use
+'
+echo 'D04 native checks passed'
