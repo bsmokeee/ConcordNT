@@ -1,0 +1,123 @@
+# SPDX-License-Identifier: MIT
+"""Opt-in local search and Run for the installed D04 guest samples."""
+import tkinter as tk
+from tkinter import ttk
+
+from catalog import Refused
+from native import NativeDesktop
+from shell import Shell
+
+
+class InstalledSearch(Shell):
+    def __init__(self, owner, direct):
+        self.owner = owner
+        self.direct = direct
+        self.previous = owner.root.focus_get() or owner.start
+        self.by_name = {p.name: p for p in owner.packages if owner.catalog.registered(p)}
+        self.programs = {key: owner.catalog.target(p).name for key, p in self.by_name.items()}
+        super().__init__(tk.Toplevel(owner.root), 1)
+        self.history = owner.recent
+        self.root.transient(owner.root)
+        self.root.bind("<Escape>", lambda _: self.close())
+        self.root.grab_set()
+        if direct:
+            self.open_run()
+
+    def browse_value(self, name):
+        return f'"{name}"'
+
+    def resolve(self, text):
+        value = text.strip(" ")
+        if value.startswith('"') and value.endswith('"'):
+            value = value[1:-1]
+        for title, name in self.programs.items():
+            if value.isascii() and value.lower() in (title.lower(), name.lower()):
+                try:
+                    if self.owner.catalog.registered(self.by_name[title]):
+                        return title
+                except (OSError, ValueError, Refused):
+                    pass
+                raise ValueError("The installed app changed. Check Start.")
+        raise ValueError("No installed match. Check the name or browse the list.")
+
+    def dismiss(self):
+        super().dismiss()
+        if not self.run and self.root.winfo_exists():
+            self.root.grab_set()
+
+    def close_run(self):
+        super().close_run()
+        if not self.run:
+            if self.direct:
+                self.close()
+            else:
+                self.root.grab_set()
+
+    def close(self):
+        if self.run or self.modal or self.owner.dialog is not self.root:
+            return
+        self.root.destroy()
+        self.owner.dialog = None
+        self.owner.actions()
+        self.previous.focus_force()  # isolated Xvfb without a window manager
+
+    def start(self, title, value):
+        owner = self.owner
+        if owner.dialog is not self.root or not self.modal or owner.busy.get():
+            return
+        self.dismiss()
+        try:
+            if self.resolve(value) != title:
+                raise ValueError("The selection changed.")
+        except ValueError as exc:
+            self.error(str(exc))
+            return
+        from_run = bool(self.run)
+        if from_run:
+            super().close_run()
+        self.close()
+        owner.show_apps()
+        owner.filter.set(title)
+        if owner.selected() != title:
+            owner.status.set("Check the installed apps in Start.")
+            return
+        owner.pending = value if from_run else None
+        owner.open()
+
+
+class CommandDesktop(NativeDesktop):
+    def __init__(self, root, catalog):
+        self.recent = []
+        self.pending = None
+        super().__init__(root, catalog)
+        self.find = ttk.Button(self.remove.master, text="Search apps", command=self.commands)
+        self.run_button = ttk.Button(self.remove.master, text="Run…",
+                                     command=lambda: self.commands(True))
+        for button in (self.find, self.run_button):
+            button.pack(side="left", padx=3)
+        for target in (root, self.search):
+            target.bind("<Mod4-s>", lambda _: self.commands())
+            target.bind("<Mod4-r>", lambda _: self.commands(True))
+
+    def commands(self, direct=False):
+        if not self.busy.get() and not self.dialog:
+            try:
+                self.panel = InstalledSearch(self, direct)
+                self.dialog = self.panel.root
+                self.actions()
+            except (OSError, ValueError, Refused):
+                self.status.set("Check the installed apps in Start.")
+        return "break"
+
+    def activity(self, *_):
+        super().activity()
+        for button in (self.find, self.run_button):
+            button.configure(state="disabled" if self.busy.get() else "normal")
+        if not self.busy.get():
+            self.pending = None
+
+    def await_window(self, channel, signal):
+        super().await_window(channel, signal)
+        if channel == self.channel and self.sample and signal == "ready" and self.pending:
+            self.recent = [self.pending] + [s for s in self.recent if s != self.pending][:7]
+            self.pending = None
