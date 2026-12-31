@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Concord Explorer
+Comment=Browse local folders within Home
+Icon=system-file-manager
+TryExec=concord-explorer
+Exec=concord-explorer --desktop %u
+Terminal=false
+Categories=System;FileManager;
+MimeType=inode/directory;

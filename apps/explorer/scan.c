@@ -42,7 +42,7 @@ void batch_free(Batch *b)
     g_free(b);
 }
 
-static gboolean clean_name(const char *name)
+gboolean clean_name(const char *name)
 {
     gboolean clean = g_utf8_validate(name, -1, NULL);
     for (const char *c = name; clean && *c; c = g_utf8_next_char(c)) {

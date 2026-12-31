@@ -38,3 +38,4 @@ Batch *reader_take(Reader *reader);
 void reader_stop(Reader *reader);
 void entry_free(gpointer data);
 void batch_free(Batch *batch);
+gboolean clean_name(const char *name);
