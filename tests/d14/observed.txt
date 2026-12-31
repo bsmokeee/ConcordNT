@@ -1,0 +1,67 @@
+D14 / offline Ubuntu Base 26.04.1 amd64 / TCG / private fixtures
+SHA-256 of evidence archive 1af25f5256549da0e0bcd8e7b39366d8a55958ba6ea3770b9d1f8759bbc334b6
+SHA-256 of qemu c685be563d0e139596a8aa9ddb6be7236e205ab104b89a69a7798d1b319d11bc
+SHA-256 of root dd7a60dfaf6fa53c16407c19c0b036fe996d6104421845b2bd1025b07983b489
+SHA-256 of kernel fc837bd51ccd3f92b3ac8d62cd7bf04e1f64e9f7d37fb96103cacac659e6bce3
+SHA-256 of D09 lock 4934a4ca90fd6588c88032f0003b02aba4f8e015b29176d0dac01da243933346
+122 A04 packages, 186 supplemental hashes and 296 installed matched. Both dpkg audits empty.
+uid=1208(a04) gid=1208(a04) groups=1208(a04)
+40e1ab6ed83802658ef818a9a9226b18434177d46e6675ae3fb9a7f5929b7883  /lab/prior/actions.c
+8cc7fda96b1669dbb75851fe892855775485168a2781f00720314e8aedfa78e3  /lab/prior/build.sh
+55c569f19ee63e20fb64a6d2b3dc3cdbd1585368131b935bc9e7198eda1d11b4  /lab/prior/desktop.c
+57257cde343d5989e25fb27ff631414c1f30aeee560761a650b21b5939c42ea0  /lab/prior/explorer.css
+69dd96be14743b969904a4dfe141bb4c2879fbffdb2dd8c9bb5ebde704c5244d  /lab/prior/main.c
+14e296a7b27d3f373d1f41c83c226936e3ea70944cd897fa7632b4a28447ff38  /lab/prior/media.c
+fe4b4432a639ae1c905e4054255017547922dc4f65f28d62ae3644bbf56e4964  /lab/prior/org.concordnt.Explorer.desktop
+bea7798360073839367d912d35e559ec3a5bf6ea5c83135219fc24839d3c5d99  /lab/prior/pane.c
+bb8e6dcd6796917bc6b5a7d770cd9f3435a75ae6abde603f9bb4ba93cb1ad5a1  /lab/prior/scan.c
+448c1e1499fba0e737b3b29eff8bc0268dfaa9c2fcc77a82a2175406df2e6c65  /lab/prior/scan.h
+323a5811ab141b51f91242450d24aa5e818ad0e72cc9838e1920739c34c35be8  /lab/prior/ui.h
+76da8a2f7232205be522775762aee2b7e9dd0b42686bb499d43092c638784b44  /lab/prior/window.c
+d0965971eb1825cf191065ca5f80ea66d5edbb44d33bd08dc9dcf6f940c4da97  /lab/apps/explorer/actions.c
+01042c0aba7f3fc84417efeaaa2f9e19892f80719f5e98e527d20c4fe8341341  /lab/apps/explorer/build.sh
+55c569f19ee63e20fb64a6d2b3dc3cdbd1585368131b935bc9e7198eda1d11b4  /lab/apps/explorer/desktop.c
+57257cde343d5989e25fb27ff631414c1f30aeee560761a650b21b5939c42ea0  /lab/apps/explorer/explorer.css
+f781b53ef4329d2e2305a2bf61437ab96306118a9ea78880ebadaef4daf05cdb  /lab/apps/explorer/main.c
+14e296a7b27d3f373d1f41c83c226936e3ea70944cd897fa7632b4a28447ff38  /lab/apps/explorer/media.c
+2e89117424df893971e6504fdbfcd1420237a6e220e3962e4f4d66e83c2f44f5  /lab/apps/explorer/open.c
+fe4b4432a639ae1c905e4054255017547922dc4f65f28d62ae3644bbf56e4964  /lab/apps/explorer/org.concordnt.Explorer.desktop
+bea7798360073839367d912d35e559ec3a5bf6ea5c83135219fc24839d3c5d99  /lab/apps/explorer/pane.c
+bb8e6dcd6796917bc6b5a7d770cd9f3435a75ae6abde603f9bb4ba93cb1ad5a1  /lab/apps/explorer/scan.c
+448c1e1499fba0e737b3b29eff8bc0268dfaa9c2fcc77a82a2175406df2e6c65  /lab/apps/explorer/scan.h
+9bac52ba6779046ff6616860b28a5cab80b48e1f4e11e972b330b8f465777c76  /lab/apps/explorer/ui.h
+76da8a2f7232205be522775762aee2b7e9dd0b42686bb499d43092c638784b44  /lab/apps/explorer/window.c
+a2847c6168edf535b0b7214e5742a115b7843048d571293706f10dd4e482d3b6  /lab/tests/d14/packages.sh
+de098c700093c2067d896958b84de29c819b6d77ae6eff50e2477971af93a58d  /lab/tests/d14/run.sh
+gpgv: Signature made Sun Dec 27 07:44:11 2026 UTC
+gpgv:                using RSA key F6ECB3762474EDA9D21B7022871920D1991BC93C
+gpgv: Good signature from "Ubuntu Archive Automatic Signing Key (2018) <ftpmaster@ubuntu.com>"
+PASS authenticated GTK dependency 3fd3fda31ee8d2a07c1b2adf0fa568a10f86a6d165fd78f2836256d97dd65f33 82efe0cf0a4242cbc21f39e48c12fe1d65b95c24fa68ff81e26333470df16fc2 and invalid signature refused
+2210416738409877c5f39dcea8379af61707d73e998586a7ced3138a479cf84e  /home/a04/build-12/explorer
+dpkg-deb: building package 'explorer-fixture' in '12.deb'.
+Local package 12 250aab7801c65bc60b26f433c13d51005a0ae6afc22c33f004e92b7c388cfda2
+55414664c035b51871f939f6f2222ee182d5e9311a0d940eb05ac03557b82108  /home/a04/build-13/explorer
+dpkg-deb: building package 'explorer-fixture' in '13.deb'.
+Local package 13 38e59b8a740a5904707e7fbb5b71599b7b6d616253f6e95a6751f9063ed911be
+PASS package alteration refused, staging preserved active files, rollback restored exact inventory
+[libc.so.6]
+[libcairo.so.2]
+[libgio-2.0.so.0]
+[libglib-2.0.so.0]
+[libgobject-2.0.so.0]
+[libgtk-4.so.1]
+PASS local tracer control
+PASS restored local IPC observed, no Internet sockets or helper exec, closed
+IDLE default one Explorer process, zero children, 8 threads
+IDLE default one Explorer process, zero children, 7 threads
+PASS default local IPC observed, no Internet sockets or helper exec, closed
+PASS reveal, remote and out-of-scope refusal, link refusal, ordinary permission denial and recovery
+IDLE manager one Explorer process, zero children, 8 threads
+PASS manager local IPC observed, no Internet sockets or helper exec, closed
+browser/Work/Local Ω.txt: OK
+browser/Work/Preview.png: OK
+D14 checks passed
+baseline trace SHA-256 6ad851ac8bc9062ac02abc1d8bfbc43cc00133266f048e65133da0d9ed83653b execve 1 AF_UNIX occurrences 0 AF_INET occurrences 0
+restored trace SHA-256 04c8841adfb8f29dcb63590061611f5dc646bc764889d287a5a758535b7d9051 execve 1 AF_UNIX occurrences 4 AF_INET occurrences 0
+default trace SHA-256 a81eaafec89b623030bc352b41910d93ccb109cf32106eab02297de647af90b9 execve 1 AF_UNIX occurrences 4 AF_INET occurrences 0
+manager trace SHA-256 e73e550df3a4d4830d11bea31d27401f88f02e34c5aa4c0222365310261a0684 execve 1 AF_UNIX occurrences 6 AF_INET occurrences 0
