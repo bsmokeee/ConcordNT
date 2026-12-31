@@ -461,3 +461,24 @@ Use the [compact 150% guest recipe](#paired-desktop-at-1280-by-720) and run `tim
 I verified all eight numbered switches, including both restore sequences. Only the selected task received a request. The same unsaved Pebble note survived. The guest recorded eleven Home views, eleven app launches, one expected lock refusal and three removals. All 45 staged hashes, package inventories, audits, Wine signature and archive digest matched.
 
 I used Codex, the original MIT fixtures and existing artwork. This W03.06 check uses synthetic keys, trusted clients and a private Xvfb display. The [focus handoff limits](#switch-to-a-visible-installed-window) still apply. Physical shortcuts, other keyboard layouts, global compositor dispatch, screen readers and reference parity remain open.
+
+## Keyboard window switcher
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8256397367) · [Window cards](switcher.py) · [Shell](tasks.py) · [Checks](check_pair.py) · [Trace](installed-switcher.txt)
+
+I added an Alt+Tab switcher for installed windows while the paired shell has keyboard focus. It shows the app name and Open or Hidden on each card. An outline, fill and numbered heading mark the selection. It uses no screenshots or window contents. A newly ready client or a confirmed shell switch puts that task first.
+
+| Keys | Action |
+| --- | --- |
+| Alt+Tab | Select the first window. Keep Alt down and press Tab to cycle. Release Alt to switch. |
+| Alt+Shift+Tab | Start at the other end or move back. |
+| Ctrl+Alt+Tab | Keep the cards open after releasing Alt. Move with the arrows and press Enter to choose. |
+| Escape | Return to the opener without sending a task request. |
+
+The shell uses a local grab. A window exit dismisses the list. Each card refers to one task and its request count at opening. A changed task cannot accept an old choice. A hidden target follows the [restore and focus sequence](#numbered-taskbar-shortcuts).
+
+Use the [compact 150% guest recipe](#paired-desktop-at-1280-by-720) and run `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh`. In each launch order check centering, uncropped cards, forward and reverse selection, Escape and release of Alt. Hide the first app, keep the switcher open with Ctrl+Alt+Tab, then select the hidden app with Left and Enter. Separately, exit Sprout with its card selected and verify Pebble stays open without receiving a request.
+
+Both launch orders passed. Releasing Alt switched to the second app, and Enter restored and switched to the first. The selected exit released the grab and preserved the other task. The original Pebble note continued in the same buffer. I verified 46 staged hashes, eleven Home views, eleven app launches, the expected lock refusal, three removals, package inventories, audits, Wine signature and archive digest.
+
+I used Codex with the original MIT clients, Tk controls and existing project artwork. This W03.06 experiment uses synthetic keys and trusted clients on isolated Xvfb. The cards stand in for live previews. Ordering reflects shell observations only. The [separate Sway binding](../switch/README.md) uses different apps. Global Alt+Tab from a focused client, compositor integration, physical input, assistive technology and visual parity remain open.

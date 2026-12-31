@@ -11,6 +11,7 @@ from tkinter import ttk
 
 from catalog import Refused
 from commands import CommandDesktop, InstalledSearch
+from switcher import WindowSwitcher
 
 
 TASK_LIMIT = 2
@@ -34,6 +35,7 @@ class PairDesktop(CommandDesktop):
     def __init__(self, root, catalog, *, scale=1):
         self.tasks = {}
         self.posted_menu = None
+        self.switch_order = []
         self.desktop_hidden = set()
         self.desktop_button = None
         self.home_origin = None
@@ -72,6 +74,8 @@ class PairDesktop(CommandDesktop):
                 window = super().window(parent, title)
                 # Ctrl+Escape must not fall through to a dialog's Escape.
                 window.bind("<Control-Escape>", "break")
+                window.bind("<Mod1-Tab>", "break")
+                window.bind("<Mod1-ISO_Left_Tab>", "break")
                 return window
 
         self.panel_type = InstalledHome
@@ -142,6 +146,8 @@ class PairDesktop(CommandDesktop):
             target.bind("<Mod4-d>", self.show_desktop)
             for key in NUMBER_KEYS:
                 target.bind(key, self.number_key)
+            for key in ("<Mod1-Tab>", "<Mod1-ISO_Left_Tab>"):
+                target.bind(key, self.switch_windows)
         # A widget Escape binding runs before the shell's Ctrl+Escape.
         self.desktop_button.bind("<Control-Escape>", start_key)
         self.start.bind("<ButtonRelease-3>", self.quick_links)
@@ -151,6 +157,12 @@ class PairDesktop(CommandDesktop):
     def switch_ready(self):
         return (not self.dialog and not self.busy.get() and not self.root.grab_current() and
                 all(t.phase in ("shown", "hidden") for t in self.tasks.values()))
+
+    def switch_windows(self, event):
+        if (self.switch_order and self.switch_ready() and
+                not event.state & ~(0x01 | 0x02 | 0x04 | 0x08 | 0x10)):
+            WindowSwitcher(self, event)
+        return "break"
 
     def number_key(self, event):
         # Mod4 plus optional Caps Lock and Num Lock. Keep disabled slots in
@@ -505,6 +517,10 @@ class PairDesktop(CommandDesktop):
                 self.status.set(str(exc))
             self.desktop_hidden.discard(task)
             del self.tasks[pkg]
+            if (pkg, task) in self.switch_order:
+                self.switch_order.remove((pkg, task))
+                if isinstance(self.dialog, WindowSwitcher):
+                    self.dialog.finish()
             if task.phase in SWITCHING:
                 self.busy.set(False)
             if task.button:
@@ -557,6 +573,8 @@ class PairDesktop(CommandDesktop):
                 self.busy.set(False)
                 signal = "restored_only"
             if signal == "ready":
+                if self.home_button:
+                    self.switch_order.insert(0, (pkg, task))
                 task.button = self.button(pkg.name, lambda: self.request(pkg, task))
                 task.stop = ttk.Button(self.bar, text="Close " + pkg.name,
                                        command=lambda: self.request(pkg, task, True))
@@ -583,6 +601,8 @@ class PairDesktop(CommandDesktop):
                 self.busy.set(False)
                 from guest_focus import handoff
                 if signal == "active" and (self.root.focus_get() is None or handoff(self.root, pkg)):
+                    self.switch_order.remove((pkg, task))
+                    self.switch_order.insert(0, (pkg, task))
                     self.status.set("Switched to " + pkg.name)
                 elif signal == "inactive":
                     self.status.set(pkg.name + " did not report focus.")
