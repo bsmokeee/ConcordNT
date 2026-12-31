@@ -525,6 +525,9 @@ def check_home(editor):
     assert desk.desktop_button.instate(["disabled"])
     desk.desktop_button.invoke()
     assert panel.value.get() == "pending", panel.value.get()
+    keys.press("Tab", 0x40)
+    keys.press("ISO_Left_Tab", 0x41)
+    assert root.focus_get() == panel.entry and panel.value.get() == "pending"
     keys.press("Tab", 0x08)
     assert desk.dialog is panel.root and root.grab_current() == panel.run
     assert editor.phase == "shown" and not desk.desktop_hidden
@@ -1290,6 +1293,88 @@ def check_switcher(first, second):
     print("PASS Alt+Tab Escape, reverse release to", second.name, "sticky restore to", first.name)
 
 
+def open_view(source, packages, *, reverse=False):
+    source.focus_force()
+    root.update()
+    keys.press("ISO_Left_Tab" if reverse else "Tab", 0x41 if reverse else 0x40)
+    panel = desk.dialog
+    assert panel and panel.overview and panel.sticky and panel.title() == "Task View"
+    assert root.grab_current() == root.focus_get() == panel and panel.grab_status() == "local"
+    assert (panel.winfo_rootx(), panel.winfo_rooty(), panel.winfo_width(),
+            panel.winfo_height()) == desk.work_area()
+    assert [pkg for pkg, _, _ in panel.rows] == packages and len(panel.cards) == len(packages)
+    for widget in (panel, panel.heading, panel.caption, panel.guide, *panel.cards):
+        visible(widget)
+    assert panel.heading.winfo_rooty() + panel.heading.winfo_height() <= panel.caption.winfo_rooty()
+    left = 0
+    for card, pkg in zip(panel.cards, packages):
+        assert card.winfo_rootx() >= left
+        left = card.winfo_rootx() + card.winfo_width()
+        assert panel.caption.winfo_rooty() + panel.caption.winfo_height() <= card.winfo_rooty()
+        assert card.winfo_rooty() + card.winfo_height() <= panel.guide.winfo_rooty()
+        state = "Hidden" if desk.tasks[pkg].phase == "hidden" else "Open"
+        assert card.cget("text") == pkg.name + "\n" + state
+    return panel
+
+
+def check_task_view(first, second):
+    a, b = desk.tasks[first], desk.tasks[second]
+    before = app.channels(), desk.recent.copy(), desk.filter.get()
+    counts = a.requests, b.requests
+    a.button.focus_force()
+    root.update()
+    keys.press("Tab", 0x44)
+    assert not desk.dialog and root.focus_get() == a.button
+    panel = open_view(a.button, [first, second], reverse=True)
+    panel.event_generate("<KeyRelease>", keysym="Super_L", state=0x40)
+    root.update()
+    assert root.focus_get() == panel and panel.index == 1
+    keys.press("Right")
+    assert panel.index == 0 and panel.caption.cget("text").endswith(first.name)
+    keys.press("ISO_Left_Tab", 1)
+    assert panel.index == 1 and str(panel.cards[1].cget("highlightbackground")) == "white"
+    keys.press("Return", 4)
+    assert desk.dialog == panel
+    keys.press("Escape")
+    assert not desk.dialog and not root.grab_current() and root.focus_get() == a.button
+    open_view(desk.search, [first, second])
+    keys.press("Tab", 0x40)
+    assert not desk.dialog and root.focus_get() == desk.search and counts == (a.requests, b.requests)
+
+    panel = open_view(desk.search, [first, second])
+    assert panel.index == 0
+    for event in ("Enter", "Motion", "ButtonPress-1", "ButtonRelease-1"):
+        panel.cards[1].event_generate("<" + event + ">", x=10, y=10)
+    until(lambda: not desk.busy.get())
+    assert not desk.dialog and not root.grab_current() and root.focus_get() is None
+    assert desk.status.get() == "Switched to " + second.name
+    assert (a.requests, b.requests) == (counts[0], counts[1] + 1)
+
+    # Hide the selected client independently after the overview was built.
+    # The old card must not restore it, even after the hide completes.
+    panel = open_view(b.button, [second, first])
+    keys.press("Left")
+    assert panel.index == 1
+    desk.request(first, a)
+    until(lambda: a.phase == "hidden")
+    assert root.focus_get() == panel and panel.rows[1][2] == counts[0]
+    keys.press("Return")
+    assert not desk.dialog and root.focus_get() == b.button and not desk.busy.get()
+    assert a.phase == "hidden" and (a.requests, b.requests) == (counts[0] + 1, counts[1] + 1)
+    panel = open_view(b.button, [second, first])
+    keys.press("Tab")
+    assert panel.index == 1
+    keys.press("Return")
+    until(lambda: not desk.busy.get())
+    assert not desk.dialog and not root.grab_current() and root.focus_get() is None
+    assert desk.status.get() == "Switched to " + first.name
+    assert (a.requests, b.requests) == (counts[0] + 3, counts[1] + 1)
+    assert desk.tasks == {first: a, second: b} and a.phase == b.phase == "shown"
+    assert locked(first) and locked(second) and not list(a.channel.iterdir()) and not list(b.channel.iterdir())
+    assert (app.channels(), desk.recent, desk.filter.get()) == before
+    print("PASS Task View Escape, pointer to", second.name, "stale refusal and keyboard restore to", first.name)
+
+
 def window_menu(task, *labels):
     task.button.focus_force()
     root.update()
@@ -1887,6 +1972,7 @@ def overlap(first, second, retired=None):
         number_switch(second, "3")
         number_switch(first, "2", hidden=True)
         check_switcher(first, second)
+        check_task_view(first, second)
         check_snap(first, second)
         check_window_menu(first, second)
         check_start_switch(first, second)
@@ -2167,8 +2253,19 @@ def routes(first, second, route):
         root.update()
     keys.press("Right")
     cycle(b)
-    ui.key(b.stop, "space")
+    if desk.home_button and route == "Search":
+        panel = open_view(b.button, [second])
+        count = b.requests
+        (b.channel / "close").touch(exist_ok=False)
+    else:
+        ui.key(b.stop, "space")
     until(lambda: not desk.tasks)
+    if desk.home_button and route == "Search":
+        assert not panel.winfo_exists() and not desk.dialog and not root.grab_current()
+        assert not b.button.winfo_exists() and b.requests == count and not desk.switch_order
+        keys.press("Tab", 0x40)
+        assert not desk.dialog and not desk.busy.get()
+        print("PASS Task View retired the last window and ignored empty entry", second.name)
     assert root.focus_get() == desk.search and not locked(second)
     assert desk.recent == expected and desk.pending is None and not keys.errors
     if desk.home_button:

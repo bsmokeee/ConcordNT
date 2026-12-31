@@ -20,6 +20,7 @@ SWITCHING = ("revealing", "activating")
 NUMBER_KEYS = tuple(f"<Mod4-KeyPress-{digit}>" for digit in "1234567890")
 MINIMIZE_KEYS = ("<Mod4-m>", "<Mod4-M>")
 STATUS_KEYS = ("<Mod4-b>", "<Mod4-B>")
+VIEW_KEYS = ("<Mod4-Tab>", "<Mod4-ISO_Left_Tab>")
 
 
 @dataclass(eq=False)
@@ -75,7 +76,7 @@ class PairDesktop(CommandDesktop):
                     field.bind("<Mod4-d>", "break")
                     field.bind("<Mod4-a>", "break")
                     field.bind(SHORTCUT, "break")
-                    for key in NUMBER_KEYS + MINIMIZE_KEYS + STATUS_KEYS:
+                    for key in NUMBER_KEYS + MINIMIZE_KEYS + STATUS_KEYS + VIEW_KEYS:
                         field.bind(key, "break")
 
             def open_run(self):
@@ -85,7 +86,7 @@ class PairDesktop(CommandDesktop):
                     self.entry.bind("<Mod4-d>", "break")
                     self.entry.bind("<Mod4-a>", "break")
                     self.entry.bind(SHORTCUT, "break")
-                    for key in NUMBER_KEYS + MINIMIZE_KEYS + STATUS_KEYS:
+                    for key in NUMBER_KEYS + MINIMIZE_KEYS + STATUS_KEYS + VIEW_KEYS:
                         self.entry.bind(key, "break")
 
             def window(self, parent, title):
@@ -94,6 +95,8 @@ class PairDesktop(CommandDesktop):
                 window.bind("<Control-Escape>", "break")
                 window.bind("<Mod1-Tab>", "break")
                 window.bind("<Mod1-ISO_Left_Tab>", "break")
+                for key in VIEW_KEYS:
+                    window.bind(key, "break")
                 return window
 
         self.panel_type = InstalledHome
@@ -198,6 +201,8 @@ class PairDesktop(CommandDesktop):
                 target.bind(key, self.number_key)
             for key in ("<Mod1-Tab>", "<Mod1-ISO_Left_Tab>"):
                 target.bind(key, self.switch_windows)
+            for key in VIEW_KEYS:
+                target.bind(key, self.task_view)
         # A widget Escape binding runs before the shell's Ctrl+Escape.
         self.desktop_button.bind("<Control-Escape>", start_key)
         self.start.bind("<ButtonRelease-3>", self.quick_links)
@@ -251,6 +256,12 @@ class PairDesktop(CommandDesktop):
     def switch_ready(self):
         return (not self.dialog and not self.busy.get() and not self.root.grab_current() and
                 all(t.phase in ("shown", "hidden") for t in self.tasks.values()))
+
+    def task_view(self, event):
+        if (self.switch_order and self.switch_ready() and
+                not event.state & ~(0x40 | 0x01 | 0x02 | 0x10)):
+            WindowSwitcher(self, event, overview=True)
+        return "break"
 
     def switch_windows(self, event):
         if (self.switch_order and self.switch_ready() and
