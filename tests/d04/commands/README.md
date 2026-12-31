@@ -363,3 +363,19 @@ Use the [compact 150% guest recipe](#paired-desktop-at-1280-by-720) and run `tim
 I verified the underline indices and focus transitions on private Xvfb at 1280 × 720 and 150%. Ten Home windows, eleven installed launches, the expected lock refusal and three removals passed. I checked 44 staged hashes, package inventories, audits, the Wine signature and archive digest.
 
 I used Codex and reused the focus and dispatch advice from Google Antigravity and GitHub Copilot on [#161](https://github.com/bsmokeee/ConcordNT/pull/161). Existing MIT fixtures and original Start artwork. These W03.05 results cover the English labels and supplied key events. Underline rendering, alternate layouts, lock-key behavior on hardware, compositor focus, assistive technology and reference parity remain open.
+
+## Show the desktop with two running apps
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8254624249) · [Shell](tasks.py) · [Checks](check_pair.py) · [Trace](show-desktop.txt)
+
+I added Win+D inside the opt-in paired Home shell. It asks the visible test windows to hide. The next press restores only windows the shortcut hid. The shell tracks each task object, so manually restoring and hiding one window leaves it hidden when its peer returns. Closing a task removes it from the return set. A failed request leaves that task’s membership unchanged.
+
+Use the [compact 150% guest recipe](#paired-desktop-at-1280-by-720) and run `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh`.
+
+1. Open Sprout and Pebble. With the shell focused, press Win+D twice before the first acknowledgements. Both should hide once. Show Sprout with its own button, then hide it again. Win+D should restore Pebble alone.
+2. Reverse launch order. Hide Pebble with an unsaved note. Toggle Win+D twice, waiting for Sprout to hide between presses. Pebble should stay hidden.
+3. Restore Pebble. Hide and restore both with Win+D, then continue editing. Check the same draft, task locks, channels, history and search text. Try the shortcut in Run and during Home startup. Neither should hide the editor.
+
+All three cases passed on private Xvfb at 1280 × 720 and 150%, alongside ten Home windows, eleven installed launches, an expected lock refusal and three removals. I verified 44 staged hashes, package inventories, audits, the Wine signature and archive digest.
+
+I used Codex and the existing MIT fixtures and Start artwork. This exercises W03.03 and W03.06 through the guest clients’ existing request files. The shortcut stays local to the shell. Global input, physical keys, other applications, compositor stacking and focus, screen readers and visual parity remain open.

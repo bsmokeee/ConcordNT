@@ -30,6 +30,7 @@ class Task:
 class PairDesktop(CommandDesktop):
     def __init__(self, root, catalog, *, scale=1):
         self.tasks = {}
+        self.desktop_hidden = set()
         self.home_origin = None
         self.start_return = None
         self.home_title = None
@@ -50,11 +51,13 @@ class PairDesktop(CommandDesktop):
                 # Swallow Win+X before Tk can type through a modal grab.
                 for field in (self.search, self.results):
                     field.bind("<Mod4-x>", "break")
+                    field.bind("<Mod4-d>", "break")
 
             def open_run(self):
                 super().open_run()
                 if self.run:
                     self.entry.bind("<Mod4-x>", "break")
+                    self.entry.bind("<Mod4-d>", "break")
 
             def window(self, parent, title):
                 window = super().window(parent, title)
@@ -113,6 +116,7 @@ class PairDesktop(CommandDesktop):
         for target in (self.root, self.search, self.items):
             target.bind("<Control-Escape>", start_key)
             target.bind("<Mod4-x>", self.quick_links)
+            target.bind("<Mod4-d>", self.show_desktop)
         self.start.bind("<ButtonRelease-3>", self.quick_links)
         for button in (self.start, self.files):
             button.bind("<Return>", activate)
@@ -332,6 +336,23 @@ class PairDesktop(CommandDesktop):
         future = self.launchers.submit(worker.launch, pkg)
         self.watch(pkg, task, future)
 
+    def show_desktop(self, event):
+        # Only toggle settled windows. Never queue a second request while
+        # either client is starting, changing visibility or closing.
+        if (self.dialog or self.busy.get() or self.root.grab_current() or
+                any(t.phase not in ("shown", "hidden") for t in self.tasks.values())):
+            return "break"
+        restoring = bool(self.desktop_hidden)
+        for pkg, task in self.tasks.items():
+            if restoring:
+                if task in self.desktop_hidden and task.phase == "hidden":
+                    self.request(pkg, task)
+            elif task.phase == "shown":
+                self.request(pkg, task)
+                if task.phase == "hiding":
+                    self.desktop_hidden.add(task)
+        return "break"
+
     def request(self, pkg, task, close=False):
         if self.tasks.get(pkg) is not task or task.phase not in ("shown", "hidden"):
             return
@@ -342,6 +363,8 @@ class PairDesktop(CommandDesktop):
         except OSError:
             self.status.set("Cannot send task request.")
             return
+        # Manual actions supersede the shortcut for this exact window.
+        self.desktop_hidden.discard(task)
         task.keyboard_return = self.root.focus_get() == task.button
         task.phase = "closing" if close else ("hiding" if hide else "restoring")
         task.button.state(["disabled"])
@@ -356,6 +379,7 @@ class PairDesktop(CommandDesktop):
                 self.status.set("Closed " + pkg.name)
             except (OSError, ValueError, Refused) as exc:
                 self.status.set(str(exc))
+            self.desktop_hidden.discard(task)
             del self.tasks[pkg]
             if task.button:
                 task.button.destroy()
