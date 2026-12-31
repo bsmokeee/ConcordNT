@@ -70,8 +70,11 @@ class HomeShell(Shell):
                            if code == 3 else "Cannot open Home. Check the Explorer installation.")
                 return
             if self.run:
-                self.history = [value] + [item for item in self.history if item != value][:7]
+                # Installed panels share a live list with the task desktop.
+                self.history[:] = [value] + [item for item in self.history if item != value][:7]
                 self.close_run()
+                if not self.root.winfo_exists():  # Direct Run also closed its panel.
+                    return
             # Only this private Xvfb lab lacks a window manager. Preserve any
             # current Tk target if focus changed while the child was running.
             if self.root.focus_get() is None and self.root.winfo_viewable():

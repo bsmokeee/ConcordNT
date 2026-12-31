@@ -9,7 +9,7 @@ import subprocess
 from tkinter import ttk
 
 from catalog import Refused
-from commands import CommandDesktop
+from commands import CommandDesktop, InstalledSearch
 
 
 TASK_LIMIT = 2
@@ -35,7 +35,14 @@ class PairDesktop(CommandDesktop):
 
     def enable_home(self):
         from dispatch import guest
-        from home import HOME_PROVIDER
+        from home import HOME_PROVIDER, HomeShell
+
+        # Keep installed-app resolution and consent. The Home layer adds
+        # only its fixed aliases, search result and button before Shell.
+        class InstalledHome(InstalledSearch, HomeShell):
+            pass
+
+        self.panel_type = InstalledHome
 
         def launch():
             try:
@@ -68,6 +75,8 @@ class PairDesktop(CommandDesktop):
                     origin.focus_force()
 
     def close(self):
+        if self.dialog:
+            return
         if self.tasks:
             self.status.set("Close the running apps first.")
         elif not self.busy.get():
@@ -198,7 +207,7 @@ class PairDesktop(CommandDesktop):
                                        command=lambda: self.request(pkg, task, True))
                 task.stop.pack(side="left", padx=4)
                 if task.history:
-                    self.recent = [task.history] + [v for v in self.recent if v != task.history][:7]
+                    self.recent[:] = [task.history] + [v for v in self.recent if v != task.history][:7]
             task.phase = "hidden" if signal == "hidden" else "shown"
             task.button.configure(text=("Show " if task.phase == "hidden" else "Hide ") + pkg.name,
                                   state="normal")
