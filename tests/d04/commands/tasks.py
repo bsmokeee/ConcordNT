@@ -45,6 +45,7 @@ class PairDesktop(CommandDesktop):
         self.desktop_hidden = set()
         self.minimized = set()
         self.desktop_button = None
+        self.notices = None
         self.home_origin = None
         self.start_return = None
         self.home_title = None
@@ -56,6 +57,7 @@ class PairDesktop(CommandDesktop):
     def enable_home(self):
         from dispatch import guest
         from home import HOME_PROVIDER, NAME, HomeShell
+        from notices import Notices
 
         # Keep installed-app resolution and consent. The Home layer adds
         # only its fixed aliases, search result and button before Shell.
@@ -66,6 +68,7 @@ class PairDesktop(CommandDesktop):
                 for field in (self.search, self.results):
                     field.bind("<Mod4-x>", "break")
                     field.bind("<Mod4-d>", "break")
+                    field.bind("<Mod4-a>", "break")
                     for key in NUMBER_KEYS + MINIMIZE_KEYS:
                         field.bind(key, "break")
 
@@ -74,6 +77,7 @@ class PairDesktop(CommandDesktop):
                 if self.run:
                     self.entry.bind("<Mod4-x>", "break")
                     self.entry.bind("<Mod4-d>", "break")
+                    self.entry.bind("<Mod4-a>", "break")
                     for key in NUMBER_KEYS + MINIMIZE_KEYS:
                         self.entry.bind(key, "break")
 
@@ -126,9 +130,12 @@ class PairDesktop(CommandDesktop):
         self.edge_mark = tk.PhotoImage(width=round(5 * self.scale), height=round(16 * self.scale))
         x = self.edge_mark.width() // 2
         self.edge_mark.put("#345574", to=(x, 0, x + round(self.scale), self.edge_mark.height()))
+        self.notices = Notices(self)
         self.desktop_button = ttk.Button(self.bar.master, text="Show desktop", style="Bar.TButton",
                                          image=self.edge_mark, width=0, command=self.show_desktop)
         self.desktop_button.place(relx=1, anchor="ne", relheight=1, bordermode="ignore")
+        self.bar.bind("<Configure>", self.notices.layout, add=True)
+        self.desktop_button.bind("<Configure>", self.notices.layout, add=True)
         self.desktop_hint = ttk.Label(self.root, padding=5, relief="solid", borderwidth=1)
         self.task_hint = ttk.Label(self.root, padding=6, relief="solid", borderwidth=1,
                                    anchor="center", justify="center", takefocus=False)
@@ -157,6 +164,7 @@ class PairDesktop(CommandDesktop):
             target.bind("<Control-Escape>", start_key)
             target.bind("<Mod4-x>", self.quick_links)
             target.bind("<Mod4-d>", self.show_desktop)
+            target.bind("<Mod4-a>", self.notices.open)
             for key in MINIMIZE_KEYS:
                 target.bind(key, self.minimize_all)
             for key in NUMBER_KEYS:
@@ -523,6 +531,10 @@ class PairDesktop(CommandDesktop):
     def actions(self, *_):
         super().actions()
         self.update_edge()
+        if self.notices:
+            self.notices.button.configure(state="disabled" if self.dialog or self.busy.get() else "normal")
+            if self.dialog:
+                self.notices.hide()
         if self.home_button:
             self.home_button.configure(state="disabled" if self.dialog or self.busy.get() else "normal")
             if self.dialog:
@@ -842,6 +854,7 @@ class PairDesktop(CommandDesktop):
             if signal == "ready":
                 if self.home_button:
                     self.switch_order.insert(0, (pkg, task))
+                    self.notices.ready(pkg)
                 task.button = self.button(pkg.name, lambda: self.request(pkg, task))
                 task.stop = ttk.Button(self.bar, text="Close " + pkg.name,
                                        command=lambda: self.request(pkg, task, True))

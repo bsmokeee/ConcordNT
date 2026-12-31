@@ -600,3 +600,17 @@ Use the [compact 150% recipe](#paired-desktop-at-1280-by-720) and run `timeout -
 Both orders passed. Changing the selection blocked Open and a changed pin caused a refresh. Both cancelled removals left the apps registered. The original note continued in the same buffer. I verified 47 staged hashes, eleven Home windows, eleven app launches, an expected lock refusal, three removals, package inventories, audits, Wine signature and archive digest.
 
 I used Codex, original MIT fixtures and project artwork. These W03.02 and W03.03 checks use synthetic input in private Xvfb. The menu checks the final selection and observed state. Replacement with identical state, concurrent catalog writes, physical keyboard input, screen readers and visual parity remain open.
+
+## Notifications and quiet hours
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8258854463) · [Center](notices.py) · [Desktop](tasks.py) · [Checks](check_pair.py) · [Trace](notifications.txt)
+
+In the paired shell, press Win+A or select the speech bubble next to Show desktop. The right-side panel keeps the last five app-ready notices, newest first. Space toggles Quiet hours, Tab reaches Clear all and Close, and Escape returns to the opener. Quiet hours suppresses ordinary banners until switched off or the session ends. The list still updates. Installation prompts, errors and status messages use their existing paths.
+
+Each notice uses only the name of a fixture whose window reported ready. The banner sits beside the heading and closes after five seconds or when a shell dialog opens. The taskbar button uses an original Tk drawing. If the gap is too small for the button, Win+A remains available inside the shell.
+
+Use the [compact 150% recipe](#paired-desktop-at-1280-by-720) and run `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh`. Open each app first in turn. From its taskbar button use Win+A, enable Quiet hours and press Escape. Launch the second app. Click the speech bubble and check both messages with no second banner. Turn Quiet hours off and clear the list.
+
+Both orders passed. The button fit beside all eight measured layouts. Run blocked the shortcut. Pebble kept its draft and caret through the exercise. The final list held the latest five launches. I verified 48 staged hashes, eleven Home windows, eleven app launches, an expected lock refusal, three removals, package inventories, audits, Wine signature and archive digest.
+
+I used Codex, the original MIT fixtures and project artwork. W03.07 here covers local shell notices on private Xvfb with synthetic input. There is no notification daemon, external sender, client content, audio routing or saved history. Physical shortcuts, compositor behavior, assistive technology and visual parity remain open.
