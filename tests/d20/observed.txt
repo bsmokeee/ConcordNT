@@ -1,0 +1,73 @@
+D20 / Ubuntu Base 26.04.1 amd64 / offline TCG / Xvfb / synthetic userspace
+SHA-256 of evidence archive 76a2f3ce53a01c4ebe62e937ed964e9a5edbc6c27914735b9e7ebed382189280
+SHA-256 of qemu c685be563d0e139596a8aa9ddb6be7236e205ab104b89a69a7798d1b319d11bc
+SHA-256 of root 3e687a3251232f217643dcf4c134bc7470f8e8a6f82e53e04bed2a2720978daa
+SHA-256 of kernel fc837bd51ccd3f92b3ac8d62cd7bf04e1f64e9f7d37fb96103cacac659e6bce3
+SHA-256 of D03 dependency inventory 362cbe92e6614b26cd8fbf6dbcc2887de110a8555349c25dd586eb1ccc4ff037
+122 base packages, 110 supplemental hashes, 232 installed records matched
+Both dpkg audits empty. WineHQ signature and Wine 11.0 archive matched.
+SHA-256 of private fixture window frame bda6264707190e2e5665056286963d547d1013f5734975302c46d8b0420a770a
+uid=1208(a04) gid=1208(a04) groups=1208(a04)
+4e18c32ea093a4a4e2c593eb7db7cc6ba7e6d752b88d68d6aee6d4aad521ef42  /lab/d20/accounting.py
+9aa508f9ac0861f54611365b019dd9d64d8e2a37888cf6d2c317ec2ab43ac8fa  /lab/d20/app-state
+effe86e2583ec80c4746027bea04ba408ddaf73faf718c9ebca6741924427376  /lab/d20/check.py
+826d16b72d0eeb81ece079b9daff57ce029c433d19fad4c67a8251a7457c7a27  /lab/d20/processes.py
+ea3690628a7950c4b472bc644db7ec86093f8cf90c5cc082c5f5f1ddf1fa5a7a  /lab/d20/reference.c
+ba42a09c6e6c9ef24569441a708155330afa94f439718336258d40f2fcc9434e  /lab/d20/run.sh
+919d4321683de516ac47f80a37c0c22b5537c1008aa0401179afcc9edf4461eb  /lab/d20/session.sh
+cbe87f7e4fdf09fb8196f1aba2dcd7681d448cf2637a4815ebdb63967ee62efb  /lab/d20/work.c
+wine-11.0
+x86_64-w64-mingw32-gcc-posix (GCC) 13-posix
+Python 3.14.4
+wine: OK
+wineserver: OK
+5fb9564954560c018570a3ca7113aba42874d00acb09838a259984a126239512  game
+9e2a8d3dc737d732de2cef48ca4060902a3b0a749c07e6742661683fbe972077  editor.exe
+01f9304ae5bf23ec963ecb03bd5d3be74f23b6739bca43714e996bcbc1c74e6f  reference.so
+COUNTERS ticks_per_second 100 online_cpus 1
+PASS foreign-owner gate before counters, changed generation, missing PSS, duplicate service
+COST phase elapsed_ns sampler_cpu_ns
+RAW phase role monotonic_ns ticks pss_KiB rss_KiB cpu_before_ns cpu_after_ns statm_KiB
+COMPARE phase role sampled_cpu_ns lower_ns upper_ns end_rss_minus_statm_KiB
+COST idle-start 5138085 5030927
+RAW idle-start service 147935264177 34 181 1748 349116123 349116123 1748
+RAW idle-start game 147932680008 26 164 1884 272894503 272894503 1884
+RAW idle-start editor 147934494737 9 1475 6824 96600988 96600988 6824
+RAW idle-start unknown 147935930394 0 174 1552 2310518 2310518 1552
+RAW idle-start leaver 147936649573 0 171 1488 2345945 2345945 1488
+RAW idle-start child 147933364150 0 83 480 281647 281647 480
+COST idle-end 7745316 7724595
+RAW idle-end service 148944898013 34 181 1748 349116123 349116123 1748
+RAW idle-end game 148940724363 26 165 1884 272894503 272894503 1884
+RAW idle-end editor 148943810322 9 1474 6824 96600988 96600988 6824
+RAW idle-end unknown 148945915180 0 174 1552 2310518 2310518 1552
+RAW idle-end leaver 148946903759 0 171 1488 2345945 2345945 1488
+RAW idle-end child 148942161504 0 83 480 281647 281647 480
+COMPARE idle service 0 0 0 0
+COMPARE idle game 0 0 0 0
+COMPARE idle editor 0 0 0 0
+COMPARE idle unknown 0 0 0 0
+COMPARE idle leaver 0 0 0 0
+COMPARE idle child 0 0 0 0
+PASS live-only group idle Running
+COST load-start 11614297 4036239
+RAW load-start service 148966156688 34 186 1748 349116123 349116123 1748
+RAW load-start game 148961011049 26 198 1884 275346221 278263939 1884
+RAW load-start editor 148962248921 9 1477 6824 97876788 102264075 6824
+RAW load-start unknown 148966777889 0 178 1552 2310518 2310518 1552
+COST load-end 15964807 4668271
+RAW load-end service 149983674390 34 186 1748 349116123 349116123 1748
+RAW load-end game 149978477365 76 198 1884 770442185 777009640 1884
+RAW load-end editor 149982933132 59 1477 6824 594344176 598736843 6824
+RAW load-end unknown 149987656291 0 178 1552 2310518 2310518 1552
+COMPARE load service 0 0 0 0
+COMPARE load game 500000000 492178246 501663419 0
+COMPARE load editor 500000000 492080101 500860055 0
+COMPARE load unknown 0 0 0 0
+PASS live-only group load 1 running
+PASS game blocks 217 checksum 3698585861
+PASS editor blocks 196 checksum 3698585861
+PASS Tk 8.6.17 tree arrows Enter F5 timer pause button and focus
+PASS matching control checksums before and after, normal fixture exits
+D20 checks passed
+B01_EXIT=0
