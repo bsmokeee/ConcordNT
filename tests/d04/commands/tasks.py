@@ -42,6 +42,7 @@ class PairDesktop(CommandDesktop):
         self.switch_order = []
         self.last_switch = None
         self.hint_task = None
+        self.hint_anchor = None
         self.desktop_hidden = set()
         self.minimized = set()
         self.desktop_button = None
@@ -129,6 +130,15 @@ class PairDesktop(CommandDesktop):
             self.items.bind(key, self.item_links)
             for pkg, button in self.pins.items():
                 button.bind(key, lambda _, p=pkg: self.pin_links(p))
+        # Keep the full Close action name on the button and in its hint.
+        # The two diagonals leave room for the clock beside paired tasks.
+        side = round(12 * self.scale)
+        stroke = round(2 * self.scale)
+        self.close_mark = tk.PhotoImage(width=side, height=side)
+        for x in range(1, side - 1):
+            for y in (x, side - 1 - x):
+                top = max(0, y - stroke // 2)
+                self.close_mark.put("#17324b", to=(x, top, x + 1, min(side, top + stroke)))
         # Anchor outside the centered group. The line is original artwork,
         # with the full action name on the button and in its visible hint.
         self.edge_mark = tk.PhotoImage(width=round(5 * self.scale), height=round(16 * self.scale))
@@ -680,17 +690,17 @@ class PairDesktop(CommandDesktop):
                 (bool(self.desktop_hidden) or any(t.phase == "shown" for t in self.tasks.values())))
 
     def hide_task_hint(self):
-        self.hint_task = None
+        self.hint_task = self.hint_anchor = None
         self.task_hint.place_forget()
 
     def task_cue(self, event, pkg, task):
         if self.tasks.get(pkg) is not task:
             return
         if event.type in (tk.EventType.Enter, tk.EventType.FocusIn):
-            self.hint_task = task
+            self.hint_task, self.hint_anchor = task, event.widget
             self.task_marks()
-        elif self.hint_task is task and (event.type == tk.EventType.FocusOut or
-                                         self.root.focus_get() is not task.button):
+        elif self.hint_anchor is event.widget and (event.type == tk.EventType.FocusOut or
+                                                  self.root.focus_get() is not event.widget):
             self.hide_task_hint()
 
     def task_marks(self):
@@ -716,8 +726,10 @@ class PairDesktop(CommandDesktop):
             if self.hint_task is task:
                 state = "Hidden" if hidden else "Running"
                 text = f"{pkg.name} · {state}" + ("\nLast switched to" if recent else "")
+                if self.hint_anchor is task.stop:
+                    text = task.stop.cget("text")
                 self.task_hint.configure(text=text)
-                self.task_hint.place(in_=task.button, anchor="s", relx=0.5, y=-8, bordermode="ignore")
+                self.task_hint.place(in_=self.hint_anchor, anchor="s", relx=0.5, y=-8, bordermode="ignore")
                 self.task_hint.lift()
 
     def update_edge(self):
@@ -879,10 +891,11 @@ class PairDesktop(CommandDesktop):
                                        command=lambda: self.request(pkg, task, True))
                 if self.home_button:
                     task.button.configure(style="Bar.TButton")
-                    task.stop.configure(style="Bar.TButton")
+                    task.stop.configure(style="Bar.TButton", image=self.close_mark, width=0)
                     task.mark = tk.Frame(self.bar.master, takefocus=False)
                     for event in ("Enter", "Leave", "FocusIn", "FocusOut"):
-                        task.button.bind(f"<{event}>", lambda e: self.task_cue(e, pkg, task))
+                        for control in (task.button, task.stop):
+                            control.bind(f"<{event}>", lambda e: self.task_cue(e, pkg, task))
                     task.button.bind("<Mod1-space>", lambda event: self.window_menu(event, pkg, task))
                     for key in ("<Mod4-Left>", "<Mod4-Right>", "<Mod4-Up>", "<Mod4-Down>"):
                         task.button.bind(key, lambda event: self.snap(event, pkg, task))

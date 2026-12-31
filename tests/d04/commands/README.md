@@ -652,3 +652,17 @@ Use the [compact 150% recipe](#paired-desktop-at-1280-by-720) and run `timeout -
 The first synthetic click missed the date because the test skipped pointer entry. I added Enter and Motion before pressing the Tk day button and Leave after release. Both launch orders passed. I checked screen bounds and tab order with and without space for the clock. The calendar left the app requests, notices and Run history unchanged. Pebble kept its draft. I verified 49 staged hashes, eleven Home windows, eleven app launches, an expected lock refusal, three removals, package inventories, audits, Wine signature and archive digest.
 
 I used Codex, original MIT fixtures, project artwork, Tk and the Python standard library. These W03.07 checks use synthetic input on private Xvfb. The calendar uses Monday-first weeks and the guest locale for date labels. Locale preferences, clock synchronization, physical keys, screen readers, compositor behavior and visual parity remain open.
+
+## Space for the clock with two running apps
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8259981300) · [Controls](tasks.py) · [Checks](check_pair.py) · [Trace](compact-close.txt)
+
+I replaced the visible Close button text beside each running app with an original cross drawn in Tk. Each button retains its full action name. Hover over the cross or Tab to it for the label, including the target app. Escape dismisses the hint. Space or a pointer click still requests closure through the existing task channel.
+
+Use the [compact 150% recipe](#paired-desktop-at-1280-by-720) and run `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh`. Open Sprout and Pebble in each order. Check the clock with both windows shown, then hide both with Show desktop. Check Tab and reverse Tab across the bar, the focus border and the Close hint. Try Win+Alt+D with the gap before Notifications temporarily reduced to one pixel.
+
+The two-app group measured 895 pixels across in both orders, down from 1,145. The 84-pixel clock fit in all eight measured layouts. In the tightest case it had 129 pixels available. Both Close controls measured 42 pixels wide. Pointer activation closed Pebble once and Space closed Sprout once. Each retired its hint.
+
+The first run stopped before sampling focus pixels. On the fresh run Close Pebble still had the active state after earlier pointer work. I issued synthetic Leave events before the unchanged idle and focus checks. The Close focus border measured 4.49 to 1 against the idle border. The extra crowded-bar trace line matched the old calendar pattern, so I checked the exact five-line sequence against the same archive. The one-pixel shortcut and the original draft passed.
+
+I verified 49 staged hashes, eleven Home windows, eleven app launches, an expected lock refusal, three removals, package inventories, audits, Wine signature and archive digest. I used Codex, original MIT fixtures and project artwork. These W03.03 checks use synthetic input in private Xvfb. Other widths, translations, physical input, screen readers and reference parity remain open.
