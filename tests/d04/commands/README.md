@@ -331,3 +331,19 @@ Use the [compact 150% guest recipe](#paired-desktop-at-1280-by-720) and run `tim
 My first run stopped when a test variable for the selection replaced the saved Explorer entry bytes. I separated them and repeated the guest check. Both launch orders passed. The setup lock, channels and history held. All earlier shortcut, focus and layout checks passed alongside eight Home openings, eleven installed launches, one expected lock refusal and three removals. I checked 44 staged hashes, package inventories, audits, the Wine signature and archive digest.
 
 I used Codex, Google Antigravity for target identity and GitHub Copilot for the Enter check after closing a task. Existing MIT fixtures and Start artwork. These W03.02 and W03.03 checks cover keyboard focus inside the test shell on private Xvfb at 1280 × 720 and 150%. Focusing a task button does not activate a client window. Compositor behavior, screen readers and physical input remain open.
+
+## Quick links in the paired desktop
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8254053471) · [Shell](tasks.py) · [Checks](check_pair.py) · [Trace](quick-links.txt)
+
+I added Win+X and a right-click on Start to the opt-in paired Home shell. The menu opens above Start and uses a local grab. It releases the grab and restores focus before calling the existing Home, Search or Run control. No text from the menu becomes a command.
+
+Use the [compact 150% guest recipe](#paired-desktop-at-1280-by-720) and run `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh` on the private display.
+
+1. With an unsaved Pebble note, focus its task button. Press Win+X. Concord Explorer should be selected. Up wraps to Run and Down returns to Explorer. Escape returns to the task button.
+2. Right-click Start and click Search. Close it with Escape. Use Win+X, Up, Enter for Run. Check its last entry and dismiss it. Neither route should launch a program on its own.
+3. Select Explorer with Enter, first with another folder handler selected, then with Concord Explorer selected. Expect a refusal followed by a Home window, one fixed provider call per attempt and no launch of the other handler. Check that the menu cannot replace Run or interrupt a busy Home request.
+
+My first check caught Win+X typing into Run while its dialog held the grab. I blocked the shortcut at the Run and Search fields and checked that both retain typed text. The guest kept the task lock, search text, history and draft. Nine Home windows, eleven installed launches, one expected lock refusal and three removals passed. I checked 44 staged hashes, package inventories, audits, the Wine signature and archive digest.
+
+I used Codex, Google Antigravity for keyboard navigation and GitHub Copilot for dispatch isolation. Existing MIT fixtures and original Start artwork. This covers three W03.05 destinations on private Xvfb at 1280 × 720 and 150%. Administrative tools, power actions, access keys, global shortcuts, visual matching, physical input, screen readers and compositor focus remain open.

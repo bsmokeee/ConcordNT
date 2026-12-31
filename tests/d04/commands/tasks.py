@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from pathlib import Path
 import secrets
 import subprocess
+import tkinter as tk
 from tkinter import ttk
 
 from catalog import Refused
@@ -44,6 +45,17 @@ class PairDesktop(CommandDesktop):
         # Keep installed-app resolution and consent. The Home layer adds
         # only its fixed aliases, search result and button before Shell.
         class InstalledHome(InstalledSearch, HomeShell):
+            def __init__(self, owner, direct):
+                super().__init__(owner, direct)
+                # Swallow Win+X before Tk can type through a modal grab.
+                for field in (self.search, self.results):
+                    field.bind("<Mod4-x>", "break")
+
+            def open_run(self):
+                super().open_run()
+                if self.run:
+                    self.entry.bind("<Mod4-x>", "break")
+
             def window(self, parent, title):
                 window = super().window(parent, title)
                 # Ctrl+Escape must not fall through to a dialog's Escape.
@@ -100,8 +112,72 @@ class PairDesktop(CommandDesktop):
             target.bind("<Mod4-e>", home_key)
         for target in (self.root, self.search, self.items):
             target.bind("<Control-Escape>", start_key)
+            target.bind("<Mod4-x>", self.quick_links)
+        self.start.bind("<ButtonRelease-3>", self.quick_links)
         for button in (self.start, self.files):
             button.bind("<Return>", activate)
+
+    def quick_links(self, event):
+        if self.dialog or self.busy.get() or self.root.grab_current():
+            return "break"
+        origin = self.root.focus_get() or self.start
+        menu = tk.Menu(self.root, tearoff=False, activebackground="#003366",
+                       activeforeground="white", font=("DejaVu Sans", -round(13 * self.scale)))
+        # Own only a local grab. Tk's normal popup bindings can grab globally.
+        menu.bindtags((str(menu),))
+        self.dialog = menu
+
+        def finish(action=None):
+            if self.dialog is not menu:
+                return "break"
+            owned = menu.grab_current() is menu
+            if owned:
+                menu.grab_release()
+            menu.destroy()
+            self.dialog = None
+            self.actions()
+            if owned:
+                target = origin if origin.winfo_exists() and origin.winfo_viewable() else self.start
+                target.focus_force()
+                if action and not self.busy.get():
+                    action()
+            return "break"
+
+        links = ((self.home_title, self.home_button.invoke), ("Search", self.commands),
+                 ("Run…", lambda: self.commands(True)))
+        for label, action in links:
+            menu.add_command(label=label, command=lambda run=action: finish(run))
+
+        def move(key):
+            step = 1 if key.keysym == "Down" else -1
+            menu.activate((menu.index("active") + step) % len(links))
+
+        def point(click):
+            if 0 <= click.x < menu.winfo_width() and 0 <= click.y < menu.winfo_height():
+                index = menu.index(f"@{click.y}")
+                if index is not None:
+                    menu.activate(index)
+                    if click.type == tk.EventType.ButtonRelease:
+                        menu.invoke(index)
+                    return
+            if click.type == tk.EventType.ButtonRelease:
+                finish()
+
+        for key in ("Up", "Down"):
+            menu.bind(f"<{key}>", move)
+        for key in ("Return", "space"):
+            menu.bind(f"<{key}>", lambda _: menu.invoke("active"))
+        menu.bind("<Escape>", lambda _: finish())
+        menu.bind("<Motion>", point)
+        menu.bind("<ButtonRelease-1>", point)
+        menu.bind("<ButtonRelease-3>", lambda _: finish())
+        self.actions()
+        menu.update_idletasks()
+        menu.post(self.start.winfo_rootx(), self.start.winfo_rooty() - menu.winfo_reqheight() - 4)
+        menu.grab_set()
+        menu.focus_force()
+        menu.activate(0)
+        return "break"
 
     def refresh(self, *_):
         if self.busy.get():
