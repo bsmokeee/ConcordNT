@@ -834,6 +834,10 @@ def check_running_menu(first, second):
     count = task.requests
     desk.request(first, task, activate=True)
     assert task.phase == "hidden" and task.requests == count and not desk.busy.get()
+    task.button.focus_force()
+    root.update()
+    keys.press("Left", 0x40)
+    assert task.unsnapped is None and task.phase == "hidden" and task.requests == count
     menu = running_menu(task)
     keys.press("r")
     until(lambda: task.phase == "shown")
@@ -1021,6 +1025,69 @@ def check_switcher(first, second):
     print("PASS Alt+Tab Escape, reverse release to", second.name, "sticky restore to", first.name)
 
 
+def check_snap(first, second):
+    from guest_focus import geometry, place
+
+    a, b = desk.tasks[first], desk.tasks[second]
+    a.button.focus_force()
+    root.update()
+    before = app.channels(), desk.recent.copy(), desk.filter.get(), a.requests, b.requests
+    original = {pkg: geometry(root, pkg) for pkg in (first, second)}
+    assert all(original.values()), [pkg.name for pkg, value in original.items() if not value]
+    width = root.winfo_screenwidth()
+    height = desk.bar.master.winfo_rooty()
+    assert 0 < height < root.winfo_screenheight()
+    left = (0, 0, width // 2, height)
+    right = (width // 2, 0, width - width // 2, height)
+    assert not place(root, first, original[second][0], left)
+    assert geometry(root, first) == original[first]
+    expected = original.copy()
+
+    def move(pkg, key, rect):
+        task = desk.tasks[pkg]
+        task.button.focus_force()
+        root.update()
+        keys.press(key, 0x40)
+        # Wine can claim focus asynchronously after the checked raise.
+        # Return to the same button for the next shell-owned inspection.
+        assert root.focus_get() in (None, task.button), (desk.status.get(), root.focus_get())
+        if root.focus_get() is None:
+            print("Client focus after placement", pkg.name, key)
+            task.button.focus_force()
+            root.update()
+        assert root.focus_get() == task.button
+        expected[pkg] = original[pkg][0], rect
+        assert task.unsnapped == (None if key == "Down" else original[pkg]), desk.status.get()
+        for name, state in expected.items():
+            observed = geometry(root, name)
+            assert observed == state, (name.name, key, desk.status.get(),
+                                       observed and observed[1], state[1])
+        assert locked(first) and locked(second)
+        assert (app.channels(), desk.recent, desk.filter.get(), a.requests, b.requests) == before
+
+    move(first, "Right", right)
+    move(first, "Left", left)
+    move(second, "Right", right)
+    # Recheck after client timers have had an opportunity to process ConfigureNotify.
+    def settled():
+        elapsed = []
+        root.after(200, lambda: elapsed.append(True))
+        until(lambda: elapsed)
+        if root.focus_get() is None:
+            a.button.focus_force()
+            root.update()
+        for pkg, target in expected.items():
+            current = geometry(root, pkg)
+            assert current == target, (pkg.name, current and current[1], target[1])
+
+    settled()
+    move(second, "Down", original[second][1])
+    move(first, "Down", original[first][1])
+    settled()
+    assert not list(a.channel.iterdir()) and not list(b.channel.iterdir())
+    print("PASS snap", first.name, second.name, width, height, "both restored, peer and locks intact")
+
+
 def overlap(first, second, retired=None):
     a = start(first)
     editing = first is PEBBLE and "concordnt.note=1" in Path("/proc/cmdline").read_text().split()
@@ -1045,6 +1112,7 @@ def overlap(first, second, retired=None):
         number_switch(second, "3")
         number_switch(first, "2", hidden=True)
         check_switcher(first, second)
+        check_snap(first, second)
     if editing:
         edit(a, "continue", "continued")
         assert desk.tasks[SPROUT] is b and b.phase == "shown"

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
-"""Focus handoff for the two trusted Wine fixtures on bare private Xvfb."""
+"""Focus and window placement for trusted fixtures on bare private Xvfb."""
 from ctypes import (CDLL, POINTER, Structure, byref, c_char_p, c_int, c_uint8,
-                    c_uint16, c_uint32, c_void_p, string_at)
+                    c_int16, c_uint16, c_uint32, c_void_p, string_at)
 from pathlib import Path
 
 from catalog import ORBIT, SPROUT
@@ -26,9 +26,36 @@ class Focus(Header):
     _fields_ = [("window", c_uint32)]
 
 
+class Geometry(Header):
+    _fields_ = [("root", c_uint32), ("x", c_int16), ("y", c_int16),
+                ("width", c_uint16), ("height", c_uint16), ("border", c_uint16)]
+
+
+class Attributes(Header):
+    _fields_ = [("visual", c_uint32), ("window_class", c_uint16),
+                ("bit_gravity", c_uint8), ("win_gravity", c_uint8),
+                ("planes", c_uint32), ("pixel", c_uint32), ("save_under", c_uint8),
+                ("installed", c_uint8), ("map_state", c_uint8), ("override", c_uint8)]
+
+
 def handoff(root, pkg):
+    return _window(root, pkg, transfer=True)
+
+
+def geometry(root, pkg):
+    return _window(root, pkg, transfer=False)
+
+
+def place(root, pkg, window, rect):
+    return _window(root, pkg, transfer=False, change=(window, rect))
+
+
+def _window(root, pkg, *, transfer, change=None):
+    from native import PEBBLE
+
     guest()
-    if ((pkg is not SPROUT and pkg is not ORBIT) or root.focus_get() is None or
+    if ((pkg is not SPROUT and pkg is not ORBIT and (transfer or pkg is not PEBBLE)) or
+            root.focus_get() is None or
             "concordnt.paired-home=1" not in Path("/proc/cmdline").read_text().split()):
         return False
 
@@ -67,6 +94,28 @@ def handoff(root, pkg):
         finally:
             free(buf)
 
+    def bounds(window):
+        attrs = call("get_window_attributes", Cookie, ptr, word)
+        buf = reply("get_window_attributes", attrs(display, window))
+        try:
+            if not buf:
+                return None
+            a = Attributes.from_address(buf)
+            if a.map_state != 2 or a.override:
+                return None
+        finally:
+            free(buf)
+        read = call("get_geometry", Cookie, ptr, word)
+        buf = reply("get_geometry", read(display, window))
+        try:
+            if not buf:
+                return None
+            g = Geometry.from_address(buf)
+            if g.root == screen and g.border == 0:
+                return g.x, g.y, g.width, g.height
+        finally:
+            free(buf)
+
     def accepted(cookie):
         error = check(display, cookie)
         free(error)
@@ -87,7 +136,7 @@ def handoff(root, pkg):
             return False
         windows = children(buf)[:size(buf)]
         free(buf)
-        # The two known titles are unique in this isolated guest. A title
+        # The known titles are unique in this isolated guest. A title
         # is not authentication on a general desktop.
         matches = []
         name = root.winfo_atom("WM_NAME")
@@ -100,6 +149,23 @@ def handoff(root, pkg):
         if len(matches) != 1 or focused() not in (shell, frame):
             return False
         target, above = matches[0], word(0)
+        if not transfer:
+            current = bounds(target)
+            if not current:
+                return False
+            if change is None:
+                return target, current
+            expected, rect = change
+            if target != expected or len(rect) != 4 or any(type(n) is not int for n in rect):
+                return False
+            left, top, width, height = rect
+            if not (-32768 <= left <= 32767 and -32768 <= top <= 32767 and
+                    0 < width <= 65535 and 0 < height <= 65535):
+                return False
+            # X, Y, Width, Height, StackMode=Above. Do not set focus.
+            # A client may itself take focus in response to the raise.
+            values = (word * 5)(*rect, 0)
+            return accepted(stack(display, target, 0x4f, values)) and bounds(target) == rect
         # RevertToParent, CurrentTime, then StackMode=Above.
         return (accepted(send(display, 2, target, 0)) and
                 accepted(stack(display, target, 1 << 6, byref(above))) and focused() == target)
