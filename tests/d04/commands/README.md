@@ -395,3 +395,19 @@ Use the [compact 150% guest recipe](#paired-desktop-at-1280-by-720) and run `tim
 Across eight layouts the 32 px edge button left at least 36 px clear of the centered group. The widest group stayed at 1,145 px with 67 and 68 px margins. All five forward and reverse Tab paths passed. I verified ten Home windows, eleven installed launches, one expected lock refusal, three removals, 44 staged hashes, package inventories, audits, the Wine signature and archive digest.
 
 I used Codex and the existing MIT fixtures. The edge mark is an original vertical line drawn in Tk. This W03.03 check uses synthetic input on private Xvfb at 1280 × 720 and 150%. Physical pointer behavior, assistive technology, compositor focus and matching the reference taskbar remain open.
+
+## Menu for a running task
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8255206516) · [Shell](tasks.py) · [Checks](check_pair.py) · [Trace](task-menu.txt)
+
+I added a local menu to each running task button on the paired Home taskbar. Right-click or Shift+F10 offers Hide window or Restore window, followed by Close window. The menu shares the Win+X navigation and dismissal code. A choice goes to the existing task request path only if the same task object still has the state shown when the menu opened. The menu sends no process command.
+
+Use the [compact 150% guest recipe](#paired-desktop-at-1280-by-720) and run `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh`.
+
+1. Open Sprout and Pebble in both orders. Focus the first task and press Shift+F10, Up, Escape. Expect focus back on its button and no request. Right-click, click Hide window, then use Shift+F10 and R to restore.
+2. Open that menu again. The fixture sends a separate hide request and waits for its acknowledgement. Press C in the original menu. The stale Close must leave the hidden task and its peer alone. Reopen and press Enter to restore. Check the same task objects, locks, channels, history and query. In the Pebble-first order, continue the existing note.
+3. With Orbit beside Sprout, use Shift+F10 and C on Orbit. Only Orbit should close. Return to Sprout with Win+T and exercise its existing hide and restore controls.
+
+Both launch orders and the MSI case passed on private Xvfb at 1280 × 720 and 150%. Run and Home startup kept their guards. I verified ten Home windows, eleven installed launches, an expected lock refusal, three removals, 44 staged hashes, package inventories, audits, the Wine signature and archive digest.
+
+I used Codex and reused the menu guidance from Google Antigravity and GitHub Copilot on [#161](https://github.com/bsmokeee/ConcordNT/pull/161). Existing MIT fixtures and Start artwork. These W03.03 and W03.06 checks cover cooperating clients. A matching final state cannot show every intervening change. Hardware Menu-key mapping, jump lists, physical input, assistive technology, compositor focus and visual matching remain open.
