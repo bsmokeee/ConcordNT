@@ -63,16 +63,59 @@ class Notices:
         return "break"
 
 
-class Center(tk.Toplevel):
-    def __init__(self, notices):
-        owner = notices.owner
+class Flyout(tk.Toplevel):
+    """Local taskbar panels share focus, placement and dismissal."""
+
+    def __init__(self, owner):
         super().__init__(owner.root)
         self.withdraw()
         self.overrideredirect(True)
+        self.owner = owner
         self.origin = owner.root.focus_get()
-        self.notices = notices
         owner.dialog = self
         owner.actions()
+
+    def show(self, initial):
+        owner = self.owner
+        self.bind("<Escape>", self.finish)
+        self.bind("<ButtonPress-1>", self.outside)
+        self.update_idletasks()
+        x = owner.root.winfo_rootx() + owner.root.winfo_width() - self.winfo_reqwidth()
+        y = owner.bar.master.winfo_rooty() - self.winfo_reqheight()
+        self.geometry(f"+{max(0, x)}+{max(0, y)}")
+        self.deiconify()
+        self.update_idletasks()
+        self.grab_set()
+        initial.focus_force()
+
+    def outside(self, event):
+        x, y = event.x_root - self.winfo_rootx(), event.y_root - self.winfo_rooty()
+        if not (0 <= x < self.winfo_width() and 0 <= y < self.winfo_height()):
+            self.finish()
+
+    def finish(self, event=None):
+        owner = self.owner
+        if owner.dialog is not self:
+            return
+        owned = self.grab_current() is self
+        if owned:
+            self.grab_release()
+        owner.dialog = None
+        self.destroy()
+        owner.actions()
+        if owned:
+            origin = self.origin
+            if not origin or not origin.winfo_exists() or not origin.winfo_viewable():
+                origin = owner.start
+            origin.focus_force()
+        return "break"
+
+
+class Center(Flyout):
+    def __init__(self, notices):
+        owner = notices.owner
+        super().__init__(owner)
+        self.notices = notices
         pad = round(12 * owner.scale)
         dark = "#24272b"
         self.configure(bg=dark, padx=pad, pady=pad)
@@ -93,17 +136,8 @@ class Center(tk.Toplevel):
             control.pack(fill="x", pady=3)
             control.bind("<Return>", lambda event: event.widget.invoke())
         self.refresh()
-        self.bind("<Escape>", self.finish)
         self.bind("<Mod4-a>", self.finish)
-        self.bind("<ButtonPress-1>", self.outside)
-        self.update_idletasks()
-        x = owner.root.winfo_rootx() + owner.root.winfo_width() - self.winfo_reqwidth()
-        y = owner.bar.master.winfo_rooty() - self.winfo_reqheight()
-        self.geometry(f"+{max(0, x)}+{max(0, y)}")
-        self.deiconify()
-        self.update_idletasks()
-        self.grab_set()
-        self.quiet.focus_force()
+        self.show(self.quiet)
         notices.indicate(False)
 
     def refresh(self, index=0):
@@ -138,25 +172,3 @@ class Center(tk.Toplevel):
         self.notices.messages.clear()
         self.refresh()
         self.quiet.focus_set()
-
-    def outside(self, event):
-        x, y = event.x_root - self.winfo_rootx(), event.y_root - self.winfo_rooty()
-        if not (0 <= x < self.winfo_width() and 0 <= y < self.winfo_height()):
-            self.finish()
-
-    def finish(self, event=None):
-        owner = self.notices.owner
-        if owner.dialog is not self:
-            return
-        owned = self.grab_current() is self
-        if owned:
-            self.grab_release()
-        owner.dialog = None
-        self.destroy()
-        owner.actions()
-        if owned:
-            origin = self.origin
-            if not origin or not origin.winfo_exists() or not origin.winfo_viewable():
-                origin = owner.start
-            origin.focus_force()
-        return "break"
