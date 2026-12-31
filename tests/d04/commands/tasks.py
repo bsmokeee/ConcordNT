@@ -30,6 +30,7 @@ class PairDesktop(CommandDesktop):
     def __init__(self, root, catalog, *, scale=1):
         self.tasks = {}
         self.home_origin = None
+        self.start_return = None
         self.home_title = None
         self.home_button = None
         self.return_home = False
@@ -150,6 +151,40 @@ class PairDesktop(CommandDesktop):
             for button in (self.pin, self.remove, self.files):
                 button.state(["disabled"])
 
+    def show_apps(self):
+        if self.home_button and not self.dialog and not self.busy.get():
+            source = self.root.focus_get()
+            if source not in (self.search, self.items):
+                self.start_return = None
+                for task in self.tasks.values():
+                    if task.button and task.button is source:
+                        self.start_return = task, self.filter.get(), self.selected()
+                        break
+        super().show_apps()
+
+    def escape(self, event):
+        if not self.start_return or self.dialog or self.busy.get() or not self.apps:
+            return super().escape(event)
+        task, query, row = self.start_return
+        self.start_return = None
+        self.filter.set(query)
+        rows = self.items.get(0, "end")
+        if row in rows:
+            index = rows.index(row)
+            self.items.selection_clear(0, "end")
+            self.items.selection_set(index)
+            self.items.activate(index)
+            self.items.see(index)
+            self.actions()
+        # A replacement task can have the same name. Return only to the
+        # original task, never to a peer or its Close button.
+        target = self.start
+        if (task in self.tasks.values() and task.button.winfo_exists() and
+                task.button.winfo_viewable() and task.button.instate(["!disabled"])):
+            target = task.button
+        target.focus_set()
+        return "break"
+
     def show_files(self):
         if not self.tasks:
             super().show_files()
@@ -202,6 +237,7 @@ class PairDesktop(CommandDesktop):
         except OSError:
             self.status.set("Cannot prepare a private task.")
             return
+        self.start_return = None
         task = self.tasks[pkg] = Task(channel, history, origin is self.pins[pkg])
         self.sync()
         self.status.set("Opening " + pkg.name)
