@@ -29,6 +29,7 @@ class Task:
     keyboard_return: bool = False
     button: ttk.Button | None = None
     stop: ttk.Button | None = None
+    mark: tk.Frame | None = None
     requests: int = 0
     unsnapped: tuple[int, tuple[int, int, int, int]] | None = None
 
@@ -38,6 +39,8 @@ class PairDesktop(CommandDesktop):
         self.tasks = {}
         self.posted_menu = None
         self.switch_order = []
+        self.last_switch = None
+        self.hint_task = None
         self.desktop_hidden = set()
         self.desktop_button = None
         self.home_origin = None
@@ -121,6 +124,8 @@ class PairDesktop(CommandDesktop):
                                          image=self.edge_mark, width=0, command=self.show_desktop)
         self.desktop_button.place(relx=1, anchor="ne", relheight=1, bordermode="ignore")
         self.desktop_hint = ttk.Label(self.root, padding=5, relief="solid", borderwidth=1)
+        self.task_hint = ttk.Label(self.root, padding=6, relief="solid", borderwidth=1,
+                                   anchor="center", justify="center", takefocus=False)
         self.edge_hover = False
         for event in ("Enter", "Leave", "FocusIn", "FocusOut"):
             self.desktop_button.bind(f"<{event}>", self.edge_hint)
@@ -444,6 +449,9 @@ class PairDesktop(CommandDesktop):
         super().show_apps()
 
     def escape(self, event):
+        if self.hint_task and not self.dialog:
+            self.hide_task_hint()
+            return "break"
         if not self.start_return or self.dialog or self.busy.get() or not self.apps:
             return super().escape(event)
         task, query, row = self.start_return
@@ -544,8 +552,50 @@ class PairDesktop(CommandDesktop):
                 all(t.phase in ("shown", "hidden") for t in self.tasks.values()) and
                 (bool(self.desktop_hidden) or any(t.phase == "shown" for t in self.tasks.values())))
 
+    def hide_task_hint(self):
+        self.hint_task = None
+        self.task_hint.place_forget()
+
+    def task_cue(self, event, pkg, task):
+        if self.tasks.get(pkg) is not task:
+            return
+        if event.type in (tk.EventType.Enter, tk.EventType.FocusIn):
+            self.hint_task = task
+            self.task_marks()
+        elif self.hint_task is task and (event.type == tk.EventType.FocusOut or
+                                         self.root.focus_get() is not task.button):
+            self.hide_task_hint()
+
+    def task_marks(self):
+        if self.dialog or self.busy.get() or self.root.grab_current():
+            self.hide_task_hint()
+        for pkg, task in self.tasks.items():
+            if task.mark is None:
+                continue
+            if task.phase not in ("shown", "hidden"):
+                task.mark.place_forget()
+                if self.hint_task is task:
+                    self.hide_task_hint()
+                continue
+            # Show only what the shell observed. A successful Switch to is
+            # historical, and a newly ready task is not a confirmed switch.
+            recent = task is self.last_switch
+            hidden = task.phase == "hidden"
+            width = 7 if hidden else 24 if recent else 15
+            task.mark.configure(bg="#0067b8" if recent and not hidden else "#46586c")
+            task.mark.place(in_=task.button, anchor="n", relx=0.5, rely=1, y=1,
+                            width=round(width * self.scale), height=round(2 * self.scale),
+                            bordermode="ignore")
+            if self.hint_task is task:
+                state = "Hidden" if hidden else "Running"
+                text = f"{pkg.name} · {state}" + ("\nLast switched to" if recent else "")
+                self.task_hint.configure(text=text)
+                self.task_hint.place(in_=task.button, anchor="s", relx=0.5, y=-8, bordermode="ignore")
+                self.task_hint.lift()
+
     def update_edge(self):
         if self.desktop_button:
+            self.task_marks()
             self.desktop_button.configure(text="Restore windows" if self.desktop_hidden else "Show desktop",
                                           state="normal" if self.desktop_ready() else "disabled")
             self.edge_hint()
@@ -618,6 +668,12 @@ class PairDesktop(CommandDesktop):
                 self.status.set(str(exc))
             self.desktop_hidden.discard(task)
             del self.tasks[pkg]
+            if task is self.last_switch:
+                self.last_switch = None
+            if task is self.hint_task:
+                self.hide_task_hint()
+            if task.mark:
+                task.mark.destroy()
             if (pkg, task) in self.switch_order:
                 self.switch_order.remove((pkg, task))
                 if isinstance(self.dialog, WindowSwitcher):
@@ -684,6 +740,9 @@ class PairDesktop(CommandDesktop):
                 if self.home_button:
                     task.button.configure(style="Bar.TButton")
                     task.stop.configure(style="Bar.TButton")
+                    task.mark = tk.Frame(self.bar.master, takefocus=False)
+                    for event in ("Enter", "Leave", "FocusIn", "FocusOut"):
+                        task.button.bind(f"<{event}>", lambda e: self.task_cue(e, pkg, task))
                     task.button.bind("<Mod1-space>", lambda event: self.window_menu(event, pkg, task))
                     for key in ("<Mod4-Left>", "<Mod4-Right>", "<Mod4-Up>", "<Mod4-Down>"):
                         task.button.bind(key, lambda event: self.snap(event, pkg, task))
@@ -709,6 +768,8 @@ class PairDesktop(CommandDesktop):
                 if signal == "active" and (self.root.focus_get() is None or handoff(self.root, pkg)):
                     self.switch_order.remove((pkg, task))
                     self.switch_order.insert(0, (pkg, task))
+                    self.last_switch = task
+                    self.task_marks()
                     self.status.set("Switched to " + pkg.name)
                 elif signal == "inactive":
                     self.status.set(pkg.name + " did not report focus.")
