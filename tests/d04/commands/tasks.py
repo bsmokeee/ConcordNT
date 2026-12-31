@@ -69,6 +69,8 @@ class PairDesktop(CommandDesktop):
         self.open_home = home_key
         self.home_button = self.button(NAME, lambda: home_key(None))
         self.home_button.pack(before=self.files)
+        # Tab follows sibling stacking order, independently of pack order.
+        self.home_button.tkraise(self.start)
         # Recolor the existing two Clam border lines. Keep the button size,
         # label, transparent emblem and interior focus mark unchanged.
         edge = [("focus", "!disabled", "#003366")]
