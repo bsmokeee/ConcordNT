@@ -1,0 +1,56 @@
+D04 pinned tasks / Ubuntu Base 26.04.1 amd64 / offline TCG / Xvfb / synthetic inputs
+SHA-256 of evidence archive 4e5a95a7f1bd1d977a7fef85f09eae59fc26f6bc18d91df6194faa578153968e
+SHA-256 of qemu c685be563d0e139596a8aa9ddb6be7236e205ab104b89a69a7798d1b319d11bc
+SHA-256 of root 0da29a1d71b95cec1d3d068ba01cf0b9a35291800406e18e73e2217eea8f4354
+SHA-256 of kernel fc837bd51ccd3f92b3ac8d62cd7bf04e1f64e9f7d37fb96103cacac659e6bce3
+SHA-256 of D09 inputs 4934a4ca90fd6588c88032f0003b02aba4f8e015b29176d0dac01da243933346
+SHA-256 of D13 inputs 90a84a95660e54c93f1d2e1332012a7cd27ae15445a16334b113401f02709b62
+122 base packages, 233 supplemental hashes, 343 installed records matched
+Both dpkg audits empty. WineHQ signature and archive checked by guest setup.
+uid=1208(a04) gid=1208(a04) groups=1208(a04)
+Staged files, fixture build and test trace
+9aa508f9ac0861f54611365b019dd9d64d8e2a37888cf6d2c317ec2ab43ac8fa  /lab/d03/app-state
+fca2fae7b07a34437fdd9cafea7832203cbfe4ffff52d94207d2e5cb9416fb4a  /lab/d03/catalog.py
+34cd85db23c754eeb88eb7e8b9a452e748e15974e3d7e4e562f89d8751cd7548  /lab/d03/check.py
+94cd3e8a72365deef59ca9d4e8e03dfcdbb9df6e1a6c98c5a73847eca4921e7c  /lab/d03/desktop.py
+532487681882f698553a684345af852b45d7c36a6b2d2b47e60fda67cbceeaa2  /lab/d03/fixture.c
+525f28cee370b415c5ecf98aab340425d96adc9b9609ede5fe66ea0a30c92ed3  /lab/d03/orbit.wxs
+e1a42b4c067245f7505eb8603448a5a9125104bb840e2446b97d5a2dcac57b8a  /lab/d03/run.sh
+6ff3e8cf8ab1f82a3d021958f90018554d223b3e73f50d1fec9696e1a09bd079  /lab/tests/d04/taskbar/desktop_bar.py
+a92f9aad2a74a68b86fee26cb281dd0f0605c1fb49ccdeb2176b678c265ec518  /lab/tests/d04/taskbar/run.sh
+6b1cf39267c1775c37b43b01bb704614bd33bc9ef158c68625782b891421dd05  /lab/tests/d04/taskbar/sample.c
+292f05fb566572fdc3c3ffc6955d7aa5170a75b01cc112798e77e92db65ffd85  /lab/tests/d04/taskbar/workflow.py
+6d5610ee47e967f58adeb70cf0a4064b2ab2bb2f1b582fb3695fcc1baed71bde  /lab/tests/d04/pins/check_pins.py
+230c716ea02f364fb9738eb87976d6c2d79405b24e1fb29f7fbb3ecdfd94d6c0  /lab/tests/d04/pins/pins.py
+8b3cddb5f7d6438e0528c52bce15d3cab00bb362c3b968f5b0f3fdbb49c6f5c0  /lab/tests/d04/pins/run.sh
+wine-11.0
+OrbitFile	OrbitProgram	Orbit.exe	334390			512	1
+22ba5d5d8c4fdfab6903e3d0675bc006583722ab182448cf4b5f0b22d1016f65  Orbit.exe
+02cda8a8e649bddb0f7ae17d6bdd1ca9d31352727addd6790779c59a2792e37b  Sprout Setup.exe
+06902cc8d5b55851350d668c76524b982c1b718084b814641d434b4cb5b1214f  Orbit Setup.msi
+Orbit create exit 0
+Orbit with msiexec /i Z:\home\a04\winelab\d03\Orbit Setup.msi /qn /norestart exit 0
+Orbit product state 5
+Orbit with /home/a04/winelab/d03/Orbit.exe --installed exit 0
+Sprout create exit 0
+Sprout copied
+Sprout with /home/a04/winelab/d03/Sprout Setup.exe --install exit 0
+PASS saved both installed pins without launching
+PASS second shell restored both pins
+PASS changed, foreign, indirect and unregistered pins refused before launch
+Orbit window visible
+Orbit with /home/a04/winelab/.concordnt-apps/orbit/active/prefix/drive_c/users/a04/AppData/Local/Orbit.exe --taskbar <launch-id> exit 0
+PASS Orbit Win+T, running task, close, pin and focus restored
+Sprout window visible
+Sprout with /home/a04/winelab/.concordnt-apps/sprout/active/prefix/drive_c/users/a04/AppData/Local/Sprout.exe --taskbar <launch-id> exit 0
+PASS Sprout Win+T, running task, close, pin and focus restored
+Orbit with msiexec /x Z:\home\a04\winelab\d03\Orbit Setup.msi /qn /norestart exit 0
+Orbit product state -1
+Orbit with /home/a04/winelab/d03/Orbit.exe --removed exit 0
+Orbit uninstall exit 0
+Sprout removed
+Sprout with /home/a04/winelab/d03/Sprout Setup.exe --uninstall exit 0
+Sprout uninstall exit 0
+PASS unpin, repin, cancelled removal and uninstall preserved peer and notes
+D04 pin checks passed
+B01_EXIT=0
