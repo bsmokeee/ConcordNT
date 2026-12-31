@@ -264,3 +264,21 @@ In each sequence the guest checks Tk focus and uses the existing X11 library to 
 All eight transitions passed at 1920 × 1080. Start changed 368 sampled border pixels, Explorer changed 892 in each check and each remaining button changed 772. The minimum ratio was 4.49:1. Both two-app layouts remained 1,145 pixels wide. I also checked 44 staged hashes, inventories, package audits, the Wine signature and archive digest. The eight Home openings, eleven app launches, expected lock refusal and three removals still passed.
 
 I used Codex, Google Antigravity for the border comparison and GitHub Copilot for the unfocused control. Same MIT fixtures and Start artwork, with no new dependencies. These W03.02 and W03.03 checks cover synthetic input and sampled pixels in the paired guest. Tab from Start reaches Setup files ahead of the visually adjacent Explorer button. Tab order, other scales, the desktop compositor, assistive technology and physical input remain open.
+
+## Tab order on the installed taskbar
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8252916466) · [Traversal checks](check_pair.py) · [Guest trace](tab-order.txt)
+
+In [the previous run](focus-cues.txt), Tab skipped from Start to Setup files because Explorer was created after the other buttons. Tk uses sibling stacking order for keyboard traversal. I placed Explorer immediately after Start in that order on the [paired desktop](tasks.py). The existing key bindings and visual layout stay intact.
+
+Repeat the [150% guest recipe](#wine-with-an-installed-app-running) with the current files. Run `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh`. From the list, tab through the buttons shown below. Expect Open after the idle bar and the search field after a bar with running apps. Shift+Tab through the same controls in reverse and back to the list.
+
+| State | Stops after Start and Concord Explorer |
+| --- | --- |
+| Setup files visible | Setup files |
+| Two apps, in either launch order | Hide and Close for the first app, then Hide and Close for the second |
+| One restored pin and the other app running | The pin, then Hide and Close for the remaining app |
+
+All five paths passed. A running app disabled Setup files and removed it from keyboard traversal. The earlier Win+T, arrow and focus checks passed. The minimum contrast change over the sampled border pixels was 4.49:1. The centered two-app group remained 1,145 pixels wide in both orders. Eight Home openings, eleven installed launches, the expected busy refusal and three removals passed. I verified 44 staged hashes, package inventories, audits, the Wine signature and archive digest.
+
+I used Codex, Google Antigravity for disabled controls and GitHub Copilot for checking both exits. Same original MIT fixtures and Start artwork. These W03.02 and W03.03 checks use synthetic input at 1920 × 1080 on private Xvfb. Other scales, physical keyboards, compositor behavior, assistive technology and reference parity remain open.

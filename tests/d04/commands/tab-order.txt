@@ -1,0 +1,195 @@
+D04 Taskbar keyboard order / Ubuntu Base 26.04.1 amd64 / offline TCG / Xvfb / synthetic inputs
+Geometry and scale 1920x1080 1.5
+SHA-256 of evidence archive 21cd7aaf5e43fa1b3b78d1fcbe020d5afea35de125d02a13eb743b4421130103
+SHA-256 of qemu c685be563d0e139596a8aa9ddb6be7236e205ab104b89a69a7798d1b319d11bc
+SHA-256 of root a1e807142510ca9621df1d7db4a369a3ff7a3f53c1af3f2a08a6e3e1f03ca063
+SHA-256 of kernel fc837bd51ccd3f92b3ac8d62cd7bf04e1f64e9f7d37fb96103cacac659e6bce3
+SHA-256 of D09 inputs 4934a4ca90fd6588c88032f0003b02aba4f8e015b29176d0dac01da243933346
+SHA-256 of D13 inputs 90a84a95660e54c93f1d2e1332012a7cd27ae15445a16334b113401f02709b62
+122 base packages, 233 supplemental hashes, 343 installed records matched
+Both dpkg audits empty. WineHQ signature and archive checked by guest setup.
+uid=1208(a04) gid=1208(a04) groups=1208(a04)
+Staged files, fixture build and test trace
+49b10487464597ae0a2f3c5e244b98384e1c38225d93965dd2ef650c5b967f24  /lab/tests/d04/commands/check_commands.py
+6431e1c629ed34e7713578bd60ccd43cffb100aed96b43df7bb1cadfed8ffce8  /lab/tests/d04/commands/check_pair.py
+bc597daf008def8667c52db9ed8d088ecbc2547f5c298c398c058549c4987edb  /lab/tests/d04/commands/check_scale.py
+a4f6e8a98979ecba7101aff81fc088716b1dbae2b7e3acdf35a4b1418011fc05  /lab/tests/d04/commands/commands.py
+44e6ef79ee0b3c017663fab372d925e68fdaa9d30f492bf5b4875d5ad557f759  /lab/tests/d04/commands/run.sh
+a5850d5a0625ed969d1c26ec2de6a85858ae8fea3c92897a10e4b6b96b4e2ce3  /lab/tests/d04/commands/tasks.py
+e182b59f57b5986986ae08747c1af67cb39e49492db2b4292d9e163eabbde695  /lab/tests/d04/shell.py
+62a8d1b1fc9737c2299b634c19876a59142043cfc9f137f0b2140f23947739f6  /lab/tests/d13/dispatch.py
+9aa508f9ac0861f54611365b019dd9d64d8e2a37888cf6d2c317ec2ab43ac8fa  /lab/d03/app-state
+fca2fae7b07a34437fdd9cafea7832203cbfe4ffff52d94207d2e5cb9416fb4a  /lab/d03/catalog.py
+34cd85db23c754eeb88eb7e8b9a452e748e15974e3d7e4e562f89d8751cd7548  /lab/d03/check.py
+e04b6b5aff3bcf00d6dec6fd1700631d76904abc7ecd2a3830b46ca807507475  /lab/d03/desktop.py
+532487681882f698553a684345af852b45d7c36a6b2d2b47e60fda67cbceeaa2  /lab/d03/fixture.c
+525f28cee370b415c5ecf98aab340425d96adc9b9609ede5fe66ea0a30c92ed3  /lab/d03/orbit.wxs
+e1a42b4c067245f7505eb8603448a5a9125104bb840e2446b97d5a2dcac57b8a  /lab/d03/run.sh
+531dd292d82784114818e62de22b21ff2f56dbfda32278c6f2b77387a7e98ea6  /lab/tests/d04/taskbar/desktop_bar.py
+a92f9aad2a74a68b86fee26cb281dd0f0605c1fb49ccdeb2176b678c265ec518  /lab/tests/d04/taskbar/run.sh
+6b1cf39267c1775c37b43b01bb704614bd33bc9ef158c68625782b891421dd05  /lab/tests/d04/taskbar/sample.c
+292f05fb566572fdc3c3ffc6955d7aa5170a75b01cc112798e77e92db65ffd85  /lab/tests/d04/taskbar/workflow.py
+6d5610ee47e967f58adeb70cf0a4064b2ab2bb2f1b582fb3695fcc1baed71bde  /lab/tests/d04/pins/check_pins.py
+5242291d85265f40867094b7d08a9f87096611868c407ebf932e3b983cebe7fb  /lab/tests/d04/pins/pins.py
+8b3cddb5f7d6438e0528c52bce15d3cab00bb362c3b968f5b0f3fdbb49c6f5c0  /lab/tests/d04/pins/run.sh
+e6796735d0433bad11adf4a91a60454b1657adbb425fe50c54a62a42005d2025  /lab/tests/d04/native/check_native.py
+1d29c99a887592805b1809f521d627e7fcfd9d9dfbd9777f0f185233b1685b6a  /lab/tests/d04/native/native.py
+920623d4ee509ab8c1df4b4295192f1bc562ccfef5738e9f61fca29e848d1f5a  /lab/tests/d04/native/pebble.c
+89130bea0eb88e91e7f4985ffa3e4bbb85417f3819063014ca663b79c7dc0324  /lab/tests/d04/native/run.sh
+0ecc797ec422e094b5fa69fcb67522dd7261fc33552f739943ae4ada66556518  /lab/prototypes/desktop/start.png
+wine-11.0
+2b5500a68acfd71d37e8e2aec01ed0add5066e5eb29c310822f2612031b33724  /lab/tests/d04/home.sh
+cdc1e76763e916223f1bc466157334e1bbff8a2b28d8d409b15f4f8390c65f49  /lab/tests/d04/home.c
+da72a3c1378a12fb9169619598588ca3e1a31d94d3348ed3b50f881907179900  /lab/tests/d04/home.py
+a6072980c610829b94ff5a97b9bf54bac0a72b010116c800e6e4b025052105f8  /lab/tests/d04/drive.h
+d0965971eb1825cf191065ca5f80ea66d5edbb44d33bd08dc9dcf6f940c4da97  /lab/apps/explorer/actions.c
+01042c0aba7f3fc84417efeaaa2f9e19892f80719f5e98e527d20c4fe8341341  /lab/apps/explorer/build.sh
+55c569f19ee63e20fb64a6d2b3dc3cdbd1585368131b935bc9e7198eda1d11b4  /lab/apps/explorer/desktop.c
+57257cde343d5989e25fb27ff631414c1f30aeee560761a650b21b5939c42ea0  /lab/apps/explorer/explorer.css
+f781b53ef4329d2e2305a2bf61437ab96306118a9ea78880ebadaef4daf05cdb  /lab/apps/explorer/main.c
+14e296a7b27d3f373d1f41c83c226936e3ea70944cd897fa7632b4a28447ff38  /lab/apps/explorer/media.c
+2e89117424df893971e6504fdbfcd1420237a6e220e3962e4f4d66e83c2f44f5  /lab/apps/explorer/open.c
+fe4b4432a639ae1c905e4054255017547922dc4f65f28d62ae3644bbf56e4964  /lab/apps/explorer/org.concordnt.Explorer.desktop
+bea7798360073839367d912d35e559ec3a5bf6ea5c83135219fc24839d3c5d99  /lab/apps/explorer/pane.c
+bb8e6dcd6796917bc6b5a7d770cd9f3435a75ae6abde603f9bb4ba93cb1ad5a1  /lab/apps/explorer/scan.c
+448c1e1499fba0e737b3b29eff8bc0268dfaa9c2fcc77a82a2175406df2e6c65  /lab/apps/explorer/scan.h
+9bac52ba6779046ff6616860b28a5cab80b48e1f4e11e972b330b8f465777c76  /lab/apps/explorer/ui.h
+76da8a2f7232205be522775762aee2b7e9dd0b42686bb499d43092c638784b44  /lab/apps/explorer/window.c
+f5a8e9a39513eaa2480143b536fb6b2b70e085e7639959a6d36f26a896bccd3f  open-home
+c687dde53d565f7207ec94ff1c191d4975111e5f335fef3d68e678d115e655b9  concord-explorer
+6e920a93e693f992ec1fe861dbaa816523e2b907d1ef3a842a059cc9d1e8c7d1  Pebble.elf
+OrbitFile	OrbitProgram	Orbit.exe	334390			512	1
+22ba5d5d8c4fdfab6903e3d0675bc006583722ab182448cf4b5f0b22d1016f65  Orbit.exe
+02cda8a8e649bddb0f7ae17d6bdd1ca9d31352727addd6790779c59a2792e37b  Sprout Setup.exe
+bd0f4953575a77d8863f10ee6fea1cb35de5b1ca300375fe789aa6a92c3dd3ca  Orbit Setup.msi
+PASS transparent Start 33 px, text fallback and keyboard return
+Sprout create exit 0
+Sprout copied
+Sprout with /home/a04/winelab/d03/Sprout Setup.exe --install exit 0
+Pebble create exit 0
+PASS Tab and reverse, both exits, Start / Concord Explorer / Setup files
+PASS focus border Start 368 pixels, minimum 4.49
+PASS focus border Concord Explorer 892 pixels, minimum 4.49
+PASS focus border Setup files 772 pixels, minimum 4.49
+PASS Start Explorer separate from Files and Sprout pin and removal
+MESA-EGL: warning: DRI3 error: Could not get DRI3 device
+MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering
+Pebble fresh blank buffer
+Pebble GTK ready
+PASS focus border Hide Sprout 772 pixels, minimum 4.49
+PASS focus border Hide Pebble 772 pixels, minimum 4.49
+PASS focus border Close Pebble 772 pixels, minimum 4.49
+PASS Tab and reverse, both exits, Start / Concord Explorer / Hide Sprout / Close Sprout / Hide Pebble / Close Pebble
+PASS paired layout 1920x1080 1.5 Sprout Pebble text and bar px 67 1145 both directions
+Pebble GTK hidden
+Pebble GTK visible
+Sprout window visible
+Sprout with /home/a04/winelab/.concordnt-apps/sprout/active/prefix/drive_c/users/a04/AppData/Local/Sprout.exe --taskbar <launch-id> exit 0
+Pebble GTK hidden
+Pebble GTK visible
+Pebble with --taskbar <launch-id> exit 0
+PASS pair Sprout then Pebble both locked, survivor responsive
+MESA-EGL: warning: DRI3 error: Could not get DRI3 device
+MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering
+Pebble fresh blank buffer
+Pebble GTK ready
+Pebble GTK edited
+PASS local Win+E Concord Explorer is not the selected folder handler. one call, selection and typing intact
+PASS local Win+E Cannot open Home. Check the Explorer installation. one call, selection and typing intact
+MESA-EGL: warning: DRI3 error: Could not get DRI3 device
+MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering
+D04 mapped Explorer with Home marker and GTK focus
+PASS local Win+E Concord Explorer closed one call, selection and typing intact
+PASS Home under Run refused, original Pebble task and lock retained
+MESA-EGL: warning: DRI3 error: Could not get DRI3 device
+MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering
+D04 mapped Explorer with Home marker and GTK focus
+PASS Home Search refusal, correction, return to result, no history
+MESA-EGL: warning: DRI3 error: Could not get DRI3 device
+MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering
+D04 mapped Explorer with Home marker and GTK focus
+PASS Home Run argument refused, keyboard correction, one success recalled
+MESA-EGL: warning: DRI3 error: Could not get DRI3 device
+MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering
+D04 mapped Explorer with Home marker and GTK focus
+PASS Start Explorer filtered refusal and keyboard reopen on the same row
+MESA-EGL: warning: DRI3 error: Could not get DRI3 device
+MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering
+D04 mapped Explorer with Home marker and GTK focus
+MESA-EGL: warning: DRI3 error: Could not get DRI3 device
+MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering
+D04 mapped Explorer with Home marker and GTK focus
+PASS Start Explorer unfiltered double-click, keyboard reopen, task and history intact
+MESA-EGL: warning: DRI3 error: Could not get DRI3 device
+MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering
+D04 mapped Explorer with Home marker and GTK focus
+MESA-EGL: warning: DRI3 error: Could not get DRI3 device
+MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering
+D04 mapped Explorer with Home marker and GTK focus
+PASS taskbar Explorer refusal, click and Enter, return to Pebble with query intact
+Pebble GTK hidden
+app-state: app busy
+Sprout with /home/a04/winelab/.concordnt-apps/sprout/active/prefix/drive_c/users/a04/AppData/Local/Sprout.exe --taskbar <launch-id> exit 1
+Pebble GTK visible
+Pebble GTK hidden
+PASS blocked Sprout, no task or history, keyboard return to Pebble
+Pebble GTK visible
+Pebble GTK continued
+PASS unsaved note, same buffer, line 2 offset 10 to 11
+PASS Tab and reverse, both exits, Start / Concord Explorer / Hide Pebble / Close Pebble / Hide Sprout / Close Sprout
+PASS paired layout 1920x1080 1.5 Pebble Sprout text and bar px 67 1145 both directions
+Pebble GTK hidden
+Pebble GTK visible
+Pebble with --taskbar <launch-id> exit 0
+Sprout window visible
+Sprout with /home/a04/winelab/.concordnt-apps/sprout/active/prefix/drive_c/users/a04/AppData/Local/Sprout.exe --taskbar <launch-id> exit 0
+PASS pair Pebble then Sprout both locked, survivor responsive
+PASS focus border Sprout 772 pixels, minimum 4.49
+PASS focus border Concord Explorer 892 pixels, minimum 4.49
+MESA-EGL: warning: DRI3 error: Could not get DRI3 device
+MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering
+Pebble fresh blank buffer
+Pebble GTK ready
+Sprout window visible
+Sprout with /home/a04/winelab/.concordnt-apps/sprout/active/prefix/drive_c/users/a04/AppData/Local/Sprout.exe --taskbar <launch-id> exit 0
+PASS Tab and reverse, both exits, Start / Concord Explorer / Sprout / Hide Pebble / Close Pebble
+Pebble GTK hidden
+Pebble GTK visible
+Pebble with --taskbar <launch-id> exit 0
+PASS pin Sprout and Run Pebble history, return and survivor
+MESA-EGL: warning: DRI3 error: Could not get DRI3 device
+MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering
+Pebble fresh blank buffer
+Pebble GTK ready
+Run also retained the opening button True
+Pebble with --taskbar <launch-id> exit 0
+PASS Tab and reverse, both exits, Start / Concord Explorer / Pebble / Hide Sprout / Close Sprout
+Sprout window visible
+Sprout with /home/a04/winelab/.concordnt-apps/sprout/active/prefix/drive_c/users/a04/AppData/Local/Sprout.exe --taskbar <launch-id> exit 0
+PASS pin Pebble and Search Sprout history, return and survivor
+Orbit create exit 0
+Orbit with msiexec /i Z:\home\a04\winelab\d03\Orbit Setup.msi /qn /norestart exit 0
+Orbit product state 5
+Orbit with /home/a04/winelab/d03/Orbit.exe --installed exit 0
+MESA-EGL: warning: DRI3 error: Could not get DRI3 device
+MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering
+Pebble fresh blank buffer
+Pebble GTK ready
+Pebble with --taskbar <launch-id> exit 0
+PASS Orbit and Pebble, third Run refused, Win+T returns to Orbit alone
+Orbit window visible
+Orbit with /home/a04/winelab/.concordnt-apps/orbit/active/prefix/drive_c/users/a04/AppData/Local/Orbit.exe --taskbar <launch-id> exit 0
+Sprout window visible
+Sprout with /home/a04/winelab/.concordnt-apps/sprout/active/prefix/drive_c/users/a04/AppData/Local/Sprout.exe --taskbar <launch-id> exit 0
+PASS explicit Sprout Start beside Orbit, locks released, Run history unchanged
+Sprout removed
+Sprout with /home/a04/winelab/d03/Sprout Setup.exe --uninstall exit 0
+Sprout uninstall exit 0
+Pebble uninstall exit 0
+Orbit with msiexec /x Z:\home\a04\winelab\d03\Orbit Setup.msi /qn /norestart exit 0
+Orbit product state -1
+Orbit with /home/a04/winelab/d03/Orbit.exe --removed exit 0
+Orbit uninstall exit 0
+PASS eleven launches, all three removals
+D04 installed pair passed
+B01_EXIT=0

@@ -94,7 +94,7 @@ def check_start():
     print("PASS transparent Start", side, "px, text fallback and keyboard return")
 
 
-def check_bar(*tasks, pin=None):
+def check_bar(*tasks, pin=None, tab=False):
     buttons = [desk.start, desk.files]
     if desk.home_button:
         buttons.insert(1, desk.home_button)
@@ -110,6 +110,30 @@ def check_bar(*tasks, pin=None):
         visible(button)
         assert previous <= button.winfo_rootx(), button.cget("text")
         previous = button.winfo_rootx() + button.winfo_width()
+
+    if tab and desk.home_button:
+        # Walk from outside the bar to the other side and back. Use the
+        # measured layout as the oracle, independent of Tk's focus order.
+        origin = root.focus_get()
+        assert origin and desk.files.instate(["disabled" if tasks else "!disabled"])
+        stops = [button for button in buttons if button.instate(["!disabled"])]
+        desk.items.focus_set()
+        root.update()
+        assert root.focus_get() == desk.items
+        for button in stops:
+            keys.press("Tab")
+            assert root.focus_get() == button, (button, root.focus_get())
+        keys.press("Tab")
+        assert root.focus_get() == (desk.search if desk.apps else desk.open_button)
+        for button in reversed(stops):
+            keys.press("Tab", 1)
+            assert root.focus_get() == button, (button, root.focus_get())
+        keys.press("Tab", 1)
+        assert root.focus_get() == desk.items
+        origin.focus_set()
+        root.update()
+        assert root.focus_get() == origin and not desk.dialog and not desk.busy.get()
+        print("PASS Tab and reverse, both exits,", " / ".join(b.cget("text") for b in stops))
 
 
 def cycle(task):
@@ -272,8 +296,8 @@ def check_start_controls():
     assert not desk.apps and NAME not in desk.items.get(0, "end")
     assert desk.files.cget("text") == "Setup files" and desk.heading.cget("text").startswith("Setup files")
     assert desk.home_button.cget("text") == NAME
-    check_bar()
-    check_cues([(desk.start, None), (desk.files, ("Tab",)), (desk.home_button, ("t", 0x40))])
+    check_bar(tab=True)
+    check_cues([(desk.start, None), (desk.home_button, ("Tab",)), (desk.files, ("Tab",))])
     keys.press("t", 0x40)
     assert root.focus_get() == desk.home_button
     print("PASS Start Explorer separate from Files and Sprout pin and removal")
@@ -514,7 +538,7 @@ def overlap(first, second, retired=None):
     if desk.home_button and first is SPROUT:
         check_cues([(a.button, ("t", 0x40)), (b.button, ("Right",)), (b.stop, ("Tab",))])
     keys.press("t", 0x40)
-    check_bar(a, b)
+    check_bar(a, b, tab=True)
     assert root.focus_get() == a.button
     ring = [a.button, b.button]
     if desk.home_button:
@@ -620,7 +644,7 @@ def routes(first, second, route):
         keys.press("Escape")
         assert not desk.dialog and not keys.errors, (desk.dialog, keys.errors)
     assert root.focus_get() == pin and pin.winfo_viewable(), (root.focus_get(), pin)
-    check_bar(b, pin=pin)
+    check_bar(b, pin=pin, tab=True)
     assert not locked(first) and locked(second)
     keys.press("Right")
     cycle(b)
