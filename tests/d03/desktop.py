@@ -9,6 +9,9 @@ from catalog import Catalog, NATIVE, PACKAGES, Refused
 
 
 class Desktop:
+    packages = PACKAGES
+    setup_suffixes = (".msi", ".exe")
+
     def __init__(self, root, catalog):
         self.root = root
         self.catalog = catalog
@@ -96,7 +99,7 @@ class Desktop:
                          if self.filter.get().casefold() in n.casefold()]
             else:
                 names = sorted(p.name for p in self.catalog.work.iterdir()
-                               if p.suffix.lower() in (".msi", ".exe"))
+                               if p.suffix.lower() in self.setup_suffixes)
             for name in names:
                 self.items.insert("end", name)
             if names:
@@ -134,7 +137,7 @@ class Desktop:
             if name == NATIVE:
                 self.popup("Lab information", "This native Linux sample runs in the offline guest.")
             else:
-                pkg = next(p for p in PACKAGES if p.name == name)
+                pkg = next(p for p in self.packages if p.name == name)
                 self.begin("Opening " + name, "Closed " + name, self.catalog.launch, pkg)
         else:
             try:
@@ -146,7 +149,7 @@ class Desktop:
 
     def uninstall(self):
         if self.apps and not self.busy.get() and not self.dialog:
-            for pkg in PACKAGES:
+            for pkg in self.packages:
                 if pkg.name == self.selected():
                     self.ask(pkg, False)
 

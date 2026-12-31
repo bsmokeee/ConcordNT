@@ -5,7 +5,7 @@ from pathlib import Path
 import stat
 from tkinter import ttk
 
-from catalog import PACKAGES, Refused
+from catalog import Refused
 from desktop_bar import SampleCatalog, Taskbar
 
 
@@ -36,10 +36,13 @@ class PinnedCatalog(SampleCatalog):
         else:
             self.marker(pkg).unlink()
 
+    def change_package(self, pkg, install):
+        super().change(pkg, install)
+
     def change(self, pkg, install):
         # A new installation must not inherit an orphaned shortcut. Change
-        # preferences only after D03 succeeds. Leave malformed data alone.
-        super().change(pkg, install)
+        # preferences only after the operation succeeds. Leave malformed data alone.
+        self.change_package(pkg, install)
         try:
             if self.pinned(pkg):
                 self.marker(pkg).unlink()
@@ -56,7 +59,7 @@ class PinnedDesktop(Taskbar):
         root.geometry("960x480")
         self.pin = ttk.Button(self.remove.master, command=self.toggle)
         self.pin.bind("<Return>", lambda _: self.pin.invoke())
-        for pkg in PACKAGES:
+        for pkg in self.packages:
             self.pins[pkg] = self.button(pkg.name, lambda p=pkg: self.launch_pin(p))
         self.sync()
 
@@ -84,7 +87,7 @@ class PinnedDesktop(Taskbar):
         enabled = not self.busy.get() and not self.dialog
         for button in self.pins.values():
             button.configure(state="normal" if enabled else "disabled")
-        self.choice = next((p for p in PACKAGES if self.apps and p.name == self.selected()), None)
+        self.choice = next((p for p in self.packages if self.apps and p.name == self.selected()), None)
         if not self.choice:
             self.pin.pack_forget()
             return

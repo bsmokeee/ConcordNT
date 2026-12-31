@@ -4,7 +4,7 @@ import secrets
 import tkinter as tk
 from tkinter import ttk
 
-from catalog import Catalog, NATIVE, PACKAGES
+from catalog import Catalog, NATIVE
 from desktop import Desktop
 
 
@@ -66,7 +66,7 @@ class Taskbar(Desktop):
             self.native = self.button(NATIVE, self.toggle_native)
             self.show_native()
             return
-        self.pkg = next(p for p in PACKAGES if p.name == name)
+        self.pkg = next(p for p in self.packages if p.name == name)
         self.catalog.ticket = secrets.token_hex(8)
         self.channel = self.catalog.work / "runtime" / (name + "-" + self.catalog.ticket)
         self.channel.mkdir(mode=0o700)
