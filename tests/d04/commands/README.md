@@ -818,3 +818,15 @@ print(compare((folder / "explorer-button-100.txt").read_text(encoding="utf-8"),
 ```
 
 Both guests matched all 49 staged hashes and the same guest inputs. Each passed eleven Home views, eleven app launches, an expected lock refusal and three removals. I verified package inventories, audits, Wine signature and evidence digests. I used Codex and original MIT fixtures and artwork. These W03.03 measurements use synthetic input, English text and private Xvfb. Physical input, compositor rendering, screen readers, translation and reference parity remain open.
+
+## Switch to a running app from Search
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8263281128) · [Search and task handling](tasks.py) · [Checks](check_pair.py) · [Guest trace](search-running.txt)
+
+With both guest apps open, press Win+S, type the first letters of an app and press Down, then Enter. The dialog names the running app and its installed file. Cancel has focus. Escape keeps the search text. Choose Switch for a visible window or Restore and switch for a hidden one. A hidden window must acknowledge restoration before the shell requests focus.
+
+I bound the choice to the original Search dialog, query, selected row and running task. On acceptance the shell checks the registered name again, along with the task identity, visibility and request count. A stale choice stops in Search. The switch path leaves Run history alone and cannot launch a replacement. Run, Explorer Home and opening an app that is absent from the taskbar keep their existing routes.
+
+Use the [compact 150% recipe](#paired-desktop-at-1280-by-720) and run `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh`. I tried each launch order. I changed the query, supplied a withdrawn registration, substituted a copy of the task record and hid and restored a window while the dialog was open. Each attempt returned an error without a switch. The registration and identity substitutions were temporary test doubles. In my first run the restored client took X focus. For the visibility case I returned focus to the original Cancel button and checked the existing grab before invoking the stale confirmation. Fresh reviews switched once to the shown client and restored then switched to the hidden client. Both retained the task channels, locks, app history, notifications and desktop filter. Pebble continued in the same edited buffer.
+
+I verified 49 staged hashes, eleven Home views, eleven app launches, an expected lock refusal, three removals, package inventories, audits, Wine signature and archive digest. I used Codex and original MIT fixtures. This W03.05 and W03.06 check covers synthetic input on a private Xvfb display with stable guest files. Physical input, compositor focus, screen readers and reference parity remain open.

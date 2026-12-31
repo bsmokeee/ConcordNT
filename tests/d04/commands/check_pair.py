@@ -2231,6 +2231,86 @@ def check_dismissal():
     print("PASS pointer dismissed second Sprout, reopen and four Delete keys, empty focus")
 
 
+def check_search_switch(first, second):
+    from copy import copy
+
+    a, b = desk.tasks[first], desk.tasks[second]
+    before = app.channels(), desk.recent.copy(), desk.notices.messages.copy(), desk.filter.get()
+    counts = a.requests, b.requests
+
+    def review(pkg, action="Switch"):
+        panel = app.shortcut("s")
+        panel.query.set(pkg.name[:3])
+        root.update()
+        assert panel.results.get(0, "end") == (pkg.name,)
+        keys.press("Down")
+        keys.press("Return")
+        assert panel.modal.title() == "Switch to a running app"
+        assert root.grab_current() == panel.modal and root.focus_get() == panel.decline
+        assert panel.label.get().splitlines() == [f"{action} to {pkg.name}?", catalog.target(pkg).name]
+        assert panel.accept.cget("text") == action
+        visible(panel.accept)
+        visible(panel.decline)
+        return panel
+
+    class Withdrawn:
+        def registered(self, pkg):
+            assert pkg == second
+            return False
+
+    for change in ("query", "registration", "identity", "visibility"):
+        panel = review(second)
+        if change == "query":
+            panel.query.set(first.name)
+        elif change == "visibility":
+            for phase in ("hidden", "shown"):
+                desk.request(second, b)
+                until(lambda: b.phase == phase)
+            # Restoring the client can take focus on bare Xvfb. Return to
+            # the same pending confirmation before exercising its button.
+            panel.decline.focus_force()
+            root.update()
+        assert root.focus_get() == panel.decline and root.grab_current() == panel.modal
+        if change == "identity":
+            desk.tasks[second] = copy(b)
+        elif change == "registration":
+            desk.catalog = Withdrawn()
+        try:
+            panel.accept.invoke()
+        finally:
+            desk.tasks[second] = b
+            desk.catalog = catalog
+        root.update()
+        assert not desk.busy.get() and panel.modal.title() == "Search"
+        assert root.grab_current() == panel.modal and root.focus_get().cget("text") == "OK"
+        keys.press("Return")
+        assert not panel.modal and root.focus_get() == panel.search
+        keys.press("Escape")
+        assert not desk.dialog and root.focus_get() == desk.search
+        assert (a.requests, b.requests) == (counts[0], counts[1] + (2 if change == "visibility" else 0))
+    print("PASS Search refused changed query, registration, task and repeated visibility", second.name)
+
+    for pkg, task, peer in ((second, b, a), (first, a, b)):
+        restoring = task is a
+        if restoring:
+            desk.request(pkg, task)
+            until(lambda: task.phase == "hidden")
+        count, other = task.requests, peer.requests
+        label = "Restore and switch" if restoring else "Switch"
+        panel = review(pkg, label)
+        ui.key(panel.accept, "space")
+        assert not desk.dialog and not root.grab_current()
+        until(lambda: not desk.busy.get())
+        assert root.focus_get() is None and desk.status.get() == "Switched to " + pkg.name
+        assert desk.last_switch is task and desk.pending is None
+        assert task.requests == count + (2 if restoring else 1) and peer.requests == other
+        assert desk.tasks == {first: a, second: b} and a.phase == b.phase == "shown"
+        assert not list(a.channel.iterdir()) and not list(b.channel.iterdir())
+        assert locked(first) and locked(second)
+        assert (app.channels(), desk.recent, desk.notices.messages, desk.filter.get()) == before
+        print("PASS Search", label, pkg.name, "same window, locks and history")
+
+
 def check_start_switch(first, second):
     a, b = desk.tasks[first], desk.tasks[second]
     before = app.channels(), desk.recent.copy(), desk.notices.messages.copy()
@@ -2328,6 +2408,7 @@ def overlap(first, second, retired=None):
             check_unavailable(first)
         check_snap(first, second)
         check_window_menu(first, second)
+        check_search_switch(first, second)
         check_start_switch(first, second)
     if editing:
         edit(a, "continue", "continued")
