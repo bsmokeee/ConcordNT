@@ -1,0 +1,100 @@
+D09 / Ubuntu Base 26.04.1 amd64 / private offline TCG / synthetic directory
+SHA-256 of private evidence archive 61f74b97bcd4e9cb78e5637b53ef7f3135bb86184aab1ed389ad385400b7ef57
+SHA-256 of package lock 4934a4ca90fd6588c88032f0003b02aba4f8e015b29176d0dac01da243933346
+SHA-256 of qemu c685be563d0e139596a8aa9ddb6be7236e205ab104b89a69a7798d1b319d11bc
+SHA-256 of root 3114b56dc44cfde8c4984ab9aa984b293a4eb375406bbd57d7d120367f111872
+SHA-256 of kernel fc837bd51ccd3f92b3ac8d62cd7bf04e1f64e9f7d37fb96103cacac659e6bce3
+A04 installed inventory matched, 184 additional hashes matched
+294 installed after additions, both dpkg audits empty
+uid=1208(a04) gid=1208(a04) groups=1208(a04)
+c44f8d2961a76e4c63bd8e765ea5db81b015634407d21687eaad416aa5cb8161  /lab/apps/explorer/actions.c
+3882305ce718f6293a3f40dfadd38e260a757b62fbcb49d2ec789297ea7dc496  /lab/apps/explorer/build.sh
+57257cde343d5989e25fb27ff631414c1f30aeee560761a650b21b5939c42ea0  /lab/apps/explorer/explorer.css
+ebdb240d83f21121df7fcd8955d23f13d79aedeadb4da5ed8ae26234b08ba25a  /lab/apps/explorer/main.c
+4a504ea5c1be35e802c2f1d83a9c9c665800f055db9e834b7b503c09a28b5e05  /lab/apps/explorer/pane.c
+c5d69f43997b6f4f9fca41f216ab0f68dd08a2c85722a75258991aaab0cb490a  /lab/apps/explorer/scan.c
+47e047113f5f3d39ddbc8a7743df857884660cc34eae345f51086e3721cb08c4  /lab/apps/explorer/scan.h
+ef15a160b29fe6c8a3cebf19ba0fa439b6215ca10b59a80dd969ebb7929ba835  /lab/apps/explorer/ui.h
+f1e24805b2cf02350985ac899bce268415cd076f668129d82158910281ce3d5e  /lab/apps/explorer/window.c
+dd900803600d6adc34c4fd2cf1bc606b27ea0ce6e944fbbbf4ac118681a0811c  /lab/tests/d09/drive.h
+2b1cc3514e4bb133138fb4f8d5a63d750e25afdd9f428f1e9ea0e0a0cb3a9e3b  /lab/tests/d09/run.sh
+37f1c6e8e52ea060e37deda5ae634d2d025cdd33e50c602f0c2406a5e22af5ff  build/drive
+2af9eb3b5769b05707c20e3d4879c559be2abc71f3311ce602db20447a4dd3ad  build/explorer
+6c891ec935b1684bb5c388be6756afa68d97878275339b14625fc91511103915  build/style.h
+  Class:                             ELF64
+  Type:                              DYN (Position-Independent Executable file)
+  Machine:                           Advanced Micro Devices X86-64
+
+cold (normal binary with --measure)
+load us=551758 cpu_us=564448 rss_peak_kib=34724 rows=0 cells=0
+rows us=658806 cpu_us=650128 rss_peak_kib=38460 rows=11 cells=44
+settled us=669257 cpu_us=655394 rss_peak_kib=38460 rows=11 cells=44
+first-paint us=913003 cpu_us=873089 rss_peak_kib=43904 rows=11 cells=44
+first-list-paint us=913128 cpu_us=873234 rss_peak_kib=43904 rows=11 cells=44
+exit us=1988142 cpu_us=1011343 rss_peak_kib=48148 rows=0 cells=0
+
+warm (normal binary with --measure)
+load us=362169 cpu_us=380914 rss_peak_kib=34500 rows=0 cells=0
+rows us=443167 cpu_us=437689 rss_peak_kib=38384 rows=11 cells=44
+settled us=447211 cpu_us=441741 rss_peak_kib=38384 rows=11 cells=44
+first-paint us=624935 cpu_us=595042 rss_peak_kib=44020 rows=11 cells=44
+first-list-paint us=625013 cpu_us=595141 rss_peak_kib=44020 rows=11 cells=44
+exit us=1035687 cpu_us=711274 rss_peak_kib=48168 rows=0 cells=0
+
+ui-1 (separate driver)
+A11Y grid and search labels, grid role and bounds OK, scale=1.00 window=1280x720
+KEY slow
+KEY new-tab
+KEY select
+KEY enter
+KEY up
+KEY menu
+KEY dismiss
+KEY properties
+KEY escape
+KEY switch
+ERROR visible, root-relative symlink refused
+PROGRESS partial=36 rows=4096 live-cells=820
+A11Y grid and search labels, grid role and bounds OK, scale=1.00 window=1280x720
+D09 UI checks passed
+exit us=12074926 cpu_us=8041970 rss_peak_kib=65916 rows=0 cells=0
+
+ui-1.5 (separate driver)
+A11Y grid and search labels, grid role and bounds OK, scale=1.50 window=1280x720
+KEY slow
+KEY new-tab
+KEY select
+KEY enter
+KEY up
+KEY menu
+KEY dismiss
+KEY properties
+KEY escape
+KEY switch
+ERROR visible, root-relative symlink refused
+PROGRESS partial=60 rows=4096 live-cells=820
+A11Y grid and search labels, grid role and bounds OK, scale=1.50 window=1280x720
+D09 UI checks passed
+exit us=17887686 cpu_us=12526983 rss_peak_kib=77076 rows=0 cells=0
+
+ui-2 (separate driver)
+A11Y grid and search labels, grid role and bounds OK, scale=2.00 window=960x540
+KEY slow
+KEY new-tab
+KEY select
+KEY enter
+KEY up
+KEY menu
+KEY dismiss
+KEY properties
+KEY escape
+KEY switch
+ERROR visible, root-relative symlink refused
+PROGRESS partial=58 rows=4096 live-cells=820
+A11Y grid and search labels, grid role and bounds OK, scale=2.00 window=960x540
+D09 UI checks passed
+exit us=16525703 cpu_us=12367255 rss_peak_kib=76364 rows=0 cells=0
+private capture cold (1280, 720) 32df5a1f03127d83d01184c0724fb3ac3e0ba122e293a1ad1c795060eeafcc70
+private capture tabs (1920, 1080) 9782881c4be5fd140257ed631dea7ac1910e2d8225e35ce97255e45f110ca110
+D09 checks passed
+A04_EXIT=0

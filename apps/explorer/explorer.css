@@ -1,0 +1,59 @@
+/* SPDX-License-Identifier: MIT */
+window { background: white; color: #1b1b1b; font: 13px "DejaVu Sans"; }
+button, menubutton > button {
+  min-width: 18px; min-height: 22px; padding: 1px 6px;
+  color: inherit; background: transparent; border-radius: 0; border: 1px solid transparent;
+  box-shadow: none; text-shadow: none; font-weight: normal;
+}
+button:hover { background: #e5f3ff; border-color: #99cefa; }
+button:active, button:checked, .active { background: #cce8ff; border-color: #91c9f7; }
+button:disabled { color: #757575; }
+.command:disabled drawingarea { opacity: .55; }
+button:focus-visible, entry:focus-within, row:focus-visible { outline: 2px solid #0067b8; outline-offset: -2px; }
+.title { padding-left: 10px; min-height: 31px; }
+.title button { min-width: 32px; min-height: 26px; font-size: 15px; }
+.title .close:hover { background: #e81123; color: white; border-color: #e81123; }
+.file > button, .file > button:hover { background: #0078d7; color: white; padding: 0 16px; }
+.section { padding: 0 15px; min-height: 24px; }
+.section:checked { background: #f5f6f7; border-color: #dadbdc; border-bottom-color: transparent; }
+.ribbon { background: #f5f6f7; border: 1px solid #dadbdc; border-left: none; border-right: none; }
+.group { padding: 4px 7px 2px; border-right: 1px solid #dedfe0; }
+.groupname { color: #525252; font-size: 11px; }
+.command { min-height: 50px; padding: 2px 7px; }
+.route { padding: 6px 9px 6px 4px; }
+.route > button { color: #515151; font-size: 18px; padding: 0 3px; min-width: 22px; }
+.route > button:disabled { color: #aaa; }
+entry, .crumbs { min-height: 27px; border-radius: 0; border: 1px solid #b4b4b4; box-shadow: none; background: white; color: inherit; }
+.crumbs { padding: 0 3px; }
+.crumbs button { min-height: 23px; padding: 0 4px; }
+.tree { padding-top: 10px; border-right: 1px solid #e4e4e4; }
+.tree button { padding: 0 8px 0 12px; min-height: 24px; }
+.tree .child { padding-left: 34px; }
+.tree .active { background: #e2ecf5; }
+columnview { background: white; color: #151515; }
+columnview > header > button { background: white; color: #435a6e; border-right: 1px solid #e6e6e6; min-height: 28px; }
+columnview row { padding: 0; min-height: 23px; }
+columnview cell { padding: 2px 8px; }
+columnview row:hover { background: #e5f3ff; }
+columnview row:selected { background: #cce8ff; color: #000; }
+columnview row:selected label { color: inherit; }
+.status, .notice, .caption { padding: 5px 10px; border-top: 1px solid #ececec; font-size: 12px; }
+.notice { color: #515151; padding: 8px 14px; }
+.caption { background: #f6f6f6; }
+.caption.active { background: #d8ecff; }
+.details { border-left: 1px solid #dedede; padding: 16px; }
+.details .heading { font-size: 15px; font-weight: bold; }
+.property { padding: 16px; }
+.property button { border-color: #b7b7b7; background: #eee; padding: 1px 20px; }
+.property button:focus { border-color: #0078d7; }
+popover contents { padding: 3px; border-radius: 0; background: #f3f3f3; color: #151515; }
+popover modelbutton { min-height: 24px; border-radius: 0; }
+window.contrast, .contrast label, .contrast entry, .contrast button, .contrast columnview, .contrast row,
+.contrast .ribbon, .contrast .caption, .contrast .crumbs, .contrast contents, .contrast modelbutton {
+  background: black; color: white; border-color: white;
+}
+.contrast button:disabled label { color: #ccc; }
+.contrast button:hover, .contrast button:hover label, .contrast button:checked label,
+.contrast row:selected, .contrast row:selected label, .contrast .active label,
+.contrast modelbutton:hover label { color: black; background: #ffff00; }
+.contrast *:focus-visible, .contrast entry:focus-within { outline: 3px solid #00ffff; outline-offset: -3px; }

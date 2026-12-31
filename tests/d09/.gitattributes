@@ -1,0 +1,4 @@
+inputs.tsv text eol=lf
+*.sh text eol=lf
+*.h text eol=lf
+observed.txt text eol=lf
