@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 #include "ui.h"
+#include <glib-unix.h>
 
 static Entry *row(gpointer object)
 {
@@ -125,9 +126,11 @@ void select_status(Pane *p)
     Entry *e = selected(p, &n);
     unsigned shown = g_list_model_get_n_items(G_LIST_MODEL(p->selection));
     char text[180];
-    g_snprintf(text, sizeof text, "%u item%s%s    |    %u selected%s", shown,
+    const char *state = p->timer || p->error ? "" : !p->monitor ? "    |    Manual refresh (F5)" :
+        !app.index_names ? "" : p->indexed ? "    |    Names indexed" : "    |    Live search";
+    g_snprintf(text, sizeof text, "%u item%s%s    |    %u selected%s%s", shown,
                shown == 1 ? "" : "s", p->timer ? "    Loading…" : "", n,
-               p->truncated ? "    |    First 4,096 entries only" : "");
+               p->truncated ? "    |    First 4,096 matches only" : "", state);
     gtk_label_set_text(GTK_LABEL(p->status), text);
     const char *note = p->error ? g_strerror(p->error) : p->timer ? "Loading…" :
         shown ? "" : p->query && *p->query ? "No items match your search." : "This folder is empty.";
@@ -163,10 +166,56 @@ static void focus_in(GtkEventControllerFocus *ctrl, gpointer data)
     activate(data);
 }
 
+static void stop_sources(Pane *p)
+{
+    if (p->monitor) g_source_remove(p->monitor);
+    if (p->timer) g_source_remove(p->timer);
+    p->monitor = p->timer = 0;
+}
+
+void pause_pane(Pane *p)
+{
+    stop_sources(p);
+    reader_request(p->reader, NULL, NULL, FALSE, FALSE);
+    p->complete = p->truncated = FALSE;
+    p->indexed = 0;
+    g_list_store_remove_all(p->items);
+}
+
+static gboolean restart(gpointer data)
+{
+    Pane *p = data;
+    p->timer = 0;
+    rescan(p);
+    return G_SOURCE_REMOVE;
+}
+
+// Treat a whole burst (including overflow or watch loss) as one invalidation.
+// Withdraw old rows immediately, then let writes settle before resubscribing.
+static void invalidate(Pane *p)
+{
+    pause_pane(p);
+    p->timer = g_timeout_add(90, restart, p);
+    if (p == app.active) refresh_tree();
+    select_status(p);
+}
+
+static gboolean changed_folder(int fd, GIOCondition condition, gpointer data)
+{
+    (void)fd; (void)condition;
+    invalidate(data);
+    return G_SOURCE_REMOVE;
+}
+
 static gboolean deliver(gpointer data)
 {
     Pane *p = data;
     Batch *b = reader_take(p->reader);
+    if (reader_changed(p->reader)) {
+        if (b) batch_free(b);
+        invalidate(p);
+        return G_SOURCE_REMOVE;
+    }
     if (!b) return G_SOURCE_CONTINUE;
     guint before = g_list_model_get_n_items(G_LIST_MODEL(p->items));
     gpointer objects[PAGE_ROWS];
@@ -190,6 +239,13 @@ static gboolean deliver(gpointer data)
         p->timer = 0;
         p->error = b->error;
         p->truncated = b->truncated;
+        p->complete = b->complete;
+        p->indexed = b->indexed;
+        int fd = reader_watch(p->reader);
+        if (p->error) g_list_store_remove_all(p->items);
+        if (fd >= 0 && !p->error)
+            p->monitor = g_unix_fd_add(fd, G_IO_IN | G_IO_HUP | G_IO_ERR | G_IO_NVAL,
+                                       changed_folder, p);
         if (p->restore) {
             unsigned n = g_list_model_get_n_items(G_LIST_MODEL(p->selection));
             for (unsigned i = 0; i < n; ++i) {
@@ -210,19 +266,26 @@ static gboolean deliver(gpointer data)
     return !done;
 }
 
-void load(Pane *p)
+void rescan(Pane *p)
 {
-    if (p->timer) g_source_remove(p->timer);
+    stop_sources(p);
     p->error = 0;
-    p->truncated = FALSE;
-    g_clear_pointer(&p->query, g_free);
-    reader_request(p->reader, tab(p)->path);
+    p->indexed = 0;
+    p->complete = p->truncated = FALSE;
+    reader_request(p->reader, tab(p)->path, p->query, app.hidden, app.index_names);
     p->timer = g_timeout_add(16, deliver, p);
     g_list_store_remove_all(p->items);
     gtk_adjustment_set_value(gtk_scrolled_window_get_vadjustment(GTK_SCROLLED_WINDOW(p->scroll)), 0);
-    if (app.active == p) chrome();
+    if (app.active == p && app.children) refresh_tree();
     select_status(p);
     mark("load", p);
+}
+
+void load(Pane *p)
+{
+    g_clear_pointer(&p->query, g_free);
+    rescan(p);
+    if (app.active == p) chrome();
 }
 
 void activate(Pane *p)
@@ -348,7 +411,7 @@ void pane_init(Pane *p, const char *root, const char *name)
 
 void pane_free(Pane *p)
 {
-    if (p->timer) g_source_remove(p->timer);
+    stop_sources(p);
     reader_stop(p->reader);
     for (unsigned i = 0; i < p->count; i++) free_tab(&p->tabs[i]);
     g_free(p->query);

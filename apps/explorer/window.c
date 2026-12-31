@@ -295,6 +295,14 @@ static const Tool tools[] = {
     {"View","Show / hide","High contrast","pc",CONTRAST}
 };
 
+static void change_index(GtkCheckButton *choice, gpointer unused)
+{
+    (void)unused;
+    app.index_names = gtk_check_button_get_active(choice);
+    rescan(app.panes);
+    if (app.split) rescan(app.panes + 1);
+}
+
 static void ribbon_page(GtkToggleButton *toggle, gpointer data)
 {
     if (!gtk_toggle_button_get_active(toggle)) return;
@@ -319,6 +327,14 @@ static void ribbon_page(GtkToggleButton *toggle, gpointer data)
         add(stack, gtk_label_new(t.text));
         gtk_button_set_child(GTK_BUTTON(b), stack);
         add(line, b);
+    }
+    if (!strcmp(data, "View")) {
+        GtkWidget *check = gtk_check_button_new_with_label("Index names");
+        gtk_widget_set_tooltip_text(check,
+            "Keep a temporary list of names for each open folder in memory. Clear to forget.");
+        gtk_check_button_set_active(GTK_CHECK_BUTTON(check), app.index_names);
+        g_signal_connect(check, "toggled", G_CALLBACK(change_index), NULL);
+        add(bar, check);
     }
     gtk_widget_set_visible(app.ribbon, TRUE);
 }
