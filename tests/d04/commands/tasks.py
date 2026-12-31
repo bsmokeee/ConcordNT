@@ -16,6 +16,7 @@ from native import PEBBLE
 class Task:
     channel: Path
     history: str | None
+    from_pin: bool
     phase: str = "ready"
     keyboard_return: bool = False
     button: ttk.Button | None = None
@@ -66,7 +67,8 @@ class PairDesktop(CommandDesktop):
                 super().open(event)
             return
         pkg = next((p for p in (SPROUT, PEBBLE) if p.name == self.selected()), None)
-        history, self.pending, self.origin = self.pending, None, None
+        history, origin = self.pending, self.origin
+        self.pending = self.origin = None
         if pkg is None:
             self.status.set("Choose Sprout or Pebble for this lab.")
             return
@@ -83,7 +85,7 @@ class PairDesktop(CommandDesktop):
         except OSError:
             self.status.set("Cannot prepare a private task.")
             return
-        task = self.tasks[pkg] = Task(channel, history)
+        task = self.tasks[pkg] = Task(channel, history, origin is self.pins[pkg])
         self.sync()
         self.status.set("Opening " + pkg.name)
         future = self.launchers.submit(worker.launch, pkg)
@@ -119,8 +121,19 @@ class PairDesktop(CommandDesktop):
                 task.stop.destroy()
             self.files.state(["!disabled"])
             self.sync()
+            pin = self.pins[pkg]
+            target = pin if task.from_pin and pin.winfo_manager() else self.search
+            panel = getattr(self, "panel", None)
             if not self.dialog:
-                self.search.focus_set()
+                target.focus_set()
+            elif panel and self.dialog is panel.root and task.button:
+                # Direct Win+R can capture the opener twice before Search maps.
+                # Keep the grab. Return inside Search first, then to the shell.
+                retiring = (task.button, task.stop)
+                if panel.run and panel.origin in retiring:
+                    panel.origin = panel.search
+                if panel.previous in retiring:
+                    panel.previous = target
             return
         signal = {"ready": "ready", "hiding": "hidden", "restoring": "visible"}.get(task.phase)
         if signal and (task.channel / signal).exists():
