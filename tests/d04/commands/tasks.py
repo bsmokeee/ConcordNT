@@ -117,8 +117,9 @@ class PairDesktop(CommandDesktop):
         ttk.Style(self.root).map("Bar.TButton", bordercolor=edge, lightcolor=edge, darkcolor=edge)
         for button in (self.start, self.home_button, self.files, *self.pins.values()):
             button.configure(style="Bar.TButton")
-        for pkg, button in self.pins.items():
-            for key in ("<ButtonRelease-3>", "<Shift-F10>", "<Menu>"):
+        for key in ("<ButtonRelease-3>", "<Shift-F10>", "<Menu>"):
+            self.items.bind(key, self.item_links)
+            for pkg, button in self.pins.items():
                 button.bind(key, lambda _, p=pkg: self.pin_links(p))
         # Anchor outside the centered group. The line is original artwork,
         # with the full action name on the button and in its visible hint.
@@ -256,6 +257,60 @@ class PairDesktop(CommandDesktop):
             ("R", "Run…", lambda: self.commands(True)),
         ))
 
+    def item_links(self, event):
+        rows = self.items
+        if not self.apps or not self.switch_ready() or len(self.tasks) >= TASK_LIMIT:
+            return "break"
+        pointer = event.type == tk.EventType.ButtonRelease
+        if pointer:
+            index = rows.nearest(event.y)
+            box = rows.bbox(index) if index >= 0 else None
+            if (not box or not 0 <= event.x < rows.winfo_width() or
+                    not box[1] <= event.y < box[1] + box[3]):
+                return "break"
+            rows.selection_clear(0, "end")
+            rows.selection_set(index)
+            rows.activate(index)
+            self.actions()
+        elif rows.curselection() and self.root.focus_get() is rows:
+            index = rows.curselection()[0]
+            rows.see(index)
+        else:
+            return "break"
+        pkg, box = self.choice, rows.bbox(index)
+        if not pkg or pkg in self.tasks or not box:
+            return "break"
+        x, y, _, height = box
+        position = (event.x if pointer else x, y + height)
+
+        def peers():
+            return [(task, task.requests) for task in self.tasks.values()]
+
+        original, adding = peers(), self.adding
+
+        def choose(action):
+            # Recheck the row after closing the menu. Never apply a retained
+            # command to the new selection or invert a changed preference.
+            if (not self.apps or not self.switch_ready() or self.root.focus_get() is not rows or
+                    rows.curselection() != (index,) or self.selected() != pkg.name or
+                    self.choice != pkg or self.adding != adding or peers() != original):
+                return
+            try:
+                if not self.catalog.registered(pkg) or self.catalog.pinned(pkg) == adding:
+                    raise Refused("App or pin changed.")
+            except (OSError, ValueError, Refused):
+                self.status.set("Check the app and pin in Start again.")
+                self.sync()
+                return
+            action()
+
+        links = [("O", "Open", lambda: choose(self.open))]
+        if not self.tasks:
+            label = "Pin to taskbar" if adding else "Unpin from taskbar"
+            links.extend([("P", label, lambda: choose(self.toggle)),
+                          ("U", "Uninstall", lambda: choose(self.uninstall))])
+        return self.bar_menu(rows, links, require_focus=True, position=position)
+
     def pin_links(self, pkg):
         button = self.pins[pkg]
 
@@ -347,10 +402,10 @@ class PairDesktop(CommandDesktop):
         links.append(("C", "Close", lambda: choose("Close")))
         return self.bar_menu(task.button, links, require_focus=True)
 
-    def bar_menu(self, anchor, links, *, require_focus=False):
+    def bar_menu(self, anchor, links, *, require_focus=False, position=None):
         if self.dialog or self.busy.get() or self.root.grab_current():
             return "break"
-        origin = self.root.focus_get() or self.start
+        origin = anchor if position is not None else self.root.focus_get() or self.start
         menu = tk.Menu(self.root, tearoff=False, activebackground="#003366",
                        activeforeground="white", font=("DejaVu Sans", -round(13 * self.scale)))
         # Own only a local grab. Tk's normal popup bindings can grab globally.
@@ -420,8 +475,10 @@ class PairDesktop(CommandDesktop):
         menu.bind("<ButtonRelease-3>", lambda _: finish())
         self.actions()
         menu.update_idletasks()
-        x = min(anchor.winfo_rootx(), self.root.winfo_screenwidth() - menu.winfo_reqwidth())
-        menu.post(x, anchor.winfo_rooty() - menu.winfo_reqheight() - 4)
+        dx, dy = position if position is not None else (0, -menu.winfo_reqheight() - 4)
+        x = min(anchor.winfo_rootx() + dx, self.root.winfo_screenwidth() - menu.winfo_reqwidth())
+        y = min(anchor.winfo_rooty() + dy, self.root.winfo_screenheight() - menu.winfo_reqheight())
+        menu.post(max(0, x), max(0, y))
         menu.grab_set()
         menu.focus_force()
         menu.activate(0)

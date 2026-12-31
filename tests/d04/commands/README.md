@@ -588,3 +588,15 @@ The action belongs to the pin even if Start has a different app selected. Open u
 Use the [compact 150% recipe](#paired-desktop-at-1280-by-720) and run `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh`. I checked Escape and removed each fixture’s pin behind the open menu. Sprout’s stale Open created no channel and Pebble’s stale Unpin left the pin absent. A fresh menu opened Sprout by pointer. Both restored pins offered only Open while the other app ran. Keyboard removal affected the intended pin even with the other app selected.
 
 I verified 47 staged hashes, eleven Home windows, eleven app launches, an expected lock refusal, three removals, package inventories, audits, Wine signature and archive digest. I used Codex, original MIT fixtures and project artwork. This W03.03 check uses synthetic input on private Xvfb. Simultaneous file replacement during catalog operations, physical Menu-key behavior, jump lists, compositor focus and screen readers remain open.
+
+## Menu for an installed Start item
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8258616357) · [Menu](tasks.py) · [Checks](check_pair.py) · [Trace](start-item-menu.txt)
+
+I added a context menu for a closed installed app in the paired Start list. Right-click its row or focus the list and press Shift+F10. O opens the app, P pins or unpins it on the taskbar, and U opens the existing Uninstall confirmation. With one other client running, only Open is available. Setup files, empty space, running apps and Concord Explorer’s separate Home shortcut are outside this menu.
+
+Use the [compact 150% recipe](#paired-desktop-at-1280-by-720) and run `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh`. Start with a different app selected. Right-click Sprout and press Escape. Check the selected row, pin it, unpin it and back out of removal. Repeat with Pebble. In each launch order open the second app from its row menu. At the end confirm Orbit’s removal through the same menu.
+
+Both orders passed. Changing the selection blocked Open and a changed pin caused a refresh. Both cancelled removals left the apps registered. The original note continued in the same buffer. I verified 47 staged hashes, eleven Home windows, eleven app launches, an expected lock refusal, three removals, package inventories, audits, Wine signature and archive digest.
+
+I used Codex, original MIT fixtures and project artwork. These W03.02 and W03.03 checks use synthetic input in private Xvfb. The menu checks the final selection and observed state. Replacement with identical state, concurrent catalog writes, physical keyboard input, screen readers and visual parity remain open.
