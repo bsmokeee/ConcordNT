@@ -57,6 +57,11 @@ session() {
     echo "Private display :77 did not retire" >&2
     return 1
 }
+if grep -Fxq 'concordnt.pair=1' < <(tr ' ' '\n' </proc/cmdline); then
+    session 1280x800 /lab/tests/d04/commands/check_pair.py
+    echo 'D04 installed pair passed'
+    exit 0
+fi
 if grep -Fxq 'concordnt.command-scale=1' < <(tr ' ' '\n' </proc/cmdline); then
     for size in 1280x720 1920x1080; do
         session "$size" /lab/tests/d04/commands/check_scale.py "$size"

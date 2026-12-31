@@ -56,3 +56,27 @@ The first guest passed both 1280×720 checks, then the next Xvfb failed to start
 [Recorded checks](scaled.txt) in the fresh guest passed at both resolutions. “Sprout” measured 42 pixels at 100% and 64 at 150%. The centered group used 456 and 700 pixels respectively. Both applications passed the later Start, Search and Run checks and removal. I matched all 24 source digests and verified the guest package inventories, audits, signature and archive digest. Mesa again reported unavailable DRI3.
 
 This checks a subset of W03.02–05. The layout run uses Tk widget bounds and requested sizes, list row rectangles and logical focus. It does not measure rendered focus rings, occlusion by other windows, long translations, high contrast, assistive technology or reference fidelity. It checks the launches at the original default size only. The seat-based [switching check](../switch/README.md) is separate. I used Codex, Google Antigravity for nested keyboard cancellation and GitHub Copilot for ancestor clipping checks. No upstream code imported.
+
+## Two installed windows at once
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8248868638) · [Pair desktop](tasks.py) · [Guest driver](check_pair.py)
+
+At [#142](https://github.com/bsmokeee/ConcordNT/pull/142) one worker holds the shell busy until the installed program exits. That made the second installed program unavailable. The [D01 switch comparison](../switch/README.md) used different, uninstalled clients. This opt-in experiment keeps the original installation and consent flow and lets Sprout and Pebble run together.
+
+Use the same fresh guest recipe above with `concordnt.pair=1` instead of the scale flag. The pair runner uses its own 1280×800 session on private display 77. It runs only the original reviewed Sprout and Pebble packages. Without this flag the serial path remains available.
+
+| Interaction | What the driver checks |
+| --- | --- |
+| Install both samples, search Start and press Enter on each | Wait for readiness in each app's own channel. Both profile directories must reject an independent nonblocking exclusive lock. |
+| Repeat Enter at launch and again while running | Keep the same task identity and launch directory. Keep Files and removal disabled. Refuse removal and shell exit while tasks live. |
+| With focus in Start search, use Win+T, Enter twice, Right and Enter twice | Hide and restore one at a time. Wait for the program's own window-loop reply for each transition. Check the other task stays in its shown state with an empty channel. |
+| Close the first task | Wait for its worker to return and its lock to release. Require search focus, Win+T and a hide/restore cycle on the surviving locked task. |
+| Close the survivor and repeat in reverse order | Require the old Sprout close request to leave the new task and both channels untouched. Remove both registrations only after both programs exit. |
+
+The shell reserves a package before launching and makes a shallow catalog copy for each worker. The immutable request ticket belongs to that copy. The shared measurements stay read-only during the pair. Two worker slots allow both original B03 launch paths to hold their separate locks. The Tk event loop owns the task map, control state and per-launch acknowledgments. A second launch of a live package is refused. A retired task cannot address a later launch merely by sharing its package name.
+
+The first attempt stopped after installation because the shared channel checker lacked the current desktop. I bound it to the same shell as the driver. In the next guest the Sprout-first order passed. After restoring Pebble in the reverse order the shell had no keyboard focus for Right. Both workers then timed out. I added a return to the requesting task button on acknowledgment when it originally held focus, no shell dialog intervenes and no other shell widget has focus. This explicitly restores focus on an isolated Xvfb display without a window manager. The driver now checks focus after each toggle and requests cooperative closure on failure.
+
+The [fresh guest](paired.txt) passed both orders. Each survivor handled another hide and restore after its peer closed. I checked four distinct launch IDs, both removals, 26 source hashes, the archive digest, the Wine signature and both package inventories and audits. DRI3 remained unavailable. The guest used Cairo.
+
+For [#83](https://github.com/bsmokeee/ConcordNT/issues/83) and [#88](https://github.com/bsmokeee/ConcordNT/issues/88) this exercises part of W03.03, the Windows 11-style centered taskbar target. It checks local keyboard traversal in the shell and client acknowledgments. It does not measure foreground typing into either app, compositor focus, app authentication, global shortcuts, physical input, crash recovery or visual parity. Both programs are trusted. A peer in the same account could interfere with the channel files. The Run and search checks above remain separate. I used Codex, Google Antigravity for keyboard return to the survivor and GitHub Copilot for separate claims and acknowledgment handling. No external code or assets imported.

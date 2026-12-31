@@ -1,0 +1,158 @@
+# SPDX-License-Identifier: MIT
+"""Two simultaneous installed applications in the private D04 guest."""
+from concurrent.futures import ThreadPoolExecutor
+from copy import copy
+from dataclasses import dataclass
+from pathlib import Path
+import secrets
+from tkinter import ttk
+
+from catalog import SPROUT, Refused
+from commands import CommandDesktop
+from native import PEBBLE
+
+
+@dataclass(eq=False)
+class Task:
+    channel: Path
+    history: str | None
+    phase: str = "ready"
+    keyboard_return: bool = False
+    button: ttk.Button | None = None
+    stop: ttk.Button | None = None
+
+
+class PairDesktop(CommandDesktop):
+    def __init__(self, root, catalog):
+        self.tasks = {}
+        super().__init__(root, catalog, scale=1)
+        self.launchers = ThreadPoolExecutor(max_workers=2)
+
+    def close(self):
+        if self.tasks:
+            self.status.set("Close the running apps first.")
+        elif not self.busy.get():
+            self.launchers.shutdown(wait=False)
+            super().close()
+
+    def actions(self, *_):
+        super().actions()
+        if self.tasks:
+            for button in (self.pin, self.remove, self.files):
+                button.state(["disabled"])
+
+    def show_files(self):
+        if not self.tasks:
+            super().show_files()
+
+    def ask(self, pkg, install):
+        if not self.tasks:
+            super().ask(pkg, install)
+
+    def toggle(self):
+        if not self.tasks:
+            super().toggle()
+
+    def sync(self):
+        super().sync()
+        for pkg in self.tasks:
+            self.pins[pkg].pack_forget()
+
+    def open(self, event=None):
+        if self.dialog or self.busy.get():
+            return
+        if not self.apps:
+            if not self.tasks:
+                super().open(event)
+            return
+        pkg = next((p for p in (SPROUT, PEBBLE) if p.name == self.selected()), None)
+        history, self.pending, self.origin = self.pending, None, None
+        if pkg is None:
+            self.status.set("Choose Sprout or Pebble for this lab.")
+            return
+        if pkg in self.tasks:
+            self.status.set(pkg.name + " is already open or starting.")
+            return
+        # Freeze this launch's ticket separately. The shared catalog retains
+        # the original measured inputs and never receives a mutable ticket.
+        worker = copy(self.catalog)
+        worker.ticket = secrets.token_hex(8)
+        channel = worker.work / "runtime" / (pkg.name + "-" + worker.ticket)
+        try:
+            channel.mkdir(mode=0o700)
+        except OSError:
+            self.status.set("Cannot prepare a private task.")
+            return
+        task = self.tasks[pkg] = Task(channel, history)
+        self.sync()
+        self.status.set("Opening " + pkg.name)
+        future = self.launchers.submit(worker.launch, pkg)
+        self.watch(pkg, task, future)
+
+    def request(self, pkg, task, close=False):
+        if self.tasks.get(pkg) is not task or task.phase not in ("shown", "hidden"):
+            return
+        hide = task.phase == "shown"
+        signal = "close" if close else ("hide" if hide else "restore")
+        try:
+            (task.channel / signal).touch(exist_ok=False)
+        except OSError:
+            self.status.set("Cannot send task request.")
+            return
+        task.keyboard_return = self.root.focus_get() == task.button
+        task.phase = "closing" if close else ("hiding" if hide else "restoring")
+        task.button.state(["disabled"])
+        task.stop.state(["disabled"])
+
+    def watch(self, pkg, task, future):
+        if self.tasks.get(pkg) is not task:
+            return
+        if future.done():
+            try:
+                future.result()
+                self.status.set("Closed " + pkg.name)
+            except (OSError, ValueError, Refused) as exc:
+                self.status.set(str(exc))
+            del self.tasks[pkg]
+            if task.button:
+                task.button.destroy()
+                task.stop.destroy()
+            self.files.state(["!disabled"])
+            self.sync()
+            if not self.dialog:
+                self.search.focus_set()
+            return
+        signal = {"ready": "ready", "hiding": "hidden", "restoring": "visible"}.get(task.phase)
+        if signal and (task.channel / signal).exists():
+            (task.channel / signal).unlink()
+            if signal == "ready":
+                task.button = self.button(pkg.name, lambda: self.request(pkg, task))
+                task.stop = ttk.Button(self.bar, text="Close " + pkg.name,
+                                       command=lambda: self.request(pkg, task, True))
+                task.stop.pack(side="left", padx=4)
+                if task.history:
+                    self.recent = [task.history] + [v for v in self.recent if v != task.history][:7]
+            task.phase = "hidden" if signal == "hidden" else "shown"
+            task.button.configure(text=("Show " if task.phase == "hidden" else "Hide ") + pkg.name,
+                                  state="normal")
+            task.stop.state(["!disabled"])
+            # A restored client may take X focus on this private display
+            # without a window manager. Keep keyboard task traversal local.
+            if (task.keyboard_return and not self.dialog and
+                    self.root.focus_get() in (None, task.button)):
+                task.button.focus_force()
+            task.keyboard_return = False
+            self.status.set(pkg.name + " is " + task.phase + ".")
+        self.root.after(50, self.watch, pkg, task, future)
+
+    def traverse(self, event):
+        if not self.dialog:
+            choices = [w for w in self.bar.pack_slaves()
+                       if w.instate(["!disabled"]) and
+                       (w in self.pins.values() or any(t.button == w for t in self.tasks.values()))]
+            if choices:
+                current = self.root.focus_get()
+                step = -1 if event.keysym == "Left" else 1
+                index = choices.index(current) + step if current in choices else 0
+                choices[index % len(choices)].focus_set()
+        return "break"
