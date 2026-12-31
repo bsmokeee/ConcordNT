@@ -5,6 +5,7 @@ from copy import copy
 from dataclasses import dataclass
 from pathlib import Path
 import secrets
+import subprocess
 from tkinter import ttk
 
 from catalog import Refused
@@ -28,8 +29,43 @@ class Task:
 class PairDesktop(CommandDesktop):
     def __init__(self, root, catalog, *, scale=1):
         self.tasks = {}
+        self.home_origin = None
         super().__init__(root, catalog, scale=scale)
         self.launchers = ThreadPoolExecutor(max_workers=TASK_LIMIT)
+
+    def enable_home(self):
+        from dispatch import guest
+        from home import HOME_PROVIDER
+
+        def launch():
+            try:
+                code = subprocess.run([HOME_PROVIDER], stdin=subprocess.DEVNULL).returncode
+            except OSError as error:
+                raise Refused("The folder service is unavailable.") from error
+            if code == 3:
+                raise Refused("Concord Explorer is not the selected folder handler.")
+            if code:
+                raise Refused("Cannot open Home. Check the Explorer installation.")
+
+        def home_key(_):
+            if not self.dialog and not self.busy.get():
+                guest()
+                self.home_origin = self.root.focus_get() or self.search
+                self.begin("Opening Home", "Concord Explorer closed", launch)
+            return "break"
+
+        for target in (self.root, self.search):
+            target.bind("<Mod4-e>", home_key)
+
+    def activity(self, *_):
+        super().activity()
+        if self.home_origin is not None and not self.busy.get():
+            origin, self.home_origin = self.home_origin, None
+            # Bare Xvfb has no window manager to restore the opener. A task
+            # may already have closed or focus may have moved elsewhere.
+            if not self.dialog and self.root.focus_get() is None:
+                if origin.winfo_exists() and origin.winfo_viewable():
+                    origin.focus_force()
 
     def close(self):
         if self.tasks:
