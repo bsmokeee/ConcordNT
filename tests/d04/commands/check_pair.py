@@ -96,6 +96,8 @@ def check_start():
 
 def check_bar(*tasks, pin=None):
     buttons = [desk.start, desk.files]
+    if desk.home_button:
+        buttons.insert(1, desk.home_button)
     if pin is not None:
         buttons.append(pin)
     for task in tasks:
@@ -194,6 +196,11 @@ def check_start_controls():
     assert tuple(catalog.applications()) == rows
     keys.press("Escape")
     assert not desk.apps and NAME not in desk.items.get(0, "end")
+    assert desk.files.cget("text") == "Setup files" and desk.heading.cget("text").startswith("Setup files")
+    assert desk.home_button.cget("text") == NAME
+    check_bar()
+    keys.press("t", 0x40)
+    assert root.focus_get() == desk.home_button
     print("PASS Start Explorer separate from Files and Sprout pin and removal")
 
 
@@ -230,6 +237,8 @@ def check_home(editor):
     channels = app.channels()
     select(other)
     panel = app.shortcut("r")
+    assert desk.home_button.instate(["disabled"])
+    desk.home_button.invoke()
     desk.search.event_generate("<KeyPress>", keysym="e", state=0x40)
     root.update()
     assert not calls and not desk.busy.get() and root.focus_get() == panel.entry
@@ -326,11 +335,16 @@ def check_home(editor):
     assert not desk.dialog and not keys.errors
     print("PASS Home Run argument refused, keyboard correction, one success recalled")
 
-    def start_entry(expected, pointer=False):
+    def open_entry(expected, *, pointer=False, taskbar=False):
         before = [path.read_bytes() for path in files]
         count = len(calls)
         query = desk.filter.get()
-        if pointer:
+        opener = desk.home_button if taskbar else desk.items
+        assert root.focus_get() == opener and desk.home_button.instate(["!disabled"])
+        if pointer and taskbar:
+            for event in ("Enter", "ButtonPress-1", "ButtonRelease-1", "Leave"):
+                opener.event_generate("<" + event + ">", x=6, y=6)
+        elif pointer:
             index = desk.items.get(0, "end").index(NAME)
             desk.items.see(index)
             root.update()
@@ -344,14 +358,20 @@ def check_home(editor):
         else:
             keys.press("Return")
         assert desk.busy.get() and desk.open_button.instate(["disabled"])
+        assert desk.home_button.instate(["disabled"])
+        desk.home_button.invoke()
         until(lambda: not desk.busy.get())
         assert desk.status.get() == expected, desk.status.get()
         assert calls[count:] == [[HOME_PROVIDER]] and not marker.exists()
         assert [path.read_bytes() for path in files] == before
-        assert root.focus_get() == desk.items and desk.filter.get() == query
-        assert desk.selected() == desk.items.get("active") == NAME
+        assert root.focus_get() == opener and desk.filter.get() == query
+        assert desk.selected() == desk.items.get("active") == (PEBBLE.name if taskbar else NAME)
         assert desk.open_button.instate(["!disabled"]) and desk.remove.instate(["disabled"])
-        assert not desk.pin.winfo_manager() and desk.choice is None and not desk.dialog
+        assert not desk.dialog and desk.home_button.instate(["!disabled"])
+        if taskbar:
+            assert desk.choice == PEBBLE and desk.pin.instate(["disabled"])
+        else:
+            assert not desk.pin.winfo_manager() and desk.choice is None
         assert desk.tasks == {PEBBLE: editor} and editor.phase == "shown" and locked(PEBBLE)
         assert app.channels() == channels and desk.recent == ["explorer"] + history
 
@@ -360,17 +380,31 @@ def check_home(editor):
     desk.search.insert(0, "eXpLor")
     keys.press("Down")
     assert desk.items.get(0, "end") == (NAME,) and root.focus_get() == desk.items
-    start_entry("Concord Explorer is not the selected folder handler.")
+    open_entry("Concord Explorer is not the selected folder handler.")
     select(explorer)
-    start_entry("Concord Explorer closed")
+    open_entry("Concord Explorer closed")
     print("PASS Start Explorer filtered refusal and keyboard reopen on the same row")
     ui.key(desk.start, "space")
     keys.press("Down")
     assert desk.selected() != NAME and not desk.filter.get()
-    start_entry("Concord Explorer closed", pointer=True)
-    start_entry("Concord Explorer closed")
-    observing = False
+    open_entry("Concord Explorer closed", pointer=True)
+    open_entry("Concord Explorer closed")
     print("PASS Start Explorer unfiltered double-click, keyboard reopen, task and history intact")
+
+    desk.filter.set("peb")
+    ui.key(desk.search, "Down")
+    keys.press("t", 0x40)
+    assert root.focus_get() == editor.button
+    keys.press("Left")
+    select(other)
+    open_entry("Concord Explorer is not the selected folder handler.", taskbar=True)
+    select(explorer)
+    open_entry("Concord Explorer closed", taskbar=True, pointer=True)
+    open_entry("Concord Explorer closed", taskbar=True)
+    observing = False
+    keys.press("Right")
+    assert root.focus_get() == editor.button and desk.filter.get() == "peb"
+    print("PASS taskbar Explorer refusal, click and Enter, return to Pebble with query intact")
 
 
 def overlap(first, second, retired=None):
@@ -404,9 +438,14 @@ def overlap(first, second, retired=None):
     assert desk.tasks[second] is b and app.channels() == before
     keys.press("t", 0x40)
     check_bar(a, b)
-    for key, expected in (("Left", b), ("Right", a), ("Right", b), ("Left", a)):
-        keys.press(key)
-        assert root.focus_get() == expected.button
+    assert root.focus_get() == a.button
+    ring = [a.button, b.button]
+    if desk.home_button:
+        ring.append(desk.home_button)
+    for key, order in (("Right", ring[1:]), ("Left", ring[:0:-1])):
+        for target in [*order, a.button]:
+            keys.press(key)
+            assert root.focus_get() == target
     # Compare the style's pixel request directly. A cloned font can report points.
     face = ttk.Style(root).lookup("TButton", "font")
     assert tuple(map(str, root.tk.splitlist(face))) == ("DejaVu Sans", str(-round(13 * desk.scale))), face

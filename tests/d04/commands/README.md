@@ -228,3 +228,19 @@ Repeat the [150% paired Home recipe](#wine-with-an-installed-app-running) from t
 Six GTK Home views mapped in offline Ubuntu Base 26.04.1 amd64 with Wine 11.0, including three from Start. Pebble resumed the same draft and caret. Eleven installed launches, one expected lock refusal and three removals passed. I verified 44 staged hashes, package inventories, both audits, the Wine signature and archive digest.
 
 I used Codex, Google Antigravity for keyboard return and GitHub Copilot for the package control comparison. I reused the original MIT fixtures and existing Start icon. These W03.02 and W05.01 checks use synthetic input and stable files on private Xvfb without a window manager. Cairo worked without DRI3 acceleration. Physical input, compositor focus, assistive technology and visual parity remain open.
+
+## Explorer on the installed taskbar
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8252303713) · [Taskbar checks](check_pair.py) · [Guest trace](home-taskbar.txt)
+
+I placed **Concord Explorer** next to Start in the [paired desktop](tasks.py). **Setup files** opens the sample installers. Explorer opens the guarded Home provider and never enters the package pin list. The existing paired Home flag enables these changes.
+
+Repeat the [150% guest recipe](#wine-with-an-installed-app-running) using the current files. Run `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh` on the private display.
+
+1. With no app or pin, Win+T focuses Explorer. With apps or a pin, Win+T first focuses the existing app group. Try both directions around the bar with two apps. Right from the last app wraps to Explorer, then to the first app.
+2. Leave the draft open and filter Start to `peb`. Use Win+T and Left to reach Explorer. A different directory handler causes one refusal. Restore the preference, click Explorer, then press Enter on return. Right returns to the running editor’s task button.
+3. Check that Run and a pending provider call each disable the shortcut. Invoking it during either launches no additional process. The query, selected Pebble row, task lock, channels, Run history and handler files survive.
+
+The offline Ubuntu Base 26.04.1 amd64 guest mapped eight GTK Home views, two from the taskbar. The bar stayed centered and its controls fit in both launch orders at 1920 × 1080. Each layout measured 1,145 pixels across. The unsaved text and caret survived. Eleven installed app launches, an expected lock refusal and three removals passed with Wine 11.0 and the native app. I checked 44 staged hashes, inventories, both package audits, the Wine signature and archive digest.
+
+I used Codex, Google Antigravity for Win+T traversal and GitHub Copilot for the draft preservation scenario. Same MIT fixtures and Start artwork. W03.03 and W05.01 have synthetic input on private Xvfb with stable files and Cairo without DRI3. The shortcut has a text label. Icon treatment, compositor focus, assistive technology, reference parity and physical input remain open.
