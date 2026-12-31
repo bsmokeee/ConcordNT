@@ -30,12 +30,14 @@ class PairDesktop(CommandDesktop):
     def __init__(self, root, catalog, *, scale=1):
         self.tasks = {}
         self.home_origin = None
+        self.home_title = None
+        self.return_home = False
         super().__init__(root, catalog, scale=scale)
         self.launchers = ThreadPoolExecutor(max_workers=TASK_LIMIT)
 
     def enable_home(self):
         from dispatch import guest
-        from home import HOME_PROVIDER, HomeShell
+        from home import HOME_PROVIDER, NAME, HomeShell
 
         # Keep installed-app resolution and consent. The Home layer adds
         # only its fixed aliases, search result and button before Shell.
@@ -58,11 +60,31 @@ class PairDesktop(CommandDesktop):
             if not self.dialog and not self.busy.get():
                 guest()
                 self.home_origin = self.root.focus_get() or self.search
+                self.return_home = self.apps and self.selected() == self.home_title
                 self.begin("Opening Home", "Concord Explorer closed", launch)
             return "break"
 
+        self.home_title = NAME
+        self.open_home = home_key
         for target in (self.root, self.search):
             target.bind("<Mod4-e>", home_key)
+
+    def refresh(self, *_):
+        if self.busy.get():
+            return
+        restore = self.return_home and self.selected() == self.home_title
+        self.return_home = False
+        super().refresh()
+        # A shell shortcut belongs in Start only. Leave the package catalog
+        # untouched so it cannot become an installer, pin or removal target.
+        if self.apps and self.home_title and self.filter.get().casefold() in self.home_title.casefold():
+            self.items.insert("end", self.home_title)
+            if restore or self.items.size() == 1:
+                self.items.selection_clear(0, "end")
+                self.items.selection_set("end")
+                self.items.activate("end")
+                self.items.see("end")
+                self.actions()
 
     def activity(self, *_):
         super().activity()
@@ -85,6 +107,8 @@ class PairDesktop(CommandDesktop):
 
     def actions(self, *_):
         super().actions()
+        if self.apps and self.home_title and self.selected() == self.home_title:
+            self.remove.state(["disabled"])
         if self.tasks:
             for button in (self.pin, self.remove, self.files):
                 button.state(["disabled"])
@@ -116,6 +140,8 @@ class PairDesktop(CommandDesktop):
         pkg = next((p for p in self.packages if p.name == self.selected()), None)
         history, origin = self.pending, self.origin
         self.pending = self.origin = None
+        if self.home_title and self.selected() == self.home_title:
+            return self.open_home(event)
         if pkg is None:
             self.status.set("Choose an installed app for this lab.")
             return

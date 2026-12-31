@@ -177,9 +177,29 @@ def blocked_launch(editor):
     print("PASS blocked Sprout, no task or history, keyboard return to Pebble")
 
 
+def check_start_controls():
+    from home import NAME
+
+    ui.key(desk.start, "space")
+    rows = tuple(catalog.applications())
+    assert NAME not in rows and desk.items.get(0, "end") == (*rows, NAME)
+    ui.choose(SPROUT.name)
+    assert desk.choice == SPROUT and desk.pin.winfo_viewable() and desk.remove.instate(["!disabled"])
+    ui.choose(NAME)
+    assert desk.open_button.instate(["!disabled"]) and desk.remove.instate(["disabled"])
+    assert desk.choice is None and not desk.pin.winfo_manager()
+    desk.toggle()
+    desk.uninstall()
+    assert not desk.dialog and not desk.tasks and not catalog.pinned(SPROUT)
+    assert tuple(catalog.applications()) == rows
+    keys.press("Escape")
+    assert not desk.apps and NAME not in desk.items.get(0, "end")
+    print("PASS Start Explorer separate from Files and Sprout pin and removal")
+
+
 def check_home(editor):
     from dispatch import HOME
-    from home import HOME_PROVIDER
+    from home import HOME_PROVIDER, NAME
 
     explorer, other = "org.concordnt.Explorer.desktop", "other.desktop"
     defaults = HOME / "settings/mimeapps.list"
@@ -304,8 +324,53 @@ def check_home(editor):
     assert panel.value.get() == "explorer"
     keys.press("Escape")
     assert not desk.dialog and not keys.errors
-    observing = False
     print("PASS Home Run argument refused, keyboard correction, one success recalled")
+
+    def start_entry(expected, pointer=False):
+        before = [path.read_bytes() for path in files]
+        count = len(calls)
+        query = desk.filter.get()
+        if pointer:
+            index = desk.items.get(0, "end").index(NAME)
+            desk.items.see(index)
+            root.update()
+            x, y, _, height = desk.items.bbox(index)
+            ui.stamp += 1000
+            for _ in range(2):
+                ui.stamp += 80
+                for kind in ("Press", "Release"):
+                    desk.items.event_generate("<Button" + kind + "-1>", x=x + 4, y=y + height // 2,
+                                              time=ui.stamp, rootx=100, rooty=100)
+        else:
+            keys.press("Return")
+        assert desk.busy.get() and desk.open_button.instate(["disabled"])
+        until(lambda: not desk.busy.get())
+        assert desk.status.get() == expected, desk.status.get()
+        assert calls[count:] == [[HOME_PROVIDER]] and not marker.exists()
+        assert [path.read_bytes() for path in files] == before
+        assert root.focus_get() == desk.items and desk.filter.get() == query
+        assert desk.selected() == desk.items.get("active") == NAME
+        assert desk.open_button.instate(["!disabled"]) and desk.remove.instate(["disabled"])
+        assert not desk.pin.winfo_manager() and desk.choice is None and not desk.dialog
+        assert desk.tasks == {PEBBLE: editor} and editor.phase == "shown" and locked(PEBBLE)
+        assert app.channels() == channels and desk.recent == ["explorer"] + history
+
+    select(other)
+    ui.key(desk.start, "space")
+    desk.search.insert(0, "eXpLor")
+    keys.press("Down")
+    assert desk.items.get(0, "end") == (NAME,) and root.focus_get() == desk.items
+    start_entry("Concord Explorer is not the selected folder handler.")
+    select(explorer)
+    start_entry("Concord Explorer closed")
+    print("PASS Start Explorer filtered refusal and keyboard reopen on the same row")
+    ui.key(desk.start, "space")
+    keys.press("Down")
+    assert desk.selected() != NAME and not desk.filter.get()
+    start_entry("Concord Explorer closed", pointer=True)
+    start_entry("Concord Explorer closed")
+    observing = False
+    print("PASS Start Explorer unfiltered double-click, keyboard reopen, task and history intact")
 
 
 def overlap(first, second, retired=None):
@@ -522,6 +587,8 @@ if __name__ == "__main__":
         if "concordnt.paired-home=1" in args:
             desk.enable_home()
         app.install()
+        if "concordnt.paired-home=1" in args:
+            check_start_controls()
         old_sprout = overlap(SPROUT, PEBBLE)
         overlap(PEBBLE, SPROUT, old_sprout)
         assert len(app.channels()) == 4 and not keys.errors
