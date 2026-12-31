@@ -114,3 +114,15 @@ Add `concordnt.note=1` alongside `concordnt.pair=1` in the private guest recipe 
 These are synthetic taskbar keys on Xvfb and in-process GTK edits. They leave physical typing, input methods, compositor focus, game switching, audio and notification behavior, assistive technology and visual fidelity open. Closing the lab sample discards its synthetic edit. There is no save or recovery feature here. I used Codex, Google Antigravity for the line and caret check and GitHub Copilot for the fresh-process control. Original MIT work with no upstream source imported.
 
 The [recorded run](notes.txt) passed. All four GTK launches started blank. The second logged edited, hidden, visible and continued in that order. All eight launches and both removals succeeded. I verified 26 staged hashes, both package inventories and audits, the Wine signature and archive digest. DRI3 remained unavailable under Cairo.
+
+## Return after a failed launch
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8249762849) · [Failure scenario in #83](https://github.com/bsmokeee/ConcordNT/issues/83)
+
+I extended the same pair and note recipe. The [shell](tasks.py) names an app that exits before the desktop confirms readiness, suggests checking the profile and offers Win+T when a peer can be controlled. It does not infer the exact cause from a generic worker failure. It removes only its own empty request directory after the worker returns. If a signal remains, the directory stays in the disposable guest.
+
+The [driver](check_pair.py) holds Sprout’s profile lock while Pebble has a hidden unsaved draft. It approves Sprout once through Run. Require one rejected worker, no buttons or leftover request directory for that attempt, no pending origin or history, and focus in the shell search field. Pebble must remain hidden and locked. Win+T then Enter restores it without another launch. The driver releases the lock, hides Pebble again and explicitly opens Sprout through Start. Check the same draft and caret through both switches under the original edit test.
+
+The [guest trace](blocked.txt) contains the expected `app-state: app busy` refusal and one failed launch ID alongside the eight distinct successful launches and both removals. I checked 26 staged hashes, the package inventories and audits, Wine signature, archive digest and exit zero. DRI3 remained unavailable under Cairo.
+
+This covers one cooperative lock conflict and synthetic keys on Xvfb. A peer that hangs, an untrusted app, physical keyboard focus, a screen reader and game behavior remain untested. I used Codex, Google Antigravity for the explicit keyboard return and GitHub Copilot for stale state checks. No upstream code imported.

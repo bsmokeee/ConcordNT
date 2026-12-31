@@ -121,6 +121,17 @@ class PairDesktop(CommandDesktop):
                 task.stop.destroy()
             self.files.state(["!disabled"])
             self.sync()
+            if task.phase == "ready":
+                # This worker exited before a usable window was confirmed.
+                # Never show exception paths or touch a peer's channel.
+                try:
+                    task.channel.rmdir()
+                except OSError:
+                    pass  # Leave any unconsumed signals in the private guest.
+                message = pkg.name + " did not become ready. Check its app profile."
+                if any(peer.phase in ("shown", "hidden") for peer in self.tasks.values()):
+                    message += " Press Win+T to return to the taskbar."
+                self.status.set(message)
             pin = self.pins[pkg]
             target = pin if task.from_pin and pin.winfo_manager() else self.search
             panel = getattr(self, "panel", None)
