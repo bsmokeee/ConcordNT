@@ -1,0 +1,44 @@
+# D04 · Run and desktop search
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8245834847) · [Shell scope](https://github.com/bsmokeee/ConcordNT/issues/27) · [Reference study](../../prototypes/desktop/README.md)
+
+## Before the run
+
+I checked #21, #23 and the [Explorer launch contract](../d13/README.md). The study’s utility names start simulated dialogs. The existing [D13 provider](../d13/dispatch.py) can actually run both original console programs. I chose that provider for the first shell handoff. The shell should never evaluate a typed command or filename as code. Keep [Win+E](../d12/README.md#contracts-with-the-shell-and-application-launcher), normal desktop registration and the applets separate. This experiment chooses no production toolkit.
+
+- In a disposable offline guest, use Windows 10-style Run and desktop search to reach both the original A05 ELF and Windows PE. Check the actual provider, arguments, child results and restored focus.
+- Check Browse, quoted paths with spaces, a limited profile alias, recent choices, cancellation, errors without losing the input, edited files, overlapping actions and unavailable destinations. Require zero dispatch on a cancelled prompt. Preserve registration and settings.
+- Check keyboard traversal and geometry at 100% and 150%. Compare against #83 and #88 W03.04–05. Keep limitations and untested accessibility explicit. Nothing on the host desktop, no external files or connections.
+
+## Handoff
+
+- **Run.** In the active desktop-search window use the Run button or the local Win+R binding. Type a display name, basename or exact file path into **Open**. The editable [combo box](https://docs.python.org/3.14/library/tkinter.ttk.html#combobox) holds up to eight distinct successful Run entries for this window only. Browse lists just the two registered files. Open returns a quoted absolute path for editing. Cancelling Browse keeps the text. Escape returns to the invoking control.
+- **Search.** Type part of a name, press Down, then Enter on the selected result. An exact entry in the search field also works. Selecting a program in either surface displays its identity and filename with Cancel focused. Only Open in that prompt can request a launch. A failure preserves the text for correction.
+- **Resolution.** [One catalog](shell.py) selects the two single-handler console routes from D13. For example, `Linux console` and `"%USERPROFILE%\Files\Console with spaces.elf"` resolve to the same identity. The synthetic profile spelling and the corresponding Z-drive spelling are fixed aliases. There is no environment lookup. POSIX paths are exact. The two titles, basenames and Windows spellings accept ASCII case changes. Only a single balanced outer quote pair is recognized. Arguments and arbitrary programs have no route.
+- **Dispatch.** The shell derives a fixed provider path, verb, desktop ID and canonical source path from that identity. It passes a [sequence of arguments](https://docs.python.org/3.14/library/subprocess.html#popen-constructor) without shell expansion. It holds the dialog until the child exits. D13 verifies the selected file and the trusted build inputs. It runs the matching trusted copy, checks native stdout or uses the existing [PE launcher](../../tools/launch-a05) with [profile locking](../b03/README.md), and checks PE stdout. Refusal adds no history. This is a cooperative single-user lab with stable parents and trusted provisioning. A changed source check does not prove secure concurrent access or isolation.
+
+## Reproduce inside an empty lab
+
+1. Follow [D13 preparation steps 1–3](../d13/README.md#reproduction) with the same pinned A04, B01, D09 and D13 inputs, including the executable guest-only provider. Use a new private Ubuntu Base 26.04.1 amd64 guest, one TCG CPU, 12 GiB RAM, an 8 GiB temporary home and no network device, host shares, hardware, audio, input or display passthrough. Append both `concordnt.d13=1` and `concordnt.d04=1` to the guest command line. The guest is verification infrastructure only.
+2. Add the LF [runner](run.sh), [window](shell.py) and [checks](check.py) under `/lab/tests/d04/` read-only to the test user. With D13's fresh environment, no supplementary groups, no new privileges, UID and GID 1208 and home `/home/a04`, run `timeout -k 10 860 /bin/bash /lab/tests/d04/run.sh`. Keep assertions enabled. The D03 catalog requires both setup fixtures. They are built without installing either app. Only the two console routes are offered.
+3. Require `D04 checks passed`, exit zero, matching fixture hashes and the expected provider records. Check the guest package audit and Wine signature as in D13. Use only synthetic inputs. Discard the guest including its private profile after each run.
+
+## Reference and scope
+
+[Windows keyboard conventions](https://support.microsoft.com/en-us/windows/keyboard-shortcuts-in-windows-dcc61a57-8ff0-cffe-9796-cb9706c75eec) and the [D18 targets](../../prototypes/desktop/README.md) inform the Windows 10 Run and standalone search controls. Start and the centered taskbar are separate Windows 11 surfaces. No host shortcuts, global shell, file picker service or installed desktop session. The private Xvfb display has no physical keyboard or window manager.
+
+The shell uses original MIT source and existing Tk widgets with the guest's DejaVu Sans request. No proprietary artwork, fonts, branding files or re-created logo. The [approved branding handoff](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8236087940) remains separate. I used Codex for implementation, Google Antigravity for a keyboard walkthrough and GitHub Copilot for the shared-catalog check.
+
+## Observations
+
+The [guest record](observed.txt) covers a single offline display at 1280×720. These are synthetic keyboard and control events on real widgets. The scale factors apply to the lab's fonts and layout. They do not change the display server's DPI.
+
+| Route | Observed | Remaining gap |
+| --- | --- | --- |
+| Win+R and Browse | Run measured 394×158 at 100% and 601×223 at 150%. Tab moved from Open through OK, Cancel and Browse. Reverse Tab from Browse returned to Cancel. The selected controls fit. Escape in Browse returned to Browse and Escape in Run restored search and its draft | The first attempt lost focus on Browse dismissal. I added explicit focus return within the private display and reran the check. The window manager, native picker, icon, pointer travel and full reference measurements remain open |
+| Run and desktop search | Both routes ran both programs at 150%. The two native results and two PE results matched the expected stdout. Search measured 382×224 and 613×313. Each successful run restored search focus. Search left the two recent Run choices intact | Local shortcuts only. No claim for global Win+S, Start, the taskbar or full Windows path and environment semantics |
+| Failure handling | Ten target spellings resolved and fifteen other inputs refused. The same unavailable utility errors preserved typed text and correction focus on both surfaces. Cancel dispatched nothing. Substituting the selected ELF after the prompt triggered the provider's file-change refusal. Restoring the bytes and confirming again succeeded. Five requests total, four successful. Registration pins and both originals matched at exit | The same-file checks require trusted input provisioning. Direct applet and file manager launch, hostile concurrent changes, shared-session privacy and hard service timeouts remain open |
+
+Both PE requests printed an `XDG_RUNTIME_DIR` diagnostic. The existing B01 launcher starts with a restricted environment that omits that variable. Both console runs exited successfully. I retained the diagnostic and made no change to launcher policy. The console evidence cannot qualify a graphical runtime session.
+
+#27 remains open for the integrated installer-to-window and uninstall experience, app identities, focus across running programs and the remaining desktop controls. No Windows reference capture, pixel parity, screen reader, high contrast, translation, physical input, human usability or production security result.

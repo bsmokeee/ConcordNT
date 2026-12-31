@@ -1,0 +1,55 @@
+D04 / Ubuntu Base 26.04.1 amd64 / offline TCG / Xvfb / synthetic inputs
+SHA-256 of evidence archive 21c440863f0e614d11bf47fe183903578f4e639c788b55f87d3ae1dd5ca9ab92
+SHA-256 of qemu c685be563d0e139596a8aa9ddb6be7236e205ab104b89a69a7798d1b319d11bc
+SHA-256 of root bc27c5eedf872f8fd39c02b9e92f79be6004576ee7d6cac1d7c294fc6eff79cd
+SHA-256 of kernel fc837bd51ccd3f92b3ac8d62cd7bf04e1f64e9f7d37fb96103cacac659e6bce3
+SHA-256 of D09 inputs 4934a4ca90fd6588c88032f0003b02aba4f8e015b29176d0dac01da243933346
+SHA-256 of D13 inputs 90a84a95660e54c93f1d2e1332012a7cd27ae15445a16334b113401f02709b62
+122 base packages, 233 supplemental hashes, 343 installed records matched
+Both dpkg audits empty. WineHQ signature and Wine 11.0 archive matched.
+uid=1208(a04) gid=1208(a04) groups=1208(a04)
+Staged files, fixture build and test trace
+9aa508f9ac0861f54611365b019dd9d64d8e2a37888cf6d2c317ec2ab43ac8fa  /lab/d03/app-state
+fca2fae7b07a34437fdd9cafea7832203cbfe4ffff52d94207d2e5cb9416fb4a  /lab/d03/catalog.py
+532487681882f698553a684345af852b45d7c36a6b2d2b47e60fda67cbceeaa2  /lab/d03/fixture.c
+525f28cee370b415c5ecf98aab340425d96adc9b9609ede5fe66ea0a30c92ed3  /lab/d03/orbit.wxs
+0b68135bdc63f0276263648833f3bf84a762e95f57faa6ac5ff8fcb717679788  /lab/launch-a05
+68e1448542dfe1898fe7d373e59bf5b5746d13f8ecccc4202f02a8c4267bf6c6  /lab/console
+e55fe4c14f82ea5a87a05982b6e1dcea47668635fb3f24850e8a286f88e3d2be  /lab/console.exe
+62a8d1b1fc9737c2299b634c19876a59142043cfc9f137f0b2140f23947739f6  /lab/tests/d13/dispatch.py
+e406f43c2bf097b5d2ee8bbd1139bf7068d4229e25c2f5ea29ba0baeb8c26988  /lab/tests/d13/prepare.py
+67d77e30eac3f1267028ba328022de1484f0eaa061b1d7089d559f9d2308381b  /lab/tests/d04/check.py
+533e6e3d3d5c3c1b23d51382b10dbd4f9b9391369ae75cd6f198a429bd7fd291  /lab/tests/d04/run.sh
+27a248b8d0799dcc6b14d008846de7de6b1a49aeb982e7c8db333901a3b5eb9e  /lab/tests/d04/shell.py
+wine-11.0
+68e1448542dfe1898fe7d373e59bf5b5746d13f8ecccc4202f02a8c4267bf6c6  Console with spaces.elf
+e55fe4c14f82ea5a87a05982b6e1dcea47668635fb3f24850e8a286f88e3d2be  Console with spaces.exe
+ee878ae0ada00a2b262b5e08fca5cce3be0bb2c99450355a3a9d2d4bcd1f2f8c  Orbit Setup.msi
+320fc78e8d4c3df9e3957098db6f424cf47e88463d0ebbde231b5315b950b34a  Orbit.exe
+cf52c28edc59fc462f008eb27ebb19e10a9cdd9aa17f82269555919b0ca49071  Sprout Setup.exe
+525f28cee370b415c5ecf98aab340425d96adc9b9609ede5fe66ea0a30c92ed3  orbit.wxs
+PASS two targets, ten accepted forms and fifteen refusals
+Desktop search 1 382x224+30+40
+Run 1 394x158+50+66
+PASS tab, reverse tab, Browse cancel, error parity and return focus 1
+Desktop search 1.5 613x313+45+60
+Run 1.5 601x223+75+99
+PASS tab, reverse tab, Browse cancel, error parity and return focus 1.5
+Open program 1.5 454x190+105+138
+DISPATCH Run org.concordnt.Console.desktop Console with spaces.exe
+Console create exit 0
+Console with wineboot -i exit 0
+error: XDG_RUNTIME_DIR is invalid or not set in the environment.
+B01 console matched
+Dispatch refused: File changed
+DISPATCH Run org.concordnt.Linux.desktop Console with spaces.elf
+ELF console matched
+PASS Run, changed-file refusal, correction and recent choices
+DISPATCH Run org.concordnt.Linux.desktop Console with spaces.elf
+ELF console matched
+DISPATCH Run org.concordnt.Console.desktop Console with spaces.exe
+error: XDG_RUNTIME_DIR is invalid or not set in the environment.
+B01 console matched
+PASS both providers via search, five requests, original inputs and registrations
+D04 checks passed
+B01_EXIT=0
