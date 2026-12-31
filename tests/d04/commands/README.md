@@ -678,3 +678,15 @@ Use the [compact 150% recipe](#paired-desktop-at-1280-by-720) and run `timeout -
 In the private guest, narrowing the gap moved focus to Notifications. Entering the area again skipped the hidden clock. With neither control visible the shortcut left focus on the running app button. Both orders kept the task request counts, command history, query, app channels and notification list unchanged during navigation. The draft survived.
 
 I verified 49 staged hashes, eleven Home windows, eleven app launches, an expected lock refusal, three removals, package inventories, audits, Wine signature and archive digest. I used Codex, original MIT fixtures and project artwork. This covers local W03.03 and W03.07 keyboard routing with synthetic input on private Xvfb. Global shortcuts, additional tray services, compositor behavior, physical input, screen readers and reference parity remain open.
+
+## Task View for installed windows
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8260636312) · [Window cards](switcher.py) · [Keys](tasks.py) · [Checks](check_pair.py) · [Trace](task-view.txt)
+
+Press Win+Tab in the paired shell to see the open and hidden clients on Desktop 1. The overview uses the guest work area above the taskbar. Each card names the app and its state without reading window contents. Release the keys and the cards stay open. Select with the arrows, Tab or Shift+Tab and press Enter, or click a card. A hidden window restores before it gets the focus request. Escape or Win+Tab returns to the opener. With no clients Win+Tab leaves focus in place.
+
+Use the [compact 150% recipe](#paired-desktop-at-1280-by-720) and run `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh`. Open Sprout and Pebble in both orders. Try the second card by pointer. While the overview is open, have the fixture hide the selected first app. Press Enter on that old card, then reopen Task View and select the hidden app again. Check that the last window exiting dismisses its overview.
+
+In the private guest both launch orders passed. A pointer click issued one activation. The stale card issued no request. The fresh selection issued one restore and one activation. Both apps retained their original channels and locks. The extra hide and restore brought Pebble to eighteen hide/show pairs in its edited run, including the final cycle after the draft check. The same buffer continued on line two. Run kept its pending text and grab. The separate Alt+Tab checks still passed.
+
+I verified 49 staged hashes, eleven Home windows, eleven app launches, an expected lock refusal, three removals, package inventories, audits, Wine signature and archive digest. I used Codex and original MIT fixtures and controls. These W03.06 checks use synthetic input in private Xvfb. Virtual desktops, live previews, global shortcuts, physical input, compositor focus, assistive technology and reference parity remain open.

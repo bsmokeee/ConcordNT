@@ -4,25 +4,34 @@ import tkinter as tk
 
 
 class WindowSwitcher(tk.Toplevel):
-    def __init__(self, owner, event):
+    def __init__(self, owner, event, *, overview=False):
         super().__init__(owner.root)
         self.withdraw()
         self.overrideredirect(True)
-        self.title("Switch windows")
+        self.overview = overview
+        self.title("Task View" if overview else "Switch windows")
         self.owner = owner
         self.origin = owner.root.focus_get()
-        self.sticky = bool(event.state & 0x04)
+        self.sticky = overview or bool(event.state & 0x04)
         # Freeze identities, not taskbar positions. No client content is read.
         self.rows = [(pkg, task, task.requests) for pkg, task in owner.switch_order]
         self.cards = []
         owner.dialog = self
         owner.actions()
         pad = round(8 * owner.scale)
-        dark = "#24272b"
+        dark = "#162738" if overview else "#24272b"
         self.configure(bg=dark, padx=pad, pady=pad)
+        if overview:
+            self.grid_anchor("center")
+            self.heading = tk.Label(self, text="Task View    /    Desktop 1", anchor="w",
+                                    bg=dark, fg="white", font=("DejaVu Sans", -round(22 * owner.scale)))
+            self.heading.grid(row=0, columnspan=len(self.rows), sticky="ew", padx=pad, pady=pad)
+            self.guide = tk.Label(self, text="Arrows to select     Enter to switch     Esc to return",
+                                  bg=dark, fg="#c7e0f4", font=("DejaVu Sans", -round(13 * owner.scale)))
+            self.guide.grid(row=3, columnspan=len(self.rows), padx=pad, pady=2 * pad)
         self.caption = tk.Label(self, bg=dark, fg="white", anchor="w",
                                 font=("DejaVu Sans", -round(13 * owner.scale)))
-        self.caption.grid(row=0, columnspan=len(self.rows), sticky="ew", padx=pad, pady=(0, pad))
+        self.caption.grid(row=1, columnspan=len(self.rows), sticky="ew", padx=pad, pady=(0, pad))
         for i, (pkg, task, _) in enumerate(self.rows):
             state = "Hidden" if task.phase == "hidden" else "Open"
             card = tk.Button(self, text=f"{pkg.name}\n{state}", width=17, height=4, takefocus=False,
@@ -30,7 +39,9 @@ class WindowSwitcher(tk.Toplevel):
                              activebackground="#005a9e", activeforeground="white", relief="flat",
                              borderwidth=0, highlightthickness=round(2 * owner.scale),
                              command=lambda index=i: self.finish(index))
-            card.grid(row=1, column=i, padx=pad)
+            if overview:
+                card.configure(width=21, height=6)
+            card.grid(row=2, column=i, padx=pad)
             self.cards.append(card)
         self.select(-1 if event.state & 1 else 0)
         self.bindtags((str(self),))
@@ -39,9 +50,13 @@ class WindowSwitcher(tk.Toplevel):
         self.bind("<FocusOut>", lambda _: self.finish(restore=False))
         self.bind("<ButtonPress-1>", self.outside)
         self.update_idletasks()
-        x = (self.winfo_screenwidth() - self.winfo_reqwidth()) // 2
-        y = (self.winfo_screenheight() - self.winfo_reqheight()) // 2
-        self.geometry(f"+{x}+{y}")
+        if overview:
+            x, y, width, height = owner.work_area()
+            self.geometry(f"{width}x{height}+{x}+{y}")
+        else:
+            x = (self.winfo_screenwidth() - self.winfo_reqwidth()) // 2
+            y = (self.winfo_screenheight() - self.winfo_reqheight()) // 2
+            self.geometry(f"+{x}+{y}")
         self.deiconify()
         self.update_idletasks()
         self.grab_set()
@@ -58,6 +73,13 @@ class WindowSwitcher(tk.Toplevel):
 
     def press(self, event):
         key = event.keysym
+        if self.overview:
+            if event.state & 0x40 and key in ("Tab", "ISO_Left_Tab"):
+                if not event.state & ~(0x40 | 0x01 | 0x02 | 0x10):
+                    self.finish()
+                return "break"
+            if event.state & ~(0x01 | 0x02 | 0x10):
+                return "break"
         if key == "Escape":
             self.finish()
         elif key in ("Return", "KP_Enter", "space"):
@@ -73,7 +95,9 @@ class WindowSwitcher(tk.Toplevel):
         return "break"
 
     def outside(self, event):
-        if not (0 <= event.x < self.winfo_width() and 0 <= event.y < self.winfo_height()):
+        if self.overview and event.widget not in self.cards:
+            self.finish()
+        elif not (0 <= event.x < self.winfo_width() and 0 <= event.y < self.winfo_height()):
             self.finish()
 
     def finish(self, index=None, *, restore=True):
