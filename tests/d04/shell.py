@@ -214,29 +214,48 @@ class Shell:
     def browse_value(self, name):
         return f'"{FILES / name}"'
 
+    def choose_file(self, files, event=None):
+        # A delayed callback must not use a replacement chooser's selection.
+        if (not self.run or self.child or files is not self.files or self.modal is not files.master or
+                not files.winfo_exists() or files.grab_current() is not self.modal):
+            return "break"
+        selected = files.curselection()
+        if len(selected) != 1:
+            return "break"
+        if event is not None:
+            # nearest() alone also returns the last row below the list.
+            bounds = files.bbox(selected[0])
+            if event.widget is not files or not bounds:
+                return "break"
+            x, y, width, height = bounds
+            if not (x <= event.x < x + width and y <= event.y < y + height):
+                return "break"
+        name = files.get(selected[0])
+        if name in self.programs.values():
+            self.dismiss()
+            self.value.set(self.browse_value(name))
+            self.edit()
+        return "break"
+
     def browse(self):
-        if self.modal or self.child:
+        if not self.run or self.modal or self.child:
             return
         w = self.popup("Browse", self.pick)
-        self.files = self.listbox(w)
-        self.files.configure(width=38)
-        self.files.pack(padx=self.px(12), pady=self.px(12))
-        self.files.insert("end", *self.programs.values())
-        self.files.selection_set(0)
-        self.files.activate(0)
+        files = self.files = self.listbox(w)
+        files.configure(width=38)
+        files.pack(padx=self.px(12), pady=self.px(12))
+        files.insert("end", *self.programs.values())
+        files.selection_set(0)
+        files.activate(0)
 
-        def choose():
-            selected = self.files.curselection()
-            if selected:
-                name = self.files.get(selected[0])
-                self.dismiss()
-                self.value.set(self.browse_value(name))
-                self.edit()
+        def choose(_=None):
+            return self.choose_file(files)
 
         ttk.Button(w, text="Cancel", command=self.dismiss).pack(side="right", padx=self.px(10))
         ttk.Button(w, text="Open", command=choose).pack(side="right", pady=self.px(10))
-        self.files.bind("<Return>", lambda _: choose())
-        self.files.focus_set()
+        files.bind("<Return>", choose)
+        files.bind("<Double-Button-1>", lambda event: self.choose_file(files, event))
+        files.focus_set()
 
     def review(self, value):
         if self.modal or self.child:
@@ -263,6 +282,7 @@ class Shell:
                  padx=self.px(18), pady=self.px(15)).pack(fill="x")
         button = ttk.Button(w, text="OK", command=self.dismiss)
         button.pack(side="right", padx=self.px(10), pady=self.px(10))
+        button.bind("<Return>", lambda _: self.dismiss() or "break")
         button.focus_set()
 
     def start(self, title, value):

@@ -1449,6 +1449,89 @@ def check_search_button(pkg, *, pointer=False):
           "cancel and return", len(counts), button.winfo_width())
 
 
+def check_run_browse(first, second):
+    opener = desk.tasks[first].button
+    before = app.channels(), desk.recent.copy(), desk.filter.get(), desk.selected()
+    counts = {task: task.requests for task in desk.tasks.values()}
+    opener.focus_force()
+    root.update()
+    keys.press("r", 0x40)
+    panel = desk.panel
+    assert panel.previous == opener and root.focus_get() == panel.entry
+    missing = "Unknown Local Program"
+    panel.value.set(missing)
+    keys.press("Return")
+    error = root.focus_get()
+    assert root.grab_current() == panel.modal and panel.modal.title() == "Run"
+    assert error.master == panel.modal and error.cget("text") == "OK"
+    visible(error)
+    keys.press("Return")
+    assert not panel.modal and panel.value.get() == missing and root.focus_get() == panel.entry
+
+    def browse():
+        panel.entry.event_generate("<Alt-KeyPress-b>")
+        root.update()
+        assert panel.modal.title() == "Browse" and panel.modal.grab_status() == "local"
+        assert root.focus_get() == panel.files and root.grab_current() == panel.modal
+        visible(panel.files)
+        assert set(panel.files.get(0, "end")) == {catalog.target(p).name for p in (first, second)}
+        return panel.files
+
+    old = browse()
+    keys.press("Escape")
+    assert panel.value.get() == missing and root.focus_get() == panel.pick
+    assert root.grab_current() == panel.run and not old.winfo_exists()
+    keys.press("space")
+    rows = panel.files
+    assert rows != old and root.focus_get() == rows
+    panel.choose_file(old)
+    rows.selection_clear(0, "end")
+    keys.press("Return")
+    assert root.grab_current() == panel.modal and panel.value.get() == missing
+
+    def double_click(x, y):
+        ui.stamp += 1000
+        for _ in range(2):
+            ui.stamp += 80
+            for kind in ("Press", "Release"):
+                if rows.winfo_exists():
+                    rows.event_generate("<Button" + kind + "-1>", x=x, y=y, time=ui.stamp,
+                                        rootx=rows.winfo_rootx() + x, rooty=rows.winfo_rooty() + y)
+        root.update()
+
+    x, y, width, height = rows.bbox(1)
+    assert y + height < rows.winfo_height() - 4
+    double_click(x + 2, rows.winfo_height() - 4)
+    double_click(x + width + 4, y + height // 2)
+    assert panel.value.get() == missing and root.focus_get() == rows and panel.modal
+    index = rows.get(0, "end").index(catalog.target(first).name)
+    x, y, width, height = rows.bbox(index)
+    double_click(x + width // 2, y + height // 2)
+
+    def check_choice(pkg):
+        name = catalog.target(pkg).name
+        assert not panel.modal and root.focus_get() == panel.entry and root.grab_current() == panel.run
+        assert panel.value.get() == f'"{name}"' and panel.entry.selection_present()
+        keys.press("Return")
+        assert root.focus_get() == panel.decline and root.grab_current() == panel.modal
+        assert panel.label.get().splitlines()[:2] == [f"Open {pkg.name}?", name]
+        keys.press("Escape")
+        assert root.focus_get() == panel.entry and panel.value.get() == f'"{name}"'
+
+    check_choice(first)
+    files = browse()
+    if files.get(0) != catalog.target(second).name:
+        keys.press("Down")
+    keys.press("Return")
+    check_choice(second)
+    keys.press("Escape")
+    assert not desk.dialog and not root.grab_current() and root.focus_get() == opener
+    assert (app.channels(), desk.recent, desk.filter.get(), desk.selected()) == before
+    assert counts == {task: task.requests for task in desk.tasks.values()}
+    print("PASS Run unknown name, Browse cancel, stale and blank refusal, pointer", first.name,
+          "keyboard", second.name, "confirmation and return")
+
+
 def check_view_button(first, second):
     a, b = desk.tasks[first], desk.tasks[second]
     button, hint = desk.view_button, desk.icon_hint
@@ -2099,6 +2182,7 @@ def overlap(first, second, retired=None):
         check_switcher(first, second)
         check_task_view(first, second)
         check_search_button(first)
+        check_run_browse(first, second)
         check_view_button(first, second)
         check_snap(first, second)
         check_window_menu(first, second)
