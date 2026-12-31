@@ -576,3 +576,15 @@ Use the [compact 150% recipe](#paired-desktop-at-1280-by-720) and run `timeout -
 Both launch orders passed, including repeated minimize, early undo refusal, separate Win+D restoration and a previously hidden Pebble. The original note continued in the same buffer. I verified 47 staged hashes, eleven Home windows, eleven app launches, an expected lock refusal, three removals, package inventories, audits, Wine signature and archive digest.
 
 I used Codex, the existing MIT fixtures and project artwork. This W03.06 check uses synthetic keys in private Xvfb with cooperating clients. Each window responds independently. Global shortcuts, physical keyboard mapping, compositor behavior and screen readers remain open.
+
+## Menu for a pinned app
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8258408029) · [Menu](tasks.py) · [Checks](check_pair.py) · [Trace](pin-menu.txt)
+
+I added a menu to the taskbar pin for a closed app. Right-click it or use Win+T, the arrow keys and Shift+F10. Choose Open with O or Unpin from taskbar with U. Escape returns to the opener. Only Open is available while another client is running. A running app still has its own [window commands](#menu-for-a-running-task).
+
+The action belongs to the pin even if Start has a different app selected. Open uses the existing pin launcher. Unpin requests removal of that specific preference and returns focus to Start when the pin disappears. Both actions recheck the package and preference through the existing catalog. Removing a pin leaves the installed app available.
+
+Use the [compact 150% recipe](#paired-desktop-at-1280-by-720) and run `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh`. I checked Escape and removed each fixture’s pin behind the open menu. Sprout’s stale Open created no channel and Pebble’s stale Unpin left the pin absent. A fresh menu opened Sprout by pointer. Both restored pins offered only Open while the other app ran. Keyboard removal affected the intended pin even with the other app selected.
+
+I verified 47 staged hashes, eleven Home windows, eleven app launches, an expected lock refusal, three removals, package inventories, audits, Wine signature and archive digest. I used Codex, original MIT fixtures and project artwork. This W03.03 check uses synthetic input on private Xvfb. Simultaneous file replacement during catalog operations, physical Menu-key behavior, jump lists, compositor focus and screen readers remain open.
