@@ -702,3 +702,15 @@ Use the [compact 150% recipe](#paired-desktop-at-1280-by-720) and run `timeout -
 In the private guest the new button measured 42 pixels across. The two-app group grew from 895 to 945 pixels and stayed centered. The 84-pixel clock fit all eight measured layouts with at least 104 pixels available. The button’s focused border measured 4.49 to 1 against its idle border across 248 sampled pixels. Both orders switched to the intended app once and left its peer untouched. Win+Tab and Alt+Tab still passed and the edited buffer survived.
 
 I verified 49 staged hashes, eleven Home windows, eleven app launches, an expected lock refusal, three removals, package inventories, audits, Wine signature and archive digest. I used Codex, original MIT fixtures and project artwork. These W03.03 and W03.06 checks use synthetic input and local button pixels on private Xvfb. Other widths, physical input, compositor focus, screen readers and reference parity remain open.
+
+## Installed Search on the centered taskbar
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8261278828) · [Button](tasks.py) · [Installed Search](commands.py) · [Checks](check_pair.py) · [Trace](search-button.txt)
+
+I added a magnifier drawn in Tk between Start and Task View. Click it or Tab from Start and press Enter or Space. Its hint shows Win+S. Both routes use the installed catalog and the existing confirmation dialog. Search is available with no clients. During a pending window change, another local dialog or a Home operation, the button stays disabled.
+
+Use the [compact 150% recipe](#paired-desktop-at-1280-by-720) and run `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh`. Try the pointer before opening any apps. Repeat with the keyboard while Sprout and Pebble are running, once in each launch order. Type the first three letters of the first app, then press Down and Enter. Check the proposed file name and the default Cancel focus. Escape returns to the same query. A second Escape returns to the opener.
+
+All three checks reached the intended confirmation and backed out without changing the channels, request counts, Start selection, filter or command history. The edited buffer survived. I narrowed the gaps beside the two icons and between each app and its Close control. The new button measured 42 pixels wide and the focus border measured 4.49 to 1 against its idle state. The centered group measured 979 pixels with two apps. In the tightest layout the 84-pixel clock had 87 pixels of space, one more than the minimum including its gap. Both launch orders retained the clock, Tab order in both directions, Win+T traversal and numbered app slots.
+
+I verified 49 staged hashes, eleven Home windows, eleven app launches, an expected lock refusal, three removals, package inventories, audits, Wine signature and archive digest. I used Codex, original MIT fixtures and project artwork. These W03.03 and W03.05 checks use synthetic input in private Xvfb. Physical input, compositor focus, screen readers and reference parity remain open.
