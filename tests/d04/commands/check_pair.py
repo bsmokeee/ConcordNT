@@ -391,7 +391,9 @@ def check_home(editor):
     panel.value.set("pending")
     desk.start.event_generate("<ButtonRelease-3>", x=5, y=5)
     keys.press("x", 0x40)
+    keys.press("d", 0x40)
     assert panel.value.get() == "pending", panel.value.get()
+    assert editor.phase == "shown" and not desk.desktop_hidden
     assert desk.dialog is panel.root and panel.run and root.grab_current() == panel.run
     assert desk.filter.get() == "p" and desk.home_button.instate(["disabled"])
     desk.home_button.invoke()
@@ -530,6 +532,8 @@ def check_home(editor):
         desk.home_button.invoke()
         opener.event_generate("<KeyPress>", keysym="Escape", state=0x04)
         opener.event_generate("<KeyPress>", keysym="x", state=0x40)
+        opener.event_generate("<KeyPress>", keysym="d", state=0x40)
+        assert editor.phase == "shown" and not desk.desktop_hidden
         desk.start.event_generate("<ButtonRelease-3>", x=5, y=5)
         assert not desk.dialog and desk.busy.get() and desk.filter.get() == query
         until(lambda: not desk.busy.get())
@@ -671,6 +675,47 @@ def check_home(editor):
     print("PASS Win+X E opens Explorer once with Search highlighted, same editor and history")
 
 
+def check_show_desktop(first, second, *, partial=False):
+    a, b = desk.tasks[first], desk.tasks[second]
+    channels, history, query = app.channels(), desk.recent.copy(), desk.filter.get()
+    assert not desk.desktop_hidden and b.phase == "shown"
+    assert a.phase == ("hidden" if partial else "shown")
+
+    def toggle():
+        # Target the shell on bare Xvfb even after a client took focus.
+        desk.search.focus_force()
+        root.update()
+        desk.search.event_generate("<KeyPress>", keysym="d", state=0x40)
+
+    toggle()
+    hidden = {b} if partial else {a, b}
+    assert desk.desktop_hidden == hidden and all(t.phase == "hiding" for t in hidden)
+    # Repeat before Tk can observe the first acknowledgement.
+    desk.search.event_generate("<KeyPress>", keysym="d", state=0x40)
+    assert desk.desktop_hidden == hidden and all(t.phase == "hiding" for t in hidden)
+    until(lambda: a.phase == b.phase == "hidden")
+
+    manual = first is SPROUT and not partial
+    if manual:
+        # An explicit restore and hide take this window out of the return set.
+        a.button.invoke()
+        until(lambda: a.phase == "shown")
+        a.button.invoke()
+        until(lambda: a.phase == "hidden")
+        assert desk.desktop_hidden == {b}
+    toggle()
+    until(lambda: b.phase == "shown" and a.phase in ("shown", "hidden"))
+    assert not desk.desktop_hidden and a.phase == ("hidden" if partial or manual else "shown")
+    if manual:
+        a.button.invoke()
+        until(lambda: a.phase == "shown")
+    assert desk.tasks == {first: a, second: b} and locked(first) and locked(second)
+    assert not list(a.channel.iterdir()) and not list(b.channel.iterdir())
+    assert app.channels() == channels and desk.recent == history and desk.filter.get() == query
+    print("PASS Win+D", first.name, second.name, "preserved",
+          "prior hide" if partial else "manual hide" if manual else "both windows")
+
+
 def overlap(first, second, retired=None):
     a = start(first)
     editing = first is PEBBLE and "concordnt.note=1" in Path("/proc/cmdline").read_text().split()
@@ -683,7 +728,12 @@ def overlap(first, second, retired=None):
     b = start(second)
     if editing:
         assert a.phase == "hidden" and locked(first) and locked(second)
+        if desk.home_button:
+            check_show_desktop(first, second, partial=True)
         toggle_note(a, "shown")
+    if desk.home_button:
+        check_show_desktop(first, second)
+    if editing:
         edit(a, "continue", "continued")
         assert desk.tasks[SPROUT] is b and b.phase == "shown"
         print("PASS unsaved note, same buffer, line 2 offset 10 to 11")
