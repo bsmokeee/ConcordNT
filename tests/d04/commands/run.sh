@@ -33,8 +33,11 @@ if grep -Fxq 'concordnt.note=1' < <(tr ' ' '\n' </proc/cmdline); then
     grep -Fxq 'concordnt.pair=1' < <(tr ' ' '\n' </proc/cmdline)
     flags+=(-DD04_NOTE)
 fi
+activate=()
 if grep -Fxq 'concordnt.paired-home=1' < <(tr ' ' '\n' </proc/cmdline); then
     grep -Fxq 'concordnt.note=1' < <(tr ' ' '\n' </proc/cmdline)
+    activate=(-DD04_ACTIVATE)
+    flags+=("${activate[@]}")
     /bin/bash /lab/tests/d04/home.sh --paired-build
     mkdir "$HOME/winelab/Home marker"
     export PATH="$HOME/build:$PATH"
@@ -49,7 +52,7 @@ x86_64-linux-gnu-gcc-15 -B/home/a04/native/ -std=c17 -O2 -pthread -Wall -Wextra 
     -l:libgtk-4.so.1 -l:libgobject-2.0.so.0 -l:libglib-2.0.so.0 -o Pebble.elf
 sha256sum Pebble.elf
 cc=(x86_64-w64-mingw32-gcc-posix -Wall -Wextra -Werror -O2 -municode
-    -Wl,--no-insert-timestamp "$here/sample.c" -luser32)
+    -Wl,--no-insert-timestamp "${activate[@]}" "$here/sample.c" -luser32)
 "${cc[@]}" -lmsi -o Orbit.exe
 "${cc[@]}" -DSPROUT -lshell32 -o 'Sprout Setup.exe'
 cp /lab/d03/orbit.wxs .

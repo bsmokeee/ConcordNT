@@ -85,6 +85,18 @@ static gboolean tick(gpointer data)
         gtk_window_close(window);
         return G_SOURCE_REMOVE;
     }
+#ifdef D04_ACTIVATE
+    static unsigned focus_ticks;
+    if (focus_ticks) {
+        gboolean active = gtk_widget_get_mapped(widget) && gtk_window_is_active(window) &&
+                          gtk_widget_has_focus(gtk_window_get_child(window));
+        if (!active && --focus_ticks) return G_SOURCE_CONTINUE;
+        focus_ticks = 0;
+        FILE *ack = fopen(active ? "active" : "inactive", "wx");
+        if (!ack || fclose(ack)) exit(5);
+        return G_SOURCE_CONTINUE;
+    }
+#endif
     if (waiting) {
         gboolean hidden = !strcmp(waiting, "hidden");
         if (hidden ? gtk_widget_get_mapped(widget) :
@@ -95,6 +107,11 @@ static gboolean tick(gpointer data)
         if (!ack || fclose(ack)) exit(5);
         g_print("Pebble GTK %s\n", waiting);
         waiting = NULL;
+#ifdef D04_ACTIVATE
+    } else if (requested("activate")) {
+        if (gtk_widget_get_mapped(widget)) gtk_window_present(window);
+        focus_ticks = 20;
+#endif
     } else if (requested("hide")) {
         gtk_widget_set_visible(widget, FALSE);
         waiting = "hidden";

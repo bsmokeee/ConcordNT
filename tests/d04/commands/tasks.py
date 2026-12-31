@@ -152,16 +152,17 @@ class PairDesktop(CommandDesktop):
         if self.tasks.get(pkg) is not task or phase not in ("shown", "hidden"):
             return "break"
 
-        def choose(close=False):
+        def choose(*, close=False, activate=False):
             # A hide and restore can leave the same task in the same phase.
             if self.tasks.get(pkg) is task and task.phase == phase and task.requests == requests:
-                self.request(pkg, task, close=close)
+                self.request(pkg, task, close=close, activate=activate)
 
-        label = "Hide window" if phase == "shown" else "Restore window"
-        return self.bar_menu(task.button, (
-            (label[0], label, choose),
-            ("C", "Close window", lambda: choose(close=True)),
-        ))
+        if phase == "shown":
+            links = [("H", "Hide window", choose), ("S", "Switch to", lambda: choose(activate=True))]
+        else:
+            links = [("R", "Restore window", choose)]
+        links.append(("C", "Close window", lambda: choose(close=True)))
+        return self.bar_menu(task.button, links)
 
     def bar_menu(self, anchor, links):
         if self.dialog or self.busy.get() or self.root.grab_current():
@@ -419,11 +420,22 @@ class PairDesktop(CommandDesktop):
                     self.desktop_hidden.add(task)
         return "break"
 
-    def request(self, pkg, task, close=False):
+    def request(self, pkg, task, close=False, *, activate=False):
         if self.tasks.get(pkg) is not task or task.phase not in ("shown", "hidden"):
             return
-        hide = task.phase == "shown"
-        signal = "close" if close else ("hide" if hide else "restore")
+        if any(t.phase == "activating" for t in self.tasks.values()):
+            return
+        if activate:
+            if (not self.home_button or close or task.phase != "shown" or
+                    not self.desktop_ready() or self.root.grab_current()):
+                return
+            signal, phase = "activate", "activating"
+        elif close:
+            signal, phase = "close", "closing"
+        elif task.phase == "shown":
+            signal, phase = "hide", "hiding"
+        else:
+            signal, phase = "restore", "restoring"
         try:
             (task.channel / signal).touch(exist_ok=False)
         except OSError:
@@ -432,8 +444,11 @@ class PairDesktop(CommandDesktop):
         task.requests += 1
         # Manual actions supersede the shortcut for this exact window.
         self.desktop_hidden.discard(task)
-        task.keyboard_return = self.root.focus_get() == task.button
-        task.phase = "closing" if close else ("hiding" if hide else "restoring")
+        task.keyboard_return = not activate and self.root.focus_get() == task.button
+        task.phase = phase
+        if activate:
+            self.busy.set(True)
+            self.actions()
         task.button.state(["disabled"])
         task.stop.state(["disabled"])
         self.update_edge()
@@ -449,6 +464,8 @@ class PairDesktop(CommandDesktop):
                 self.status.set(str(exc))
             self.desktop_hidden.discard(task)
             del self.tasks[pkg]
+            if task.phase == "activating":
+                self.busy.set(False)
             if task.button:
                 if self.posted_menu:
                     anchor, finish = self.posted_menu
@@ -484,6 +501,8 @@ class PairDesktop(CommandDesktop):
                     panel.previous = target
             return
         signal = {"ready": "ready", "hiding": "hidden", "restoring": "visible"}.get(task.phase)
+        if task.phase == "activating":
+            signal = "inactive" if (task.channel / "inactive").exists() else "active"
         if signal and (task.channel / signal).exists():
             (task.channel / signal).unlink()
             if signal == "ready":
@@ -509,7 +528,17 @@ class PairDesktop(CommandDesktop):
                     self.root.focus_get() in (None, task.button)):
                 task.button.focus_force()
             task.keyboard_return = False
-            self.status.set(pkg.name + " is " + task.phase + ".")
+            if signal in ("active", "inactive"):
+                self.busy.set(False)
+                from guest_focus import handoff
+                if signal == "active" and (self.root.focus_get() is None or handoff(self.root, pkg)):
+                    self.status.set("Switched to " + pkg.name)
+                elif signal == "inactive":
+                    self.status.set(pkg.name + " did not report focus.")
+                else:
+                    self.status.set("Focus stayed in the shell instead of " + pkg.name + ".")
+            else:
+                self.status.set(pkg.name + " is " + task.phase + ".")
         self.root.after(50, self.watch, pkg, task, future)
 
     def traverse(self, event):

@@ -788,9 +788,9 @@ def running_menu(task, pointer=False):
         keys.press("F10", 1)
     menu = desk.dialog
     assert isinstance(menu, tk.Menu) and root.grab_current() == root.focus_get() == menu
-    assert menu.grab_status() == "local" and menu.index("active") == 0 and menu.index("end") == 1
-    expected = "Hide window" if task.phase == "shown" else "Restore window"
-    assert [menu.entrycget(i, "label") for i in (0, 1)] == [expected, "Close window"]
+    assert menu.grab_status() == "local" and menu.index("active") == 0
+    expected = ["Hide window", "Switch to"] if task.phase == "shown" else ["Restore window"]
+    assert [menu.entrycget(i, "label") for i in range(menu.index("end") + 1)] == [*expected, "Close window"]
     assert 0 <= menu.winfo_rootx() <= root.winfo_screenwidth() - menu.winfo_width()
     assert 0 <= menu.winfo_rooty() <= button.winfo_rooty() - menu.winfo_height()
     return menu
@@ -801,7 +801,7 @@ def check_running_menu(first, second):
     before = app.channels(), desk.recent.copy(), desk.filter.get()
     menu = running_menu(task)
     keys.press("Up")
-    assert menu.index("active") == 1
+    assert menu.index("active") == 2
     keys.press("Escape")
     assert root.focus_get() == task.button and not desk.dialog and not root.grab_current()
     assert not list(task.channel.iterdir()) and not list(peer.channel.iterdir())
@@ -811,6 +811,9 @@ def check_running_menu(first, second):
         menu.event_generate("<" + event + ">", x=10, y=menu.yposition(0) + 5)
     until(lambda: task.phase == "hidden")
     assert not menu.winfo_exists() and not root.grab_current() and peer.phase == "shown"
+    count = task.requests
+    desk.request(first, task, activate=True)
+    assert task.phase == "hidden" and task.requests == count and not desk.busy.get()
     menu = running_menu(task)
     keys.press("r")
     until(lambda: task.phase == "shown")
@@ -845,6 +848,16 @@ def check_running_menu(first, second):
     assert task.phase == "shown" and task.requests == count + 2 and root.focus_get() == task.button
     assert not list(task.channel.iterdir()) and not list(peer.channel.iterdir())
 
+    menu = running_menu(task)
+    desk.request(first, task)
+    until(lambda: task.phase == "hidden")
+    keys.press("s")
+    assert not desk.dialog and not desk.busy.get() and task.phase == "hidden"
+    desk.request(first, task)
+    until(lambda: task.phase == "shown")
+    assert task.requests == count + 4
+    print("PASS hidden and stale Switch to refused", first.name)
+
     # An unrelated hide must not invalidate the original menu.
     menu = running_menu(task)
     desk.request(second, peer)
@@ -852,7 +865,7 @@ def check_running_menu(first, second):
     assert root.grab_current() == desk.dialog == menu
     keys.press("h")
     until(lambda: task.phase == "hidden")
-    assert task.requests == count + 3 and peer.phase == "hidden"
+    assert task.requests == count + 5 and peer.phase == "hidden"
     assert not desk.posted_menu and not root.grab_current()
     for pkg, client in ((second, peer), (first, task)):
         desk.request(pkg, client)
@@ -860,6 +873,27 @@ def check_running_menu(first, second):
     assert desk.tasks == {first: task, second: peer} and locked(first) and locked(second)
     assert (app.channels(), desk.recent, desk.filter.get()) == before
     print("PASS menu refused Close after round trip, accepted Hide after peer change", first.name, second.name)
+
+
+def switch_to(target, other):
+    task, peer = desk.tasks[target], desk.tasks[other]
+    before = app.channels(), desk.recent.copy(), desk.filter.get()
+    counts = task.requests, peer.requests
+    menu = running_menu(task)
+    menu.event_generate("<KeyPress>", keysym="s")
+    assert not desk.dialog and not root.grab_current() and desk.busy.get()
+    assert task.phase == "activating" and task.button.instate(["disabled"])
+    desk.request(other, peer, activate=True)
+    desk.commands(True)
+    assert not desk.dialog and peer.phase == "shown" and peer.requests == counts[1]
+    until(lambda: not desk.busy.get())
+    assert desk.status.get() == "Switched to " + target.name, (desk.status.get(), root.focus_get())
+    assert root.focus_get() is None and task.phase == peer.phase == "shown"
+    assert (task.requests, peer.requests) == (counts[0] + 1, counts[1])
+    assert desk.tasks == {target: task, other: peer} and locked(target) and locked(other)
+    assert not list(task.channel.iterdir()) and not list(peer.channel.iterdir())
+    assert (app.channels(), desk.recent, desk.filter.get()) == before
+    print("PASS client focus", target.name, "beside", other.name, "shell released, one request")
 
 
 def overlap(first, second, retired=None):
@@ -881,6 +915,8 @@ def overlap(first, second, retired=None):
         check_show_desktop(first, second)
         check_edge(first, second)
         check_running_menu(first, second)
+        switch_to(second, first)
+        switch_to(first, second)
     if editing:
         edit(a, "continue", "continued")
         assert desk.tasks[SPROUT] is b and b.phase == "shown"
@@ -1065,6 +1101,8 @@ def msi_pair():
     expected = [value] + history
     assert desk.recent == expected and locked(PEBBLE) and locked(ORBIT)
     check_bar(editor, orbit)
+    if desk.home_button:
+        switch_to(ORBIT, PEBBLE)
     pair = before | {editor.channel, orbit.channel}
     attempts = set(opening)
     confirm(SPROUT, "Run", "Sprout.exe")
@@ -1074,8 +1112,8 @@ def msi_pair():
     assert desk.pending is None and desk.origin is None and desk.recent == expected
     if desk.home_button:
         menu = running_menu(editor)
-        keys.press("Down")
-        assert menu.index("active") == 1
+        keys.press("Up")
+        assert menu.index("active") == 2
         (editor.channel / "close").touch(exist_ok=False)
     else:
         ui.key(editor.stop, "space")

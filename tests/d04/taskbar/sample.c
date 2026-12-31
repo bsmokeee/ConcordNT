@@ -40,6 +40,9 @@ static BOOL shown(HWND hwnd)
 static BOOL CALLBACK sample(HWND hwnd, LPARAM unused)
 {
     static BOOL ready;
+#ifdef D04_ACTIVATE
+    static unsigned focus_ticks;
+#endif
     WCHAR cls[64];
     (void)unused;
     if (!GetClassNameW(hwnd, cls, 64) || wcscmp(cls, L"ConcordSample")) return TRUE;
@@ -48,6 +51,29 @@ static BOOL CALLBACK sample(HWND hwnd, LPARAM unused)
         if (shown(hwnd)) ok = ready = acknowledge(L"ready");
     } else if (requested(L"close")) {
         ok = PostMessageW(hwnd, WM_CLOSE, 0, 0);
+#ifdef D04_ACTIVATE
+    } else if (focus_ticks) {
+        if (shown(hwnd) && GetForegroundWindow() == hwnd &&
+            GetActiveWindow() == hwnd && GetFocus() == hwnd) {
+            focus_ticks = 0;
+            ok = acknowledge(L"active");
+        } else if (!--focus_ticks) {
+            ok = acknowledge(L"inactive");
+        }
+    } else if (requested(L"activate")) {
+        // Request only our own visible fixture. Check focus on later ticks.
+        if (shown(hwnd)) {
+            // The foreground, active window and keyboard focus are
+            // separate on the isolated Wine desktop.
+            BringWindowToTop(hwnd);
+            SetForegroundWindow(hwnd);
+            SetActiveWindow(hwnd);
+            SetFocus(hwnd);
+            focus_ticks = 20;
+        } else {
+            ok = acknowledge(L"inactive");
+        }
+#endif
     } else if (requested(L"hide")) {
         ShowWindow(hwnd, SW_HIDE);
         ok = !IsWindowVisible(hwnd) && acknowledge(L"hidden");
