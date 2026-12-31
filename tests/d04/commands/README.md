@@ -126,3 +126,22 @@ The [driver](check_pair.py) holds Sprout’s profile lock while Pebble has a hid
 The [guest trace](blocked.txt) contains the expected `app-state: app busy` refusal and one failed launch ID alongside the eight distinct successful launches and both removals. I checked 26 staged hashes, the package inventories and audits, Wine signature, archive digest and exit zero. DRI3 remained unavailable under Cairo.
 
 This covers one cooperative lock conflict and synthetic keys on Xvfb. A peer that hangs, an untrusted app, physical keyboard focus, a screen reader and game behavior remain untested. I used Codex, Google Antigravity for the explicit keyboard return and GitHub Copilot for stale state checks. No upstream code imported.
+
+## Two tasks at 100% and 150%
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8249924171) · [Desktop integration](https://github.com/bsmokeee/ConcordNT/issues/27)
+
+Use the private guest recipe above twice, with a fresh home each time. Both configurations require `concordnt.pair=1 concordnt.note=1`. Add `concordnt.pair-scale=1` only for 150%. The pair desktop now takes the same text and button scale as [the installed command panels](commands.py). The taskbar keeps the centered layout from W03.03. The existing serial mode stays separate.
+
+For Sprout first and Pebble first, [the driver](check_pair.py) checks Start, Files and the two distinct show/hide and close pairs in packing order. It checks ancestor bounds, requested sizes and no horizontal overlap, with the group centered to within half a pixel. From Win+T, Left wraps to the second task and Right returns to the first. Right then Left must also return to the first. The driver uses the same arrow keys at both sizes without resetting focus inside this sequence. It rechecks the restored pin beside the surviving task and checks the error message, search box and surviving editor controls after the lock refusal.
+
+My initial font assertion failed at 150%. I was reading the size of a cloned font, which can report points. The corrected test checks the button style’s requested pixel size and measures the label with that style directly.
+
+| Guest | Shell text | Button font request | “Sprout” width | Two-task bar width |
+| --- | --- | --- | --- | --- |
+| 1280×800 | 100% | 13 px | 42 px | 684 px |
+| 1920×1080 | 150% | 20 px | 67 px | 1050 px |
+
+The two [guest traces](paired-scale.txt) include both launch orders, the denied opening, retained draft, keyboard return under Run and both removals. Each guest passed eight successful launches alongside the expected single lock refusal. I verified 26 staged hashes per guest, both inventories and audits, Wine signature and archive digest. DRI3 remained unavailable under Cairo.
+
+These measurements cover synthetic Tk keys and English controls on private Xvfb. Display geometry and shell scale change together. X server DPI and child application fonts remain unchanged. Pixel rendering, independent display and scale combinations, accessibility tools and physical input remain open. I used Codex, Google Antigravity for the focus sequence and GitHub Copilot for the clipping checks. Original MIT work using the existing repository controls and fixtures.

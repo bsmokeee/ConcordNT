@@ -5,8 +5,10 @@ import os
 from pathlib import Path
 import time
 import tkinter as tk
+from tkinter import ttk
 
 import check_commands as app
+from check_scale import visible
 from catalog import SPROUT
 from native import PEBBLE
 from tasks import PairDesktop
@@ -59,6 +61,22 @@ def start(pkg):
     return task
 
 
+def check_bar(*tasks, pin=None):
+    buttons = [desk.start, desk.files]
+    if pin is not None:
+        buttons.append(pin)
+    for task in tasks:
+        buttons.extend((task.button, task.stop))
+    assert desk.bar.pack_slaves() == buttons
+    visible(desk.bar)
+    assert abs(2 * desk.bar.winfo_rootx() + desk.bar.winfo_width() - root.winfo_width()) <= 1
+    previous = desk.bar.winfo_rootx()
+    for button in buttons:
+        visible(button)
+        assert previous <= button.winfo_rootx(), button.cget("text")
+        previous = button.winfo_rootx() + button.winfo_width()
+
+
 def cycle(task):
     for phase in ("hidden", "shown"):
         assert root.focus_get() == task.button
@@ -66,6 +84,8 @@ def cycle(task):
         until(lambda: task.phase == phase)
         assert task.button.cget("text").startswith("Show " if phase == "hidden" else "Hide ")
         assert root.focus_get() == task.button, (task.phase, root.focus_get())
+        visible(task.button)
+        visible(task.stop)
 
 
 def edit(task, request, reply):
@@ -106,6 +126,11 @@ def blocked_launch(editor):
                                      "Press Win+T to return to the taskbar.")
         assert desk.tasks == {PEBBLE: editor} and editor.phase == "hidden"
         assert locked(PEBBLE) and root.focus_get() == desk.search and not desk.dialog
+        check_bar(editor)
+        visible(desk.search)
+        status, = [w for w in root.winfo_children() if isinstance(w, tk.Label)
+                   and str(w.cget("textvariable")) == str(desk.status)]
+        visible(status)
         keys.press("t", 0x40)
         assert root.focus_get() == editor.button
         keys.press("Return")
@@ -147,6 +172,16 @@ def overlap(first, second, retired=None):
     ui.key(desk.search, "Return")
     assert desk.tasks[second] is b and app.channels() == before
     keys.press("t", 0x40)
+    check_bar(a, b)
+    for key, expected in (("Left", b), ("Right", a), ("Right", b), ("Left", a)):
+        keys.press(key)
+        assert root.focus_get() == expected.button
+    # Compare the style's pixel request directly. A cloned font can report points.
+    face = ttk.Style(root).lookup("TButton", "font")
+    assert tuple(map(str, root.tk.splitlist(face))) == ("DejaVu Sans", str(-round(13 * desk.scale))), face
+    measured = root.tk.call("font", "measure", face, "Sprout")
+    print("PASS paired layout", size, desk.scale, first.name, second.name,
+          "text and bar px", measured, desk.bar.winfo_width(), "both directions")
     cycle(a)
     assert b.phase == "shown" and not list(b.channel.iterdir())
     keys.press("Right")
@@ -236,6 +271,7 @@ def routes(first, second, route):
         keys.press("Escape")
         assert not desk.dialog and not keys.errors, (desk.dialog, keys.errors)
     assert root.focus_get() == pin and pin.winfo_viewable(), (root.focus_get(), pin)
+    check_bar(b, pin=pin)
     assert not locked(first) and locked(second)
     keys.press("Right")
     cycle(b)
@@ -251,15 +287,19 @@ def routes(first, second, route):
 
 if __name__ == "__main__":
     app.guest()
-    if not __debug__ or "concordnt.pair=1" not in Path("/proc/cmdline").read_text().split():
+    args = Path("/proc/cmdline").read_text().split()
+    if not __debug__ or "concordnt.pair=1" not in args:
         raise SystemExit(2)
+    enlarged = "concordnt.pair-scale=1" in args
+    size = "1920x1080" if enlarged else "1280x800"
     catalog = app.catalog = app.NativeCatalog("/lab/d03/app-state")
     root = app.root = keys.root = ui.root = tk.Tk()
     keys.errors = []
     root.report_callback_exception = lambda kind, value, tb: keys.errors.append(value)
     ui.stamp = 1000
     opening = {}
-    desk = ui.desk = keys.desk = app.desk = ObservedPair(root, catalog)
+    assert size == f"{root.winfo_screenwidth()}x{root.winfo_screenheight()}"
+    desk = ui.desk = keys.desk = app.desk = ObservedPair(root, catalog, scale=1.5 if enlarged else 1)
     try:
         root.update()
         app.install()

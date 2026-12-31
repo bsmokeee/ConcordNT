@@ -62,7 +62,11 @@ session() {
     return 1
 }
 if grep -Fxq 'concordnt.pair=1' < <(tr ' ' '\n' </proc/cmdline); then
-    session 1280x800 /lab/tests/d04/commands/check_pair.py
+    size=1280x800
+    if grep -Fxq 'concordnt.pair-scale=1' < <(tr ' ' '\n' </proc/cmdline); then
+        size=1920x1080
+    fi
+    session "$size" /lab/tests/d04/commands/check_pair.py
     echo 'D04 installed pair passed'
     exit 0
 fi
