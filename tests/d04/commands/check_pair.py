@@ -1604,6 +1604,58 @@ def check_dismissal():
     print("PASS pointer dismissed second Sprout, reopen and four Delete keys, empty focus")
 
 
+def check_start_switch(first, second):
+    a, b = desk.tasks[first], desk.tasks[second]
+    before = app.channels(), desk.recent.copy(), desk.notices.messages.copy()
+    counts = a.requests, b.requests
+    ui.key(desk.start, "Return")
+    ui.choose(first.name)
+    item_menu(second, ["Switch to"], pointer=True)
+    ui.choose(first.name)
+    keys.press("s")
+    assert not desk.dialog and not desk.busy.get() and counts == (a.requests, b.requests)
+
+    # Returning to the same visibility does not revive the old choice.
+    item_menu(second, ["Switch to"], pointer=True)
+    menu = desk.dialog
+    for phase in ("hidden", "shown"):
+        desk.request(second, b)
+        until(lambda: b.phase == phase)
+    menu.focus_force()
+    root.update()
+    keys.press("s")
+    assert not desk.dialog and not desk.busy.get()
+    assert (a.requests, b.requests) == (counts[0], counts[1] + 2)
+    print("PASS Start switch refused changed row and repeated visibility", second.name)
+
+    for pkg, target, peer in ((second, b, a), (first, a, b)):
+        restoring = target is a
+        ui.search(pkg)
+        if restoring:
+            desk.request(pkg, target)
+            until(lambda: target.phase == "hidden")
+        query = desk.filter.get()
+        count, untouched = target.requests, peer.requests
+        label = "Restore and switch" if restoring else "Switch to"
+        item_menu(pkg, [label], pointer=not restoring)
+        for key in ("p", "u", "o"):
+            keys.press(key)
+            assert desk.dialog and target.requests == count
+        keys.press("s" if restoring else "Return")
+        assert not desk.dialog and not root.grab_current()
+        until(lambda: not desk.busy.get())
+        assert desk.status.get() == "Switched to " + pkg.name and root.focus_get() is None
+        assert desk.last_switch is target and desk.filter.get() == query
+        # A hidden client acknowledges restoration before the activation request.
+        assert target.requests == count + (2 if restoring else 1) and peer.requests == untouched
+        assert desk.tasks == {first: a, second: b} and a.phase == b.phase == "shown"
+        assert not list(a.channel.iterdir()) and not list(b.channel.iterdir())
+        assert locked(first) and locked(second)
+        assert (app.channels(), desk.recent, desk.notices.messages) == before
+        print("PASS Start row", label, pkg.name, "beside", first.name if target is b else second.name)
+    ui.search(second)
+
+
 def overlap(first, second, retired=None):
     a = start(first)
     editing = first is PEBBLE and "concordnt.note=1" in Path("/proc/cmdline").read_text().split()
@@ -1638,6 +1690,7 @@ def overlap(first, second, retired=None):
         check_switcher(first, second)
         check_snap(first, second)
         check_window_menu(first, second)
+        check_start_switch(first, second)
     if editing:
         edit(a, "continue", "continued")
         assert desk.tasks[SPROUT] is b and b.phase == "shown"

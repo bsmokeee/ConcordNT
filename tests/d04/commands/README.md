@@ -626,3 +626,15 @@ Use the [compact 150% recipe](#paired-desktop-at-1280-by-720) and run `timeout -
 The exact order, selection and focus checks passed. I also let the first banner expire without clearing its history, reduced the space next to Show desktop to one pixel and opened the center with Win+A while its button was hidden. Restoring the gap restored the button. I verified 48 staged hashes, eleven Home windows, eleven app launches, an expected lock refusal, three removals, package inventories, audits, Wine signature and archive digest.
 
 I used Codex, original MIT fixtures and project artwork. These W03.07 checks use synthetic input and a deliberately constrained gap on private Xvfb. They cover local notices only. Physical input, screen readers, external senders, exact timer latency and compositor layout remain open.
+
+## Switch to running apps from Start
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8259313172) · [Start](tasks.py) · [Checks](check_pair.py) · [Trace](start-switch.txt)
+
+I extended the [installed Start item menu](#menu-for-an-installed-start-item) to running apps. Right-click a running app or focus its row and press Shift+F10. Choose Switch to for a visible window or Restore and switch for a hidden one. Both use S. This works with both task slots occupied. Running rows use the existing window request, with no launch, pin or uninstall action.
+
+Use the [compact 150% recipe](#paired-desktop-at-1280-by-720) and run `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh`. In each launch order switch to the second app from Start, hide the first and restore it through Start. Changing the selection or hiding and showing the target under an open menu should invalidate that choice.
+
+My initial check expected a single request even for a hidden client. That client first acknowledges restoration, then receives activation. I corrected the check to require two requests for a hidden window and one for a visible window. Both orders passed. The peer, launch channels, Run history and ready notices stayed intact. Pebble continued editing the same draft. I verified 48 staged hashes, eleven Home windows, eleven app launches, an expected lock refusal, three removals, package inventories, audits, Wine signature and archive digest.
+
+I used Codex, original MIT fixtures and project artwork. These W03.02 and W03.06 checks use synthetic input on private Xvfb. The check compares the current selection and tracked task identities, phases and request counts. Unobserved changes, compositor focus, physical input, screen readers and visual parity remain open.
