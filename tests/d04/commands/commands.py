@@ -1,11 +1,17 @@
 # SPDX-License-Identifier: MIT
 """Opt-in local search and Run for the installed D04 guest samples."""
+import hashlib
+from pathlib import Path
 import tkinter as tk
 from tkinter import ttk
 
 from catalog import Refused
 from native import NativeDesktop
 from shell import Shell
+
+
+START_ICON = Path("/lab/prototypes/desktop/start.png")
+START_DIGEST = "0ecc797ec422e094b5fa69fcb67522dd7261fc33552f739943ae4ada66556518"
 
 
 class InstalledSearch(Shell):
@@ -109,6 +115,12 @@ class CommandDesktop(NativeDesktop):
             for widget in root.winfo_children():
                 if isinstance(widget, tk.Label):
                     widget.configure(font=font, wraplength=round(530 * scale))
+        try:
+            with START_ICON.open("rb") as source:
+                emblem = source.read(623102)  # Pinned length plus one rejects an appended byte.
+        except OSError:
+            emblem = b""
+        self.set_emblem(emblem)
         self.find = ttk.Button(self.remove.master, text="Search apps", command=self.commands)
         self.run_button = ttk.Button(self.remove.master, text="Run…",
                                      command=lambda: self.commands(True))
@@ -117,6 +129,21 @@ class CommandDesktop(NativeDesktop):
         for target in (root, self.search):
             target.bind("<Mod4-s>", lambda _: self.commands())
             target.bind("<Mod4-r>", lambda _: self.commands(True))
+
+    def set_emblem(self, data):
+        # Keep the native button, its Start text and its keyboard bindings.
+        self.start.configure(image="")
+        self.emblem = None
+        if hashlib.sha256(data).hexdigest() != START_DIGEST:
+            return
+        try:
+            original = tk.PhotoImage(master=self.root, data=data, format="png")
+            # Both divisors divide 1254 exactly, keeping the image square.
+            step = 38 if self.scale == 1.5 else 57
+            self.emblem = original.subsample(step, step)
+            self.start.configure(image=self.emblem)
+        except tk.TclError:
+            self.emblem = None
 
     def commands(self, direct=False):
         if not self.busy.get() and not self.dialog:

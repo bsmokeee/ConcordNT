@@ -145,3 +145,17 @@ My initial font assertion failed at 150%. I was reading the size of a cloned fon
 The two [guest traces](paired-scale.txt) include both launch orders, the denied opening, retained draft, keyboard return under Run and both removals. Each guest passed eight successful launches alongside the expected single lock refusal. I verified 26 staged hashes per guest, both inventories and audits, Wine signature and archive digest. DRI3 remained unavailable under Cairo.
 
 These measurements cover synthetic Tk keys and English controls on private Xvfb. Display geometry and shell scale change together. X server DPI and child application fonts remain unchanged. Pixel rendering, independent display and scale combinations, accessibility tools and physical input remain open. I used Codex, Google Antigravity for the focus sequence and GitHub Copilot for the clipping checks. Original MIT work using the existing repository controls and fixtures.
+
+## Transparent Start button
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8250426134) · [Desktop study](../../../prototypes/desktop/README.md#editable-sources-and-rights)
+
+I reused the exact [Start cutout](../../../prototypes/desktop/start.png) from #148. I kept the original button, its Start text and its action. On the private desktop the image replaces the visible text when the pinned file is present. Missing, altered or undecodable artwork leaves the text visible. The shell does not fetch, repair or save the image. The original #94 artwork stays unchanged.
+
+Repeat the two paired configurations above, adding `concordnt.start-emblem=1` to both. Stage the original PNG read-only at `/lab/prototypes/desktop/start.png`. The runner records its digest. This flag requires pair mode and enables the icon checks. Older guests without the file keep the text button.
+
+The [test](check_pair.py) inspects the image on the button, checks opposite transparent corners and a visible center, and opens Start with Space. It requires focus in search, then switches back to Files. It repeats the keyboard route with empty input and a changed final byte. Both must show text. It restores the exact PNG and repeats the route before installing the two applications. Test inputs are supplied in memory.
+
+The [two fresh guests](start-emblem.txt) passed. The square icon measured 22 px at 100% and 33 px at 150%. The centered two-task groups used 618 and 940 pixels respectively in either launch order. The measurements in the preceding section describe the original text button. In each run I verified 27 staged hashes, both inventories and audits, Wine signature, archive digest, eight successful launches, one expected lock refusal and both removals. DRI3 remained unavailable under Cairo.
+
+I used Codex, Google Antigravity for the keyboard check and GitHub Copilot for fallback controls. The source is the project’s AI-assisted cutout. No new dependencies or external assets. This is a disposable Tk desktop with synthetic keys. Native compositor rendering, physical input, screen readers and release behavior remain open.
