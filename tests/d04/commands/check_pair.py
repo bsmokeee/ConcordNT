@@ -1173,11 +1173,25 @@ def check_snap(first, second):
             visible(widget)
         return panel
 
-    def apply_rect(panel, target):
+    def click(button):
+        visible(button)
+        x, y = button.winfo_width() // 2, button.winfo_height() // 2
+        for event in ("Enter", "Motion", "ButtonPress-1", "ButtonRelease-1"):
+            button.event_generate("<" + event + ">", x=x, y=y,
+                                  rootx=button.winfo_rootx() + x, rooty=button.winfo_rooty() + y)
+            if event == "ButtonPress-1":
+                assert button.instate(["pressed"]), (button.state(), root.grab_current())
+        root.update()
+        assert not button.winfo_exists(), (button.state(), root.focus_get(), root.grab_current())
+
+    def apply_rect(panel, target, *, pointer=False):
         assert panel.rect == target, (panel.rect, target)
         x, y, w, h = target
         assert panel.view.coords(panel.box) == [n * panel.ratio for n in (x, y, x + w, y + h)]
-        keys.press("Return")
+        if pointer:
+            click(panel.apply)
+        else:
+            keys.press("Return")
         assert not panel.winfo_exists() and not desk.dialog and not root.grab_current()
         expected[first] = original[first][0], target
         settled()
@@ -1218,6 +1232,45 @@ def check_snap(first, second):
     keys.press("Down", 4)
     apply_rect(panel, (9, 9, width // 2 - 7, height - 9))
     print("PASS Move and Size", first.name, "Escape, stale geometry, step 8 and 1, peer intact")
+
+    def drag(panel, item, dx, dy):
+        view = panel.view
+        x0, y0, x1, y1 = view.coords(item)
+        x, y = round((x0 + x1) / 2), round((y0 + y1) / 2)
+        view.event_generate("<Motion>", x=x, y=y)
+        view.event_generate("<ButtonPress-1>", x=x, y=y)
+        view.event_generate("<Motion>", x=x + 900, y=y + 900, state=0x100)
+        view.event_generate("<Motion>", x=x + dx, y=y + dy, state=0x100)
+        result = panel.rect
+        view.event_generate("<ButtonRelease-1>", x=x + dx, y=y + dy)
+        root.update()
+        assert panel.drag is None and panel == desk.dialog == root.grab_current()
+        assert panel.rect == result and desk.tasks[first] is a
+        return result
+
+    panel = preview("Size")
+    assert len(panel.handles) == 8
+    assert drag(panel, panel.box, 12, 12) == expected[first][1]
+    assert drag(panel, panel.handles[1, 1], -900, -900) == (9, 9, 200, 120)
+    click(panel.cancel)
+    assert not desk.dialog and not root.grab_current()
+    settled()
+
+    panel = preview("Move")
+    assert drag(panel, panel.box, -900, -900) == (0, 0, width // 2 - 7, height - 9)
+    dx = round(8 / panel.ratio)
+    target = (dx, 0, width // 2 - 7, height - 9)
+    assert drag(panel, panel.box, 8, 0) == target
+    apply_rect(panel, target, pointer=True)
+
+    panel = preview("Size")
+    x, y, w, h = target
+    delta = round(16 / panel.ratio)
+    assert drag(panel, panel.handles[1, 0], -16, -16) == (x, y, w - delta, h)
+    target = (x + delta, delta, w - 2 * delta, h - delta)
+    assert drag(panel, panel.handles[-1, -1], 16, 16) == target
+    apply_rect(panel, target, pointer=True)
+    print("PASS preview drag", first.name, "Move, edge, corner, Cancel, Apply, peer intact")
     move(first, "Up", full, menu=True)
     settled()
     move(first, "Down", original[first][1], menu=True)
