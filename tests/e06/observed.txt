@@ -1,0 +1,68 @@
+E06 / Ubuntu Base 26.04.1 amd64 / offline TCG / Xvfb / software rendering
+SHA-256 of evidence archive f93de89072047872cc889b57c33fed353ec5f9931f13a1e40df2b08fc4ecb9b5
+SHA-256 of qemu c685be563d0e139596a8aa9ddb6be7236e205ab104b89a69a7798d1b319d11bc
+SHA-256 of root 381541dd85926f36ec2410633521c95e18fa800761bfd0f86bfd8d2b662cd0d2
+SHA-256 of kernel fc837bd51ccd3f92b3ac8d62cd7bf04e1f64e9f7d37fb96103cacac659e6bce3
+SHA-256 of E01 inputs bae4f554cddc1388e20eeabb22080aa537bf6a42a808b86384b85845e46bc09c
+122 base and 107 additional packages, 229 installed records matched
+Both dpkg audits empty. WineHQ signature and Wine 11.0 archive matched.
+uid=1208(a04) gid=1208(a04) groups=1208(a04)
+9aa508f9ac0861f54611365b019dd9d64d8e2a37888cf6d2c317ec2ab43ac8fa  /lab/app-state
+48ab59fcce4f6330cda93f28d213ea1d7701789d5abc23bca38220030761c9b0  /lab/e01/frames.c
+7a787196ac09189a090221e79b63720c3a51e66fd511ec665008db0542eb5668  /lab/e06/profiles.tsv
+9de8634f9dc0ce5259c93cd947fed69b0bd99c9e0791d564e494588955820c4e  /lab/e06/run.sh
+97f68d0754d11c66d79a849e933e4f1429128af6a2be3add240f6f9e0d4af23b  /lab/e06/runtime.sha256
+9fa617e9570e379b0a6972c501d6d2ab2fd7bfcb7ebceadd563dca7e50b504f4  /lab/e02/scene.c
+c53ef84c0948df474b71c50c70dfd3e885101af3a5582c276a48e181e760c90b  /lab/vkd3d/d3d12.dll
+9718e470804f3f1bd78fa2cb6af8dbecbb1b2184d2becab35b513723be8a5340  /lab/vkd3d/d3d12core.dll
+e9e2ee0983a5acd1745f1a39c8c4a0697339d3a0eb1c7209774ef146218339c1  d3d10core.dll.so
+eda4d175dfdc5822380f1339b69894980c973539c50ade87a85082d412025636  d3d11.dll.so
+49da6ca468292053ed0fc02cf41a59e8c23b60c03664879275cb5603fb51119c  d3d8.dll.so
+8eb8e3ca5ca2eec41ad4c96af6e05d31fe04bbf585a11573c1ddbf90265f391b  d3d9.dll.so
+c971b1435e74d3a871dec12e08d6650ad67b209f72c48f731a960a40f11ebd92  dxgi.dll.so
+wine-11.0
+x86_64-w64-mingw32-gcc-posix (GCC) 13-posix
+/lab/wine.deb: OK
+/home/a04/stock/opt/wine-stable/bin/wine: OK
+/home/a04/stock/opt/wine-stable/bin/wineserver: OK
+/usr/lib/dxvk/wine64/dxgi.dll.so: OK
+/usr/lib/dxvk/wine64/d3d11.dll.so: OK
+/lab/vkd3d/d3d12.dll: OK
+/lab/vkd3d/d3d12core.dll: OK
+eb69325df9b2b6261c9a51f3410ba6a5e05e854f0260dfe9504f664b3a64c53f  frame11.exe
+cff0a7fedbff6f5d767fd7e09177fb7a6116ce06deb3ad9b704b8ebe8e0ac364  scene.exe
+PASS unsupported architecture, set conflict and unknown content refused
+Resolved cff0a7fedbff6f5d767fd7e09177fb7a6116ce06deb3ad9b704b8ebe8e0ac364	scene	amd64	wine11-dxvk2.6-vkd3d3.2	dxgi,d3d12,d3d12core
+sample.exe: OK
+c53ef84c0948df474b71c50c70dfd3e885101af3a5582c276a48e181e760c90b  d3d12.dll
+9718e470804f3f1bd78fa2cb6af8dbecbb1b2184d2becab35b513723be8a5340  d3d12core.dll
+c971b1435e74d3a871dec12e08d6650ad67b209f72c48f731a960a40f11ebd92  dxgi.dll
+DXGI llvmpipe and D3D12 device LUID matched
+ClearRenderTargetView in d3d12core.dll
+Readback pitch=256 bytes=12028
+Direct queue fence 1 completed
+RGBA pixels red=523 green=672 blue=1766
+D3D12 exit 0
+0180:trace:loaddll:build_module Loaded L"Z:\\home\\a04\\winelab\\.concordnt-apps\\scene\\active\\cache\\scene\\dxgi.dll" at 00006FFFFABF0000: native
+0180:trace:loaddll:build_module Loaded L"Z:\\home\\a04\\winelab\\.concordnt-apps\\scene\\active\\cache\\scene\\d3d12.dll" at 00006FFFFB370000: native
+0180:trace:loaddll:build_module Loaded L"Z:\\home\\a04\\winelab\\.concordnt-apps\\scene\\active\\cache\\scene\\d3d12core.dll" at 00006FFFFA570000: native
+150.039:017c:0180:info:vkd3d-proton:vkd3d_instance_init: vkd3d-proton - build: 16ff748bd71a866.
+PASS scene wine11-dxvk2.6-vkd3d3.2 dxgi,d3d12,d3d12core
+Resolved eb69325df9b2b6261c9a51f3410ba6a5e05e854f0260dfe9504f664b3a64c53f	frames	amd64	wine11-dxvk2.6-vkd3d3.2	dxgi,d3d11
+sample.exe: OK
+eda4d175dfdc5822380f1339b69894980c973539c50ade87a85082d412025636  d3d11.dll
+c971b1435e74d3a871dec12e08d6650ad67b209f72c48f731a960a40f11ebd92  dxgi.dll
+D3D11 clear method in d3d11.dll
+D3D11 frame 0 RGB 3072/3072, wrong frame rejected
+D3D11 frame 1 RGB 3072/3072, wrong frame rejected
+D3D11 frame 2 RGB 3072/3072, wrong frame rejected
+D3D11 exit 0
+017c:trace:loaddll:build_module Loaded L"Z:\\home\\a04\\winelab\\.concordnt-apps\\frames\\active\\cache\\frames\\dxgi.dll" at 00006FFFFB0F0000: native
+017c:trace:loaddll:build_module Loaded L"Z:\\home\\a04\\winelab\\.concordnt-apps\\frames\\active\\cache\\frames\\d3d11.dll" at 00006FFFFAAB0000: native
+info:  DXVK: 2.6.0
+info:    Device : llvmpipe (LLVM 22.1.2, 256 bits)
+PASS frames wine11-dxvk2.6-vkd3d3.2 dxgi,d3d11
+PASS unsupported architecture, set conflict and unknown content refused
+PASS separate profiles, retained data, identical DXGI and scoped overrides
+E06 checks passed
+B01_EXIT=0
