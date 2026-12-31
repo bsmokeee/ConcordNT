@@ -31,6 +31,7 @@ class PairDesktop(CommandDesktop):
         self.tasks = {}
         self.home_origin = None
         self.home_title = None
+        self.home_button = None
         self.return_home = False
         super().__init__(root, catalog, scale=scale)
         self.launchers = ThreadPoolExecutor(max_workers=TASK_LIMIT)
@@ -66,6 +67,11 @@ class PairDesktop(CommandDesktop):
 
         self.home_title = NAME
         self.open_home = home_key
+        self.home_button = self.button(NAME, lambda: home_key(None))
+        self.home_button.pack(before=self.files)
+        self.files.configure(text="Setup files")
+        if not self.apps:
+            self.heading.configure(text="Setup files    /    Samples")
         for target in (self.root, self.search):
             target.bind("<Mod4-e>", home_key)
 
@@ -107,8 +113,10 @@ class PairDesktop(CommandDesktop):
 
     def actions(self, *_):
         super().actions()
-        if self.apps and self.home_title and self.selected() == self.home_title:
-            self.remove.state(["disabled"])
+        if self.home_button:
+            self.home_button.configure(state="disabled" if self.dialog or self.busy.get() else "normal")
+            if self.apps and self.selected() == self.home_title:
+                self.remove.state(["disabled"])
         if self.tasks:
             for button in (self.pin, self.remove, self.files):
                 button.state(["disabled"])
@@ -116,6 +124,8 @@ class PairDesktop(CommandDesktop):
     def show_files(self):
         if not self.tasks:
             super().show_files()
+            if self.home_button and not self.apps:
+                self.heading.configure(text="Setup files    /    Samples")
 
     def ask(self, pkg, install):
         if not self.tasks:
@@ -252,6 +262,10 @@ class PairDesktop(CommandDesktop):
             choices = [w for w in self.bar.pack_slaves()
                        if w.instate(["!disabled"]) and
                        (w in self.pins.values() or any(t.button == w for t in self.tasks.values()))]
+            # Keep Win+T on the first pin or running app. The fixed Explorer
+            # shortcut sits to its left, wrapping after the last task.
+            if self.home_button and self.home_button.instate(["!disabled"]):
+                choices.append(self.home_button)
             if choices:
                 current = self.root.focus_get()
                 step = -1 if event.keysym == "Left" else 1
