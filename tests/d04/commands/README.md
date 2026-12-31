@@ -536,3 +536,17 @@ Use the [compact 150% recipe](#paired-desktop-at-1280-by-720) and run `timeout -
 Both launch orders passed, including the intervening change. Each first window reached 633 × 648 at (9, 9) before maximization and exact restoration. The peer bounds, locks, channels and unsaved Pebble note were preserved. I checked 47 staged hashes, eleven Home views, eleven installed launches, the expected lock refusal, three removals, package inventories, audits, Wine signature and archive digest.
 
 I used Codex, original MIT fixtures, Tk controls and project artwork. This W03.06 experiment uses synthetic input and trusted, stable clients on private Xvfb. The [geometry and focus limits](#side-by-side-installed-windows) still apply. A small preview substitutes for the desktop outline. Mouse dragging, live resize, arbitrary client constraints, compositor integration, screen readers and visual parity remain open.
+
+## Pointer controls for the placement preview
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8257505040) · [Diagram](placement.py) · [Checks](check_pair.py) · [Trace](placement-drag.txt)
+
+I added drag controls to the [Move and Size preview](#move-and-size-from-the-keyboard). In Move, drag the rectangle. In Size, drag one of the four edge or four corner handles. The preview measures each change from the start of the drag, including after a trip outside the diagram. It uses the same bounds and minimum dimensions as the arrow keys.
+
+Releasing the pointer leaves the preview open. Choose **Apply** or press Enter to request placement through the existing checks. Choose **Cancel** or press Escape to close without applying. The diagram contains no client pixels.
+
+Use the [compact 150% recipe](#paired-desktop-at-1280-by-720) and run `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh`. In both launch orders, try dragging the center in Size, shrink to the minimum with a corner, release and cancel. Check that the original bounds remain. Then apply a move followed by a right-edge and upper-left resize. Verify the peer and the original restore position.
+
+My first synthetic Cancel click left the dialog open. I switched to themed buttons and checked the pressed state at the center of each control. The final run passed both launch orders, cancellation after reaching the 200 × 120 minimum, movement, edge and corner resizing and exact restoration. The open Pebble note survived. I verified 47 staged hashes, eleven Home views, eleven app launches, one expected lock refusal, three removals, package inventories, audits, Wine signature and archive digest.
+
+I used Codex with the original MIT fixtures, Tk controls and project artwork. This W03.06 check uses synthetic pointer events in the private Xvfb diagram. [Placement and focus limits](#side-by-side-installed-windows) still apply. Direct dragging of application borders, compositor integration, physical input, screen readers and visual parity remain open.
