@@ -1025,6 +1025,60 @@ def check_switcher(first, second):
     print("PASS Alt+Tab Escape, reverse release to", second.name, "sticky restore to", first.name)
 
 
+def window_menu(task, *labels):
+    task.button.focus_force()
+    root.update()
+    keys.press("space", 0x08)
+    menu = desk.dialog
+    assert isinstance(menu, tk.Menu) and menu == root.grab_current() == root.focus_get()
+    assert menu.grab_status() == "local" and menu.index("active") == 0
+    entries = range(menu.index("end") + 1)
+    names = tuple(menu.entrycget(i, "label") for i in entries)
+    assert names == labels, names
+    assert all(names[i][int(menu.entrycget(i, "underline"))].upper() ==
+               {"Restore": "R", "Minimize": "N", "Maximize": "X", "Close": "C"}[names[i]]
+               for i in entries)
+    assert 0 <= menu.winfo_rootx() <= root.winfo_screenwidth() - menu.winfo_width()
+    assert 0 <= menu.winfo_rooty() <= task.button.winfo_rooty() - menu.winfo_height()
+    return menu
+
+
+def check_window_menu(first, second):
+    a, b = desk.tasks[first], desk.tasks[second]
+    before = a.requests, b.requests, app.channels(), desk.recent.copy(), desk.filter.get()
+    normal = ("Minimize", "Maximize", "Close")
+    window_menu(a, *normal)
+    keys.press("Up")
+    assert desk.dialog.index("active") == 2
+    keys.press("Escape")
+    assert not desk.dialog and not root.grab_current() and root.focus_get() == a.button
+    assert (a.requests, b.requests) == before[:2]
+
+    window_menu(a, *normal)
+    keys.press("n")
+    assert not desk.dialog and a.requests == before[0] + 1, (a.phase, root.focus_get())
+    until(lambda: a.phase == "hidden")
+    window_menu(a, "Restore", "Close")
+    keys.press("r")
+    assert a.requests == before[0] + 2
+    until(lambda: a.phase == "shown")
+
+    # Same task and phase after a round trip. Its old Close must still fail.
+    menu = window_menu(a, *normal)
+    for phase in ("hidden", "shown"):
+        desk.request(first, a)
+        until(lambda: a.phase == phase)
+    menu.focus_force()
+    root.update()
+    keys.press("c")
+    assert not desk.dialog and not root.grab_current() and a.phase == b.phase == "shown"
+    assert (a.requests, b.requests) == (before[0] + 4, before[1])
+    assert desk.tasks == {first: a, second: b} and locked(first) and locked(second)
+    assert (app.channels(), desk.recent, desk.filter.get()) == before[2:]
+    assert not list(a.channel.iterdir()) and not list(b.channel.iterdir())
+    print("PASS Alt+Space Escape, Minimize, Restore and stale Close refusal", first.name, second.name)
+
+
 def check_snap(first, second):
     from guest_focus import geometry, place
 
@@ -1043,11 +1097,20 @@ def check_snap(first, second):
     assert geometry(root, first) == original[first]
     expected = original.copy()
 
-    def move(pkg, key, rect):
+    def move(pkg, key, rect, *, menu=False):
         task = desk.tasks[pkg]
         task.button.focus_force()
         root.update()
-        keys.press(key, 0x40)
+        if menu:
+            links = ["Restore"] if task.unsnapped else []
+            links.append("Minimize")
+            if expected[pkg][1] != (0, 0, width, height):
+                links.append("Maximize")
+            window_menu(task, *links, "Close")
+            keys.press("x" if key == "Up" else "r")
+            assert not desk.dialog and not root.grab_current()
+        else:
+            keys.press(key, 0x40)
         # Wine can claim focus asynchronously after the checked raise.
         # Return to the same button for the next shell-owned inspection.
         assert root.focus_get() in (None, task.button), (desk.status.get(), root.focus_get())
@@ -1086,6 +1149,17 @@ def check_snap(first, second):
     settled()
     assert not list(a.channel.iterdir()) and not list(b.channel.iterdir())
     print("PASS snap", first.name, second.name, width, height, "both restored, peer and locks intact")
+    full = (0, 0, width, height)
+    move(first, "Left", left)
+    move(first, "Up", full, menu=True)
+    settled()
+    move(first, "Down", original[first][1], menu=True)
+    move(second, "Up", full)
+    settled()
+    move(second, "Down", original[second][1], menu=True)
+    settled()
+    print("PASS Alt+Space Maximize from snap and Win+Up", first.name, second.name,
+          width, height, "original bounds restored")
 
 
 def overlap(first, second, retired=None):
@@ -1113,6 +1187,7 @@ def overlap(first, second, retired=None):
         number_switch(first, "2", hidden=True)
         check_switcher(first, second)
         check_snap(first, second)
+        check_window_menu(first, second)
     if editing:
         edit(a, "continue", "continued")
         assert desk.tasks[SPROUT] is b and b.phase == "shown"
@@ -1170,7 +1245,14 @@ def overlap(first, second, retired=None):
         keys.press("Escape", 0x04)
         keys.press("p")
         assert root.focus_get() == desk.search and desk.filter.get() == "p"
-    ui.key(a.stop, "space")
+    if desk.home_button and first is SPROUT:
+        count = a.requests, b.requests
+        window_menu(a, "Minimize", "Maximize", "Close")
+        keys.press("c")
+        assert (a.requests, b.requests) == (count[0] + 1, count[1])
+        print("PASS Alt+Space Close sent to Sprout alone")
+    else:
+        ui.key(a.stop, "space")
     until(lambda: first not in desk.tasks)
     assert not locked(first) and locked(second) and root.focus_get() == desk.search
     if desk.home_button:
@@ -1371,8 +1453,17 @@ def msi_pair():
     assert root.focus_get() == desk.search and not locked(ORBIT) and locked(SPROUT)
     keys.press("t", 0x40)
     cycle(sprout)
-    ui.key(sprout.stop, "space")
+    if desk.home_button:
+        menu = window_menu(sprout, "Minimize", "Maximize", "Close")
+        count = sprout.requests
+        (sprout.channel / "close").touch(exist_ok=False)
+    else:
+        ui.key(sprout.stop, "space")
     until(lambda: not desk.tasks)
+    if desk.home_button:
+        assert not menu.winfo_exists() and not desk.posted_menu and not root.grab_current()
+        assert not desk.dialog and sprout.requests == count and not list(sprout.channel.iterdir())
+        print("PASS Alt+Space menu retired on client exit")
     assert not locked(SPROUT) and desk.recent == expected and root.focus_get() == desk.search
     print("PASS explicit Sprout Start beside Orbit, locks released, Run history unchanged")
 

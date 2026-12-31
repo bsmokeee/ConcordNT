@@ -166,37 +166,47 @@ class PairDesktop(CommandDesktop):
         return "break"
 
     def snap(self, event, pkg, task):
+        if not event.state & ~(0x40 | 0x02 | 0x10):
+            self.position(pkg, task, event.keysym)
+        return "break"
+
+    def work_area(self):
+        return 0, 0, self.root.winfo_screenwidth(), self.bar.master.winfo_rooty()
+
+    def position(self, pkg, task, direction):
         from guest_focus import geometry, place
 
-        if (event.state & ~(0x40 | 0x02 | 0x10) or not self.switch_ready() or
-                self.tasks.get(pkg) is not task or task.phase != "shown" or
-                self.root.focus_get() is not task.button):
-            return "break"
-        restoring = event.keysym == "Down"
+        if (not self.switch_ready() or self.tasks.get(pkg) is not task or
+                task.phase != "shown" or self.root.focus_get() is not task.button):
+            return
+        restoring = direction == "Down"
         if restoring and not task.unsnapped:
-            return "break"
+            return
         current = geometry(self.root, pkg)
         if not current or (task.unsnapped and task.unsnapped[0] != current[0]):
             self.status.set("Cannot identify the window for " + pkg.name + ".")
-            return "break"
+            return
         if restoring:
             rect = task.unsnapped[1]
+        elif direction == "Up":
+            rect = self.work_area()
         else:
-            width = self.root.winfo_screenwidth()
+            _, _, width, height = self.work_area()
             mid = width // 2
-            x, size = (0, mid) if event.keysym == "Left" else (mid, width - mid)
-            rect = (x, 0, size, self.bar.master.winfo_rooty())
-            # Keep the first position even if confirmation fails after a move.
-            if task.unsnapped is None:
-                task.unsnapped = current
+            x, size = (0, mid) if direction == "Left" else (mid, width - mid)
+            rect = (x, 0, size, height)
+        # Keep the first position across snap, maximize and failed confirmation.
+        if task.unsnapped is None:
+            task.unsnapped = current
         if not place(self.root, pkg, current[0], rect):
             self.status.set("Could not confirm placement for " + pkg.name + ".")
         elif restoring:
             task.unsnapped = None
             self.status.set("Restored position for " + pkg.name + ".")
+        elif direction == "Up":
+            self.status.set("Maximized " + pkg.name + ".")
         else:
-            self.status.set("Placed " + pkg.name + " on the " + event.keysym.lower() + ".")
-        return "break"
+            self.status.set("Placed " + pkg.name + " on the " + direction.lower() + ".")
 
     def number_key(self, event):
         # Mod4 plus optional Caps Lock and Num Lock. Keep disabled slots in
@@ -241,7 +251,38 @@ class PairDesktop(CommandDesktop):
         links.append(("C", "Close window", lambda: choose(close=True)))
         return self.bar_menu(task.button, links)
 
-    def bar_menu(self, anchor, links):
+    def window_menu(self, event, pkg, task):
+        from guest_focus import geometry
+
+        if (event.state & ~(0x08 | 0x02 | 0x10) or not self.switch_ready() or
+                self.tasks.get(pkg) is not task or self.root.focus_get() is not task.button):
+            return "break"
+        phase, requests = task.phase, task.requests
+
+        def choose(action):
+            if (self.tasks.get(pkg) is not task or task.phase != phase or task.requests != requests or
+                    self.root.focus_get() is not task.button or not self.switch_ready()):
+                return
+            if action in ("Up", "Down"):
+                self.position(pkg, task, action)
+            else:
+                self.request(pkg, task, close=action == "Close")
+
+        links = []
+        if phase == "hidden":
+            links.append(("R", "Restore", lambda: choose("Show")))
+        else:
+            current = geometry(self.root, pkg)
+            movable = current and (not task.unsnapped or task.unsnapped[0] == current[0])
+            if movable and task.unsnapped:
+                links.append(("R", "Restore", lambda: choose("Down")))
+            links.append(("N", "Minimize", lambda: choose("Hide")))
+            if movable and current[1] != self.work_area():
+                links.append(("X", "Maximize", lambda: choose("Up")))
+        links.append(("C", "Close", lambda: choose("Close")))
+        return self.bar_menu(task.button, links, require_focus=True)
+
+    def bar_menu(self, anchor, links, *, require_focus=False):
         if self.dialog or self.busy.get() or self.root.grab_current():
             return "break"
         origin = self.root.focus_get() or self.start
@@ -255,8 +296,9 @@ class PairDesktop(CommandDesktop):
             if self.dialog is not menu:
                 return "break"
             self.posted_menu = None
-            owned = menu.grab_current() is menu
-            if owned:
+            grabbed = menu.grab_current() is menu
+            owned = grabbed and (not require_focus or self.root.focus_get() is menu)
+            if grabbed:
                 menu.grab_release()
             menu.destroy()
             self.dialog = None
@@ -265,12 +307,16 @@ class PairDesktop(CommandDesktop):
                 target = origin if origin.winfo_exists() and origin.winfo_viewable() else self.start
                 target.focus_force()
                 if action and not self.busy.get():
-                    action()
+                    if require_focus:
+                        # Let Tk deliver focus to the opener before rechecking it.
+                        self.root.after_idle(action)
+                    else:
+                        action()
             return "break"
 
         self.posted_menu = anchor, finish
         for letter, label, action in links:
-            menu.add_command(label=label, underline=label.index(letter),
+            menu.add_command(label=label, underline=label.upper().index(letter),
                              command=lambda run=action: finish(run))
 
         def access(key):
@@ -615,7 +661,8 @@ class PairDesktop(CommandDesktop):
                 if self.home_button:
                     task.button.configure(style="Bar.TButton")
                     task.stop.configure(style="Bar.TButton")
-                    for key in ("<Mod4-Left>", "<Mod4-Right>", "<Mod4-Down>"):
+                    task.button.bind("<Mod1-space>", lambda event: self.window_menu(event, pkg, task))
+                    for key in ("<Mod4-Left>", "<Mod4-Right>", "<Mod4-Up>", "<Mod4-Down>"):
                         task.button.bind(key, lambda event: self.snap(event, pkg, task))
                     for key in ("<ButtonRelease-3>", "<Shift-F10>", "<Menu>"):
                         task.button.bind(key, lambda _: self.task_links(pkg, task))

@@ -498,3 +498,25 @@ The first run placed Sprout on the right, then failed because the shell no longe
 Both launch orders gave two 640 × 657 windows above the 63-pixel taskbar. The original rectangles matched again after restore. The task channels and locks stayed intact and the Pebble note continued in the same buffer. I verified 46 staged hashes, eleven Home views, eleven app launches, the expected lock refusal, three removals, package inventories, audits, Wine signature and archive digest.
 
 I used Codex, original MIT fixtures and existing artwork. The test uses synthetic keys and trusted, stable clients. It checks X11 geometry, without capturing client pixels. Titles and window IDs do not authenticate clients. Concurrent replacement, client rendering, compositor policy, global shortcuts, snapping by drag, physical input, screen readers and visual parity remain open.
+
+## Window menu and maximize
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8257044831) · [Window controls](tasks.py) · [Checks](check_pair.py) · [Trace](window-menu.txt)
+
+I added Alt+Space on the focused running task button. Win+T and the arrows reach that button. The existing [right-click task menu](#menu-for-a-running-task) remains separate.
+
+| Key | Action when available |
+| --- | --- |
+| R | Show a minimized window or restore a placed window to its first recorded bounds. |
+| N | Minimize a shown window. |
+| X | Maximize above the taskbar. Win+Up uses the same path. |
+| C | Ask the selected client to close. |
+| Escape | Dismiss without a request. |
+
+The menu lists available actions. A maximized window can return to its original bounds even after an intermediate snap. The menu needs its own local grab and focus to commit. After dismissal the shell checks that focus has returned to the same task button and that the task, phase and request count still match. A client exit retires the menu.
+
+Use the [compact 150% guest recipe](#paired-desktop-at-1280-by-720) and run `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh`. In both launch orders snap the first window left, maximize through Alt+Space and restore. Then maximize the second with Win+Up and restore it. Check Escape, minimize and restore, then try an old Close after hiding and showing the same task. Separately close Sprout beside Pebble and check a client exit with its menu open.
+
+Both launch orders passed. I checked both maximized rectangles above the taskbar and the restored bounds again after a 200 ms guest timer. The same note survived. Eleven Home views, eleven installed launches, one expected lock refusal and three removals passed. I verified 46 staged hashes, package inventories, audits, Wine signature and archive digest.
+
+I used Codex with the original MIT fixtures and project artwork. These W03.06 checks use synthetic keys and stable clients on private Xvfb. The [geometry and focus limits](#side-by-side-installed-windows) still apply. The menu opens at the task button. Move and Size, client-side shortcuts, compositor integration, screen readers and visual parity remain open.
