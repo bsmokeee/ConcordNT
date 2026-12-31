@@ -1,0 +1,217 @@
+D04 paired task scale / Ubuntu Base 26.04.1 amd64 / offline TCG / Xvfb / synthetic inputs
+Geometry and scale 1280x800 1
+SHA-256 of evidence archive 8babf832c77401f88ed662f7ad1142670c44d43a8151e1ca9c89b1aebb55ef77
+SHA-256 of qemu c685be563d0e139596a8aa9ddb6be7236e205ab104b89a69a7798d1b319d11bc
+SHA-256 of root c71fb2e0c5fe707c1ee0b657e392ac8c97f5c920d74eeb43aaffe11f532dd647
+SHA-256 of kernel fc837bd51ccd3f92b3ac8d62cd7bf04e1f64e9f7d37fb96103cacac659e6bce3
+SHA-256 of D09 inputs 4934a4ca90fd6588c88032f0003b02aba4f8e015b29176d0dac01da243933346
+SHA-256 of D13 inputs 90a84a95660e54c93f1d2e1332012a7cd27ae15445a16334b113401f02709b62
+122 base packages, 233 supplemental hashes, 343 installed records matched
+Both dpkg audits empty. WineHQ signature and archive checked by guest setup.
+uid=1208(a04) gid=1208(a04) groups=1208(a04)
+Staged files, fixture build and test trace
+49b10487464597ae0a2f3c5e244b98384e1c38225d93965dd2ef650c5b967f24  /lab/tests/d04/commands/check_commands.py
+6158cdb00c32aaafc40bf35c8a0b7acf9128b2c4b47607246720874a41e3c686  /lab/tests/d04/commands/check_pair.py
+bc597daf008def8667c52db9ed8d088ecbc2547f5c298c398c058549c4987edb  /lab/tests/d04/commands/check_scale.py
+d654df3a07ae296575d958c37e1ad30b15e111e0d8a9b3c0a8af9748f141198c  /lab/tests/d04/commands/commands.py
+1ded75c3165f8401bd50822808b23a4317f6a6910f5f19df41fb0988ad43f255  /lab/tests/d04/commands/run.sh
+91795974015b4086eeceae60a7b0b006c728c44fa89818798cb5c05f025a23cb  /lab/tests/d04/commands/tasks.py
+e182b59f57b5986986ae08747c1af67cb39e49492db2b4292d9e163eabbde695  /lab/tests/d04/shell.py
+62a8d1b1fc9737c2299b634c19876a59142043cfc9f137f0b2140f23947739f6  /lab/tests/d13/dispatch.py
+9aa508f9ac0861f54611365b019dd9d64d8e2a37888cf6d2c317ec2ab43ac8fa  /lab/d03/app-state
+fca2fae7b07a34437fdd9cafea7832203cbfe4ffff52d94207d2e5cb9416fb4a  /lab/d03/catalog.py
+34cd85db23c754eeb88eb7e8b9a452e748e15974e3d7e4e562f89d8751cd7548  /lab/d03/check.py
+e04b6b5aff3bcf00d6dec6fd1700631d76904abc7ecd2a3830b46ca807507475  /lab/d03/desktop.py
+532487681882f698553a684345af852b45d7c36a6b2d2b47e60fda67cbceeaa2  /lab/d03/fixture.c
+525f28cee370b415c5ecf98aab340425d96adc9b9609ede5fe66ea0a30c92ed3  /lab/d03/orbit.wxs
+e1a42b4c067245f7505eb8603448a5a9125104bb840e2446b97d5a2dcac57b8a  /lab/d03/run.sh
+531dd292d82784114818e62de22b21ff2f56dbfda32278c6f2b77387a7e98ea6  /lab/tests/d04/taskbar/desktop_bar.py
+a92f9aad2a74a68b86fee26cb281dd0f0605c1fb49ccdeb2176b678c265ec518  /lab/tests/d04/taskbar/run.sh
+6b1cf39267c1775c37b43b01bb704614bd33bc9ef158c68625782b891421dd05  /lab/tests/d04/taskbar/sample.c
+292f05fb566572fdc3c3ffc6955d7aa5170a75b01cc112798e77e92db65ffd85  /lab/tests/d04/taskbar/workflow.py
+6d5610ee47e967f58adeb70cf0a4064b2ab2bb2f1b582fb3695fcc1baed71bde  /lab/tests/d04/pins/check_pins.py
+5242291d85265f40867094b7d08a9f87096611868c407ebf932e3b983cebe7fb  /lab/tests/d04/pins/pins.py
+8b3cddb5f7d6438e0528c52bce15d3cab00bb362c3b968f5b0f3fdbb49c6f5c0  /lab/tests/d04/pins/run.sh
+e6796735d0433bad11adf4a91a60454b1657adbb425fe50c54a62a42005d2025  /lab/tests/d04/native/check_native.py
+1d29c99a887592805b1809f521d627e7fcfd9d9dfbd9777f0f185233b1685b6a  /lab/tests/d04/native/native.py
+920623d4ee509ab8c1df4b4295192f1bc562ccfef5738e9f61fca29e848d1f5a  /lab/tests/d04/native/pebble.c
+89130bea0eb88e91e7f4985ffa3e4bbb85417f3819063014ca663b79c7dc0324  /lab/tests/d04/native/run.sh
+wine-11.0
+6e920a93e693f992ec1fe861dbaa816523e2b907d1ef3a842a059cc9d1e8c7d1  Pebble.elf
+OrbitFile	OrbitProgram	Orbit.exe	334390			512	1
+22ba5d5d8c4fdfab6903e3d0675bc006583722ab182448cf4b5f0b22d1016f65  Orbit.exe
+02cda8a8e649bddb0f7ae17d6bdd1ca9d31352727addd6790779c59a2792e37b  Sprout Setup.exe
+dfcd6bf17140654939d2eb85b43cab5bb00440d5fd29303509a6e0583362ac67  Orbit Setup.msi
+Sprout create exit 0
+Sprout copied
+Sprout with /home/a04/winelab/d03/Sprout Setup.exe --install exit 0
+Pebble create exit 0
+MESA-EGL: warning: DRI3 error: Could not get DRI3 device
+MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering
+Pebble fresh blank buffer
+Pebble GTK ready
+PASS paired layout 1280x800 1 Sprout Pebble text and bar px 42 684 both directions
+Pebble GTK hidden
+Pebble GTK visible
+Sprout window visible
+Sprout with /home/a04/winelab/.concordnt-apps/sprout/active/prefix/drive_c/users/a04/AppData/Local/Sprout.exe --taskbar <launch-id> exit 0
+Pebble GTK hidden
+Pebble GTK visible
+Pebble with --taskbar <launch-id> exit 0
+PASS pair Sprout then Pebble both locked, survivor responsive
+MESA-EGL: warning: DRI3 error: Could not get DRI3 device
+MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering
+Pebble fresh blank buffer
+Pebble GTK ready
+Pebble GTK edited
+Pebble GTK hidden
+app-state: app busy
+Sprout with /home/a04/winelab/.concordnt-apps/sprout/active/prefix/drive_c/users/a04/AppData/Local/Sprout.exe --taskbar <launch-id> exit 1
+Pebble GTK visible
+Pebble GTK hidden
+PASS blocked Sprout, no task or history, keyboard return to Pebble
+Pebble GTK visible
+Pebble GTK continued
+PASS unsaved note, same buffer, line 2 offset 10 to 11
+PASS paired layout 1280x800 1 Pebble Sprout text and bar px 42 684 both directions
+Pebble GTK hidden
+Pebble GTK visible
+Pebble with --taskbar <launch-id> exit 0
+Sprout window visible
+Sprout with /home/a04/winelab/.concordnt-apps/sprout/active/prefix/drive_c/users/a04/AppData/Local/Sprout.exe --taskbar <launch-id> exit 0
+PASS pair Pebble then Sprout both locked, survivor responsive
+MESA-EGL: warning: DRI3 error: Could not get DRI3 device
+MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering
+Pebble fresh blank buffer
+Pebble GTK ready
+Sprout window visible
+Sprout with /home/a04/winelab/.concordnt-apps/sprout/active/prefix/drive_c/users/a04/AppData/Local/Sprout.exe --taskbar <launch-id> exit 0
+Pebble GTK hidden
+Pebble GTK visible
+Pebble with --taskbar <launch-id> exit 0
+PASS pin Sprout and Run Pebble history, return and survivor
+MESA-EGL: warning: DRI3 error: Could not get DRI3 device
+MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering
+Pebble fresh blank buffer
+Pebble GTK ready
+Run also retained the opening button True
+Pebble with --taskbar <launch-id> exit 0
+Sprout window visible
+Sprout with /home/a04/winelab/.concordnt-apps/sprout/active/prefix/drive_c/users/a04/AppData/Local/Sprout.exe --taskbar <launch-id> exit 0
+PASS pin Pebble and Search Sprout history, return and survivor
+Sprout removed
+Sprout with /home/a04/winelab/d03/Sprout Setup.exe --uninstall exit 0
+Sprout uninstall exit 0
+Pebble uninstall exit 0
+PASS eight launches, both removals
+D04 installed pair passed
+B01_EXIT=0
+
+D04 paired task scale / Ubuntu Base 26.04.1 amd64 / offline TCG / Xvfb / synthetic inputs
+Geometry and scale 1920x1080 1.5
+SHA-256 of evidence archive 19bba11283e9277f495bf8953f6f239be3ef4993261c98b6bd41d911a9ac17b9
+SHA-256 of qemu c685be563d0e139596a8aa9ddb6be7236e205ab104b89a69a7798d1b319d11bc
+SHA-256 of root c71fb2e0c5fe707c1ee0b657e392ac8c97f5c920d74eeb43aaffe11f532dd647
+SHA-256 of kernel fc837bd51ccd3f92b3ac8d62cd7bf04e1f64e9f7d37fb96103cacac659e6bce3
+SHA-256 of D09 inputs 4934a4ca90fd6588c88032f0003b02aba4f8e015b29176d0dac01da243933346
+SHA-256 of D13 inputs 90a84a95660e54c93f1d2e1332012a7cd27ae15445a16334b113401f02709b62
+122 base packages, 233 supplemental hashes, 343 installed records matched
+Both dpkg audits empty. WineHQ signature and archive checked by guest setup.
+uid=1208(a04) gid=1208(a04) groups=1208(a04)
+Staged files, fixture build and test trace
+49b10487464597ae0a2f3c5e244b98384e1c38225d93965dd2ef650c5b967f24  /lab/tests/d04/commands/check_commands.py
+6158cdb00c32aaafc40bf35c8a0b7acf9128b2c4b47607246720874a41e3c686  /lab/tests/d04/commands/check_pair.py
+bc597daf008def8667c52db9ed8d088ecbc2547f5c298c398c058549c4987edb  /lab/tests/d04/commands/check_scale.py
+d654df3a07ae296575d958c37e1ad30b15e111e0d8a9b3c0a8af9748f141198c  /lab/tests/d04/commands/commands.py
+1ded75c3165f8401bd50822808b23a4317f6a6910f5f19df41fb0988ad43f255  /lab/tests/d04/commands/run.sh
+91795974015b4086eeceae60a7b0b006c728c44fa89818798cb5c05f025a23cb  /lab/tests/d04/commands/tasks.py
+e182b59f57b5986986ae08747c1af67cb39e49492db2b4292d9e163eabbde695  /lab/tests/d04/shell.py
+62a8d1b1fc9737c2299b634c19876a59142043cfc9f137f0b2140f23947739f6  /lab/tests/d13/dispatch.py
+9aa508f9ac0861f54611365b019dd9d64d8e2a37888cf6d2c317ec2ab43ac8fa  /lab/d03/app-state
+fca2fae7b07a34437fdd9cafea7832203cbfe4ffff52d94207d2e5cb9416fb4a  /lab/d03/catalog.py
+34cd85db23c754eeb88eb7e8b9a452e748e15974e3d7e4e562f89d8751cd7548  /lab/d03/check.py
+e04b6b5aff3bcf00d6dec6fd1700631d76904abc7ecd2a3830b46ca807507475  /lab/d03/desktop.py
+532487681882f698553a684345af852b45d7c36a6b2d2b47e60fda67cbceeaa2  /lab/d03/fixture.c
+525f28cee370b415c5ecf98aab340425d96adc9b9609ede5fe66ea0a30c92ed3  /lab/d03/orbit.wxs
+e1a42b4c067245f7505eb8603448a5a9125104bb840e2446b97d5a2dcac57b8a  /lab/d03/run.sh
+531dd292d82784114818e62de22b21ff2f56dbfda32278c6f2b77387a7e98ea6  /lab/tests/d04/taskbar/desktop_bar.py
+a92f9aad2a74a68b86fee26cb281dd0f0605c1fb49ccdeb2176b678c265ec518  /lab/tests/d04/taskbar/run.sh
+6b1cf39267c1775c37b43b01bb704614bd33bc9ef158c68625782b891421dd05  /lab/tests/d04/taskbar/sample.c
+292f05fb566572fdc3c3ffc6955d7aa5170a75b01cc112798e77e92db65ffd85  /lab/tests/d04/taskbar/workflow.py
+6d5610ee47e967f58adeb70cf0a4064b2ab2bb2f1b582fb3695fcc1baed71bde  /lab/tests/d04/pins/check_pins.py
+5242291d85265f40867094b7d08a9f87096611868c407ebf932e3b983cebe7fb  /lab/tests/d04/pins/pins.py
+8b3cddb5f7d6438e0528c52bce15d3cab00bb362c3b968f5b0f3fdbb49c6f5c0  /lab/tests/d04/pins/run.sh
+e6796735d0433bad11adf4a91a60454b1657adbb425fe50c54a62a42005d2025  /lab/tests/d04/native/check_native.py
+1d29c99a887592805b1809f521d627e7fcfd9d9dfbd9777f0f185233b1685b6a  /lab/tests/d04/native/native.py
+920623d4ee509ab8c1df4b4295192f1bc562ccfef5738e9f61fca29e848d1f5a  /lab/tests/d04/native/pebble.c
+89130bea0eb88e91e7f4985ffa3e4bbb85417f3819063014ca663b79c7dc0324  /lab/tests/d04/native/run.sh
+wine-11.0
+6e920a93e693f992ec1fe861dbaa816523e2b907d1ef3a842a059cc9d1e8c7d1  Pebble.elf
+OrbitFile	OrbitProgram	Orbit.exe	334390			512	1
+22ba5d5d8c4fdfab6903e3d0675bc006583722ab182448cf4b5f0b22d1016f65  Orbit.exe
+02cda8a8e649bddb0f7ae17d6bdd1ca9d31352727addd6790779c59a2792e37b  Sprout Setup.exe
+15cf842c2e9eec82b415852d81bca3af7106bb496adf3f2054915644e9929555  Orbit Setup.msi
+Sprout create exit 0
+Sprout copied
+Sprout with /home/a04/winelab/d03/Sprout Setup.exe --install exit 0
+Pebble create exit 0
+MESA-EGL: warning: DRI3 error: Could not get DRI3 device
+MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering
+Pebble fresh blank buffer
+Pebble GTK ready
+PASS paired layout 1920x1080 1.5 Sprout Pebble text and bar px 67 1050 both directions
+Pebble GTK hidden
+Pebble GTK visible
+Sprout window visible
+Sprout with /home/a04/winelab/.concordnt-apps/sprout/active/prefix/drive_c/users/a04/AppData/Local/Sprout.exe --taskbar <launch-id> exit 0
+Pebble GTK hidden
+Pebble GTK visible
+Pebble with --taskbar <launch-id> exit 0
+PASS pair Sprout then Pebble both locked, survivor responsive
+MESA-EGL: warning: DRI3 error: Could not get DRI3 device
+MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering
+Pebble fresh blank buffer
+Pebble GTK ready
+Pebble GTK edited
+Pebble GTK hidden
+app-state: app busy
+Sprout with /home/a04/winelab/.concordnt-apps/sprout/active/prefix/drive_c/users/a04/AppData/Local/Sprout.exe --taskbar <launch-id> exit 1
+Pebble GTK visible
+Pebble GTK hidden
+PASS blocked Sprout, no task or history, keyboard return to Pebble
+Pebble GTK visible
+Pebble GTK continued
+PASS unsaved note, same buffer, line 2 offset 10 to 11
+PASS paired layout 1920x1080 1.5 Pebble Sprout text and bar px 67 1050 both directions
+Pebble GTK hidden
+Pebble GTK visible
+Pebble with --taskbar <launch-id> exit 0
+Sprout window visible
+Sprout with /home/a04/winelab/.concordnt-apps/sprout/active/prefix/drive_c/users/a04/AppData/Local/Sprout.exe --taskbar <launch-id> exit 0
+PASS pair Pebble then Sprout both locked, survivor responsive
+MESA-EGL: warning: DRI3 error: Could not get DRI3 device
+MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering
+Pebble fresh blank buffer
+Pebble GTK ready
+Sprout window visible
+Sprout with /home/a04/winelab/.concordnt-apps/sprout/active/prefix/drive_c/users/a04/AppData/Local/Sprout.exe --taskbar <launch-id> exit 0
+Pebble GTK hidden
+Pebble GTK visible
+Pebble with --taskbar <launch-id> exit 0
+PASS pin Sprout and Run Pebble history, return and survivor
+MESA-EGL: warning: DRI3 error: Could not get DRI3 device
+MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering
+Pebble fresh blank buffer
+Pebble GTK ready
+Run also retained the opening button True
+Pebble with --taskbar <launch-id> exit 0
+Sprout window visible
+Sprout with /home/a04/winelab/.concordnt-apps/sprout/active/prefix/drive_c/users/a04/AppData/Local/Sprout.exe --taskbar <launch-id> exit 0
+PASS pin Pebble and Search Sprout history, return and survivor
+Sprout removed
+Sprout with /home/a04/winelab/d03/Sprout Setup.exe --uninstall exit 0
+Sprout uninstall exit 0
+Pebble uninstall exit 0
+PASS eight launches, both removals
+D04 installed pair passed
+B01_EXIT=0

@@ -24,9 +24,9 @@ class Task:
 
 
 class PairDesktop(CommandDesktop):
-    def __init__(self, root, catalog):
+    def __init__(self, root, catalog, *, scale=1):
         self.tasks = {}
-        super().__init__(root, catalog, scale=1)
+        super().__init__(root, catalog, scale=scale)
         self.launchers = ThreadPoolExecutor(max_workers=2)
 
     def close(self):
