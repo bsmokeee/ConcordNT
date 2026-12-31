@@ -832,6 +832,35 @@ def check_running_menu(first, second):
     assert (app.channels(), desk.recent, desk.filter.get()) == before
     print("PASS task menu click, Shift+F10, Escape, Restore and stale Close refused", first.name, second.name)
 
+    menu = running_menu(task)
+    count = task.requests
+    for phase in ("hidden", "shown"):
+        desk.request(first, task)
+        until(lambda: task.phase == phase)
+        assert root.grab_current() == desk.dialog == menu
+    menu.focus_force()  # The restored client can take focus on bare Xvfb.
+    root.update()
+    keys.press("c")
+    assert not desk.dialog and not desk.posted_menu and not root.grab_current()
+    assert task.phase == "shown" and task.requests == count + 2 and root.focus_get() == task.button
+    assert not list(task.channel.iterdir()) and not list(peer.channel.iterdir())
+
+    # An unrelated hide must not invalidate the original menu.
+    menu = running_menu(task)
+    desk.request(second, peer)
+    until(lambda: peer.phase == "hidden")
+    assert root.grab_current() == desk.dialog == menu
+    keys.press("h")
+    until(lambda: task.phase == "hidden")
+    assert task.requests == count + 3 and peer.phase == "hidden"
+    assert not desk.posted_menu and not root.grab_current()
+    for pkg, client in ((second, peer), (first, task)):
+        desk.request(pkg, client)
+        until(lambda: client.phase == "shown")
+    assert desk.tasks == {first: task, second: peer} and locked(first) and locked(second)
+    assert (app.channels(), desk.recent, desk.filter.get()) == before
+    print("PASS menu refused Close after round trip, accepted Hide after peer change", first.name, second.name)
+
 
 def overlap(first, second, retired=None):
     a = start(first)
@@ -1043,9 +1072,21 @@ def msi_pair():
     assert desk.tasks == {PEBBLE: editor, ORBIT: orbit}
     assert app.channels() == pair and set(opening) == attempts and not locked(SPROUT)
     assert desk.pending is None and desk.origin is None and desk.recent == expected
-    ui.key(editor.stop, "space")
+    if desk.home_button:
+        menu = running_menu(editor)
+        keys.press("Down")
+        assert menu.index("active") == 1
+        (editor.channel / "close").touch(exist_ok=False)
+    else:
+        ui.key(editor.stop, "space")
     until(lambda: PEBBLE not in desk.tasks)
     assert root.focus_get() == desk.search and not locked(PEBBLE)
+    if desk.home_button:
+        assert not menu.winfo_exists() and not desk.posted_menu and not desk.dialog and not root.grab_current()
+        assert editor.requests == 0 and not list(editor.channel.iterdir())
+        assert desk.tasks == {ORBIT: orbit} and orbit.phase == "shown" and locked(ORBIT)
+        assert not list(orbit.channel.iterdir()) and desk.recent == expected
+        print("PASS exiting Pebble retired its menu and grab, Orbit untouched")
     keys.press("t", 0x40)
     cycle(orbit)
     assert desk.tasks == {ORBIT: orbit} and locked(ORBIT) and not locked(SPROUT)

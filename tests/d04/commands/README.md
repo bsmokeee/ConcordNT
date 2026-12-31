@@ -411,3 +411,19 @@ Use the [compact 150% guest recipe](#paired-desktop-at-1280-by-720) and run `tim
 Both launch orders and the MSI case passed on private Xvfb at 1280 × 720 and 150%. Run and Home startup kept their guards. I verified ten Home windows, eleven installed launches, an expected lock refusal, three removals, 44 staged hashes, package inventories, audits, the Wine signature and archive digest.
 
 I used Codex and reused the menu guidance from Google Antigravity and GitHub Copilot on [#161](https://github.com/bsmokeee/ConcordNT/pull/161). Existing MIT fixtures and Start artwork. These W03.03 and W03.06 checks cover cooperating clients. A matching final state cannot show every intervening change. Hardware Menu-key mapping, jump lists, physical input, assistive technology, compositor focus and visual matching remain open.
+
+## When a task changes under its menu
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8255401054) · [Shell](tasks.py) · [Checks](check_pair.py) · [Trace](menu-lifetime.txt)
+
+I added a per-task count of requests successfully sent through the shell. The original window can hide and return to the same visible state while its menu is open. Matching the phase alone would let an old Close through. A choice now requires the original object, phase and request count. When the shell notices a target exit it dismisses that button’s menu before removing the button.
+
+Use the [compact 150% guest recipe](#paired-desktop-at-1280-by-720) and run `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh`.
+
+1. Open the first task’s menu, then use the fixture to hide and restore the task without closing the menu. Return keyboard focus to the menu. Press C. The menu should close without sending a third request. Focus should return to the task button.
+2. Reopen the menu and hide the other task. Press H. Both should now be hidden. Restore both and check the same tasks, history, search text, locks and channels. Repeat in the opposite launch order. Continue the note in the Pebble-first order.
+3. Beside Orbit, highlight Close in Pebble’s menu. Send the fixture’s independent client exit signal. Expect no shell request, no menu or grab, focus back in Start search and Orbit still shown and locked.
+
+Both orders and the MSI case passed. I verified ten Home windows, eleven installed launches, one expected lock refusal, three removals, 44 staged hashes, package inventories, audits, the Wine signature and archive digest.
+
+I used Codex and the existing MIT fixtures and original artwork. These W03.03 and W03.06 checks cover shell requests and observed exits on private Xvfb at 1280 × 720 and 150%. The count cannot detect client changes outside the request path. Physical input, compositor behavior, assistive technology and reference fidelity remain open.

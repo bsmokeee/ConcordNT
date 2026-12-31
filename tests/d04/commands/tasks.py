@@ -25,11 +25,13 @@ class Task:
     keyboard_return: bool = False
     button: ttk.Button | None = None
     stop: ttk.Button | None = None
+    requests: int = 0
 
 
 class PairDesktop(CommandDesktop):
     def __init__(self, root, catalog, *, scale=1):
         self.tasks = {}
+        self.posted_menu = None
         self.desktop_hidden = set()
         self.desktop_button = None
         self.home_origin = None
@@ -146,14 +148,13 @@ class PairDesktop(CommandDesktop):
         ))
 
     def task_links(self, pkg, task):
-        phase = task.phase
+        phase, requests = task.phase, task.requests
         if self.tasks.get(pkg) is not task or phase not in ("shown", "hidden"):
             return "break"
 
         def choose(close=False):
-            # A peer may outlive the menu's target. Never redirect an old
-            # choice to a replacement task or invert a completed visibility change.
-            if self.tasks.get(pkg) is task and task.phase == phase:
+            # A hide and restore can leave the same task in the same phase.
+            if self.tasks.get(pkg) is task and task.phase == phase and task.requests == requests:
                 self.request(pkg, task, close=close)
 
         label = "Hide window" if phase == "shown" else "Restore window"
@@ -175,6 +176,7 @@ class PairDesktop(CommandDesktop):
         def finish(action=None):
             if self.dialog is not menu:
                 return "break"
+            self.posted_menu = None
             owned = menu.grab_current() is menu
             if owned:
                 menu.grab_release()
@@ -188,6 +190,7 @@ class PairDesktop(CommandDesktop):
                     action()
             return "break"
 
+        self.posted_menu = anchor, finish
         for letter, label, action in links:
             menu.add_command(label=label, underline=label.index(letter),
                              command=lambda run=action: finish(run))
@@ -426,6 +429,7 @@ class PairDesktop(CommandDesktop):
         except OSError:
             self.status.set("Cannot send task request.")
             return
+        task.requests += 1
         # Manual actions supersede the shortcut for this exact window.
         self.desktop_hidden.discard(task)
         task.keyboard_return = self.root.focus_get() == task.button
@@ -446,6 +450,10 @@ class PairDesktop(CommandDesktop):
             self.desktop_hidden.discard(task)
             del self.tasks[pkg]
             if task.button:
+                if self.posted_menu:
+                    anchor, finish = self.posted_menu
+                    if anchor is task.button:
+                        finish()
                 task.button.destroy()
                 task.stop.destroy()
             self.files.state(["!disabled"])
