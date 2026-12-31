@@ -11,6 +11,7 @@ from tkinter import ttk
 
 from catalog import Refused
 from commands import CommandDesktop, InstalledSearch
+from placement import Placement
 from switcher import WindowSwitcher
 
 
@@ -173,7 +174,7 @@ class PairDesktop(CommandDesktop):
     def work_area(self):
         return 0, 0, self.root.winfo_screenwidth(), self.bar.master.winfo_rooty()
 
-    def position(self, pkg, task, direction):
+    def position(self, pkg, task, direction, *, preview=None):
         from guest_focus import geometry, place
 
         if (not self.switch_ready() or self.tasks.get(pkg) is not task or
@@ -186,7 +187,14 @@ class PairDesktop(CommandDesktop):
         if not current or (task.unsnapped and task.unsnapped[0] != current[0]):
             self.status.set("Cannot identify the window for " + pkg.name + ".")
             return
-        if restoring:
+        if preview:
+            prior, rect = preview
+            x, y, w, h = rect
+            _, _, width, height = self.work_area()
+            if prior != current or not (0 <= x < x + w <= width and 0 <= y < y + h <= height):
+                self.status.set("Window changed. Reopen the window menu.")
+                return
+        elif restoring:
             rect = task.unsnapped[1]
         elif direction == "Up":
             rect = self.work_area()
@@ -203,6 +211,8 @@ class PairDesktop(CommandDesktop):
         elif restoring:
             task.unsnapped = None
             self.status.set("Restored position for " + pkg.name + ".")
+        elif preview:
+            self.status.set("Updated the bounds of " + pkg.name + ".")
         elif direction == "Up":
             self.status.set("Maximized " + pkg.name + ".")
         else:
@@ -259,11 +269,16 @@ class PairDesktop(CommandDesktop):
             return "break"
         phase, requests = task.phase, task.requests
 
-        def choose(action):
+        def choose(action, rect=None):
             if (self.tasks.get(pkg) is not task or task.phase != phase or task.requests != requests or
                     self.root.focus_get() is not task.button or not self.switch_ready()):
                 return
-            if action in ("Up", "Down"):
+            if rect is not None:
+                self.position(pkg, task, action, preview=(current, rect))
+            elif action in ("Move", "Size"):
+                if geometry(self.root, pkg) == current:
+                    Placement(self, pkg, task, action, current[1], lambda new: choose(action, new))
+            elif action in ("Up", "Down"):
                 self.position(pkg, task, action)
             else:
                 self.request(pkg, task, close=action == "Close")
@@ -276,6 +291,12 @@ class PairDesktop(CommandDesktop):
             movable = current and (not task.unsnapped or task.unsnapped[0] == current[0])
             if movable and task.unsnapped:
                 links.append(("R", "Restore", lambda: choose("Down")))
+            if movable and current[1] != self.work_area():
+                x, y, w, h = current[1]
+                _, _, width, height = self.work_area()
+                if 0 <= x < x + w <= width and 0 <= y < y + h <= height:
+                    links.extend([("M", "Move", lambda: choose("Move")),
+                                  ("S", "Size", lambda: choose("Size"))])
             links.append(("N", "Minimize", lambda: choose("Hide")))
             if movable and current[1] != self.work_area():
                 links.append(("X", "Maximize", lambda: choose("Up")))
@@ -601,6 +622,8 @@ class PairDesktop(CommandDesktop):
                 self.switch_order.remove((pkg, task))
                 if isinstance(self.dialog, WindowSwitcher):
                     self.dialog.finish()
+            if isinstance(self.dialog, Placement) and self.dialog.task is task:
+                self.dialog.finish()
             if task.phase in SWITCHING:
                 self.busy.set(False)
             if task.button:

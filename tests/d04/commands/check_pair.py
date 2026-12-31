@@ -1028,6 +1028,15 @@ def check_switcher(first, second):
 def window_menu(task, *labels):
     task.button.focus_force()
     root.update()
+    if "Maximize" in labels:
+        from guest_focus import geometry
+
+        pkg = next(p for p, t in desk.tasks.items() if t is task)
+        x, y, w, h = geometry(root, pkg)[1]
+        if (x >= 0 and y >= 0 and x + w <= root.winfo_screenwidth() and
+                y + h <= desk.bar.master.winfo_rooty()):
+            i = labels.index("Minimize")
+            labels = (*labels[:i], "Move", "Size", *labels[i:])
     keys.press("space", 0x08)
     menu = desk.dialog
     assert isinstance(menu, tk.Menu) and menu == root.grab_current() == root.focus_get()
@@ -1036,7 +1045,8 @@ def window_menu(task, *labels):
     names = tuple(menu.entrycget(i, "label") for i in entries)
     assert names == labels, names
     assert all(names[i][int(menu.entrycget(i, "underline"))].upper() ==
-               {"Restore": "R", "Minimize": "N", "Maximize": "X", "Close": "C"}[names[i]]
+               {"Restore": "R", "Move": "M", "Size": "S", "Minimize": "N",
+                "Maximize": "X", "Close": "C"}[names[i]]
                for i in entries)
     assert 0 <= menu.winfo_rootx() <= root.winfo_screenwidth() - menu.winfo_width()
     assert 0 <= menu.winfo_rooty() <= task.button.winfo_rooty() - menu.winfo_height()
@@ -1049,7 +1059,7 @@ def check_window_menu(first, second):
     normal = ("Minimize", "Maximize", "Close")
     window_menu(a, *normal)
     keys.press("Up")
-    assert desk.dialog.index("active") == 2
+    assert desk.dialog.entrycget("active", "label") == "Close"
     keys.press("Escape")
     assert not desk.dialog and not root.grab_current() and root.focus_get() == a.button
     assert (a.requests, b.requests) == before[:2]
@@ -1151,6 +1161,63 @@ def check_snap(first, second):
     print("PASS snap", first.name, second.name, width, height, "both restored, peer and locks intact")
     full = (0, 0, width, height)
     move(first, "Left", left)
+
+    def preview(mode):
+        window_menu(a, "Restore", "Minimize", "Maximize", "Close")
+        keys.press(mode[0].lower())
+        panel = desk.dialog
+        assert panel and panel.mode == mode and panel.rect == expected[first][1]
+        assert panel.task is a and panel == root.focus_get() == root.grab_current()
+        assert panel.grab_status() == "local" and panel.winfo_rooty() + panel.winfo_height() <= height
+        for widget in (panel, panel.view, panel.reading):
+            visible(widget)
+        return panel
+
+    def apply_rect(panel, target):
+        assert panel.rect == target, (panel.rect, target)
+        x, y, w, h = target
+        assert panel.view.coords(panel.box) == [n * panel.ratio for n in (x, y, x + w, y + h)]
+        keys.press("Return")
+        assert not panel.winfo_exists() and not desk.dialog and not root.grab_current()
+        expected[first] = original[first][0], target
+        settled()
+        assert a.unsnapped == original[first] and locked(first) and locked(second)
+        assert (app.channels(), desk.recent, desk.filter.get(), a.requests, b.requests) == before
+
+    panel = preview("Move")
+    keys.press("Left")
+    keys.press("Down")
+    assert panel.rect == left
+    keys.press("Right")
+    assert panel.rect != left
+    keys.press("Escape")
+    assert not desk.dialog and not root.grab_current() and root.focus_get() == a.button
+    settled()
+
+    # The shell observes another placement between acceptance and the
+    # deferred callback. The preview must leave that later position intact.
+    panel = preview("Move")
+    keys.press("Right")
+    changed = []
+    root.after_idle(lambda: changed.append(place(root, first, original[first][0], right)))
+    keys.press("Return")
+    assert not desk.dialog and not root.grab_current() and changed == [True], changed
+    expected[first] = original[first][0], right
+    settled()
+    move(first, "Left", left)
+
+    panel = preview("Move")
+    keys.press("Right")
+    keys.press("Right", 4)
+    apply_rect(panel, (9, 0, width // 2, height))
+    panel = preview("Size")
+    keys.press("Right", 4)
+    keys.press("Left")
+    keys.press("Up")
+    keys.press("Down")
+    keys.press("Down", 4)
+    apply_rect(panel, (9, 9, width // 2 - 7, height - 9))
+    print("PASS Move and Size", first.name, "Escape, stale geometry, step 8 and 1, peer intact")
     move(first, "Up", full, menu=True)
     settled()
     move(first, "Down", original[first][1], menu=True)

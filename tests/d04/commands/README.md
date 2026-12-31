@@ -520,3 +520,19 @@ Use the [compact 150% guest recipe](#paired-desktop-at-1280-by-720) and run `tim
 Both launch orders passed. I checked both maximized rectangles above the taskbar and the restored bounds again after a 200 ms guest timer. The same note survived. Eleven Home views, eleven installed launches, one expected lock refusal and three removals passed. I verified 46 staged hashes, package inventories, audits, Wine signature and archive digest.
 
 I used Codex with the original MIT fixtures and project artwork. These W03.06 checks use synthetic keys and stable clients on private Xvfb. The [geometry and focus limits](#side-by-side-installed-windows) still apply. The menu opens at the task button. Move and Size, client-side shortcuts, compositor integration, screen readers and visual parity remain open.
+
+## Move and Size from the keyboard
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8257276712) · [Preview](placement.py) · [Menu and placement](tasks.py) · [Checks](check_pair.py) · [Trace](move-size.txt)
+
+From a focused task button use Alt+Space, then **M** to move or **S** to resize. The commands are available for a shown, nonmaximized window that fits inside the work area. A small diagram shows the proposed bounds, with the position and size in pixels. It uses no client content.
+
+- Arrows change the proposed position or edge by eight pixels. Hold Ctrl for one pixel. The first arrow along each axis chooses the edge for Size. Reverse the direction to shrink.
+- The diagram stops above the taskbar. The size floor for the preview is 200 × 120 pixels, or the existing dimension if smaller. This fixture does not model application-specific constraints.
+- Enter asks the shell to apply the change. Escape cancels without moving the window. The shell rechecks the task, request count, focus, work area and initial window geometry before applying. Restore still uses the original rectangle from before the first placement.
+
+Use the [compact 150% recipe](#paired-desktop-at-1280-by-720) and run `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh`. In both launch orders, snap the first window left. Cancel a move, then change its bounds between Enter and the deferred callback. Check the newer bounds survive. Move nine pixels right, resize from the right and top edges, maximize and restore. Check the second client after each change.
+
+Both launch orders passed, including the intervening change. Each first window reached 633 × 648 at (9, 9) before maximization and exact restoration. The peer bounds, locks, channels and unsaved Pebble note were preserved. I checked 47 staged hashes, eleven Home views, eleven installed launches, the expected lock refusal, three removals, package inventories, audits, Wine signature and archive digest.
+
+I used Codex, original MIT fixtures, Tk controls and project artwork. This W03.06 experiment uses synthetic input and trusted, stable clients on private Xvfb. The [geometry and focus limits](#side-by-side-installed-windows) still apply. A small preview substitutes for the desktop outline. Mouse dragging, live resize, arbitrary client constraints, compositor integration, screen readers and visual parity remain open.
