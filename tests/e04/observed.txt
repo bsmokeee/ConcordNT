@@ -1,0 +1,40 @@
+9b4ef7c3fc694172ed9565f52713ebeb6321525929ae0fb27fdf022d40288a76  /lab/e04/relay.c
+7b2965170f77e00dbadda10bf07366f23ec0960585891851f51bda7b0bc98d0f  /lab/e04/run.sh
+7.3.0-23-generic
+wine-11.0
+x86_64-w64-mingw32-gcc-posix (GCC) 13-posix
+wine: OK
+wineserver: OK
+80ecbf64cea739b746248712fed30b6ed7ca1b459eeebd1ec22647993500c944  relay.exe
+input ENNEES exit 0
+Relay Steps 1.0 | 4x3 | N E S W | 6 turns
+Light (1,0) and (2,2), then finish at (3,1). North adds 1 to y.
+turn 1 at 0,0 lights 0
+turn 2 at 1,0 lights 1
+turn 3 at 1,1 lights 1
+turn 4 at 1,2 lights 1
+turn 5 at 2,2 lights 3
+turn 6 at 3,2 lights 3
+WIN
+input EEENSN exit 1
+Relay Steps 1.0 | 4x3 | N E S W | 6 turns
+Light (1,0) and (2,2), then finish at (3,1). North adds 1 to y.
+turn 1 at 0,0 lights 0
+turn 2 at 1,0 lights 1
+turn 3 at 2,0 lights 1
+turn 4 at 3,0 lights 1
+turn 5 at 3,1 lights 1
+turn 6 at 3,0 lights 1
+TIMEOUT
+input W exit 2
+Relay Steps 1.0 | 4x3 | N E S W | 6 turns
+Light (1,0) and (2,2), then finish at (3,1). North adds 1 to y.
+turn 1 at 0,0 lights 0
+OUTSIDE
+input X exit 3
+Relay Steps 1.0 | 4x3 | N E S W | 6 turns
+Light (1,0) and (2,2), then finish at (3,1). North adds 1 to y.
+turn 1 at 0,0 lights 0
+INVALID
+E04 four offline cases passed
+939f5a66ab86b7bae1bd47d6f48554b9256797e7231d174cfaf8bb55462281f6  evidence.tar.gz

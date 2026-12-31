@@ -1,0 +1,92 @@
+{
+  "schema": "e04-1",
+  "as_of": "2026-12-31",
+  "records": [
+    {
+      "title": "Relay Steps",
+      "version": "1.0",
+      "build_sha256": "80ecbf64cea739b746248712fed30b6ed7ca1b459eeebd1ec22647993500c944",
+      "channel": "original fixture",
+      "route": "Windows x64/Wine 11.0",
+      "mode": "offline",
+      "middleware": null,
+      "middleware_version": null,
+      "official": null,
+      "sources": [],
+      "lab": {
+        "system": "Ubuntu Base 26.04.1 amd64 / 7.3.0-23-generic / QEMU TCG offline",
+        "result": "4/4 scripted cases",
+        "source_sha256": "9b4ef7c3fc694172ed9565f52713ebeb6321525929ae0fb27fdf022d40288a76",
+        "runner_sha256": "7b2965170f77e00dbadda10bf07366f23ec0960585891851f51bda7b0bc98d0f",
+        "transcript_sha256": "29a54d2f3e2f22d4432fee02a6bbf787af59732c10516fd87b5a8b3109e3b2a7",
+        "archive_sha256": "939f5a66ab86b7bae1bd47d6f48554b9256797e7231d174cfaf8bb55462281f6"
+      },
+      "concordnt": "unverified"
+    },
+    {
+      "title": "Counter-Strike 2",
+      "version": null,
+      "build_sha256": null,
+      "channel": "Steam",
+      "route": "SteamOS/Linux",
+      "mode": "multiplayer",
+      "middleware": "VAC",
+      "middleware_version": null,
+      "official": "platform-listed",
+      "sources": [
+        "https://store.steampowered.com/app/730/CounterStrike_2/"
+      ],
+      "lab": null,
+      "concordnt": "unverified"
+    },
+    {
+      "title": "Fortnite",
+      "version": null,
+      "build_sha256": null,
+      "channel": "Epic Games Launcher",
+      "route": "Linux/Proton",
+      "mode": "multiplayer",
+      "middleware": "EAC Linux v2",
+      "middleware_version": null,
+      "official": "conditional-beta",
+      "sources": [
+        "https://onlineservices.epicgames.com/news/eac-linux-v2-brings-fortnite-to-linux-in-beta"
+      ],
+      "lab": null,
+      "concordnt": "unverified"
+    },
+    {
+      "title": "Fortnite",
+      "version": null,
+      "build_sha256": null,
+      "channel": "Epic Games Launcher",
+      "route": "Linux/Proton",
+      "mode": "tournament",
+      "middleware": "EAC Linux v2",
+      "middleware_version": null,
+      "official": "unsupported",
+      "sources": [
+        "https://onlineservices.epicgames.com/news/eac-linux-v2-brings-fortnite-to-linux-in-beta"
+      ],
+      "lab": null,
+      "concordnt": "unverified"
+    },
+    {
+      "title": "League of Legends",
+      "version": "14.9",
+      "build_sha256": null,
+      "channel": "Riot Client",
+      "route": "Linux/Lutris/Wine",
+      "mode": "multiplayer",
+      "middleware": "Vanguard",
+      "middleware_version": null,
+      "official": "unsupported",
+      "sources": [
+        "https://www.leagueoflegends.com/en-us/news/game-updates/patch-14-9-notes/",
+        "https://www.leagueoflegends.com/en-sg/news/dev/dev-vanguard-x-lol/"
+      ],
+      "lab": null,
+      "concordnt": "unverified"
+    }
+  ]
+}
