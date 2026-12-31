@@ -138,6 +138,8 @@ def check_bar(*tasks, pin=None, tab=False):
         space = notice.winfo_rootx() - desk.bar.winfo_rootx() - desk.bar.winfo_width()
         fits = space >= clock.winfo_reqwidth() + 2
         assert bool(clock.winfo_viewable()) == fits, (space, clock.winfo_reqwidth())
+        if compact:
+            assert fits, (space, clock.winfo_reqwidth())
         if fits:
             visible(clock)
             assert previous <= clock.winfo_rootx()
@@ -268,7 +270,8 @@ def check_cues(steps):
 
     def sample(button):
         assert isinstance(button, ttk.Button) and button.master is desk.bar
-        assert button.winfo_depth() == 24 and button.instate(["!disabled", "!active", "!pressed"])
+        assert button.winfo_depth() == 24 and button.instate(["!disabled", "!active", "!pressed"]), (
+            button.cget("text"), button.state(), button.winfo_depth())
         visible(button)
         w, h = button.winfo_width(), button.winfo_height()
         x, y = button.winfo_rootx(), button.winfo_rooty()
@@ -925,6 +928,8 @@ def check_edge(first, second):
     assert edge.instate(["disabled"]) and desk.desktop_hidden == {a, b}
     until(lambda: a.phase == b.phase == "hidden")
     assert edge.instate(["!disabled"]) and edge.cget("text") == "Restore windows"
+    if compact:
+        visible(desk.clock.button)
     b.stop.focus_force()
     root.update()
     keys.press("Tab")
@@ -1005,6 +1010,31 @@ def check_marks(first, second):
     assert not desk.task_hint.winfo_ismapped() and root.focus_get() == b.button
     assert (a.requests, b.requests) == counts and not desk.dialog and not root.grab_current()
     print("PASS running marks and hover, Win+T, Right and Escape", first.name, second.name)
+
+    def close_hint():
+        visible(desk.task_hint)
+        assert desk.hint_task is b and desk.hint_anchor is b.stop
+        assert desk.task_hint.cget("text") == b.stop.cget("text") == "Close " + second.name
+        assert desk.task_hint.winfo_rooty() + desk.task_hint.winfo_height() < b.stop.winfo_rooty()
+
+    assert b.stop.winfo_width() >= round(24 * desk.scale)
+    assert str(desk.close_mark) in str(b.stop.cget("image"))
+    assert desk.close_mark.get(1, 1) == desk.close_mark.get(1, desk.close_mark.height() - 2) == (23, 50, 75)
+    assert desk.close_mark.transparency_get(1, desk.close_mark.height() // 2)
+    b.stop.event_generate("<Enter>", x=6, y=6)
+    root.update()
+    close_hint()
+    assert root.focus_get() == b.button
+    b.stop.event_generate("<Leave>", x=-1, y=-1)
+    root.update()
+    assert not desk.task_hint.winfo_ismapped()
+    keys.press("Tab")
+    assert root.focus_get() == b.stop
+    close_hint()
+    keys.press("Escape")
+    assert root.focus_get() == b.stop and not desk.task_hint.winfo_ismapped()
+    assert (a.requests, b.requests) == counts and not desk.dialog and not root.grab_current()
+    print("PASS Close hint, pointer, Tab and Escape", second.name, b.stop.winfo_width())
 
 
 def running_menu(task, pointer=False):
@@ -1526,9 +1556,21 @@ def check_calendar(first, *, pointer):
             clock.event_generate("<" + event + ">", x=8, y=8)
         root.update()
     else:
+        if compact:
+            visible(clock)
         if compact and first == SPROUT:
-            assert not clock.winfo_viewable()
+            # Constrain the gap even though the normal two-app bar now fits.
+            gap = desk.notices.button.winfo_x() - desk.bar.winfo_x() - desk.bar.winfo_width()
+            desk.desktop_button.place_configure(x=1 - gap)
+            root.update()
+            assert not clock.winfo_viewable() and desk.notices.button.winfo_viewable()
         keys.press("d", 0x48)
+        if compact and first == SPROUT:
+            assert desk.dialog and not clock.winfo_viewable()
+            desk.desktop_button.place_configure(x=0)
+            root.update()
+            visible(clock)
+            print("PASS calendar shortcut with one pixel before Notifications")
     panel = desk.dialog
     assert root.grab_current() == panel and panel.grab_status() == "local"
     assert panel.selected == date.today() and root.focus_get() == panel.active
@@ -1800,6 +1842,12 @@ def overlap(first, second, retired=None):
     ui.key(desk.search, "Return")
     assert desk.tasks[second] is b and app.channels() == before
     if desk.home_button and first is SPROUT:
+        # End synthetic hover before comparing idle and focused pixels.
+        for control in (a.button, b.button, b.stop):
+            if control.instate(["active"]):
+                print("Pointer leaving before focus check", control.cget("text"))
+            control.event_generate("<Leave>", x=-1, y=-1)
+        root.update()
         check_cues([(a.button, ("t", 0x40)), (b.button, ("Right",)), (b.stop, ("Tab",))])
     keys.press("t", 0x40)
     check_bar(a, b, tab=True)
@@ -1867,8 +1915,20 @@ def overlap(first, second, retired=None):
         root.update()
     keys.press("t", 0x40)
     cycle(b)
-    ui.key(b.stop, "space")
+    count = b.requests
+    if desk.home_button and first is SPROUT:
+        b.stop.event_generate("<Enter>", x=6, y=6)
+        root.update()
+        assert desk.hint_anchor is b.stop
+        for event in ("ButtonPress-1", "ButtonRelease-1"):
+            b.stop.event_generate("<" + event + ">", x=6, y=6)
+    else:
+        ui.key(b.stop, "space")
     until(lambda: not desk.tasks)
+    if desk.home_button:
+        assert b.requests == count + 1 and not b.stop.winfo_exists()
+        assert not desk.task_hint.winfo_ismapped() and desk.hint_anchor is None
+        print("PASS Close retired one task and hint", second.name, "pointer" if first is SPROUT else "space")
     assert not locked(second) and root.focus_get() == desk.search
     assert desk.remove.instate(["!disabled"]) and desk.files.instate(["!disabled"])
     assert app.channels() == before
