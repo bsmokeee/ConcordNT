@@ -19,6 +19,7 @@ TASK_LIMIT = 2
 SWITCHING = ("revealing", "activating")
 NUMBER_KEYS = tuple(f"<Mod4-KeyPress-{digit}>" for digit in "1234567890")
 MINIMIZE_KEYS = ("<Mod4-m>", "<Mod4-M>")
+STATUS_KEYS = ("<Mod4-b>", "<Mod4-B>")
 
 
 @dataclass(eq=False)
@@ -48,6 +49,7 @@ class PairDesktop(CommandDesktop):
         self.desktop_button = None
         self.notices = None
         self.clock = None
+        self.status_origin = None
         self.home_origin = None
         self.start_return = None
         self.home_title = None
@@ -73,7 +75,7 @@ class PairDesktop(CommandDesktop):
                     field.bind("<Mod4-d>", "break")
                     field.bind("<Mod4-a>", "break")
                     field.bind(SHORTCUT, "break")
-                    for key in NUMBER_KEYS + MINIMIZE_KEYS:
+                    for key in NUMBER_KEYS + MINIMIZE_KEYS + STATUS_KEYS:
                         field.bind(key, "break")
 
             def open_run(self):
@@ -83,7 +85,7 @@ class PairDesktop(CommandDesktop):
                     self.entry.bind("<Mod4-d>", "break")
                     self.entry.bind("<Mod4-a>", "break")
                     self.entry.bind(SHORTCUT, "break")
-                    for key in NUMBER_KEYS + MINIMIZE_KEYS:
+                    for key in NUMBER_KEYS + MINIMIZE_KEYS + STATUS_KEYS:
                         self.entry.bind(key, "break")
 
             def window(self, parent, title):
@@ -151,6 +153,13 @@ class PairDesktop(CommandDesktop):
         self.bar.bind("<Configure>", self.notices.layout, add=True)
         self.desktop_button.bind("<Configure>", self.notices.layout, add=True)
         self.clock = Clock(self)
+        self.status_buttons = (self.clock.button, self.notices.button)
+        self.root.bind("<FocusIn>", self.status_leave, add=True)
+        for button in self.status_buttons:
+            for key in ("<Left>", "<Right>"):
+                button.bind(key, self.status_key)
+            button.bind("<FocusOut>", self.status_leave, add=True)
+            button.bind("<Unmap>", self.status_leave, add=True)
         self.desktop_hint = ttk.Label(self.root, padding=5, relief="solid", borderwidth=1)
         self.task_hint = ttk.Label(self.root, padding=6, relief="solid", borderwidth=1,
                                    anchor="center", justify="center", takefocus=False)
@@ -181,6 +190,8 @@ class PairDesktop(CommandDesktop):
             target.bind("<Mod4-d>", self.show_desktop)
             target.bind("<Mod4-a>", self.notices.open)
             target.bind(SHORTCUT, self.clock.open)
+            for key in STATUS_KEYS:
+                target.bind(key, self.status_key)
             for key in MINIMIZE_KEYS:
                 target.bind(key, self.minimize_all)
             for key in NUMBER_KEYS:
@@ -192,6 +203,50 @@ class PairDesktop(CommandDesktop):
         self.start.bind("<ButtonRelease-3>", self.quick_links)
         for button in (self.start, self.files, self.desktop_button):
             button.bind("<Return>", activate)
+
+    def status_choices(self):
+        return [w for w in self.status_buttons if w.winfo_viewable() and w.instate(["!disabled"])]
+
+    def status_key(self, event):
+        enter = event.keysym in ("b", "B")
+        allowed = 0x02 | 0x10 | (0x40 if enter else 0)
+        if event.state & ~allowed or not self.switch_ready():
+            return "break"
+        choices = self.status_choices()
+        current = self.root.focus_get()
+        if choices and enter:
+            if current not in self.status_buttons:
+                self.status_origin = current
+            choices[0].focus_set()
+        elif current in choices:
+            step = -1 if event.keysym == "Left" else 1
+            choices[(choices.index(current) + step) % len(choices)].focus_set()
+        return "break"
+
+    def status_leave(self, event):
+        # Resolve focus after the next control or local flyout takes it.
+        if self.status_origin:
+            self.root.after_idle(self.status_check)
+
+    def status_check(self):
+        if not self.status_origin or getattr(self.dialog, "origin", None) in self.status_buttons:
+            return
+        current = self.root.focus_get()
+        if current not in self.status_buttons:
+            self.status_origin = None
+        elif not current.winfo_viewable() and self.switch_ready():
+            choices = self.status_choices()
+            if choices:
+                choices[0].focus_set()
+            else:
+                self.status_return()
+
+    def status_return(self):
+        target, self.status_origin = self.status_origin, None
+        if (not target.winfo_exists() or not target.winfo_viewable() or
+                (isinstance(target, ttk.Widget) and target.instate(["disabled"]))):
+            target = self.start
+        target.focus_set()
 
     def switch_ready(self):
         return (not self.dialog and not self.busy.get() and not self.root.grab_current() and
@@ -586,6 +641,9 @@ class PairDesktop(CommandDesktop):
         super().show_apps()
 
     def escape(self, event):
+        if self.status_origin and event.widget in self.status_buttons and not self.dialog:
+            self.status_return()
+            return "break"
         if self.hint_task and not self.dialog:
             self.hide_task_hint()
             return "break"

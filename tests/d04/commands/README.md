@@ -666,3 +666,15 @@ The two-app group measured 895 pixels across in both orders, down from 1,145. Th
 The first run stopped before sampling focus pixels. On the fresh run Close Pebble still had the active state after earlier pointer work. I issued synthetic Leave events before the unchanged idle and focus checks. The Close focus border measured 4.49 to 1 against the idle border. The extra crowded-bar trace line matched the old calendar pattern, so I checked the exact five-line sequence against the same archive. The one-pixel shortcut and the original draft passed.
 
 I verified 49 staged hashes, eleven Home windows, eleven app launches, an expected lock refusal, three removals, package inventories, audits, Wine signature and archive digest. I used Codex, original MIT fixtures and project artwork. These W03.03 checks use synthetic input in private Xvfb. Other widths, translations, physical input, screen readers and reference parity remain open.
+
+## Keyboard access to the notification area
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8260392661) · [Controls](tasks.py) · [Checks](check_pair.py) · [Trace](status-keys.txt)
+
+Press Win+B in the paired shell to focus the first available status control. Left and Right wrap between the clock and Notifications. Enter opens the focused panel. Escape closes it, then a second Escape returns to the control that had focus before Win+B. Tab out to leave that return path. The separate Show desktop strip stays in the Tab order. The shortcut leaves the query and the Run dialog text intact.
+
+Use the [compact 150% recipe](#paired-desktop-at-1280-by-720) and run `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh`. Try both launch orders with the original Sprout and Pebble fixtures. Check both flyouts, repeated Win+B, Ctrl-modified keys, Tab, Escape and a disabled clock. Temporarily narrow the gap before Notifications to one pixel while the clock has focus. Then try Win+B with the entire area hidden.
+
+In the private guest, narrowing the gap moved focus to Notifications. Entering the area again skipped the hidden clock. With neither control visible the shortcut left focus on the running app button. Both orders kept the task request counts, command history, query, app channels and notification list unchanged during navigation. The draft survived.
+
+I verified 49 staged hashes, eleven Home windows, eleven app launches, an expected lock refusal, three removals, package inventories, audits, Wine signature and archive digest. I used Codex, original MIT fixtures and project artwork. This covers local W03.03 and W03.07 keyboard routing with synthetic input on private Xvfb. Global shortcuts, additional tray services, compositor behavior, physical input, screen readers and reference parity remain open.

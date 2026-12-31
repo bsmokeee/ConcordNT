@@ -492,6 +492,10 @@ def check_home(editor):
     keys.press("Escape", 0x04)
     assert root.focus_get() == desk.search and not desk.filter.get()
     keys.press("p")
+    keys.press("b", 0x40)
+    assert root.focus_get() == desk.clock.button
+    keys.press("Escape")
+    assert root.focus_get() == desk.search
     assert desk.filter.get() == "p" and desk.files.instate(["disabled"])
     # A synthetic key goes to the focus owner, even when generated on a
     # different widget. Target the disabled button, never the first result.
@@ -508,6 +512,8 @@ def check_home(editor):
     keys.press("d", 0x40)
     keys.press("m", 0x40)
     keys.press("M", 0x41)
+    keys.press("b", 0x40)
+    assert root.focus_get() == panel.entry and desk.status_origin is None
     keys.press("a", 0x40)
     assert desk.notices.button.instate(["disabled"])
     desk.notices.button.invoke()
@@ -1541,6 +1547,50 @@ def check_snap(first, second):
           width, height, "original bounds restored")
 
 
+def check_status_keys(first, second):
+    clock, notice = desk.clock.button, desk.notices.button
+    opener = desk.tasks[first].button
+    before = app.channels(), desk.filter.get(), desk.recent.copy(), desk.notices.messages.copy()
+    counts = {task: task.requests for task in desk.tasks.values()}
+    opener.focus_force()
+    root.update()
+    keys.press("b", 0x44)
+    assert root.focus_get() == opener and not desk.status_origin
+    keys.press("b", 0x40)
+    assert root.focus_get() == clock and desk.status_origin == opener
+    keys.press("Left", 0x04)
+    assert root.focus_get() == clock
+    keys.press("Left")
+    assert root.focus_get() == notice
+    keys.press("Return")
+    assert desk.dialog and root.focus_get() == desk.dialog.quiet
+    keys.press("Escape")
+    assert root.focus_get() == notice and not desk.dialog
+    keys.press("Right")
+    assert root.focus_get() == clock
+    keys.press("Return")
+    assert desk.dialog and root.focus_get() == desk.dialog.active
+    keys.press("Escape")
+    assert root.focus_get() == clock and not desk.dialog
+    keys.press("Right")
+    assert root.focus_get() == notice
+    keys.press("b", 0x40)
+    assert root.focus_get() == clock
+    keys.press("Escape")
+    assert root.focus_get() == opener and desk.status_origin is None
+
+    clock.state(["disabled"])
+    keys.press("b", 0x40)
+    keys.press("Right")
+    assert root.focus_get() == notice
+    clock.state(["!disabled"])
+    keys.press("Tab")
+    assert root.focus_get() == desk.desktop_button and desk.status_origin is None
+    assert counts == {task: task.requests for task in desk.tasks.values()}
+    assert before == (app.channels(), desk.filter.get(), desk.recent, desk.notices.messages)
+    print("PASS Win+B arrows, both panels, Escape and Tab", first.name, second.name)
+
+
 def check_calendar(first, *, pointer):
     from datetime import date
 
@@ -1560,10 +1610,21 @@ def check_calendar(first, *, pointer):
             visible(clock)
         if compact and first == SPROUT:
             # Constrain the gap even though the normal two-app bar now fits.
+            keys.press("b", 0x40)
+            assert root.focus_get() == clock
             gap = desk.notices.button.winfo_x() - desk.bar.winfo_x() - desk.bar.winfo_width()
             desk.desktop_button.place_configure(x=1 - gap)
             root.update()
             assert not clock.winfo_viewable() and desk.notices.button.winfo_viewable()
+            assert root.focus_get() == desk.notices.button
+            keys.press("Escape")
+            assert root.focus_get() == opener
+            keys.press("b", 0x40)
+            keys.press("Left")
+            assert root.focus_get() == desk.notices.button
+            keys.press("Escape")
+            assert root.focus_get() == opener
+            print("PASS Win+B skips hidden clock")
         keys.press("d", 0x48)
         if compact and first == SPROUT:
             assert desk.dialog and not clock.winfo_viewable()
@@ -1653,6 +1714,9 @@ def check_notices(first, second=None):
             desk.desktop_button.place_configure(x=1 - gap)
             root.update()
             assert not notices.button.winfo_ismapped()
+            keys.press("b", 0x40)
+            assert root.focus_get() == button and desk.status_origin is None
+            print("PASS Win+B stays put without visible controls")
         keys.press("a", 0x40)
         if first == SPROUT:
             assert desk.dialog and not notices.button.winfo_ismapped()
@@ -1804,6 +1868,8 @@ def overlap(first, second, retired=None):
     if desk.home_button:
         check_notices(first, second)
         check_calendar(first, pointer=False)
+        if desk.clock.button.winfo_viewable():
+            check_status_keys(first, second)
     if editing:
         assert a.phase == "hidden" and locked(first) and locked(second)
         if desk.home_button:
