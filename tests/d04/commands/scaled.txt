@@ -1,0 +1,81 @@
+D04 command scale comparison / Ubuntu Base 26.04.1 amd64 / offline TCG / Xvfb / synthetic inputs
+SHA-256 of evidence archive 0bd903511f64b8b9cacb323c6a3d312cb4286f516a8ae8d7ecb799397cd45b8c
+SHA-256 of qemu c685be563d0e139596a8aa9ddb6be7236e205ab104b89a69a7798d1b319d11bc
+SHA-256 of root c9028923ce6cd781e27db0f523b10b98e652db4cd869b1749de8a7d06709bb63
+SHA-256 of kernel fc837bd51ccd3f92b3ac8d62cd7bf04e1f64e9f7d37fb96103cacac659e6bce3
+SHA-256 of D09 inputs 4934a4ca90fd6588c88032f0003b02aba4f8e015b29176d0dac01da243933346
+SHA-256 of D13 inputs 90a84a95660e54c93f1d2e1332012a7cd27ae15445a16334b113401f02709b62
+122 base packages, 233 supplemental hashes, 343 installed records matched
+Both dpkg audits empty. WineHQ signature and archive checked by guest setup.
+uid=1208(a04) gid=1208(a04) groups=1208(a04)
+Staged files, fixture build and test trace
+49b10487464597ae0a2f3c5e244b98384e1c38225d93965dd2ef650c5b967f24  /lab/tests/d04/commands/check_commands.py
+bc597daf008def8667c52db9ed8d088ecbc2547f5c298c398c058549c4987edb  /lab/tests/d04/commands/check_scale.py
+d654df3a07ae296575d958c37e1ad30b15e111e0d8a9b3c0a8af9748f141198c  /lab/tests/d04/commands/commands.py
+e5fe53bb9dc3fe22f424810d7c3c5dc717836f0d620891caef6e4fd830375ff2  /lab/tests/d04/commands/run.sh
+e182b59f57b5986986ae08747c1af67cb39e49492db2b4292d9e163eabbde695  /lab/tests/d04/shell.py
+62a8d1b1fc9737c2299b634c19876a59142043cfc9f137f0b2140f23947739f6  /lab/tests/d13/dispatch.py
+9aa508f9ac0861f54611365b019dd9d64d8e2a37888cf6d2c317ec2ab43ac8fa  /lab/d03/app-state
+fca2fae7b07a34437fdd9cafea7832203cbfe4ffff52d94207d2e5cb9416fb4a  /lab/d03/catalog.py
+34cd85db23c754eeb88eb7e8b9a452e748e15974e3d7e4e562f89d8751cd7548  /lab/d03/check.py
+e04b6b5aff3bcf00d6dec6fd1700631d76904abc7ecd2a3830b46ca807507475  /lab/d03/desktop.py
+532487681882f698553a684345af852b45d7c36a6b2d2b47e60fda67cbceeaa2  /lab/d03/fixture.c
+525f28cee370b415c5ecf98aab340425d96adc9b9609ede5fe66ea0a30c92ed3  /lab/d03/orbit.wxs
+e1a42b4c067245f7505eb8603448a5a9125104bb840e2446b97d5a2dcac57b8a  /lab/d03/run.sh
+531dd292d82784114818e62de22b21ff2f56dbfda32278c6f2b77387a7e98ea6  /lab/tests/d04/taskbar/desktop_bar.py
+a92f9aad2a74a68b86fee26cb281dd0f0605c1fb49ccdeb2176b678c265ec518  /lab/tests/d04/taskbar/run.sh
+6b1cf39267c1775c37b43b01bb704614bd33bc9ef158c68625782b891421dd05  /lab/tests/d04/taskbar/sample.c
+292f05fb566572fdc3c3ffc6955d7aa5170a75b01cc112798e77e92db65ffd85  /lab/tests/d04/taskbar/workflow.py
+6d5610ee47e967f58adeb70cf0a4064b2ab2bb2f1b582fb3695fcc1baed71bde  /lab/tests/d04/pins/check_pins.py
+5242291d85265f40867094b7d08a9f87096611868c407ebf932e3b983cebe7fb  /lab/tests/d04/pins/pins.py
+8b3cddb5f7d6438e0528c52bce15d3cab00bb362c3b968f5b0f3fdbb49c6f5c0  /lab/tests/d04/pins/run.sh
+e6796735d0433bad11adf4a91a60454b1657adbb425fe50c54a62a42005d2025  /lab/tests/d04/native/check_native.py
+1d29c99a887592805b1809f521d627e7fcfd9d9dfbd9777f0f185233b1685b6a  /lab/tests/d04/native/native.py
+a30828b353468fc1f13a20e1798e422a6ca788cdfb7534e19aedbe42dd729765  /lab/tests/d04/native/pebble.c
+89130bea0eb88e91e7f4985ffa3e4bbb85417f3819063014ca663b79c7dc0324  /lab/tests/d04/native/run.sh
+wine-11.0
+55c17aa487f50cc29be1e82a64b222e5eacaa106bfc57bfbe564def265ba8148  Pebble.elf
+OrbitFile	OrbitProgram	Orbit.exe	334390			512	1
+22ba5d5d8c4fdfab6903e3d0675bc006583722ab182448cf4b5f0b22d1016f65  Orbit.exe
+02cda8a8e649bddb0f7ae17d6bdd1ca9d31352727addd6790779c59a2792e37b  Sprout Setup.exe
+73293299bd3d0d7da94cf6fb792b4d2d7547e956fc875aefffc0340022952424  Orbit Setup.msi
+Sprout create exit 0
+Sprout copied
+Sprout with /home/a04/winelab/d03/Sprout Setup.exe --install exit 0
+Pebble create exit 0
+PASS layout 1280x720 1 text and bar px 42 456 pins, Browse, review, return
+PASS layout 1280x720 1.5 text and bar px 64 700 pins, Browse, review, return
+PASS layout 1920x1080 1 text and bar px 42 456 pins, Browse, review, return
+PASS layout 1920x1080 1.5 text and bar px 64 700 pins, Browse, review, return
+PASS argument, decline, changed target at consent and Escape focus
+Sprout window visible
+Sprout with /home/a04/winelab/.concordnt-apps/sprout/active/prefix/drive_c/users/a04/AppData/Local/Sprout.exe --taskbar <launch-id> exit 0
+PASS Start Sprout one registered task, ready and focus returned
+Sprout window visible
+Sprout with /home/a04/winelab/.concordnt-apps/sprout/active/prefix/drive_c/users/a04/AppData/Local/Sprout.exe --taskbar <launch-id> exit 0
+PASS Search Sprout one registered task, ready and focus returned
+Sprout window visible
+Sprout with /home/a04/winelab/.concordnt-apps/sprout/active/prefix/drive_c/users/a04/AppData/Local/Sprout.exe --taskbar <launch-id> exit 0
+PASS Run Sprout one registered task, ready and focus returned
+MESA-EGL: warning: DRI3 error: Could not get DRI3 device
+MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering
+Pebble GTK ready
+Pebble with --taskbar <launch-id> exit 0
+PASS Start Pebble one registered task, ready and focus returned
+MESA-EGL: warning: DRI3 error: Could not get DRI3 device
+MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering
+Pebble GTK ready
+Pebble with --taskbar <launch-id> exit 0
+PASS Search Pebble one registered task, ready and focus returned
+MESA-EGL: warning: DRI3 error: Could not get DRI3 device
+MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering
+Pebble GTK ready
+Pebble with --taskbar <launch-id> exit 0
+PASS Run Pebble one registered task, ready and focus returned
+Pebble uninstall exit 0
+Sprout removed
+Sprout with /home/a04/winelab/d03/Sprout Setup.exe --uninstall exit 0
+Sprout uninstall exit 0
+PASS both removed targets refused from history without a new task
+D04 commands checks passed
+B01_EXIT=0

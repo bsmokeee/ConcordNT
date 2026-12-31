@@ -42,9 +42,25 @@ wixl -a x64 -o 'Orbit Setup.msi' orbit.wxs
 msiinfo export 'Orbit Setup.msi' File | grep -F 'Orbit.exe'
 sha256sum Orbit.exe 'Sprout Setup.exe' 'Orbit Setup.msi'
 export XDG_RUNTIME_DIR=$PWD/runtime D03_GUEST=isolated
-xvfb-run -n 77 -s "-screen 0 1280x800x24 -nolisten tcp" /bin/bash -eu -c '
+session() {
+    local size=$1
+    shift
     GTK_A11Y=test GDK_BACKEND=x11 GSK_RENDERER=cairo GSETTINGS_BACKEND=memory \
         G_DEBUG=fatal-criticals GIO_USE_VFS=local D04_NATIVE=isolated D13_GUEST=isolated \
-        python3 -B -u /lab/tests/d04/commands/check_commands.py
-'
+        xvfb-run -n 77 -e /dev/stderr -s "-screen 0 ${size}x24 -nolisten tcp" python3 -B -u "$@"
+    # xvfb-run can return before Xvfb releases the private display number.
+    # Never delete a lock or attach to a surviving display.
+    for attempt in {1..100}; do
+        [[ -e /tmp/.X77-lock || -e /tmp/.X11-unix/X77 ]] || return 0
+        sleep .1
+    done
+    echo "Private display :77 did not retire" >&2
+    return 1
+}
+if grep -Fxq 'concordnt.command-scale=1' < <(tr ' ' '\n' </proc/cmdline); then
+    for size in 1280x720 1920x1080; do
+        session "$size" /lab/tests/d04/commands/check_scale.py "$size"
+    done
+fi
+session 1280x800 /lab/tests/d04/commands/check_commands.py
 echo 'D04 commands checks passed'

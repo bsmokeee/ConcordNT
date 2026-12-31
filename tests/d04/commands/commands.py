@@ -15,7 +15,7 @@ class InstalledSearch(Shell):
         self.previous = owner.root.focus_get() or owner.start
         self.by_name = {p.name: p for p in owner.packages if owner.catalog.registered(p)}
         self.programs = {key: owner.catalog.target(p).name for key, p in self.by_name.items()}
-        super().__init__(tk.Toplevel(owner.root), 1)
+        super().__init__(tk.Toplevel(owner.root), owner.scale)
         self.history = owner.recent
         self.root.transient(owner.root)
         self.root.bind("<Escape>", lambda _: self.close())
@@ -86,10 +86,29 @@ class InstalledSearch(Shell):
 
 
 class CommandDesktop(NativeDesktop):
-    def __init__(self, root, catalog):
+    def __init__(self, root, catalog, *, scale=None):
+        if scale not in (None, 1, 1.5):
+            raise ValueError("Unsupported lab scale")
+        self.scale = 1 if scale is None else scale
         self.recent = []
         self.pending = None
         super().__init__(root, catalog)
+        if scale is not None:
+            # Match the command panels' pixel fonts. Neither the server DPI nor
+            # the child applications change when the shell text size changes.
+            root.geometry(f"{root.winfo_screenwidth()}x{root.winfo_screenheight()}+0+0")
+            font = ("DejaVu Sans", -round(13 * scale))
+            root.option_add("*Font", font)
+            style = ttk.Style(root)
+            style.theme_use("clam")
+            style.configure(".", font=font)
+            style.configure("TButton", padding=(round(6 * scale), round(4 * scale)))
+            self.heading.configure(font=("DejaVu Sans", -round(19 * scale)))
+            self.search.configure(font=font)
+            self.items.configure(font=font)
+            for widget in root.winfo_children():
+                if isinstance(widget, tk.Label):
+                    widget.configure(font=font, wraplength=round(530 * scale))
         self.find = ttk.Button(self.remove.master, text="Search apps", command=self.commands)
         self.run_button = ttk.Button(self.remove.master, text="Run…",
                                      command=lambda: self.commands(True))
