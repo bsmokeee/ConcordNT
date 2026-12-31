@@ -427,3 +427,21 @@ Use the [compact 150% guest recipe](#paired-desktop-at-1280-by-720) and run `tim
 Both orders and the MSI case passed. I verified ten Home windows, eleven installed launches, one expected lock refusal, three removals, 44 staged hashes, package inventories, audits, the Wine signature and archive digest.
 
 I used Codex and the existing MIT fixtures and original artwork. These W03.03 and W03.06 checks cover shell requests and observed exits on private Xvfb at 1280 × 720 and 150%. The count cannot detect client changes outside the request path. Physical input, compositor behavior, assistive technology and reference fidelity remain open.
+
+## Switch to a visible installed window
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8255685319) · [Menu and requests](tasks.py) · [GTK client](../native/pebble.c) · [Win32 clients](../taskbar/sample.c) · [Private X11 handoff](guest_focus.py) · [Checks](check_pair.py) · [Trace](client-activate.txt)
+
+I added **Switch to** to the running task menu for visible windows. This is a request to the selected client to focus its own window. The shell closes the menu first and waits for a reply. It requires a positive client report plus either loss of Tk focus or a successful X11 handoff. After the reply, the test independently checks that Tk has lost focus. A competing activation and Run are blocked during the wait.
+
+Use the [compact 150% guest recipe](#paired-desktop-at-1280-by-720) and run `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh`. Only the paired Home build enables `D04_ACTIVATE`. Each client checks focus for up to 20 timer callbacks after its request. This is a callback count. A client that stops ticking cannot guarantee a timely reply.
+
+1. With Sprout and Pebble shown, focus a task button in the private shell and press Shift+F10, S. Check that both windows stay shown and that only the selected task receives a request. Return focus to the shell for the next shortcut. Repeat with the other task and the opposite launch order.
+2. The Win32 fixture checks its visible top-level window against the foreground, active and keyboard focus handles. Pebble checks its mapped active window and the text view’s focus. In the Pebble-first order, continue the note in the same buffer after switching.
+3. Check a hidden target and an old menu after its target hides. Both must refuse activation. Repeat the positive check for the installed MSI application Orbit beside Pebble.
+
+My first run switched to Pebble but could not confirm Sprout. In the next run Sprout reported all three Win32 focus handles, yet Tk still had keyboard focus. I added a private display handoff for that disagreement. It uses the existing guest libxcb to find exactly one root child with the expected Sprout or Orbit title, checks that the shell still owns focus, requests focus and a raise, then reads back the focused window. The final check also requires Tk to report loss of focus. Pebble has no such fallback.
+
+All five switches passed in the final run. Both launch orders kept the peer visible and the original note survived in the Pebble-first run. I verified ten Home windows, eleven installed launches, an expected lock refusal, three removals, 45 staged hashes, package inventories, audits, the Wine signature and archive digest.
+
+I used Codex with the original MIT test clients and existing artwork. This W03.06 check uses trusted clients, synthetic input and private Xvfb at 1280 × 720 and 150%. The shared request files and title match do not authenticate arbitrary applications. The handoff assumes stable original windows. Concurrent replacement during the X11 calls is outside the check. It leaves global shortcuts, compositor focus policy, physical input, screen readers and visual parity open. The [Sway Alt+Tab experiment](../switch/README.md) uses separate clients.

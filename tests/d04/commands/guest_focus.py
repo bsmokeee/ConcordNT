@@ -1,0 +1,107 @@
+# SPDX-License-Identifier: MIT
+"""Focus handoff for the two trusted Wine fixtures on bare private Xvfb."""
+from ctypes import (CDLL, POINTER, Structure, byref, c_char_p, c_int, c_uint8,
+                    c_uint16, c_uint32, c_void_p, string_at)
+from pathlib import Path
+
+from catalog import ORBIT, SPROUT
+from dispatch import guest
+
+
+class Cookie(Structure):
+    _fields_ = [("sequence", c_uint32)]
+
+
+# Common X11 reply header followed by the fields used below.
+class Header(Structure):
+    _fields_ = [("type", c_uint8), ("detail", c_uint8), ("sequence", c_uint16),
+                ("length", c_uint32)]
+
+
+class Tree(Header):
+    _fields_ = [("root", c_uint32), ("parent", c_uint32)]
+
+
+class Focus(Header):
+    _fields_ = [("window", c_uint32)]
+
+
+def handoff(root, pkg):
+    guest()
+    if ((pkg is not SPROUT and pkg is not ORBIT) or root.focus_get() is None or
+            "concordnt.paired-home=1" not in Path("/proc/cmdline").read_text().split()):
+        return False
+
+    # Separate checked XCB requests keep a vanished window from turning
+    # into a fatal asynchronous X error in Tk's display connection.
+    x = CDLL("libxcb.so.1")
+    free = CDLL(None).free
+    free.restype, free.argtypes = None, [c_void_p]
+
+    def call(name, result, *args):
+        fn = getattr(x, "xcb_" + name)
+        fn.restype, fn.argtypes = result, args
+        return fn
+
+    ptr, word = c_void_p, c_uint32
+    connect = call("connect", ptr, c_char_p, POINTER(c_int))
+    disconnect = call("disconnect", None, ptr)
+    tree = call("query_tree", Cookie, ptr, word)
+    children = call("query_tree_children", POINTER(word), ptr)
+    size = call("query_tree_children_length", c_int, ptr)
+    prop = call("get_property", Cookie, ptr, c_uint8, word, word, word, word, word)
+    value = call("get_property_value", ptr, ptr)
+    length = call("get_property_value_length", c_int, ptr)
+    focus = call("get_input_focus", Cookie, ptr)
+    send = call("set_input_focus_checked", Cookie, ptr, c_uint8, word, word)
+    stack = call("configure_window_checked", Cookie, ptr, word, c_uint16, ptr)
+    check = call("request_check", ptr, ptr, Cookie)
+
+    def reply(name, cookie):
+        return call(name + "_reply", ptr, ptr, Cookie, ptr)(display, cookie, None)
+
+    def focused():
+        buf = reply("get_input_focus", focus(display))
+        try:
+            return Focus.from_address(buf).window if buf else None
+        finally:
+            free(buf)
+
+    def accepted(cookie):
+        error = check(display, cookie)
+        free(error)
+        return not error
+
+    display = connect(b":77", None)
+    if not display:
+        return False
+    try:
+        shell = root.winfo_id()
+        buf = reply("query_tree", tree(display, shell))
+        if not buf:
+            return False
+        screen, frame = Tree.from_address(buf).root, Tree.from_address(buf).parent
+        free(buf)
+        buf = reply("query_tree", tree(display, screen))
+        if not buf:
+            return False
+        windows = children(buf)[:size(buf)]
+        free(buf)
+        # The two known titles are unique in this isolated guest. A title
+        # is not authentication on a general desktop.
+        matches = []
+        name = root.winfo_atom("WM_NAME")
+        for window in windows:
+            buf = reply("get_property", prop(display, 0, window, name, 0, 0, 16))
+            if buf:
+                if length(buf) == len(pkg.name) and string_at(value(buf), length(buf)) == pkg.name.encode():
+                    matches.append(window)
+                free(buf)
+        if len(matches) != 1 or focused() not in (shell, frame):
+            return False
+        target, above = matches[0], word(0)
+        # RevertToParent, CurrentTime, then StackMode=Above.
+        return (accepted(send(display, 2, target, 0)) and
+                accepted(stack(display, target, 1 << 6, byref(above))) and focused() == target)
+    finally:
+        disconnect(display)
