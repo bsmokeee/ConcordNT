@@ -432,7 +432,7 @@ I used Codex and the existing MIT fixtures and original artwork. These W03.03 an
 
 [Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8255685319) · [Menu and requests](tasks.py) · [GTK client](../native/pebble.c) · [Win32 clients](../taskbar/sample.c) · [Private X11 handoff](guest_focus.py) · [Checks](check_pair.py) · [Trace](client-activate.txt)
 
-I added **Switch to** to the running task menu for visible windows. This is a request to the selected client to focus its own window. The shell closes the menu first and waits for a reply. It requires a positive client report and loss of Tk focus before it reports success. A competing activation and Run are blocked during the wait.
+I added **Switch to** to the running task menu for visible windows. This is a request to the selected client to focus its own window. The shell closes the menu first and waits for a reply. It requires a positive client report plus either loss of Tk focus or a successful X11 handoff. After the reply, the test independently checks that Tk has lost focus. A competing activation and Run are blocked during the wait.
 
 Use the [compact 150% guest recipe](#paired-desktop-at-1280-by-720) and run `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh`. Only the paired Home build enables `D04_ACTIVATE`. Each client checks focus for up to 20 timer callbacks after its request. This is a callback count. A client that stops ticking cannot guarantee a timely reply.
 
