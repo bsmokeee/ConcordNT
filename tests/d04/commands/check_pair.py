@@ -134,6 +134,15 @@ def check_bar(*tasks, pin=None, tab=False):
         assert previous <= notice.winfo_rootx()
         assert notice.winfo_rootx() + notice.winfo_width() + 2 == edge.winfo_rootx()
         print("PASS notification width and gap", notice.winfo_width(), gap)
+        clock = desk.clock.button
+        space = notice.winfo_rootx() - desk.bar.winfo_rootx() - desk.bar.winfo_width()
+        fits = space >= clock.winfo_reqwidth() + 2
+        assert bool(clock.winfo_viewable()) == fits, (space, clock.winfo_reqwidth())
+        if fits:
+            visible(clock)
+            assert previous <= clock.winfo_rootx()
+            assert clock.winfo_rootx() + clock.winfo_width() + 2 == notice.winfo_rootx()
+        print("PASS clock layout", int(fits), clock.winfo_reqwidth(), space, int(tab))
 
     if compact:
         # Check the group against the display as well as its parent. Include
@@ -149,7 +158,8 @@ def check_bar(*tasks, pin=None, tab=False):
         # measured layout as the oracle, independent of Tk's focus order.
         origin = root.focus_get()
         assert origin and desk.files.instate(["disabled" if tasks else "!disabled"])
-        stops = [button for button in (*buttons, notice, edge) if button.instate(["!disabled"])]
+        stops = [button for button in (*buttons, clock, notice, edge)
+                 if button.winfo_viewable() and button.instate(["!disabled"])]
         desk.items.focus_set()
         root.update()
         assert root.focus_get() == desk.items
@@ -166,7 +176,8 @@ def check_bar(*tasks, pin=None, tab=False):
         origin.focus_set()
         root.update()
         assert root.focus_get() == origin and not desk.dialog and not desk.busy.get()
-        print("PASS Tab and reverse, both exits,", " / ".join(b.cget("text") for b in stops))
+        labels = ["Clock" if b is clock else b.cget("text") for b in stops]
+        print("PASS Tab and reverse, both exits,", " / ".join(labels))
 
 
 def cycle(task):
@@ -497,6 +508,9 @@ def check_home(editor):
     keys.press("a", 0x40)
     assert desk.notices.button.instate(["disabled"])
     desk.notices.button.invoke()
+    keys.press("d", 0x48)
+    assert desk.clock.button.instate(["disabled"])
+    desk.clock.button.invoke()
     keys.press("1", 0x40)
     keys.press("2", 0x40)
     assert desk.desktop_button.instate(["disabled"])
@@ -914,6 +928,9 @@ def check_edge(first, second):
     b.stop.focus_force()
     root.update()
     keys.press("Tab")
+    if desk.clock.button.winfo_viewable():
+        assert root.focus_get() == desk.clock.button
+        keys.press("Tab")
     if desk.notices.button.winfo_viewable():
         assert root.focus_get() == desk.notices.button
         keys.press("Tab")
@@ -932,6 +949,9 @@ def check_edge(first, second):
     b.stop.focus_force()
     root.update()
     keys.press("Tab")
+    if desk.clock.button.winfo_viewable():
+        assert root.focus_get() == desk.clock.button
+        keys.press("Tab")
     assert root.focus_get() == desk.notices.button
     keys.press("Tab")
     assert root.focus_get() == edge and hint.winfo_viewable()
@@ -1491,6 +1511,75 @@ def check_snap(first, second):
           width, height, "original bounds restored")
 
 
+def check_calendar(first, *, pointer):
+    from datetime import date
+
+    before = app.channels(), desk.filter.get(), desk.recent.copy(), desk.notices.messages.copy()
+    counts = {task: task.requests for task in desk.tasks.values()}
+    clock = desk.clock.button
+    opener = clock if pointer else desk.tasks[first].button
+    opener.focus_force()
+    root.update()
+    if pointer:
+        visible(clock)
+        for event in ("ButtonPress-1", "ButtonRelease-1"):
+            clock.event_generate("<" + event + ">", x=8, y=8)
+        root.update()
+    else:
+        if compact and first == SPROUT:
+            assert not clock.winfo_viewable()
+        keys.press("d", 0x48)
+    panel = desk.dialog
+    assert root.grab_current() == panel and panel.grab_status() == "local"
+    assert panel.selected == date.today() and root.focus_get() == panel.active
+    for widget in (panel, panel.close, panel.time, panel.date_label, panel.back, panel.today,
+                   panel.next, *panel.days):
+        visible(widget)
+    assert panel.winfo_rooty() + panel.winfo_height() <= desk.bar.master.winfo_rooty()
+    assert panel.time.cget("text").startswith(clock.cget("text").splitlines()[0])
+    if pointer:
+        # Move only the panel selection. The guest clock stays untouched.
+        panel.select(date(2024, 1, 31))
+        root.update()
+        keys.press("Next")
+        assert panel.selected == date(2024, 2, 29)
+        assert panel.active is panel.days[31] and root.focus_get() == panel.active
+        assert sum(day is not None for day in panel.dates) == 29
+        assert panel.days[32].cget("state") == "disabled"
+        # Classic Tk buttons track the pointer entering before release.
+        for event in ("Enter", "Motion", "ButtonPress-1", "ButtonRelease-1", "Leave"):
+            panel.days[3].event_generate("<" + event + ">", x=6, y=6)
+        root.update()
+        assert panel.selected == date(2024, 2, 1)
+        keys.press("Prior")
+        keys.press("Left")
+        assert panel.selected == date(2023, 12, 31)
+        keys.press("Down")
+        assert panel.selected == date(2024, 1, 7)
+        keys.press("Up")
+        keys.press("Right")
+        assert panel.selected == date(2024, 1, 1)
+        panel.select(date(2023, 1, 31))
+        panel.next.invoke()
+        assert panel.selected == date(2023, 2, 28)
+        panel.back.invoke()
+        assert panel.selected == date(2023, 1, 28)
+        root.update()
+        keys.press("Home")
+        assert panel.selected == date.today() and root.focus_get() == panel.active
+        keys.press("Escape")
+    else:
+        keys.press("Tab")
+        assert root.focus_get() == panel.close
+        keys.press("Tab", 1)
+        assert root.focus_get() == panel.active
+        keys.press("d", 0x48)
+    assert not desk.dialog and not root.grab_current() and root.focus_get() == opener
+    assert counts == {task: task.requests for task in desk.tasks.values()}
+    assert before == (app.channels(), desk.filter.get(), desk.recent, desk.notices.messages)
+    print("PASS calendar", first.name, "pointer and dates" if pointer else "shortcut and focus")
+
+
 def check_notices(first, second=None):
     notices = desk.notices
     task = desk.tasks[first]
@@ -1663,6 +1752,7 @@ def overlap(first, second, retired=None):
         edit(a, "edit", "edited")
     if desk.home_button:
         check_notices(first)
+        check_calendar(first, pointer=True)
     if editing:
         if "concordnt.paired-home=1" in args:
             check_home(a)
@@ -1671,6 +1761,7 @@ def overlap(first, second, retired=None):
     b = start(second, context=bool(desk.home_button))
     if desk.home_button:
         check_notices(first, second)
+        check_calendar(first, pointer=False)
     if editing:
         assert a.phase == "hidden" and locked(first) and locked(second)
         if desk.home_button:

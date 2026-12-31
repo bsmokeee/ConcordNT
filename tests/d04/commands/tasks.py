@@ -46,6 +46,7 @@ class PairDesktop(CommandDesktop):
         self.minimized = set()
         self.desktop_button = None
         self.notices = None
+        self.clock = None
         self.home_origin = None
         self.start_return = None
         self.home_title = None
@@ -57,6 +58,7 @@ class PairDesktop(CommandDesktop):
     def enable_home(self):
         from dispatch import guest
         from home import HOME_PROVIDER, NAME, HomeShell
+        from calendar_panel import Clock, SHORTCUT
         from notices import Notices
 
         # Keep installed-app resolution and consent. The Home layer adds
@@ -69,6 +71,7 @@ class PairDesktop(CommandDesktop):
                     field.bind("<Mod4-x>", "break")
                     field.bind("<Mod4-d>", "break")
                     field.bind("<Mod4-a>", "break")
+                    field.bind(SHORTCUT, "break")
                     for key in NUMBER_KEYS + MINIMIZE_KEYS:
                         field.bind(key, "break")
 
@@ -78,6 +81,7 @@ class PairDesktop(CommandDesktop):
                     self.entry.bind("<Mod4-x>", "break")
                     self.entry.bind("<Mod4-d>", "break")
                     self.entry.bind("<Mod4-a>", "break")
+                    self.entry.bind(SHORTCUT, "break")
                     for key in NUMBER_KEYS + MINIMIZE_KEYS:
                         self.entry.bind(key, "break")
 
@@ -136,6 +140,7 @@ class PairDesktop(CommandDesktop):
         self.desktop_button.place(relx=1, anchor="ne", relheight=1, bordermode="ignore")
         self.bar.bind("<Configure>", self.notices.layout, add=True)
         self.desktop_button.bind("<Configure>", self.notices.layout, add=True)
+        self.clock = Clock(self)
         self.desktop_hint = ttk.Label(self.root, padding=5, relief="solid", borderwidth=1)
         self.task_hint = ttk.Label(self.root, padding=6, relief="solid", borderwidth=1,
                                    anchor="center", justify="center", takefocus=False)
@@ -165,6 +170,7 @@ class PairDesktop(CommandDesktop):
             target.bind("<Mod4-x>", self.quick_links)
             target.bind("<Mod4-d>", self.show_desktop)
             target.bind("<Mod4-a>", self.notices.open)
+            target.bind(SHORTCUT, self.clock.open)
             for key in MINIMIZE_KEYS:
                 target.bind(key, self.minimize_all)
             for key in NUMBER_KEYS:
@@ -543,7 +549,9 @@ class PairDesktop(CommandDesktop):
         super().actions()
         self.update_edge()
         if self.notices:
-            self.notices.button.configure(state="disabled" if self.dialog or self.busy.get() else "normal")
+            state = "disabled" if self.dialog or self.busy.get() else "normal"
+            self.notices.button.configure(state=state)
+            self.clock.button.configure(state=state)
             if self.dialog:
                 self.notices.hide()
         if self.home_button:

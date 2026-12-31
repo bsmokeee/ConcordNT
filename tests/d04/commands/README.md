@@ -638,3 +638,17 @@ Use the [compact 150% recipe](#paired-desktop-at-1280-by-720) and run `timeout -
 My initial check expected a single request even for a hidden client. That client first acknowledges restoration, then receives activation. I corrected the check to require two requests for a hidden window and one for a visible window. Both orders passed. The peer, launch channels, Run history and ready notices stayed intact. Pebble continued editing the same draft. I verified 48 staged hashes, eleven Home windows, eleven app launches, an expected lock refusal, three removals, package inventories, audits, Wine signature and archive digest.
 
 I used Codex, original MIT fixtures and project artwork. These W03.02 and W03.06 checks use synthetic input on private Xvfb. The check compares the current selection and tracked task identities, phases and request counts. Unobserved changes, compositor focus, physical input, screen readers and visual parity remain open.
+
+## Guest clock and calendar
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8259634724) · [Clock and calendar](calendar_panel.py) · [Shared flyout](notices.py) · [Shell](tasks.py) · [Checks](check_pair.py) · [Trace](calendar.txt)
+
+I added a read-only clock to the right of the centered group when there’s space before Notifications. It displays guest time in 24-hour format and the day and month beneath it. Win+Alt+D opens the calendar even when the taskbar is crowded. The calendar shares placement, focus return and dismissal with the notification center.
+
+Click a date or use the arrows to move by day or week. Page Up and Page Down change months, stopping at the last day of a shorter month. Home or Today returns to the guest date. Escape closes the panel. Navigation changes only the selection. The upper line keeps the guest date and time.
+
+Use the [compact 150% recipe](#paired-desktop-at-1280-by-720) and run `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh`. Click the clock with one client open. Move through February in a leap year and a common year and across New Year. With two clients, open and close the panel from the task button with Win+Alt+D and check keyboard focus. Try the same shortcut during Run.
+
+The first synthetic click missed the date because the test skipped pointer entry. I added Enter and Motion before pressing the Tk day button and Leave after release. Both launch orders passed. I checked screen bounds and tab order with and without space for the clock. The calendar left the app requests, notices and Run history unchanged. Pebble kept its draft. I verified 49 staged hashes, eleven Home windows, eleven app launches, an expected lock refusal, three removals, package inventories, audits, Wine signature and archive digest.
+
+I used Codex, original MIT fixtures, project artwork, Tk and the Python standard library. These W03.07 checks use synthetic input on private Xvfb. The calendar uses Monday-first weeks and the guest locale for date labels. Locale preferences, clock synchronization, physical keys, screen readers, compositor behavior and visual parity remain open.
