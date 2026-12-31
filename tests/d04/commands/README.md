@@ -63,7 +63,7 @@ This checks a subset of W03.02–05. The layout run uses Tk widget bounds and re
 
 At [#142](https://github.com/bsmokeee/ConcordNT/pull/142) one worker holds the shell busy until the installed program exits. That made the second installed program unavailable. The [D01 switch comparison](../switch/README.md) used different, uninstalled clients. This opt-in experiment keeps the original installation and consent flow and lets Sprout and Pebble run together.
 
-Use the same fresh guest recipe above with `concordnt.pair=1` instead of the scale flag. The pair runner uses its own 1280×800 session on private display 77. It runs only the original reviewed Sprout and Pebble packages. Without this flag the serial path remains available.
+Use the same fresh guest recipe above with `concordnt.pair=1` instead of the scale flag. The pair runner uses its own 1280×800 session on private display 77. The original check ran Sprout and Pebble. The current driver also [installs Orbit](#installed-msi-in-the-two-task-desktop). Without this flag the serial path remains available.
 
 | Interaction | What the driver checks |
 | --- | --- |
@@ -159,3 +159,19 @@ The [test](check_pair.py) inspects the image on the button, checks opposite tran
 The [two fresh guests](start-emblem.txt) passed. The square icon measured 22 px at 100% and 33 px at 150%. The centered two-task groups used 618 and 940 pixels respectively in either launch order. The measurements in the preceding section describe the original text button. In each run I verified 27 staged hashes, both inventories and audits, Wine signature, archive digest, eight successful launches, one expected lock refusal and both removals. DRI3 remained unavailable under Cairo.
 
 I used Codex, Google Antigravity for the keyboard check and GitHub Copilot for fallback controls. The source is the project’s AI-assisted cutout. No new dependencies or external assets. This is a disposable Tk desktop with synthetic keys. Native compositor rendering, physical input, screen readers and release behavior remain open.
+
+## Installed MSI in the two-task desktop
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8250708139) · [Task admission](tasks.py) · [Keyboard checks](check_pair.py) · [Guest trace](msi-pair.txt)
+
+At [#149](https://github.com/bsmokeee/ConcordNT/pull/149), the command panel could find a registered Orbit but the two-task desktop accepted only Sprout and Pebble. I now use the same fixed package list as Start. The worker still checks the installed copy and acquires the app’s profile lock. The two-worker executor would queue a third launch, so the shell checks the two-task limit before allocating a ticket or directory. Starting, hidden and closing tasks still occupy their slots. A duplicate keeps its own error.
+
+Repeat the 150% Start recipe above with current sources in a fresh guest. After the original eight launches, use Files to double-click the original `Orbit Setup.msi` and confirm installation. Keep Pebble open and run `"Orbit.exe"` through Win+R. Check both locks, both task buttons and the new history entry only after Orbit becomes ready.
+
+1. Confirm `Sprout.exe` through Run. Expect a request to close one app. No launch, new directory, lock or history entry may appear.
+2. Close Pebble. Use Win+T and Enter to hide and restore Orbit. Sprout must still be absent.
+3. Start Sprout explicitly. Keep both Windows samples open in separate profiles. Close Orbit, repeat the keyboard check on Sprout, then close it. Check history and remove all three apps.
+
+The 1920×1080 guest passed all eleven launches and three removals. Orbit’s MSI product state changed from 5 to −1. The earlier Sprout lock refusal still reached a worker. The later third-app refusal did not. I verified twelve distinct worker tickets including the lock refusal, all 27 staged hashes, both inventories and audits, the Wine signature and archive digest. The guest used Cairo without DRI3. I used the driver’s readiness signals and lock checks for overlap because a Windows sample’s buffered console output can appear after a later driver message.
+
+I used Codex, Google Antigravity for the keyboard return check and GitHub Copilot for the deferred launch check. I reused the project’s original fixtures without new dependencies. This exercises W03.02, W03.03 and W03.05 with synthetic input in the private Tk shell. Files is the guest sample picker. Native Explorer, compositor focus, assistive technology and visual parity remain separate checks.
