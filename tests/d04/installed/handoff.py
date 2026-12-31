@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MIT
 """Run the original D13 GTK driver from Files with a live D04 Start catalog."""
+from contextlib import contextmanager
 import json
 import os
 import subprocess
@@ -57,7 +58,51 @@ def identity(pkg):
     return path, path.stat().st_ino, digest(path), catalog.record(pkg).read_bytes()
 
 
-def handoff():
+def sources(pkg):
+    paths = [catalog.work / pkg.installer, WORK / pkg.installer, FILES / pkg.installer]
+    if pkg.payload != pkg.installer:
+        paths += [catalog.work / pkg.payload, WORK / pkg.payload]
+    return paths
+
+
+@contextmanager
+def without_setup(packages):
+    paths = [path for pkg in packages for path in sources(pkg)]
+    parked = []
+    try:
+        for path in paths:
+            dest = path.with_suffix(".away")
+            assert not dest.exists()
+            parked.append((path, path.rename(dest)))
+        yield paths
+    finally:
+        for path, dest in reversed(parked):
+            dest.rename(path)
+
+
+def serial(installed):
+    for pkg in PACKAGES:
+        ui.search(pkg)
+        with without_setup((pkg,)) as paths:
+            ui.key(desk.search, "Return")
+            limit = time.monotonic() + 180
+            while not desk.sample:
+                root.update()
+                if errors:
+                    raise errors[0]
+                assert desk.busy.get() and time.monotonic() < limit, desk.status.get()
+                time.sleep(.05)
+            assert desk.sample.winfo_viewable() and desk.sample.cget("text") == "Hide " + pkg.name
+            assert identity(pkg) == installed[pkg]
+            assert not any(path.exists() for path in paths)
+            ui.key(desk.stop, "space")
+            ui.wait("Closed " + pkg.name)
+            assert not desk.sample and desk.selected() == pkg.name
+            assert identity(pkg) == installed[pkg]
+            print("PASS", pkg.name, "installed path, inode, bytes and record unchanged through close")
+
+
+def handoff(launch):
     root.update()
     choices = observed_files()
     assert choices == json.loads((HOME / "choices.json").read_text())
@@ -75,39 +120,8 @@ def handoff():
     print("PASS same Start search changed from empty to Orbit after GTK installation")
 
     for pkg in PACKAGES:
-        note = catalog.profile(pkg) / "data/note"
-        note.write_text(pkg.name)
-        ui.search(pkg)
-        # Temporarily take both the launcher build inputs and the Explorer
-        # copies of this setup out of their original locations.
-        paths = [catalog.work / pkg.installer, WORK / pkg.installer, FILES / pkg.installer]
-        if pkg.payload != pkg.installer:
-            paths += [catalog.work / pkg.payload, WORK / pkg.payload]
-        parked = []
-        try:
-            for path in paths:
-                dest = path.with_suffix(".away")
-                assert not dest.exists()
-                parked.append((path, path.rename(dest)))
-            ui.key(desk.search, "Return")
-            limit = time.monotonic() + 180
-            while not desk.sample:
-                root.update()
-                if errors:
-                    raise errors[0]
-                assert desk.busy.get() and time.monotonic() < limit, desk.status.get()
-                time.sleep(.05)
-            assert desk.sample.winfo_viewable() and desk.sample.cget("text") == "Hide " + pkg.name
-            assert identity(pkg) == installed[pkg]
-            assert not any(path.exists() for path in paths)
-            ui.key(desk.stop, "space")
-            ui.wait("Closed " + pkg.name)
-            assert not desk.sample and desk.selected() == pkg.name
-            assert identity(pkg) == installed[pkg]
-            print("PASS", pkg.name, "installed path, inode, bytes and record unchanged through close")
-        finally:
-            for path, dest in reversed(parked):
-                dest.rename(path)
+        (catalog.profile(pkg) / "data/note").write_text(pkg.name)
+    launch(installed)
 
     for pkg in PACKAGES:
         ui.search(pkg)
@@ -125,19 +139,24 @@ def handoff():
     print("PASS removal kept both notes, launcher policy and associations")
 
 
-if __name__ == "__main__":
+def main(desktop=Installed, provider=SampleCatalog, launch=serial):
+    global catalog, desk, root, errors
     guest()
     if not __debug__:
         raise SystemExit(2)
     os.chdir(HOME / "d03")
-    catalog = SampleCatalog(STATE)
+    catalog = provider(STATE)
     pins = json.loads((HOME / "pins.json").read_text())
     assert all(pins[name] == value for name, value in catalog.inputs.items())
     root = ui.root = tk.Tk()
     errors = []
     root.report_callback_exception = lambda kind, value, tb: errors.append(value)
-    desk = ui.desk = Installed(root, catalog)
+    desk = ui.desk = desktop(root, catalog)
     try:
-        handoff()
+        handoff(launch)
     finally:
         desk.close()
+
+
+if __name__ == "__main__":
+    main()
