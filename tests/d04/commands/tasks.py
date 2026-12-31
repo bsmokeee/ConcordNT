@@ -29,7 +29,8 @@ class Task:
     history: str | None
     from_pin: bool
     phase: str = "ready"
-    keyboard_return: bool = False
+    keyboard_return: ttk.Button | None = None
+    hidden_for: "Task | None" = None
     button: ttk.Button | None = None
     stop: ttk.Button | None = None
     mark: tk.Frame | None = None
@@ -884,6 +885,26 @@ class PairDesktop(CommandDesktop):
             self.group_visibility(self.minimized, restore=bool(event.state & 0x01))
         return "break"
 
+    def minimize_others(self, event, pkg, keep):
+        if (event.state & ~(0x40 | 0x02 | 0x10) or not self.switch_ready() or
+                self.tasks.get(pkg) is not keep or keep.phase != "shown" or
+                self.root.focus_get() is not keep.button):
+            return "break"
+        # The paired shell has at most one peer. Only this same window
+        # can undo the hide it requested, even if its app exits and returns.
+        for other, peer in self.tasks.items():
+            if peer is keep:
+                continue
+            if peer.phase == "shown":
+                self.request(other, peer)
+                if peer.phase == "hiding":
+                    peer.hidden_for = keep
+            elif peer.hidden_for is keep:
+                self.request(other, peer)
+                if peer.phase == "restoring":
+                    peer.keyboard_return = keep.button
+        return "break"
+
     def group_visibility(self, group, *, restore):
         # Win+D and Win+M each remember only the windows they hid. Repeating
         # Win+M adds any newly visible windows without toggling the rest.
@@ -932,7 +953,8 @@ class PairDesktop(CommandDesktop):
         # Manual actions supersede the shortcut for this exact window.
         self.desktop_hidden.discard(task)
         self.minimized.discard(task)
-        task.keyboard_return = not activate and self.root.focus_get() == task.button
+        task.hidden_for = None
+        task.keyboard_return = task.button if not activate and self.root.focus_get() == task.button else None
         if activate:
             self.busy.set(True)
             self.actions()
@@ -952,6 +974,9 @@ class PairDesktop(CommandDesktop):
             self.desktop_hidden.discard(task)
             self.minimized.discard(task)
             del self.tasks[pkg]
+            for peer in self.tasks.values():
+                if peer.hidden_for is task:
+                    peer.hidden_for = None
             if task is self.last_switch:
                 self.last_switch = None
             if task is self.hint_task:
@@ -1030,6 +1055,7 @@ class PairDesktop(CommandDesktop):
                         for control in (task.button, task.stop):
                             control.bind(f"<{event}>", lambda e: self.task_cue(e, pkg, task))
                     task.button.bind("<Mod1-space>", lambda event: self.window_menu(event, pkg, task))
+                    task.button.bind("<Mod4-Home>", lambda event: self.minimize_others(event, pkg, task))
                     for key in ("<Mod4-Left>", "<Mod4-Right>", "<Mod4-Up>", "<Mod4-Down>"):
                         task.button.bind(key, lambda event: self.snap(event, pkg, task))
                     for key in ("<ButtonRelease-3>", "<Shift-F10>", "<Menu>"):
@@ -1044,10 +1070,12 @@ class PairDesktop(CommandDesktop):
             self.update_edge()
             # A restored client may take X focus on this private display
             # without a window manager. Keep keyboard task traversal local.
-            if (task.keyboard_return and not self.dialog and
-                    self.root.focus_get() in (None, task.button)):
-                task.button.focus_force()
-            task.keyboard_return = False
+            target = task.keyboard_return
+            task.keyboard_return = None
+            if (target and target.winfo_exists() and target.instate(["!disabled"]) and
+                    not self.dialog and not self.root.grab_current() and
+                    self.root.focus_get() in (None, target)):
+                target.focus_force()
             if signal in ("active", "inactive"):
                 self.busy.set(False)
                 from guest_focus import handoff

@@ -775,3 +775,15 @@ I bound F4 in Open to the existing combobox’s Down key path. The binding leave
 Use the [compact 150% recipe](#paired-desktop-at-1280-by-720) and run `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh`. I used the history from the preceding guest launches. I kept the quoted Orbit entry on Escape, recalled the quoted Pebble name and checked that the review named its file and focused Cancel. After uninstalling Pebble, the same recall showed the missing-app message with OK focused. Neither check started a task, changed history or disturbed the desktop search and selection.
 
 I verified 49 staged digests, eleven Home views, eleven app launches, an expected lock refusal, three removals, package inventories, audits, Wine signature and archive digest. I used Codex and original MIT fixtures. This W03.04 run covers the paired desktop and synthetic input in private Xvfb. The separate console route, physical keyboard, assistive technology, compositor focus and reference parity remain unverified.
+
+## Minimize other windows with Win+Home
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8262682429) · [Task controls](tasks.py) · [Checks](check_pair.py) · [Trace](minimize-others.txt)
+
+In the paired guest desktop, focus a running taskbar button for a visible window. Press Win+Home to leave that window shown and minimize the other one. Press it again on the same button to restore the peer. A window hidden manually stays hidden. If you restore a peer yourself, the shortcut forgets that hide. Closing the original window also clears its association.
+
+I kept the binding on the running task buttons. The shell checks the current task, focus, visibility, modifiers and outstanding actions. The hidden task remembers the exact task that requested the hide. Win+D and Win+M keep their separate groups. When a restore finishes, the shell checks the return button and leaves a new local focus or grab alone.
+
+Use the [compact 150% recipe](#paired-desktop-at-1280-by-720) and run `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh`. I ran the shortcut from both Sprout and Pebble. I checked Ctrl and Shift variants, a repeat during each transition, Win+Home in Run, Escape and focus on undo. I used Win+D from Sprout and Win+M from Pebble to hide the remaining window, then restored each group independently. Both orders preserved a later manual hide, task identities, locks, history and search. Pebble continued in the same edited buffer.
+
+I verified 49 staged hashes, eleven Home views, eleven app launches, an expected lock refusal, three removals, package inventories, audits, Wine signature and archive digest. I used Codex and original MIT fixtures. This W03.03 and W03.06 check uses synthetic input in private Xvfb. It covers at most two installed tasks. System-wide shortcuts, actual compositor focus, physical input, assistive technology and reference parity remain open.
