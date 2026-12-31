@@ -311,6 +311,35 @@ def check_start_controls():
     assert root.focus_get() == desk.home_button
     print("PASS Start Explorer separate from Files and Sprout pin and removal")
 
+    keys.press("Escape", 0x05)  # Ctrl+Shift+Escape is a different shortcut.
+    assert not desk.apps and root.focus_get() == desk.home_button
+    keys.press("Escape", 0x04)
+    assert desk.apps and root.focus_get() == desk.search
+    keys.press("s")
+    assert desk.filter.get() == "s" and desk.selected() == SPROUT.name
+    keys.press("Escape", 0x04)
+    assert root.focus_get() == desk.search and not desk.filter.get()
+    ui.key(desk.files, "Return")
+    assert not desk.apps and root.focus_get() == desk.items
+    writes = []
+    trace = desk.filter.trace_add("write", lambda *_: writes.append(desk.filter.get()))
+    ui.key(desk.start, "Return")
+    desk.filter.trace_remove("write", trace)
+    assert writes == [""] and desk.apps and root.focus_get() == desk.search
+    print("PASS Ctrl+Escape focus, first letter, modifier guard and Enter on both buttons")
+
+    ui.choose(SPROUT.name)
+    ui.key(desk.remove, "space")
+    dialog = desk.dialog
+    desk.accept.focus_force()
+    root.update()
+    keys.press("Escape", 0x04)
+    assert desk.dialog is dialog and root.grab_current() == dialog and root.focus_get() == desk.accept
+    assert desk.selected() == SPROUT.name and not desk.busy.get()
+    keys.press("Escape")
+    assert not desk.dialog and tuple(catalog.applications()) == rows
+    print("PASS Ctrl+Escape preserved removal consent, Escape dismissed without removal")
+
 
 def check_home(editor):
     from dispatch import HOME
@@ -344,8 +373,22 @@ def check_home(editor):
     history = desk.recent.copy()
     channels = app.channels()
     select(other)
+    editor.button.focus_force()  # Target the shell on the private display.
+    root.update()
+    keys.press("Escape", 0x04)
+    assert root.focus_get() == desk.search and not desk.filter.get()
+    keys.press("p")
+    assert desk.filter.get() == "p" and desk.files.instate(["disabled"])
+    # A synthetic key goes to the focus owner, even when generated on a
+    # different widget. Target the disabled button, never the first result.
+    ui.key(desk.files, "Return")
+    assert desk.apps and desk.filter.get() == "p" and locked(PEBBLE)
+    assert not calls and desk.tasks == {PEBBLE: editor} and app.channels() == channels
     panel = app.shortcut("r")
-    assert desk.home_button.instate(["disabled"])
+    keys.press("Escape", 0x04)
+    desk.start.invoke()
+    assert desk.dialog is panel.root and panel.run and root.grab_current() == panel.run
+    assert desk.filter.get() == "p" and desk.home_button.instate(["disabled"])
     desk.home_button.invoke()
     desk.search.event_generate("<KeyPress>", keysym="e", state=0x40)
     root.update()
@@ -399,7 +442,10 @@ def check_home(editor):
         assert [path.read_bytes() for path in files] == before and not marker.exists()
         assert app.channels() == channels and desk.tasks == {PEBBLE: editor} and locked(PEBBLE)
         if code:
-            assert panel.modal and desk.recent == history
+            modal = panel.modal
+            assert modal and desk.recent == history
+            keys.press("Escape", 0x04)
+            assert panel.modal is modal and root.grab_current() == modal
             keys.press("Escape")
             assert not panel.modal and desk.dialog is panel.root
 
@@ -468,6 +514,8 @@ def check_home(editor):
         assert desk.busy.get() and desk.open_button.instate(["disabled"])
         assert desk.home_button.instate(["disabled"])
         desk.home_button.invoke()
+        opener.event_generate("<KeyPress>", keysym="Escape", state=0x04)
+        assert desk.busy.get() and desk.filter.get() == query
         until(lambda: not desk.busy.get())
         assert desk.status.get() == expected, desk.status.get()
         assert calls[count:] == [[HOME_PROVIDER]] and not marker.exists()
@@ -513,6 +561,7 @@ def check_home(editor):
     keys.press("Right")
     assert root.focus_get() == editor.button and desk.filter.get() == "peb"
     print("PASS taskbar Explorer refusal, click and Enter, return to Pebble with query intact")
+    print("PASS Start shortcut guarded during Run, errors and Home, setup locked beside Pebble")
 
 
 def overlap(first, second, retired=None):

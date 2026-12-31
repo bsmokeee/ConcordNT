@@ -299,3 +299,19 @@ Start two fresh offline guests using the [paired Home recipe](#wine-with-an-inst
 All eight measured layouts at each scale fit inside the display with no overlap between taskbar buttons. Both launch orders gave the same measurements. Each guest passed five bidirectional Tab paths, eight focus checks with a minimum 4.49:1 contrast change, eight Home openings, eleven installed app launches, one expected lock refusal and three removals. The 44 staged hashes, kernel, guest filesystem and QEMU executable matched across runs. I also checked both inventories, package audits, the Wine signature and archive digest.
 
 I used Codex, Google Antigravity for clipping checks and GitHub Copilot for comparing icon sizes. I reused the MIT fixtures and Start artwork. The W03.02 and W03.03 measurements cover the English shell on private Xvfb. Shell scaling leaves the child applications and server DPI unchanged. Long translations, compositor behavior, assistive technology, physical input and visual parity remain open.
+
+## Start from the keyboard
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8253433033) · [Shell](tasks.py) · [Keyboard checks](check_pair.py) · [Guest trace](start-keys.txt)
+
+I added Ctrl+Escape to open Start with focus in its search field. Enter activates Start or Setup files when that button has focus. The existing paired Home option enables the bindings inside the test shell. A dialog keeps its grab until an ordinary Escape or a dialog action.
+
+Repeat the [compact guest recipe](#paired-desktop-at-1280-by-720) at 150%. Run `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh` with the current files.
+
+1. Focus Explorer on the taskbar. Ctrl+Shift+Escape leaves Start closed. Press Ctrl+Escape, then type `s` without clicking. Check that Start selects Sprout. Repeat Ctrl+Escape to clear the filter. Use Enter on Setup files and Start and check their focus destinations.
+2. Open Sprout’s removal prompt. With the confirmation button focused, Ctrl+Escape must leave the prompt open and the catalog unchanged. Escape dismisses it.
+3. While editing in Pebble, open Start from the task button. Check that typing works and Setup files remains disabled. Try Ctrl+Escape during Run, the folder handler errors and an outstanding Home request. Check the original query, focus and task after each handoff.
+
+The first harness sent a synthetic Return while Start search still had focus. Sprout opened and the unexpected process check failed. I explicitly focused the disabled Setup files button and checked the task map, channels and child calls immediately afterward. All three checks passed on the corrected run. The five Tab paths, eight focus checks, eight GTK Home openings, eleven installed app launches, expected lock refusal and three removals also passed. I verified 44 staged hashes, both inventories, audits, the Wine signature and archive digest.
+
+I used Codex, Google Antigravity for the first keystroke and GitHub Copilot for modal isolation. Same MIT fixtures and Start artwork. These W03.02 and W03.03 checks use synthetic input in a 1280 × 720 private Xvfb guest. System-wide shortcuts, compositor focus, assistive technology and physical input remain open.
