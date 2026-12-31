@@ -48,8 +48,12 @@ int main(int argc, char **argv)
 {
     app.start = g_get_monotonic_time();
     measure = argc == 3 && !strcmp(argv[1], "--measure");
-    if ((!measure && argc != 2) || !g_path_is_absolute(argv[argc - 1])) {
-        g_printerr("Usage: explorer [--measure] ABSOLUTE_ROOT\n");
+    gboolean serve = argc == 3 && !strcmp(argv[1], "--file-manager");
+    gboolean desktop = (argc == 2 || argc == 3) && !strcmp(argv[1], "--desktop");
+    const char *root = desktop ? g_get_home_dir() : argv[argc - 1];
+    if ((!measure && !desktop && !serve && argc != 2) || !root || !g_path_is_absolute(root)) {
+        g_printerr("Usage: explorer [--measure | --file-manager] ABSOLUTE_ROOT\n"
+                   "       explorer --desktop [LOCAL_FOLDER_OR_URI]\n");
         return 2;
     }
     g_set_prgname("concord-explorer");
@@ -61,7 +65,23 @@ int main(int argc, char **argv)
         GTK_STYLE_PROVIDER(style), GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
     g_object_unref(style);
     app.loop = g_main_loop_new(NULL, FALSE);
-    build_window(argv[argc - 1]);
+    if ((serve || desktop) && !desktop_start(root, serve)) {
+        g_printerr("Cannot open the desktop scope or own the session file manager.\n");
+        g_main_loop_unref(app.loop);
+        return 1;
+    }
+    build_window(root);
+    if (desktop && argc == 3) {
+        char *folder = desktop_path(argv[2], FALSE);
+        if (folder) {
+            go(app.active, folder);
+            g_free(folder);
+        } else {
+            GtkAlertDialog *alert = gtk_alert_dialog_new("Choose a local folder within Home.");
+            gtk_alert_dialog_show(alert, GTK_WINDOW(app.window));
+            g_object_unref(alert);
+        }
+    }
     g_signal_connect(app.window, "close-request", G_CALLBACK(closing), NULL);
     if (measure)
         g_signal_connect(gtk_widget_get_frame_clock(app.window), "after-paint", G_CALLBACK(painted), NULL);
@@ -69,6 +89,7 @@ int main(int argc, char **argv)
     g_timeout_add(90, drive, NULL);
 #endif
     g_main_loop_run(app.loop);
+    desktop_stop();
     if (app.dialog) gtk_window_destroy(GTK_WINDOW(app.dialog));
     if (app.popup) gtk_widget_unparent(app.popup);
     gtk_window_destroy(GTK_WINDOW(app.window));

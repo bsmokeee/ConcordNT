@@ -93,5 +93,19 @@ void chrome(void);
 void refresh_tree(void);
 void build_window(const char *root);
 void show_properties(void);
+gboolean select_name(Pane *p, const char *name);
+GtkWidget *destination(const char *path, const char *title, const char *kind);
+
+// Desktop integration is explicit. Ordinary scoped windows keep their old sidebar.
+gboolean desktop_start(const char *root, gboolean serve);
+void desktop_stop(void);
+char *desktop_path(const char *value, gboolean uri_only);
+void desktop_finish(Pane *p, gboolean delivered);
+gboolean desktop_places(void);
+void desktop_drives(void);
+void media_start(void);
+void media_stop(void);
+void media_list(void);
+void media_row(const char *kind, const char *name, const char *path, const char *reason);
 Entry *selected(Pane *p, unsigned *count);
 void mark(const char *event, Pane *p);

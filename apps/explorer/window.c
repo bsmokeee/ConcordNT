@@ -138,7 +138,7 @@ static void jump(GtkButton *b, gpointer unused)
     go(app.active, g_object_get_data(G_OBJECT(b), "path"));
 }
 
-static GtkWidget *destination(const char *path, const char *title, const char *kind)
+GtkWidget *destination(const char *path, const char *title, const char *kind)
 {
     GtkWidget *b = gtk_button_new();
     GtkWidget *line = box(GTK_ORIENTATION_HORIZONTAL, 7);
@@ -214,9 +214,11 @@ void chrome(void)
     clear(app.tabs);
     clear(app.tree);
     add(app.tree, destination("", "Quick access", "star"));
-    const char *places[] = {"Desktop", "Downloads", "Documents", "Pictures", "Music", "Videos"};
-    for (unsigned i = 0; i < G_N_ELEMENTS(places); i++) {
-        add(app.tree, styled(destination(places[i], places[i], "folder"), "child"));
+    if (!desktop_places()) {
+        const char *places[] = {"Desktop", "Downloads", "Documents", "Pictures", "Music", "Videos"};
+        for (unsigned i = 0; i < G_N_ELEMENTS(places); i++) {
+            add(app.tree, styled(destination(places[i], places[i], "folder"), "child"));
+        }
     }
     add(app.tree, gtk_separator_new(GTK_ORIENTATION_HORIZONTAL));
     GtkWidget *pc = destination("", "This PC", "pc");
@@ -248,6 +250,7 @@ void chrome(void)
     app.children = box(GTK_ORIENTATION_VERTICAL, 0);
     add(app.tree, app.children);
     refresh_tree();
+    desktop_drives();
     for (unsigned i = 0; i < p->count; i++) {
         const char *text = leaf(p->tabs[i].path);
         GtkWidget *b = gtk_button_new();

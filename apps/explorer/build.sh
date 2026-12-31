@@ -27,7 +27,8 @@ fi
     od -An -tu1 -v "$src/explorer.css" | awk '{for(i=1;i<=NF;i++) printf "%s,", $i; print ""}'
     echo '0};'
 } >style.h
-files=("$src"/{main,scan,pane,actions,window}.c)
+common=("$src"/{main,scan,pane,actions,window,desktop}.c)
+files=("${common[@]}" "$src/media.c")
 "$compiler" "${flags[@]}" -I. "${files[@]}" "${libs[@]}" -o explorer
 if [[ ${D09_FIXTURES-} == 1 ]]; then
     "$compiler" "${flags[@]}" -I. -I"$src/../../tests/d09" -DEXPLORER_LAB "${files[@]}" "${libs[@]}" -o drive
@@ -36,4 +37,9 @@ if [[ ${D11_FIXTURES-} == 1 ]]; then
     lab="$src/../../tests/d11"
     "$compiler" "${flags[@]}" -I. -I"$lab" -DEXPLORER_LAB "${files[@]}" "${libs[@]}" -o search-ui
     "$compiler" "${flags[@]}" -I"$src" -DEXPLORER_LAB "$src/scan.c" "$lab/fixture.c" -l:libglib-2.0.so.0 -o search-check
+fi
+if [[ ${D12_FIXTURES-} == 1 ]]; then
+    lab="$src/../../tests/d12"
+    "$compiler" "${flags[@]}" -I. -I"$lab" -DEXPLORER_LAB "${common[@]}" "${libs[@]}" -o desktop-ui
+    "$compiler" "${flags[@]}" "$lab/choice.c" "${libs[@]}" -o choice
 fi

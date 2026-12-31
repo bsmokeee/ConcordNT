@@ -1,0 +1,191 @@
+D12 / offline Ubuntu Base 26.04.1 amd64 / TCG / private fixtures
+SHA-256 of evidence archive 02dfd9fa2d68f58fff92740bffaaa4b55fe1aece071a23b5a5c52597b517f753
+SHA-256 of qemu c685be563d0e139596a8aa9ddb6be7236e205ab104b89a69a7798d1b319d11bc
+SHA-256 of root efb763c1ae9dc31e3c2c8eeeccb8265de4a86c6fc144d16e41bf111bf8c20f57
+SHA-256 of kernel fc837bd51ccd3f92b3ac8d62cd7bf04e1f64e9f7d37fb96103cacac659e6bce3
+SHA-256 of D09 lock 4934a4ca90fd6588c88032f0003b02aba4f8e015b29176d0dac01da243933346
+122 A04 packages, 184 extra hashes and 294 installed matched; two dpkg audits empty
+uid=1208(a04) gid=1208(a04) groups=1208(a04)
+2c403108f3470fb227e15d8c6673e1a867e81d50052b6edafa010fc1bae6891e  /lab/tests/d12/choice.c
+d2264fab8ec2d875a7314f3cf4d341d2655c7b673c6ce2bb9f9b10252d74fc33  /lab/tests/d12/drive.h
+28e2887aa464041fea3e42aa09b84b3462d2cb98aec3793968338afc2d242a5c  /lab/tests/d12/run.sh
+1b449445aa66ccbc4a5bc882d1f8d27ef7ac8f980bbc75a588969447b75ee52a  /lab/tests/d11/drive.h
+0089a2dec628873ce2840e18208fe3105c07033f18f82c4f1d0c91bf0f68ab6c  /lab/tests/d11/fixture.c
+f59309bc8783b959ffce1febf1da83befdd93f5692cded974d8e230303e1eba5  /lab/tests/d11/run.sh
+40e1ab6ed83802658ef818a9a9226b18434177d46e6675ae3fb9a7f5929b7883  /lab/apps/explorer/actions.c
+8cc7fda96b1669dbb75851fe892855775485168a2781f00720314e8aedfa78e3  /lab/apps/explorer/build.sh
+55c569f19ee63e20fb64a6d2b3dc3cdbd1585368131b935bc9e7198eda1d11b4  /lab/apps/explorer/desktop.c
+57257cde343d5989e25fb27ff631414c1f30aeee560761a650b21b5939c42ea0  /lab/apps/explorer/explorer.css
+69dd96be14743b969904a4dfe141bb4c2879fbffdb2dd8c9bb5ebde704c5244d  /lab/apps/explorer/main.c
+14e296a7b27d3f373d1f41c83c226936e3ea70944cd897fa7632b4a28447ff38  /lab/apps/explorer/media.c
+fe4b4432a639ae1c905e4054255017547922dc4f65f28d62ae3644bbf56e4964  /lab/apps/explorer/org.concordnt.Explorer.desktop
+bea7798360073839367d912d35e559ec3a5bf6ea5c83135219fc24839d3c5d99  /lab/apps/explorer/pane.c
+bb8e6dcd6796917bc6b5a7d770cd9f3435a75ae6abde603f9bb4ba93cb1ad5a1  /lab/apps/explorer/scan.c
+448c1e1499fba0e737b3b29eff8bc0268dfaa9c2fcc77a82a2175406df2e6c65  /lab/apps/explorer/scan.h
+323a5811ab141b51f91242450d24aa5e818ad0e72cc9838e1920739c34c35be8  /lab/apps/explorer/ui.h
+76da8a2f7232205be522775762aee2b7e9dd0b42686bb499d43092c638784b44  /lab/apps/explorer/window.c
+dd900803600d6adc34c4fd2cf1bc606b27ea0ce6e944fbbbf4ac118681a0811c  /lab/tests/d09/drive.h
+2b1cc3514e4bb133138fb4f8d5a63d750e25afdd9f428f1e9ea0e0a0cb3a9e3b  /lab/tests/d09/run.sh
+cf08b3d080547f8de5718134f6b67a7ac3549012758c555cbf216189dbd1bd53  build/choice
+ce277fc833f976b1223e677d013f5992dabd3740d0790ffe7ac3067c48721438  build/desktop-ui
+5927ded8b90a837850f476f22939e181e9ffe4b3df026bc685ddbee6f67feb23  build/drive
+2210416738409877c5f39dcea8379af61707d73e998586a7ced3138a479cf84e  build/explorer
+6d7e5710dbe0d0b30c94b556b543ec527bff30d716d815e9f8fc9d3381898bfa  build/search-check
+f40123fee826a370595f2fc010e149af69dbb13281b9f7378b27e71b085c9b7d  build/search-ui
+6c891ec935b1684bb5c388be6756afa68d97878275339b14625fc91511103915  build/style.h
+  Class:                             ELF64
+  Type:                              DYN (Position-Independent Executable file)
+  Machine:                           Advanced Micro Devices X86-64
+
+D09 regression (standalone runs first, then three test scales)
+cold
+first-list-paint us=920865 cpu_us=857838 rss_peak_kib=44208 rows=11 cells=44
+exit us=2049583 cpu_us=995514 rss_peak_kib=48448 rows=0 cells=0
+warm
+first-list-paint us=609344 cpu_us=579500 rss_peak_kib=44460 rows=11 cells=44
+exit us=1011697 cpu_us=686056 rss_peak_kib=48744 rows=0 cells=0
+ui-1
+first-list-paint us=644414 cpu_us=615277 rss_peak_kib=44532 rows=11 cells=44
+A11Y grid and search labels, grid role and bounds OK, scale=1.00 window=1280x720
+PROGRESS partial=33 rows=4096 live-cells=820
+A11Y grid and search labels, grid role and bounds OK, scale=1.00 window=1280x720
+D09 UI checks passed
+exit us=11779048 cpu_us=7814465 rss_peak_kib=66548 rows=0 cells=0
+ui-1.5
+first-list-paint us=783565 cpu_us=725499 rss_peak_kib=53796 rows=11 cells=44
+A11Y grid and search labels, grid role and bounds OK, scale=1.50 window=1280x720
+PROGRESS partial=62 rows=4096 live-cells=820
+A11Y grid and search labels, grid role and bounds OK, scale=1.50 window=1280x720
+D09 UI checks passed
+exit us=17890158 cpu_us=12609692 rss_peak_kib=76656 rows=0 cells=0
+ui-2
+first-list-paint us=774291 cpu_us=715384 rss_peak_kib=50420 rows=11 cells=44
+A11Y grid and search labels, grid role and bounds OK, scale=2.00 window=960x540
+PROGRESS partial=60 rows=4096 live-cells=820
+A11Y grid and search labels, grid role and bounds OK, scale=2.00 window=960x540
+D09 UI checks passed
+exit us=17055522 cpu_us=12754708 rss_peak_kib=76120 rows=0 cells=0
+D09 checks passed
+
+Reader
+names phase hits indexed bytes reused wall_us cpu_us rss_kib
+100 browse 100 0 0 0 10513 5084 4184
+100 live 1 0 0 0 1581 941 4188
+100 build 1 100 3200 0 7628 1212 4192
+100 indexed 1 100 3200 1 2223 672 4192
+100 miss 0 100 3200 1 1796 531 4192
+100 opt-out 1 0 0 0 5228 1062 4188
+100 rebuild 1 100 3200 0 3817 936 4192
+1000 browse 1000 0 0 0 23530 20939 4300
+1000 live 1 0 0 0 8486 4024 4300
+1000 build 1 1000 32000 0 7348 4641 4304
+1000 indexed 1 1000 32000 1 1803 1393 4304
+1000 miss 0 1000 32000 1 2307 1413 4304
+1000 opt-out 1 0 0 0 6433 3665 4304
+1000 rebuild 1 1000 32000 0 6055 4401 4304
+10000 browse 4096 0 0 0 88532 85148 4304
+10000 live 1 0 0 0 36158 35029 4304
+10000 build 1 10000 320000 0 44231 40503 4572
+10000 indexed 1 10000 320000 1 12248 11308 4572
+10000 miss 0 10000 320000 1 10327 9810 4572
+10000 opt-out 1 0 0 0 35901 34901 4572
+10000 rebuild 1 10000 320000 0 43367 41484 4572
+100000 browse 4096 0 0 0 109580 107561 4572
+100000 live 1 0 0 0 346962 344727 4572
+100000 build 1 100000 3200000 0 421594 419178 7384
+100000 indexed 1 100000 3200000 1 104627 102981 7384
+100000 miss 0 100000 3200000 1 94256 93229 7384
+100000 opt-out 1 0 0 0 326817 322876 7384
+100000 rebuild 1 100000 3200000 0 429155 427239 7384
+100000 replace 1 100000 3200000 1 95823 95588 7416
+100000 mid-scan 1 100000 3199984 0 333177 332168 7424
+PASS queued stale replacement, delayed worker cancellation and missing path
+PASS rename, search permission loss, ancestor denial, moved ancestor and symlink refusal
+100001 name-limit 1 0 0 0 339468 336344 7424
+PASS 100001 names and >8 MiB discard, hidden rows do not consume cap
+D11 reader passed
+
+D11 headless Wayland UI
+load us=368515 cpu_us=391214 rss_peak_kib=34692 rows=0 cells=0
+rows us=421785 cpu_us=445265 rss_peak_kib=38696 rows=8 cells=32
+settled us=425481 cpu_us=448966 rss_peak_kib=38824 rows=8 cells=32
+first-paint us=590399 cpu_us=588529 rss_peak_kib=44080 rows=8 cells=32
+first-list-paint us=590502 cpu_us=588656 rss_peak_kib=44080 rows=8 cells=32
+load us=610440 cpu_us=604801 rss_peak_kib=44132 rows=0 cells=0
+rows us=772223 cpu_us=741625 rss_peak_kib=46564 rows=64 cells=256
+settled us=5072174 cpu_us=4476366 rss_peak_kib=64488 rows=4096 cells=820
+load us=5350607 cpu_us=4688626 rss_peak_kib=64488 rows=0 cells=4
+rows us=5353094 cpu_us=4691119 rss_peak_kib=64488 rows=1 cells=8
+settled us=5353495 cpu_us=4691457 rss_peak_kib=64488 rows=1 cells=8
+load us=5457866 cpu_us=4775153 rss_peak_kib=64488 rows=0 cells=4
+rows us=5586396 cpu_us=4877175 rss_peak_kib=64488 rows=1 cells=4
+settled us=5586947 cpu_us=4877732 rss_peak_kib=64488 rows=1 cells=4
+PASS UI beyond display cap, case folding and index opt-in
+load us=5677915 cpu_us=4918470 rss_peak_kib=64488 rows=0 cells=4
+load us=5679013 cpu_us=4919257 rss_peak_kib=64488 rows=0 cells=4
+settled us=5725961 cpu_us=4959874 rss_peak_kib=64488 rows=0 cells=0
+CHANGE create
+load us=6019696 cpu_us=5032798 rss_peak_kib=64488 rows=0 cells=0
+rows us=6055172 cpu_us=5066586 rss_peak_kib=64488 rows=1 cells=4
+settled us=6055679 cpu_us=5067096 rss_peak_kib=64488 rows=1 cells=4
+CHANGE append
+load us=6229691 cpu_us=5170296 rss_peak_kib=64488 rows=0 cells=0
+rows us=6265438 cpu_us=5205256 rss_peak_kib=64488 rows=1 cells=4
+settled us=6265978 cpu_us=5205805 rss_peak_kib=64488 rows=1 cells=4
+CHANGE rename
+load us=6441212 cpu_us=5314022 rss_peak_kib=64488 rows=0 cells=0
+settled us=6475833 cpu_us=5346098 rss_peak_kib=64488 rows=0 cells=0
+load us=6511698 cpu_us=5381485 rss_peak_kib=64488 rows=0 cells=0
+load us=6512723 cpu_us=5382141 rss_peak_kib=64488 rows=0 cells=0
+rows us=6585319 cpu_us=5430625 rss_peak_kib=64488 rows=1 cells=4
+settled us=6585888 cpu_us=5431197 rss_peak_kib=64488 rows=1 cells=4
+CHANGE delete
+load us=6856685 cpu_us=5537041 rss_peak_kib=64488 rows=0 cells=0
+settled us=6907893 cpu_us=5573038 rss_peak_kib=64488 rows=0 cells=0
+PASS UI live creation, metadata, rename and deletion
+load us=6942214 cpu_us=5606948 rss_peak_kib=64488 rows=0 cells=0
+load us=6942844 cpu_us=5607576 rss_peak_kib=64488 rows=0 cells=0
+rows us=7015159 cpu_us=5655752 rss_peak_kib=64488 rows=1 cells=4
+settled us=7015676 cpu_us=5656277 rss_peak_kib=64488 rows=1 cells=4
+CHANGE deny
+load us=7274437 cpu_us=5759687 rss_peak_kib=64488 rows=0 cells=0
+settled us=7292120 cpu_us=5760449 rss_peak_kib=64488 rows=0 cells=0
+CHANGE restore
+load us=7640331 cpu_us=5797540 rss_peak_kib=64488 rows=0 cells=0
+rows us=7726313 cpu_us=5871121 rss_peak_kib=64488 rows=1 cells=4
+settled us=7726837 cpu_us=5871653 rss_peak_kib=64488 rows=1 cells=4
+load us=7799744 cpu_us=5907615 rss_peak_kib=64488 rows=0 cells=4
+rows us=7887967 cpu_us=5979451 rss_peak_kib=64488 rows=1 cells=4
+settled us=7888527 cpu_us=5979948 rss_peak_kib=64488 rows=1 cells=4
+PASS UI permission withdrawal, F5 recheck and opt-out
+exit us=7941399 cpu_us=6030442 rss_peak_kib=64488 rows=0 cells=0
+D11 checks passed
+
+D12 / private bus, native monitor and original doubles
+PASS desktop entry opens Work Ω
+PASS native backend opens Media
+PASS provider conflict
+REFUSED ShowFolders file:///home/a04/browser/Media,file:///home/a04/browser/Documents
+REFUSED ShowFolders /home/a04/browser
+REFUSED ShowFolders smb://example.invalid/share
+REFUSED ShowFolders file://example.invalid/home/a04/browser
+REFUSED ShowFolders file:///home/a04/browser-other
+REFUSED ShowFolders file:///home/a04/browser/%2e%2e/browser-other
+REFUSED ShowFolders file:///home/a04/browser/Link
+REFUSED ShowItems file:///home/a04/browser/Documents/.hidden
+REFUSED ShowItems file:///home/a04/browser/Documents/unknown
+REFUSED ShowFolders file:///home/a04/browser/Denied
+KEY mount
+PASS places, keyboard mount and removal
+PASS folder opened
+PASS exact selection
+KEY escape
+PASS properties dismissed
+PASS permission error visible
+PASS usable after refusals
+settings/mimeapps.list: OK
+settings/user-dirs.dirs: OK
+data/applications/org.concordnt.Explorer.desktop: OK
+data/applications/original.desktop: OK
+D12 checks passed
+A04_EXIT=0

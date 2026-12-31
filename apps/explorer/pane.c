@@ -168,6 +168,7 @@ static void focus_in(GtkEventControllerFocus *ctrl, gpointer data)
 
 static void stop_sources(Pane *p)
 {
+    desktop_finish(p, FALSE);
     if (p->monitor) g_source_remove(p->monitor);
     if (p->timer) g_source_remove(p->timer);
     p->monitor = p->timer = 0;
@@ -205,6 +206,18 @@ static gboolean changed_folder(int fd, GIOCondition condition, gpointer data)
     (void)fd; (void)condition;
     invalidate(data);
     return G_SOURCE_REMOVE;
+}
+
+gboolean select_name(Pane *p, const char *name)
+{
+    GListModel *model = G_LIST_MODEL(p->selection);
+    for (unsigned i = 0, n = g_list_model_get_n_items(model); i < n; ++i) {
+        if (strcmp(at(p, i)->name, name)) continue;
+        gtk_selection_model_select_item(GTK_SELECTION_MODEL(p->selection), i, TRUE);
+        gtk_column_view_scroll_to(GTK_COLUMN_VIEW(p->grid), i, NULL, GTK_LIST_SCROLL_NONE, NULL);
+        return gtk_selection_model_is_selected(GTK_SELECTION_MODEL(p->selection), i);
+    }
+    return FALSE;
 }
 
 static gboolean deliver(gpointer data)
@@ -247,22 +260,17 @@ static gboolean deliver(gpointer data)
             p->monitor = g_unix_fd_add(fd, G_IO_IN | G_IO_HUP | G_IO_ERR | G_IO_NVAL,
                                        changed_folder, p);
         if (p->restore) {
-            unsigned n = g_list_model_get_n_items(G_LIST_MODEL(p->selection));
-            for (unsigned i = 0; i < n; ++i) {
-                if (!strcmp(at(p, i)->name, p->restore)) {
-                    gtk_selection_model_select_item(GTK_SELECTION_MODEL(p->selection), i, TRUE);
-                    gtk_column_view_scroll_to(GTK_COLUMN_VIEW(p->grid), i, NULL,
-                                              GTK_LIST_SCROLL_NONE, NULL);
-                    break;
-                }
-            }
+            select_name(p, p->restore);
             g_clear_pointer(&p->restore, g_free);
         }
         if (p == app.active) refresh_tree();
     }
     g_free(b); // Ownership of every row moved into the store.
     select_status(p);
-    if (done) mark("settled", p);
+    if (done) {
+        desktop_finish(p, TRUE);
+        mark("settled", p);
+    }
     return !done;
 }
 
@@ -291,6 +299,7 @@ void load(Pane *p)
 void activate(Pane *p)
 {
     if (app.active == p) return;
+    desktop_finish(app.active, FALSE);
     app.active = p;
     chrome();
     select_status(p);
