@@ -1,0 +1,80 @@
+1b1151fc42e6371c8996f819a3a99745e24c46a8ef19727685718d0f29b71a34  evidence.tar.gz
+uid=1208(a04) gid=1208(a04) groups=1208(a04)
+filediff.rs: OK
+LICENSE: OK
+09a88eb2b7c7a069a5b58a57e6af46a72f242cf4539724c9f5840a5393ee4514  browse.rs
+46e310bc9429b32c1abc3b8a7a2b64afa17424b7d39e2ca5f3750b7218bf2a66  run.sh
+rustc 1.97.1 (8bab26f4f 2026-07-14) (built from a source tarball)
+binary: rustc
+commit-hash: 8bab26f4f68e0e26f0bb7960be334d5b520ea452
+commit-date: 2026-07-14
+host: x86_64-unknown-linux-gnu
+release: 1.97.1
+LLVM version: 22.1.2
+rustc 1.97.1 (8bab26f4f 2026-07-14) (built from a source tarball)
+b313c8c1f59d86f2f7f671b0c2d6609775e3224e2376e10fb89e217e59d1214d  second/libfilediff.rlib
+b313c8c1f59d86f2f7f671b0c2d6609775e3224e2376e10fb89e217e59d1214d  first/libfilediff.rlib
+329588 first/libfilediff.rlib
+af457ebf40b24c4af26d716321830a2f451a55f07d4eb1c1260a90db63fb6ff5  second/adapter
+af457ebf40b24c4af26d716321830a2f451a55f07d4eb1c1260a90db63fb6ff5  first/adapter
+381792 first/adapter
+3a0085e4970962258ce1a9a0bb095fa295ae26b789f1db302b1760ebbf129f54  second/independent
+3a0085e4970962258ce1a9a0bb095fa295ae26b789f1db302b1760ebbf129f54  first/independent
+377696 first/independent
+  Class:                             ELF64
+  Machine:                           Advanced Micro Devices X86-64
+      [Requesting program interpreter: /lib64/ld-linux-x86-64.so.2]
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [ld-linux-x86-64.so.2]
+[left]
+F .dot
+F A
+D dir
+F line\nbreak
+L link
+F \xff
+[right]
+F .dot
+F A
+D dir
+F line\nbreak
+L link
+F \xff
+equal listings
+first difference at byte 7
+first difference at byte 0
+browse failed: expected left right
+browse failed: No such file or directory (os error 2)
+browse failed: expected a directory
+browse failed: directory exceeds fixture limit
+independent checks passed
+  Class:                             ELF64
+  Machine:                           Advanced Micro Devices X86-64
+      [Requesting program interpreter: /lib64/ld-linux-x86-64.so.2]
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [ld-linux-x86-64.so.2]
+[left]
+F .dot
+F A
+D dir
+F line\nbreak
+L link
+F \xff
+[right]
+F .dot
+F A
+D dir
+F line\nbreak
+L link
+F \xff
+equal listings
+first difference at byte 7
+first difference at byte 0
+browse failed: expected left right
+browse failed: No such file or directory (os error 2)
+browse failed: expected a directory
+browse failed: directory exceeds fixture limit
+adapter checks passed
+D08 checks passed
