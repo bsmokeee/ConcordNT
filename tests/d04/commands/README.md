@@ -315,3 +315,19 @@ Repeat the [compact guest recipe](#paired-desktop-at-1280-by-720) at 150%. Run `
 The first harness sent a synthetic Return while Start search still had focus. Sprout opened and the unexpected process check failed. I explicitly focused the disabled Setup files button and checked the task map, channels and child calls immediately afterward. All three checks passed on the corrected run. The five Tab paths, eight focus checks, eight GTK Home openings, eleven installed app launches, expected lock refusal and three removals also passed. I verified 44 staged hashes, both inventories, audits, the Wine signature and archive digest.
 
 I used Codex, Google Antigravity for the first keystroke and GitHub Copilot for modal isolation. Same MIT fixtures and Start artwork. These W03.02 and W03.03 checks use synthetic input in a 1280 × 720 private Xvfb guest. System-wide shortcuts, compositor focus, assistive technology and physical input remain open.
+
+## Return from Start to a running task
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8253770688) · [Keyboard return](tasks.py) · [Checks](check_pair.py) · [Trace](start-return.txt)
+
+I fixed Escape when Start opens from a running task button. Previously Escape tried to show Setup files, which stays disabled while an app runs. The paired desktop now remembers the task object, search text and selected row. Escape restores the query and surviving row, then focuses the original task button if it is still available. Otherwise it focuses Start. A new app launch clears the saved return.
+
+Use the [compact 150% guest recipe](#paired-desktop-at-1280-by-720) and run `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh` on the private display.
+
+1. From Pebble’s task button open Start with Ctrl+Escape. Type `p` and open Run. Dismiss Run with Escape. Press Down and Escape. Expect the original task button and query. The same draft must accept the next edit.
+2. With two tasks, select a row below the first. From the second task open Start and type `z`. Escape must restore both the active and selected row, and focus the second task.
+3. Repeat from the first task, then close it while Start is open. Escape must focus Start. Enter reopens the list without launching or changing the surviving app.
+
+My first run stopped when a test variable for the selection replaced the saved Explorer entry bytes. I separated them and repeated the guest check. Both launch orders passed. The setup lock, channels and history held. All earlier shortcut, focus and layout checks passed alongside eight Home openings, eleven installed launches, one expected lock refusal and three removals. I checked 44 staged hashes, package inventories, audits, the Wine signature and archive digest.
+
+I used Codex, Google Antigravity for target identity and GitHub Copilot for the Enter check after closing a task. Existing MIT fixtures and Start artwork. These W03.02 and W03.03 checks cover keyboard focus inside the test shell on private Xvfb at 1280 × 720 and 150%. Focusing a task button does not activate a client window. Compositor behavior, screen readers and physical input remain open.

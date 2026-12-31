@@ -373,6 +373,7 @@ def check_home(editor):
     history = desk.recent.copy()
     channels = app.channels()
     select(other)
+    original_selection = desk.filter.get(), desk.selected()
     editor.button.focus_force()  # Target the shell on the private display.
     root.update()
     keys.press("Escape", 0x04)
@@ -395,6 +396,15 @@ def check_home(editor):
     assert not calls and not desk.busy.get() and root.focus_get() == panel.entry
     keys.press("Escape")
     assert not desk.dialog and root.focus_get() == desk.search
+    keys.press("Down")
+    assert root.focus_get() == desk.items
+    keys.press("Escape")
+    assert root.focus_get() == editor.button and (desk.filter.get(), desk.selected()) == original_selection
+    assert desk.start_return is None and desk.files.instate(["disabled"])
+    assert not calls and desk.recent == history and app.channels() == channels and locked(PEBBLE)
+    print("PASS Escape from Start results after Run restores the editing task and query")
+    keys.press("Escape", 0x04)
+    assert root.focus_get() == desk.search
 
     def trigger(expected):
         before = [path.read_bytes() for path in files]
@@ -616,9 +626,37 @@ def overlap(first, second, retired=None):
     keys.press("Right")
     cycle(b)
     assert a.phase == "shown" and not list(a.channel.iterdir())
+    if desk.home_button:
+        history = desk.recent.copy()
+        desk.filter.set("")
+        ui.choose(second.name)
+        assert root.focus_get() == b.button and desk.items.curselection()[0] > 0
+        keys.press("Escape", 0x04)
+        keys.press("z")
+        assert root.focus_get() == desk.search and not desk.selected()
+        keys.press("Escape")
+        assert root.focus_get() == b.button and desk.start_return is None
+        assert not desk.filter.get() and desk.selected() == desk.items.get("active") == second.name
+        assert locked(first) and locked(second) and desk.files.instate(["disabled"])
+        keys.press("Left")
+        assert root.focus_get() == a.button
+        keys.press("Escape", 0x04)
+        keys.press("p")
+        assert root.focus_get() == desk.search and desk.filter.get() == "p"
     ui.key(a.stop, "space")
     until(lambda: first not in desk.tasks)
     assert not locked(first) and locked(second) and root.focus_get() == desk.search
+    if desk.home_button:
+        assert not a.button.winfo_exists()
+        keys.press("Escape")
+        assert root.focus_get() == desk.start and desk.selected() == second.name
+        assert desk.start_return is None and desk.files.instate(["disabled"])
+        keys.press("Return")
+        assert root.focus_get() == desk.search and desk.tasks == {second: b}
+        assert b.phase == "shown" and not list(b.channel.iterdir())
+        assert desk.recent == history and app.channels() == before and not locked(first)
+        ui.choose(second.name)
+        print("PASS Escape back to", second.name, "then Start after", first.name, "retired")
     keys.press("t", 0x40)
     cycle(b)
     ui.key(b.stop, "space")
