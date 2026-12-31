@@ -6,14 +6,16 @@ const byId = id => document.getElementById(id);
 const overlay = byId("overlay");
 const note = byId("document");
 const apps = {
-  manager: { name: "Device Manager", title: "Device Manager", target: "#manager [tabindex='0']" },
+  manager: { name: "Device Manager", title: "Device Manager", target: "#manager [tabindex='0']", command:"devmgmt.msc" },
+  network: { name: "Network Connections", title: "Network Connections", target:"#ethernetLink", command:"ncpa.cpl" },
   files:  { name: "Concord Explorer", title: "Documents", target: "#files .explorer button" },
   editor: { name: "Notepad", title: "Trail notes.txt", target: "#document" },
   game:   { name: "Summit Run", title: "Summit Run", target: "#advance" },
   panel:  { name: "Control Panel", title: "Control Panel", target: "#view" },
 };
 const names = Object.keys(apps);
-const pinned = names.filter(id => id !== "manager");
+const pinned = names.filter(id => !apps[id].command);
+const utilities = names.filter(id => apps[id].command);
 const stack = [];
 let active, saved = note.value, paused = false, stage = 0;
 let overlayBack = null, bannerTimer;
@@ -29,7 +31,7 @@ const task = (name, label, attr) =>
   `<button title="${label}" aria-label="${label}" ${attr}>${icon(name)}</button>`;
 byId("pinned").innerHTML = task("start", "Start", 'id="start"') +
   task("search", "Search", 'id="find" data-alt') + task("switch", "Switch windows", 'id="switch"') +
-  [...pinned, "manager"].map(id => task(id, apps[id].name, `data-task="${id}"`)).join("");
+  [...pinned, ...utilities].map(id => task(id, apps[id].name, `data-task="${id}"`)).join("");
 byId("shortcuts").innerHTML = ["files", "panel", "editor", "game"].map(id =>
   `<button data-open="${id}">${icon(id)}${id === "editor" ? apps[id].title : apps[id].name}</button>`
 ).join("");
@@ -144,7 +146,8 @@ overlay.addEventListener("click", event => {
 overlay.addEventListener("keydown", event => {
   if (event.key !== "Tab") return;
   const stops = [...overlay.querySelectorAll("input, select, button:not(:disabled), [tabindex]")]
-    .filter(el => el.tabIndex >= 0 && !el.disabled && el.getClientRects().length);
+    .filter(el => el.tabIndex >= 0 && !el.disabled &&
+      (el.type !== "radio" || el.checked) && el.getClientRects().length);
   const first = stops[0], last = stops[stops.length - 1];
   if (document.activeElement === (event.shiftKey ? first : last)) {
     event.preventDefault();
@@ -175,14 +178,14 @@ function start() {
   function results() {
     const query = search.value.trim().toLowerCase();
     const entries = [
-      ...names.map(id => ({ id, name:apps[id].name, alias:apps[id].title, image:id })),
+      ...pinned.map(id => ({ id, name:apps[id].name, alias:apps[id].title, image:id })),
       { id:"sound", name:"Sound", image:"sound" }, { id:"alerts", name:"Notifications", image:"bell" }
     ];
     if (query || allApps) {
-      entries.find(item => item.id === "manager").alias = "devmgmt.msc";
+      for (const id of utilities) entries.push({id, name:apps[id].name, alias:apps[id].command, image:id});
       entries.push({id:"run", name:"Run", image:"run"});
     }
-    const matches = entries.filter(item => (query || allApps || item.id !== "manager") &&
+    const matches = entries.filter(item =>
       [item.name, item.alias].join(" ").toLowerCase().includes(query));
     if (allApps) matches.sort((a,b) => a.name.localeCompare(b.name));
     if (query) matches.sort((a,b) => Number(b.name.toLowerCase() === query) - Number(a.name.toLowerCase() === query));

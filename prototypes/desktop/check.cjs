@@ -252,6 +252,123 @@ async function journey(page, width, height, scale) {
   await click("#game .close");
   assert.deepEqual(await state(), edited);
 
+  // Run and Start share a single fictional adapter. Walk out through every cancel.
+  async function expectDetails(ip, dns, metric) {
+    await click("#details");
+    assert.ok(await focused("#back"));
+    assert.deepEqual(await q("#currentIP, #currentDNS, #currentMetric").allTextContents(), [ip, dns, metric]);
+    await fits("#overlay, #overlay dl, #overlay dd, #back");
+    await key("Escape");
+    assert.ok(await focused("#details"));
+  }
+  async function invalid(selector, value, corrected) {
+    await q(selector).fill(value);
+    await click("#accept");
+    assert.ok(await focused(selector));
+    assert.equal(await q(selector).getAttribute("aria-invalid"), "true");
+    assert.ok(await q("#networkError").textContent());
+    await fits("#overlay, #networkError, #accept, #back");
+    await q(selector).fill(corrected);
+    assert.equal(await q("#networkError").textContent(), "");
+  }
+  const defaults = ["192.0.2.42","192.0.2.53","Automatic"];
+  await key("Control+Shift+Space");
+  await q("#command").fill("ncpa.cpl");
+  await key("Enter");
+  assert.ok(await focused("#ethernetLink"));
+  await key("Shift+F10");
+  assert.ok(await focused("#statusMenu"));
+  await key("Enter");
+  await expectDetails(...defaults);
+  await click("#properties");
+  assert.ok(await focused("#bindings"));
+  await key("Enter");
+  assert.ok(await focused("#autoIP"));
+  assert.ok(await q("#ip").isDisabled() && await q("#preferred").isDisabled());
+  await key("ArrowDown");
+  assert.ok(await focused("#autoIPManual"));
+  await key("Shift+Tab");
+  assert.ok(await focused("#back"));
+  await key("Tab");
+  assert.ok(await focused("#autoIPManual"));
+  await click("#autoDNSManual");
+  await invalid("#ip","192.0.2.300","192.0.2.91");
+  await invalid("#mask","255.0.255.0","255.255.255.0");
+  await invalid("#mask","255.255.255.254","255.255.254.0");
+  await invalid("#gateway","192.0.4.8","192.0.3.1");
+  await invalid("#alternate","192.0.2.53","192.0.2.54");
+  await click("#advanced");
+  assert.ok(await focused("#autoMetric") && await q("#metric").isDisabled());
+  await key("Space");
+  await invalid("#metric","0","77");
+  await key("Escape");
+  assert.ok(await focused("#advanced"));
+  assert.equal(await q("#ip").inputValue(), "192.0.2.91");
+  await click("#advanced");
+  assert.ok(await q("#autoMetric").isChecked());
+  await click("#autoMetric");
+  await q("#metric").fill("77");
+  await click("#accept");
+  assert.ok(await focused("#advanced"));
+  await click("#back");
+  assert.ok(await focused("#bindings"));
+  await click("#ipv4");
+  assert.ok(await q("#autoIP").isChecked() && await q("#autoDNS").isChecked());
+  await click("#advanced");
+  assert.ok(await q("#autoMetric").isChecked());
+  await key("Escape");
+  await click("#autoIPManual");
+  await q("#ip").fill("192.0.2.77");
+  await click("#accept");
+  assert.ok(await focused("#bindings"));
+  await click("#back");
+  assert.ok(await focused("#properties"));
+  await expectDetails(...defaults);
+  await click("#back");
+  assert.ok(await focused("#ethernetLink"));
+  await click("#network .close");
+  assert.deepEqual(await state(), edited);
+
+  await search("Network Connections");
+  assert.ok(await focused("#ethernetLink"));
+  await q("#ethernetLink").click({button:"right"});
+  await click("#propertiesMenu");
+  await click("#ipv4");
+  await click("#autoIPManual");
+  await q("#ip").fill("192.0.2.91");
+  await q("#mask").fill("255.255.254.0");
+  await q("#gateway").fill("192.0.3.1");
+  await click("#autoDNSManual");
+  await q("#preferred").fill("192.0.2.54");
+  await click("#advanced");
+  await click("#autoMetric");
+  await q("#metric").fill("77");
+  await click("#accept");
+  await click("#accept");
+  await click("#accept");
+  assert.ok(await focused("#ethernetLink"));
+  await key("Enter");
+  await expectDetails("192.0.2.91","192.0.2.54","77");
+  await key("Escape");
+  await click("#linkProperties");
+  await click("#ipv4");
+  assert.ok(await focused("#autoIPManual"));
+  await click("#autoIP");
+  await click("#autoDNS");
+  await click("#advanced");
+  assert.equal(await q("#metric").inputValue(), "77");
+  await click("#autoMetric");
+  await click("#accept");
+  await click("#accept");
+  await click("#accept");
+  assert.ok(await focused("#linkProperties"));
+  await click("#linkStatus");
+  await expectDetails(...defaults);
+  await key("Escape");
+  assert.ok(await focused("#linkStatus"));
+  await click("#network .close");
+  assert.deepEqual(await state(), edited);
+
   await page.emulateMedia({ forcedColors:"active", reducedMotion:"reduce" });
   await page.goto(url + "?labels=de");
   assert.ok(await page.evaluate(() => matchMedia("(forced-colors: active)").matches &&
@@ -280,4 +397,17 @@ async function journey(page, width, height, scale) {
   await fits("#overlay, #driverPage, #propertiesCancel");
   await key("Escape");
   assert.ok(await focused("#ethernet"));
+  await search("ncpa.cpl");
+  assert.ok(await focused("#ethernetLink"));
+  await fits("#network, #ethernetLink, #pinned, #tray");
+  await key("Enter");
+  await click("#properties");
+  await click("#ipv4");
+  await fits("#overlay, #overlay fieldset, #advanced, #back");
+  await click("#advanced");
+  await fits("#overlay, #metric, #accept");
+  for (const selector of ["#advanced","#bindings","#properties","#ethernetLink"]) {
+    await key("Escape");
+    assert.ok(await focused(selector));
+  }
 }

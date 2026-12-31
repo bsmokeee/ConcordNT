@@ -20,9 +20,19 @@ Use **Ctrl+Shift+Space** in the page or search for **Run** in Start. The host re
 
 For the pointer route use Start search for **Device Manager** or **devmgmt.msc**. Select the category, right-click the adapter, choose Properties and open Driver. The Action menu provides another route. A single simulated Device Manager window is shared between routes. Returning to an open window retains its selection.
 
-For error recovery enter an unknown name in Run. OK returns to the selected original text. Browse lists only the five simulated aliases in [utilities.js](utilities.js). Escape backs out without changing the field. Open copies the selected alias into Run. Pressing OK there invokes the in-page action. Run remembers only the last successful alias in memory. It accepts an optional pair of surrounding double quotes, including `"Summit Run"`. Additional arguments and other text are rejected. The runner never passes the field to a shell, operating system or file picker.
+For error recovery enter an unknown name in Run. OK returns to the selected original text. Browse lists only the simulated aliases in [utilities.js](utilities.js). Escape backs out without changing the field. Open copies the selected alias into Run. Pressing OK there invokes the in-page action. Run remembers only the last successful alias in memory. It accepts an optional pair of surrounding double quotes, including `"Summit Run"`. Additional arguments and other text are rejected. The runner never passes the field to a shell, operating system or file picker.
 
 The behavioral references are Microsoft's [Device Manager overview](https://learn.microsoft.com/en-us/windows-hardware/drivers/install/using-device-manager) and [Run entry route](https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/usbview). The adapter, provider and driver values are fictional. This prototype neither reads hardware nor changes any driver.
+
+## Network Connections
+
+Enter `ncpa.cpl` in Run or search for **Network Connections** in Start. Both focus **Ethernet**. Press Enter or use Shift+F10 → **Status**. **Details** shows the fictional address, gateway, DNS servers and metric. Escape returns to Details in the Status dialog. Choose **Properties**, select **Internet Protocol Version 4 (TCP/IPv4)** and open **Properties**. The adapter's right-click menu also goes straight to Properties.
+
+1. Select manual addressing and try `192.0.2.91` with mask `255.0.255.0`. OK focuses the invalid mask. Try `255.255.254.0` and gateway `192.0.3.1`. Select manual DNS and enter `192.0.2.54`.
+2. Open **Advanced**, turn off Automatic metric and try `0`. Correct it to `77`. Cancel returns to Advanced in IPv4, keeping the address draft. Open Advanced again and check that the metric is automatic.
+3. Each OK passes a draft to its parent. Only OK in Ethernet Properties applies it to this page. Cancel or Escape at any layer discards that layer and its accepted children. Back out through IPv4 and Ethernet Properties. Details should still show `192.0.2.42`, `192.0.2.53` and Automatic. Repeat with OK all the way out to see the new values. Reload resets everything.
+
+I used Microsoft’s [automatic and manual address settings](https://support.microsoft.com/en-gb/windows/experience/connectivity-networking/essential-network-settings-and-tasks-in-windows) and [interface metric concept](https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/automatic-metric-for-ipv4-routes) as references. The latter describes Windows Server. The [study](network.js) uses its own simplified validation. Four decimal octets without padding, a contiguous /1–/30 mask, a host address and an optional distinct gateway in the same subnet are required for manual IP. Manual DNS needs one address and permits a different second one. Metrics range from 1 to 9999. These rules exercise entry and correction. No interface discovery, traffic, routing or host configuration occurs.
 
 ## Reference sheet
 
@@ -41,7 +51,7 @@ I used 13 px system UI text, 15 px monospace document text, a 31 px title bar, 4
 
 ## Checks and remaining gaps
 
-I ran [check.cjs](check.cjs) on 2026-12-30 with Node 24.22.3, Playwright 1.62.1 and headless Edge 159.0.4402.78. Use an existing Playwright installation resolvable by Node and assign `D18_BROWSER` to the absolute browser executable if needed. Run from the repository root.
+I ran [check.cjs](check.cjs) on 2026-12-31 with Node 24.22.3, Playwright 1.62.1 and headless Edge 159.0.4402.78. Use an existing Playwright installation resolvable by Node and assign `D18_BROWSER` to the absolute browser executable if needed. Run from the repository root.
 
 ```text
 node prototypes/desktop/check.cjs
@@ -52,7 +62,7 @@ Chromium 159.0.4402.78
 1920 1080 1.5 PASS
 ```
 
-The test launches a temporary sandboxed browser with offline contexts and blocks requests outside the local study. At each size it also reloads with forced colors, reduced motion and `?labels=de` for two long German controls. These are label stress cases only. I inspected the editor, Start, game, small high-contrast flyouts, Run and the Driver tab. No horizontal clipping appeared in the checked controls. Native select rendering, zoom, other fonts, real keyboards, assistive technology, touch, mixed displays and human usability remain unverified.
+The test launches a temporary sandboxed browser with offline contexts and blocks requests outside the local study. At each size it also reloads with forced colors, reduced motion and `?labels=de` for two long German controls. These are label stress cases only. I inspected the editor, Start, game, small high-contrast flyouts, Run, the Driver tab and the IPv4 mask error. No horizontal clipping appeared in the checked controls. Native select rendering, zoom, other fonts, real keyboards, assistive technology, touch, mixed displays and human usability remain unverified.
 
 | [Coverage](https://github.com/bsmokeee/ConcordNT/issues/88) | Observed task and correction | Still open |
 | --- | --- | --- |
@@ -68,9 +78,12 @@ The test launches a temporary sandboxed browser with offline contexts and blocks
 | W07.01 · Device Manager | Start and Run focus the network category on fresh entry. Keyboard expansion, selection, context menu, pointer and collapse passed. | Other categories, views, hidden devices, refresh and live inventory |
 | W07.02 · Properties | General and Driver accept arrow keys and pointer input. Escape and Cancel restore the same adapter. Forced colors and reduced motion passed the Driver geometry check. | Other property pages, provider extensions and real hardware |
 | W07.03 · Driver actions | Update and rollback were disabled and skipped in tab order. | Authorization, real changes, errors and restart behavior |
+| W08.01 · Network Connections | Run and Start focus Ethernet. Shift+F10 and right-click expose Status and Properties. | Other adapters, Network and Sharing Center and full menus |
+| W08.02 · Connection | Details reflects only applied values. Closing nested dialogs restores focus. Speed and counters are fictional. | Configure, editable bindings, live counters and adapter policy |
+| W08.03 · IPv4 | Manual and automatic IP, DNS and metric, invalid inputs, focus wrap and nested cancellation passed. | IPv6, additional addresses, routes, DNS suffixes and native validation |
 
-Network and registry walkthroughs in #83 remain separate follow-up work. No inventory item is certified.
+The registry walkthrough in #83 remains separate follow-up work. No inventory item is certified.
 
 ## Editable sources and rights
 
-[Markup and vector icons](index.html), [wallpaper](lake.svg), [styles](desktop.css), [interactions](desktop.js) and [test](check.cjs) are original MIT-licensed study files. The temporary C glyph identifies the study and leaves [the branding work](https://github.com/bsmokeee/ConcordNT/pull/94) separate. Fonts resolve locally with generic fallbacks. No Microsoft artwork, fonts, binaries, sounds or screenshots are distributed. I used Codex for implementation, Google Antigravity for interaction pitfalls and GitHub Copilot for a draft selection test. I corrected its reversed selection offsets and checked the actual direction and replacement text.
+[Markup and vector icons](index.html), [wallpaper](lake.svg), [styles](desktop.css), [interactions](desktop.js) and [test](check.cjs) are original MIT-licensed study files. The temporary C glyph identifies the study and leaves [the branding work](https://github.com/bsmokeee/ConcordNT/pull/94) separate. Fonts resolve locally with generic fallbacks. No Microsoft artwork, fonts, binaries, sounds or screenshots are distributed. I used Codex for implementation, Google Antigravity for interaction pitfalls and GitHub Copilot for a draft selection test. I corrected its reversed selection offsets and checked the actual direction and replacement text. For Network Connections I used Google Antigravity’s nested-cancellation suggestions and adapted GitHub Copilot’s draft subnet-mask check.

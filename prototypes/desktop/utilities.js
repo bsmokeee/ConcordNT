@@ -3,7 +3,7 @@
 
 // Literal aliases are the entire launch surface. Never interpret a path or a command.
 const launchers = [
-  ["devmgmt.msc", "Device Manager", "manager"],
+  ...utilities.map(id => [apps[id].command, apps[id].name, id]),
   ["notepad", "Trail notes.txt", "editor"],
   ["explorer", "Documents", "files"],
   ["control", "Control Panel", "panel"],
