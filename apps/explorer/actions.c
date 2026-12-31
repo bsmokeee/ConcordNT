@@ -54,8 +54,13 @@ void enable_commands(void)
 
 void apply_filter(Pane *p)
 {
-    gtk_filter_changed(GTK_FILTER(p->filter), GTK_FILTER_CHANGE_DIFFERENT);
-    select_status(p);
+    if (!gtk_widget_get_visible(p->box)) return;
+    if (!p->complete || app.index_names || !p->monitor || reader_changed(p->reader)) {
+        rescan(p);
+    } else {
+        gtk_filter_changed(GTK_FILTER(p->filter), GTK_FILTER_CHANGE_DIFFERENT);
+        select_status(p);
+    }
 }
 
 void navigate_text(void)
@@ -79,10 +84,7 @@ static void set_split(void)
         load(other);
     } else {
         activate(app.panes);
-        reader_request(other->reader, NULL);
-        if (other->timer) g_source_remove(other->timer);
-        other->timer = 0;
-        g_list_store_remove_all(other->items);
+        pause_pane(other);
     }
     chrome();
     enable_commands();
@@ -128,7 +130,10 @@ void invoke(Command cmd)
         p->restore = child;
         break;
     }
-    case RELOAD: load(p); break;
+    case RELOAD:
+        pause_pane(p);
+        rescan(p);
+        break;
     case CLOSE_TAB:
         if (p->count == 1) {
             if (app.split) set_split();

@@ -32,3 +32,8 @@ files=("$src"/{main,scan,pane,actions,window}.c)
 if [[ ${D09_FIXTURES-} == 1 ]]; then
     "$compiler" "${flags[@]}" -I. -I"$src/../../tests/d09" -DEXPLORER_LAB "${files[@]}" "${libs[@]}" -o drive
 fi
+if [[ ${D11_FIXTURES-} == 1 ]]; then
+    lab="$src/../../tests/d11"
+    "$compiler" "${flags[@]}" -I. -I"$lab" -DEXPLORER_LAB "${files[@]}" "${libs[@]}" -o search-ui
+    "$compiler" "${flags[@]}" -I"$src" -DEXPLORER_LAB "$src/scan.c" "$lab/fixture.c" -l:libglib-2.0.so.0 -o search-check
+fi

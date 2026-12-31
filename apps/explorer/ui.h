@@ -25,8 +25,8 @@ typedef struct {
     GtkColumnViewColumn *cols[4];
     Reader *reader;
     Tab tabs[MAX_TABS];
-    unsigned current, count, timer;
-    gboolean truncated;
+    unsigned current, count, timer, monitor, indexed;
+    gboolean truncated, complete;
     int error;
     char *query, *restore;
 } Pane;
@@ -37,7 +37,7 @@ typedef struct {
     GtkWidget *details, *detail_title, *detail_text, *popup, *dialog, *children;
     GSimpleActionGroup *actions;
     Pane panes[2], *active;
-    gboolean split, hidden, syncing, editing;
+    gboolean split, hidden, syncing, editing, index_names;
     gint64 start;
     unsigned live_cells;
 } App;
@@ -82,6 +82,8 @@ void popup(Pane *p, GtkWidget *relative, double x, double y, gboolean item);
 void pane_init(Pane *p, const char *root, const char *name);
 void pane_free(Pane *p);
 void load(Pane *p);
+void rescan(Pane *p);
+void pause_pane(Pane *p);
 void history(Pane *p, Command cmd);
 void activate(Pane *p);
 void go(Pane *p, const char *path);
