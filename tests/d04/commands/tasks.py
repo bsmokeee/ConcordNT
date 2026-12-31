@@ -31,6 +31,7 @@ class PairDesktop(CommandDesktop):
     def __init__(self, root, catalog, *, scale=1):
         self.tasks = {}
         self.desktop_hidden = set()
+        self.desktop_button = None
         self.home_origin = None
         self.start_return = None
         self.home_title = None
@@ -97,6 +98,20 @@ class PairDesktop(CommandDesktop):
         ttk.Style(self.root).map("Bar.TButton", bordercolor=edge, lightcolor=edge, darkcolor=edge)
         for button in (self.start, self.home_button, self.files, *self.pins.values()):
             button.configure(style="Bar.TButton")
+        # Anchor outside the centered group. The line is original artwork,
+        # with the full action name on the button and in its visible hint.
+        self.edge_mark = tk.PhotoImage(width=round(5 * self.scale), height=round(16 * self.scale))
+        x = self.edge_mark.width() // 2
+        self.edge_mark.put("#345574", to=(x, 0, x + round(self.scale), self.edge_mark.height()))
+        self.desktop_button = ttk.Button(self.bar.master, text="Show desktop", style="Bar.TButton",
+                                         image=self.edge_mark, width=0, command=self.show_desktop)
+        self.desktop_button.place(relx=1, anchor="ne", relheight=1, bordermode="ignore")
+        self.desktop_hint = ttk.Label(self.root, padding=5, relief="solid", borderwidth=1)
+        self.edge_hover = False
+        for event in ("Enter", "Leave", "FocusIn", "FocusOut"):
+            self.desktop_button.bind(f"<{event}>", self.edge_hint)
+        self.desktop_button.bind("<Escape>", lambda _: self.desktop_hint.place_forget() or "break")
+        self.update_edge()
         self.files.configure(text="Setup files")
         if not self.apps:
             self.heading.configure(text="Setup files    /    Samples")
@@ -118,7 +133,7 @@ class PairDesktop(CommandDesktop):
             target.bind("<Mod4-x>", self.quick_links)
             target.bind("<Mod4-d>", self.show_desktop)
         self.start.bind("<ButtonRelease-3>", self.quick_links)
-        for button in (self.start, self.files):
+        for button in (self.start, self.files, self.desktop_button):
             button.bind("<Return>", activate)
 
     def quick_links(self, event):
@@ -233,6 +248,7 @@ class PairDesktop(CommandDesktop):
 
     def actions(self, *_):
         super().actions()
+        self.update_edge()
         if self.home_button:
             self.home_button.configure(state="disabled" if self.dialog or self.busy.get() else "normal")
             if self.dialog:
@@ -336,11 +352,33 @@ class PairDesktop(CommandDesktop):
         future = self.launchers.submit(worker.launch, pkg)
         self.watch(pkg, task, future)
 
-    def show_desktop(self, event):
-        # Only toggle settled windows. Never queue a second request while
-        # either client is starting, changing visibility or closing.
-        if (self.dialog or self.busy.get() or self.root.grab_current() or
-                any(t.phase not in ("shown", "hidden") for t in self.tasks.values())):
+    def edge_hint(self, event=None):
+        if event and event.type in (tk.EventType.Enter, tk.EventType.Leave):
+            self.edge_hover = event.type == tk.EventType.Enter
+        if self.desktop_button.instate(["!disabled"]) and (
+                self.edge_hover or self.root.focus_get() == self.desktop_button):
+            self.desktop_hint.configure(text=self.desktop_button.cget("text") + " (Win+D)")
+            self.desktop_hint.place(in_=self.bar.master, relx=1, x=-4, y=-4,
+                                    anchor="se", bordermode="ignore")
+            self.desktop_hint.lift()
+        else:
+            self.desktop_hint.place_forget()
+
+    def desktop_ready(self):
+        # Never queue a second request while either client is starting,
+        # changing visibility or closing.
+        return (not self.dialog and not self.busy.get() and
+                all(t.phase in ("shown", "hidden") for t in self.tasks.values()) and
+                (bool(self.desktop_hidden) or any(t.phase == "shown" for t in self.tasks.values())))
+
+    def update_edge(self):
+        if self.desktop_button:
+            self.desktop_button.configure(text="Restore windows" if self.desktop_hidden else "Show desktop",
+                                          state="normal" if self.desktop_ready() else "disabled")
+            self.edge_hint()
+
+    def show_desktop(self, event=None):
+        if not self.desktop_ready() or self.root.grab_current():
             return "break"
         restoring = bool(self.desktop_hidden)
         for pkg, task in self.tasks.items():
@@ -369,6 +407,7 @@ class PairDesktop(CommandDesktop):
         task.phase = "closing" if close else ("hiding" if hide else "restoring")
         task.button.state(["disabled"])
         task.stop.state(["disabled"])
+        self.update_edge()
 
     def watch(self, pkg, task, future):
         if self.tasks.get(pkg) is not task:
@@ -428,6 +467,7 @@ class PairDesktop(CommandDesktop):
             task.button.configure(text=("Show " if task.phase == "hidden" else "Hide ") + pkg.name,
                                   state="normal")
             task.stop.state(["!disabled"])
+            self.update_edge()
             # A restored client may take X focus on this private display
             # without a window manager. Keep keyboard task traversal local.
             if (task.keyboard_return and not self.dialog and
