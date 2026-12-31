@@ -69,6 +69,12 @@ class PairDesktop(CommandDesktop):
         self.open_home = home_key
         self.home_button = self.button(NAME, lambda: home_key(None))
         self.home_button.pack(before=self.files)
+        # Recolor the existing two Clam border lines. Keep the button size,
+        # label, transparent emblem and interior focus mark unchanged.
+        edge = [("focus", "!disabled", "#003366")]
+        ttk.Style(self.root).map("Bar.TButton", bordercolor=edge, lightcolor=edge, darkcolor=edge)
+        for button in (self.start, self.home_button, self.files, *self.pins.values()):
+            button.configure(style="Bar.TButton")
         self.files.configure(text="Setup files")
         if not self.apps:
             self.heading.configure(text="Setup files    /    Samples")
@@ -241,6 +247,9 @@ class PairDesktop(CommandDesktop):
                 task.button = self.button(pkg.name, lambda: self.request(pkg, task))
                 task.stop = ttk.Button(self.bar, text="Close " + pkg.name,
                                        command=lambda: self.request(pkg, task, True))
+                if self.home_button:
+                    task.button.configure(style="Bar.TButton")
+                    task.stop.configure(style="Bar.TButton")
                 task.stop.pack(side="left", padx=4)
                 if task.history:
                     self.recent[:] = [task.history] + [v for v in self.recent if v != task.history][:7]

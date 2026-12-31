@@ -179,6 +179,80 @@ def blocked_launch(editor):
     print("PASS blocked Sprout, no task or history, keyboard return to Pebble")
 
 
+def check_cues(steps):
+    """Compare only our own mapped buttons on the private 24-bit Xvfb."""
+    app.guest()
+    from ctypes import CDLL, c_char_p, c_int, c_uint, c_ulong, c_void_p
+
+    lib = CDLL("libX11.so.6")
+
+    def function(name, result, *arguments):
+        call = getattr(lib, name)
+        call.restype, call.argtypes = result, arguments
+        return call
+
+    connect = function("XOpenDisplay", c_void_p, c_char_p)
+    get_image = function("XGetImage", c_void_p, c_void_p, c_ulong, c_int, c_int,
+                         c_uint, c_uint, c_ulong, c_int)
+    pixel = function("XGetPixel", c_ulong, c_void_p, c_int, c_int)
+    destroy = function("XDestroyImage", c_int, c_void_p)
+    close = function("XCloseDisplay", c_int, c_void_p)
+
+    def sample(button):
+        assert isinstance(button, ttk.Button) and button.master is desk.bar
+        assert button.winfo_depth() == 24 and button.instate(["!disabled", "!active", "!pressed"])
+        visible(button)
+        w, h = button.winfo_width(), button.winfo_height()
+        x, y = button.winfo_rootx(), button.winfo_rooty()
+        px, py = button.winfo_pointerxy()
+        assert not (x <= px < x + w and y <= py < y + h)
+        # ZPixmap of this widget only. Retain neither images nor screen data.
+        image = get_image(display, button.winfo_id(), 0, 0, w, h, 0xffffff, 2)
+        assert image
+        try:
+            edge = [pixel(image, i, j) for j in (0, 1, h - 2, h - 1) for i in range(4, w - 4)]
+            edge.extend(pixel(image, i, j) for i in (0, 1, w - 2, w - 1) for j in range(4, h - 4))
+            center = [pixel(image, i, h // 2) for i in range(6, w - 6)]
+            return (x, y, w, h, center), edge
+        finally:
+            destroy(image)
+
+    def luminance(color):
+        def linear(channel):
+            v = channel / 255
+            return v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4
+        r, g, b = (linear(color >> shift & 255) for shift in (16, 8, 0))
+        return .2126 * r + .7152 * g + .0722 * b
+
+    origin = root.focus_get()
+    assert origin and all(button != origin for button, _ in steps)
+    display = connect(b":77")
+    assert display
+    try:
+        idle = {button: sample(button) for button, _ in steps}
+        for button, key in steps:
+            if key:
+                keys.press(*key)
+            else:
+                button.focus_set()
+                root.update()
+            assert root.focus_get() == button
+            geometry, edge = sample(button)
+            before, plain = idle[button]
+            assert geometry == before and set(edge) == {0x003366}, (button, set(edge))
+            ratio = (.05 + min(map(luminance, set(plain)))) / (.05 + luminance(edge[0]))
+            assert ratio >= 3
+            for other in idle:
+                if other != button:
+                    assert sample(other) == idle[other]
+            print("PASS focus border", button.cget("text"), len(edge), "pixels, minimum", round(ratio, 2))
+        origin.focus_set()
+        root.update()
+        assert root.focus_get() == origin and all(sample(b) == idle[b] for b in idle)
+    finally:
+        close(display)
+
+
 def check_start_controls():
     from home import NAME
 
@@ -199,6 +273,7 @@ def check_start_controls():
     assert desk.files.cget("text") == "Setup files" and desk.heading.cget("text").startswith("Setup files")
     assert desk.home_button.cget("text") == NAME
     check_bar()
+    check_cues([(desk.start, None), (desk.files, ("Tab",)), (desk.home_button, ("t", 0x40))])
     keys.press("t", 0x40)
     assert root.focus_get() == desk.home_button
     print("PASS Start Explorer separate from Files and Sprout pin and removal")
@@ -436,6 +511,8 @@ def overlap(first, second, retired=None):
     before = app.channels()
     ui.key(desk.search, "Return")
     assert desk.tasks[second] is b and app.channels() == before
+    if desk.home_button and first is SPROUT:
+        check_cues([(a.button, ("t", 0x40)), (b.button, ("Right",)), (b.stop, ("Tab",))])
     keys.press("t", 0x40)
     check_bar(a, b)
     assert root.focus_get() == a.button
@@ -498,6 +575,8 @@ def routes(first, second, route):
     root.update()
     assert catalog.pinned(first) and not catalog.pinned(second)
     pin = desk.pins[first]
+    if desk.home_button and first is SPROUT:
+        check_cues([(pin, ("t", 0x40)), (desk.home_button, ("Left",))])
     keys.press("t", 0x40)
     assert root.focus_get() == pin
     keys.press("Return")
