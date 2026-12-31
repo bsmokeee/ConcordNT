@@ -550,3 +550,17 @@ Use the [compact 150% recipe](#paired-desktop-at-1280-by-720) and run `timeout -
 My first synthetic Cancel click left the dialog open. I switched to themed buttons and checked the pressed state at the center of each control. The final run passed both launch orders, cancellation after reaching the 200 × 120 minimum, movement, edge and corner resizing and exact restoration. The open Pebble note survived. I verified 47 staged hashes, eleven Home views, eleven app launches, one expected lock refusal, three removals, package inventories, audits, Wine signature and archive digest.
 
 I used Codex with the original MIT fixtures, Tk controls and project artwork. This W03.06 check uses synthetic pointer events in the private Xvfb diagram. [Placement and focus limits](#side-by-side-installed-windows) still apply. Direct dragging of application borders, compositor integration, physical input, screen readers and visual parity remain open.
+
+## Running task indicators
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8257829619) · [Taskbar](tasks.py) · [Checks](check_pair.py) · [Trace](task-indicators.txt)
+
+I added a short mark below each running task button. A hidden window has the shortest mark. A shown window has a medium mark, or a longer blue mark if it was the target of the last confirmed shell switch. This records the last successful switch, which can differ from the application currently holding focus. A new launch alone does not change that record. Closing its target clears it.
+
+Hover over a button or use Win+T and the arrows for the app name and text state. Escape dismisses the hint. A task menu temporarily replaces it. The marks use the existing space below the buttons and do not enter the tab order.
+
+Use the [compact 150% recipe](#paired-desktop-at-1280-by-720) and run `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh`. In both launch orders check the centered marks and text for shown and hidden tasks, switch to each app and check that a pointer hint doesn’t pull focus back to the shell. After switching to Orbit, launch Sprout and check the long mark stays with Orbit until it exits.
+
+Both orders and all five Switch to checks passed. At 150% the centered marks measured 10, 22 and 36 pixels across. The seven-button group kept its 1,145-pixel width. The note continued in the same buffer. I verified 47 staged hashes, eleven Home windows, eleven app launches, an expected lock refusal, three removals, package inventories, audits, Wine signature and archive digest.
+
+I used Codex, original MIT fixtures, Tk controls and project artwork. This W03.03 check uses synthetic input and private Xvfb. The hints contain shell state only. Live window previews, compositor focus tracking, assistive technology, physical input and visual parity remain open.

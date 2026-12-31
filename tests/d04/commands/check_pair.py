@@ -796,6 +796,51 @@ def check_edge(first, second):
     print("PASS Ctrl+Escape from desktop edge opens Start", first.name, second.name)
 
 
+def task_mark(task, logical_width):
+    button, mark = task.button, task.mark
+    visible(mark)
+    assert mark.winfo_width() == round(logical_width * desk.scale)
+    assert mark.winfo_height() == round(2 * desk.scale)
+    dx = 2 * (mark.winfo_rootx() - button.winfo_rootx()) + mark.winfo_width() - button.winfo_width()
+    assert abs(dx) <= 1, dx
+    assert mark.winfo_rooty() == button.winfo_rooty() + button.winfo_height() + 1
+    assert mark.winfo_rooty() + mark.winfo_height() <= root.winfo_screenheight()
+
+
+def task_hint(pkg, state):
+    widget = desk.task_hint
+    button = desk.tasks[pkg].button
+    visible(widget)
+    assert desk.hint_task is desk.tasks[pkg]
+    assert widget.cget("text") == pkg.name + " · " + state, widget.cget("text")
+    assert widget.winfo_rooty() + widget.winfo_height() < button.winfo_rooty()
+
+
+def check_marks(first, second):
+    a, b = desk.tasks[first], desk.tasks[second]
+    counts = a.requests, b.requests
+    assert desk.last_switch is None
+    desk.search.focus_force()
+    root.update()
+    task_mark(a, 15)
+    task_mark(b, 15)
+    a.button.event_generate("<Enter>", x=6, y=6)
+    root.update()
+    task_hint(first, "Running")
+    assert root.focus_get() == desk.search and not root.grab_current()
+    a.button.event_generate("<Leave>", x=-1, y=-1)
+    root.update()
+    assert not desk.task_hint.winfo_ismapped()
+    keys.press("t", 0x40)
+    task_hint(first, "Running")
+    keys.press("Right")
+    task_hint(second, "Running")
+    keys.press("Escape")
+    assert not desk.task_hint.winfo_ismapped() and root.focus_get() == b.button
+    assert (a.requests, b.requests) == counts and not desk.dialog and not root.grab_current()
+    print("PASS running marks and hover, Win+T, Right and Escape", first.name, second.name)
+
+
 def running_menu(task, pointer=False):
     button = task.button
     button.focus_force()
@@ -809,6 +854,7 @@ def running_menu(task, pointer=False):
     menu = desk.dialog
     assert isinstance(menu, tk.Menu) and root.grab_current() == root.focus_get() == menu
     assert menu.grab_status() == "local" and menu.index("active") == 0
+    assert desk.hint_task is None and not desk.task_hint.winfo_ismapped()
     expected = ["Hide window", "Switch to"] if task.phase == "shown" else ["Restore window"]
     assert [menu.entrycget(i, "label") for i in range(menu.index("end") + 1)] == [*expected, "Close window"]
     assert 0 <= menu.winfo_rootx() <= root.winfo_screenwidth() - menu.winfo_width()
@@ -838,6 +884,12 @@ def check_running_menu(first, second):
     root.update()
     keys.press("Left", 0x40)
     assert task.unsnapped is None and task.phase == "hidden" and task.requests == count
+    task_mark(task, 7)
+    task_mark(peer, 15)
+    task.button.event_generate("<Enter>", x=6, y=6)
+    root.update()
+    task_hint(first, "Hidden")
+    task.button.event_generate("<Leave>", x=-1, y=-1)
     menu = running_menu(task)
     keys.press("r")
     until(lambda: task.phase == "shown")
@@ -917,6 +969,17 @@ def switch_to(target, other):
     assert desk.tasks == {target: task, other: peer} and locked(target) and locked(other)
     assert not list(task.channel.iterdir()) and not list(peer.channel.iterdir())
     assert (app.channels(), desk.recent, desk.filter.get()) == before
+    assert desk.last_switch is task
+    task_mark(task, 24)
+    task_mark(peer, 15)
+    task.button.event_generate("<Enter>", x=6, y=6)
+    root.update()
+    task_hint(target, "Running\nLast switched to")
+    assert root.focus_get() is None and not root.grab_current()
+    task.button.event_generate("<Leave>", x=-1, y=-1)
+    root.update()
+    assert not desk.task_hint.winfo_ismapped()
+    print("PASS last switch mark", target.name, "ordinary peer", other.name)
     print("PASS client focus", target.name, "beside", other.name, "shell released, one request")
 
 
@@ -1300,6 +1363,7 @@ def overlap(first, second, retired=None):
     if desk.home_button:
         check_show_desktop(first, second)
         check_edge(first, second)
+        check_marks(first, second)
         check_running_menu(first, second)
         switch_to(second, first)
         switch_to(first, second)
@@ -1376,7 +1440,9 @@ def overlap(first, second, retired=None):
     until(lambda: first not in desk.tasks)
     assert not locked(first) and locked(second) and root.focus_get() == desk.search
     if desk.home_button:
-        assert not a.button.winfo_exists()
+        assert not a.button.winfo_exists() and not a.mark.winfo_exists()
+        assert desk.hint_task is not a and desk.last_switch is None
+        task_mark(b, 15)
         keys.press("Escape")
         assert root.focus_get() == desk.start and desk.selected() == second.name
         assert desk.start_return is None and desk.files.instate(["disabled"])
@@ -1560,6 +1626,10 @@ def msi_pair():
     assert locked(ORBIT) and locked(SPROUT)
     check_bar(orbit, sprout)
     if desk.home_button:
+        assert desk.switch_order[0][1] is sprout and desk.last_switch is orbit
+        task_mark(orbit, 24)
+        task_mark(sprout, 15)
+        print("PASS ready Sprout did not replace the last switch to Orbit")
         running_menu(orbit)
         keys.press("c")
         assert not desk.dialog and not root.grab_current()
@@ -1568,6 +1638,8 @@ def msi_pair():
     until(lambda: ORBIT not in desk.tasks)
     if desk.home_button:
         assert desk.tasks == {SPROUT: sprout} and sprout.phase == "shown"
+        assert not orbit.mark.winfo_exists() and desk.last_switch is None
+        task_mark(sprout, 15)
         assert not list(sprout.channel.iterdir()) and desk.recent == expected
         print("PASS task menu closes Orbit alone beside Sprout")
     assert root.focus_get() == desk.search and not locked(ORBIT) and locked(SPROUT)
