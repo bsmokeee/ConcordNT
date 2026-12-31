@@ -111,6 +111,16 @@ def check_bar(*tasks, pin=None, tab=False):
         assert previous <= button.winfo_rootx(), button.cget("text")
         previous = button.winfo_rootx() + button.winfo_width()
 
+    if desk.home_button:
+        edge = desk.desktop_button
+        visible(edge)
+        gap = edge.winfo_rootx() - desk.bar.winfo_rootx() - desk.bar.winfo_width()
+        assert gap > 0 and edge.winfo_rootx() + edge.winfo_width() == root.winfo_screenwidth()
+        assert edge.winfo_rooty() + edge.winfo_height() == root.winfo_screenheight()
+        assert edge.instate(["!disabled"]) == any(task.phase == "shown" for task in tasks)
+        assert edge.cget("text") == "Show desktop"
+        print("PASS desktop edge width and gap px", edge.winfo_width(), gap)
+
     if compact:
         # Check the group against the display as well as its parent. Include
         # the MSI and restored-pin layouts outside the two launch orders.
@@ -125,7 +135,7 @@ def check_bar(*tasks, pin=None, tab=False):
         # measured layout as the oracle, independent of Tk's focus order.
         origin = root.focus_get()
         assert origin and desk.files.instate(["disabled" if tasks else "!disabled"])
-        stops = [button for button in buttons if button.instate(["!disabled"])]
+        stops = [button for button in (*buttons, edge) if button.instate(["!disabled"])]
         desk.items.focus_set()
         root.update()
         assert root.focus_get() == desk.items
@@ -392,6 +402,8 @@ def check_home(editor):
     desk.start.event_generate("<ButtonRelease-3>", x=5, y=5)
     keys.press("x", 0x40)
     keys.press("d", 0x40)
+    assert desk.desktop_button.instate(["disabled"])
+    desk.desktop_button.invoke()
     assert panel.value.get() == "pending", panel.value.get()
     assert editor.phase == "shown" and not desk.desktop_hidden
     assert desk.dialog is panel.root and panel.run and root.grab_current() == panel.run
@@ -536,6 +548,8 @@ def check_home(editor):
         assert editor.phase == "shown" and not desk.desktop_hidden
         desk.start.event_generate("<ButtonRelease-3>", x=5, y=5)
         assert not desk.dialog and desk.busy.get() and desk.filter.get() == query
+        assert desk.desktop_button.instate(["disabled"])
+        desk.desktop_button.invoke()
         until(lambda: not desk.busy.get())
         assert desk.status.get() == expected, desk.status.get()
         assert calls[count:] == [[HOME_PROVIDER]] and not marker.exists()
@@ -716,6 +730,50 @@ def check_show_desktop(first, second, *, partial=False):
           "prior hide" if partial else "manual hide" if manual else "both windows")
 
 
+def check_edge(first, second):
+    a, b = desk.tasks[first], desk.tasks[second]
+    before = app.channels(), desk.recent.copy(), desk.filter.get()
+    edge, hint = desk.desktop_button, desk.desktop_hint
+    desk.search.focus_force()
+    root.update()
+    assert edge.instate(["!disabled"]) and not hint.winfo_viewable()
+    x, y = edge.winfo_width() - 2, edge.winfo_height() - 2
+    edge.event_generate("<Enter>", x=x, y=y)
+    root.update()
+    visible(hint)
+    assert hint.cget("text") == "Show desktop (Win+D)"
+    assert hint.winfo_rooty() + hint.winfo_height() < edge.winfo_rooty()
+    for event in ("ButtonPress-1", "ButtonRelease-1", "Leave"):
+        edge.event_generate("<" + event + ">", x=x, y=y)
+    assert edge.instate(["disabled"]) and desk.desktop_hidden == {a, b}
+    until(lambda: a.phase == b.phase == "hidden")
+    assert edge.instate(["!disabled"]) and edge.cget("text") == "Restore windows"
+    b.stop.focus_force()
+    root.update()
+    keys.press("Tab")
+    assert root.focus_get() == edge
+    visible(hint)
+    assert hint.cget("text") == "Restore windows (Win+D)"
+    keys.press("Escape")
+    assert not hint.winfo_viewable() and root.focus_get() == edge
+    assert desk.desktop_hidden == {a, b}
+    keys.press("Return")
+    until(lambda: a.phase == b.phase == "shown")
+    assert not desk.desktop_hidden and edge.cget("text") == "Show desktop"
+    assert locked(first) and locked(second) and desk.tasks == {first: a, second: b}
+    assert (app.channels(), desk.recent, desk.filter.get()) == before
+    print("PASS desktop edge click, Tab, Escape and Enter", first.name, second.name)
+    b.stop.focus_force()
+    root.update()
+    keys.press("Tab")
+    assert root.focus_get() == edge and hint.winfo_viewable()
+    keys.press("Escape", 0x04)
+    assert root.focus_get() == desk.search and desk.apps and not desk.filter.get()
+    assert not hint.winfo_viewable() and not desk.desktop_hidden
+    assert desk.tasks == {first: a, second: b} and a.phase == b.phase == "shown"
+    print("PASS Ctrl+Escape from desktop edge opens Start", first.name, second.name)
+
+
 def overlap(first, second, retired=None):
     a = start(first)
     editing = first is PEBBLE and "concordnt.note=1" in Path("/proc/cmdline").read_text().split()
@@ -733,6 +791,7 @@ def overlap(first, second, retired=None):
         toggle_note(a, "shown")
     if desk.home_button:
         check_show_desktop(first, second)
+        check_edge(first, second)
     if editing:
         edit(a, "continue", "continued")
         assert desk.tasks[SPROUT] is b and b.phase == "shown"

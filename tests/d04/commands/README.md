@@ -379,3 +379,19 @@ Use the [compact 150% guest recipe](#paired-desktop-at-1280-by-720) and run `tim
 All three cases passed on private Xvfb at 1280 × 720 and 150%, alongside ten Home windows, eleven installed launches, an expected lock refusal and three removals. I verified 44 staged hashes, package inventories, audits, the Wine signature and archive digest.
 
 I used Codex and the existing MIT fixtures and Start artwork. This exercises W03.03 and W03.06 through the guest clients’ existing request files. The shortcut stays local to the shell. Global input, physical keys, other applications, compositor stacking and focus, screen readers and visual parity remain open.
+
+## Show desktop at the taskbar edge
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8254814466) · [Shell](tasks.py) · [Checks](check_pair.py) · [Trace](desktop-edge.txt)
+
+I added a narrow button at the far right of the paired Home taskbar. It shares the Win+D action and sits outside the centered group. The button’s text and its hover or focus hint switch between Show desktop and Restore windows. The control is disabled while either task is changing state, a dialog is open, a worker is busy or no eligible windows remain.
+
+Use the [compact 150% guest recipe](#paired-desktop-at-1280-by-720) and run `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh`.
+
+1. Start Sprout and Pebble in either order. Hover over the right edge and check the Show desktop hint. Click near the lower right corner. Both clients should hide.
+2. Tab from the last Close button to Restore windows. Escape dismisses the hint and keeps the button focused. Enter restores both windows. Tab back to the button and press Ctrl+Escape. Start should take focus and leave both windows shown.
+3. Check the same tasks, locks, channels, history and search text. In the Pebble-first run, continue the note in the same buffer. Try the button while Run is open and during a Home request.
+
+Across eight layouts the 32 px edge button left at least 36 px clear of the centered group. The widest group stayed at 1,145 px with 67 and 68 px margins. All five forward and reverse Tab paths passed. I verified ten Home windows, eleven installed launches, one expected lock refusal, three removals, 44 staged hashes, package inventories, audits, the Wine signature and archive digest.
+
+I used Codex and the existing MIT fixtures. The edge mark is an original vertical line drawn in Tk. This W03.03 check uses synthetic input on private Xvfb at 1280 × 720 and 150%. Physical pointer behavior, assistive technology, compositor focus and matching the reference taskbar remain open.
