@@ -482,3 +482,19 @@ Use the [compact 150% guest recipe](#paired-desktop-at-1280-by-720) and run `tim
 Both launch orders passed. Releasing Alt switched to the second app, and Enter restored and switched to the first. The selected exit released the grab and preserved the other task. The original Pebble note continued in the same buffer. I verified 46 staged hashes, eleven Home views, eleven app launches, the expected lock refusal, three removals, package inventories, audits, Wine signature and archive digest.
 
 I used Codex with the original MIT clients, Tk controls and existing project artwork. This W03.06 experiment uses synthetic keys and trusted clients on isolated Xvfb. The cards stand in for live previews. Ordering reflects shell observations only. The [separate Sway binding](../switch/README.md) uses different apps. Global Alt+Tab from a focused client, compositor integration, physical input, assistive technology and visual parity remain open.
+
+## Side-by-side installed windows
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8256699190) · [Shortcuts](tasks.py) · [Private display](guest_focus.py) · [Checks](check_pair.py) · [Trace](installed-snap.txt)
+
+I added a local W03.06 placement check to the paired desktop. Focus a running task button using Win+T and the arrows. Win+Left or Win+Right places its visible window on that side of the display. Win+Down returns it to its original position and size, including after a move across the screen. Plain arrows still traverse the taskbar. Hidden windows don’t move.
+
+The work area ends at the top of the full-width taskbar. I use the guest’s existing XCB library on the paired private display. Placement requires shell focus, a single matching title among root children, a viewable window without an X border or override redirect, and the same window ID at the move. The shell reads back the bounds. It retains the original rectangle if it cannot confirm a move. Focus transfer stays separate and retains the existing two Wine targets.
+
+Use the [compact 150% guest recipe](#paired-desktop-at-1280-by-720) and run `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh`. In both launch orders move the first task right and then left, place the second on the right and check the two rectangles together again after a 200 ms guest timer. Restore both. Verify the peer’s bounds after each command and reject an attempt with the wrong window ID.
+
+The first run placed Sprout on the right, then failed because the shell no longer reported the original button as focused. Placement checks now separate the geometry readback from keyboard focus. The test explicitly returns focus to the shell when needed for a new inspection. A second 200 ms check follows the restores. This does not establish who retains keyboard focus.
+
+Both launch orders gave two 640 × 657 windows above the 63-pixel taskbar. The original rectangles matched again after restore. The task channels and locks stayed intact and the Pebble note continued in the same buffer. I verified 46 staged hashes, eleven Home views, eleven app launches, the expected lock refusal, three removals, package inventories, audits, Wine signature and archive digest.
+
+I used Codex, original MIT fixtures and existing artwork. The test uses synthetic keys and trusted, stable clients. It checks X11 geometry, without capturing client pixels. Titles and window IDs do not authenticate clients. Concurrent replacement, client rendering, compositor policy, global shortcuts, snapping by drag, physical input, screen readers and visual parity remain open.

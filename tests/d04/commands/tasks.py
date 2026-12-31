@@ -29,6 +29,7 @@ class Task:
     button: ttk.Button | None = None
     stop: ttk.Button | None = None
     requests: int = 0
+    unsnapped: tuple[int, tuple[int, int, int, int]] | None = None
 
 
 class PairDesktop(CommandDesktop):
@@ -162,6 +163,39 @@ class PairDesktop(CommandDesktop):
         if (self.switch_order and self.switch_ready() and
                 not event.state & ~(0x01 | 0x02 | 0x04 | 0x08 | 0x10)):
             WindowSwitcher(self, event)
+        return "break"
+
+    def snap(self, event, pkg, task):
+        from guest_focus import geometry, place
+
+        if (event.state & ~(0x40 | 0x02 | 0x10) or not self.switch_ready() or
+                self.tasks.get(pkg) is not task or task.phase != "shown" or
+                self.root.focus_get() is not task.button):
+            return "break"
+        restoring = event.keysym == "Down"
+        if restoring and not task.unsnapped:
+            return "break"
+        current = geometry(self.root, pkg)
+        if not current or (task.unsnapped and task.unsnapped[0] != current[0]):
+            self.status.set("Cannot identify the window for " + pkg.name + ".")
+            return "break"
+        if restoring:
+            rect = task.unsnapped[1]
+        else:
+            width = self.root.winfo_screenwidth()
+            mid = width // 2
+            x, size = (0, mid) if event.keysym == "Left" else (mid, width - mid)
+            rect = (x, 0, size, self.bar.master.winfo_rooty())
+            # Keep the first position even if confirmation fails after a move.
+            if task.unsnapped is None:
+                task.unsnapped = current
+        if not place(self.root, pkg, current[0], rect):
+            self.status.set("Could not confirm placement for " + pkg.name + ".")
+        elif restoring:
+            task.unsnapped = None
+            self.status.set("Restored position for " + pkg.name + ".")
+        else:
+            self.status.set("Placed " + pkg.name + " on the " + event.keysym.lower() + ".")
         return "break"
 
     def number_key(self, event):
@@ -581,6 +615,8 @@ class PairDesktop(CommandDesktop):
                 if self.home_button:
                     task.button.configure(style="Bar.TButton")
                     task.stop.configure(style="Bar.TButton")
+                    for key in ("<Mod4-Left>", "<Mod4-Right>", "<Mod4-Down>"):
+                        task.button.bind(key, lambda event: self.snap(event, pkg, task))
                     for key in ("<ButtonRelease-3>", "<Shift-F10>", "<Menu>"):
                         task.button.bind(key, lambda _: self.task_links(pkg, task))
                 task.stop.pack(side="left", padx=4)
