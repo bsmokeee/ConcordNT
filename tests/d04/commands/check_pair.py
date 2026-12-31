@@ -2350,6 +2350,50 @@ def overlap(first, second, retired=None):
     return a
 
 
+def check_run_history(*, removed):
+    before = app.channels(), desk.recent.copy(), desk.filter.get(), desk.selected()
+    panel = app.shortcut("r")
+    entry = panel.entry
+    names = tuple(desk.recent)
+    pebble = f'"{catalog.target(PEBBLE).name}"'
+    assert names[:2] == ('"Orbit.exe"', pebble)
+    assert panel.value.get() == names[0] and root.focus_get() == entry
+    assert catalog.registered(PEBBLE) == (not removed)
+
+    def choose(key, finish):
+        keys.press(key)
+        # Tk creates the combobox list in Tcl, outside tkinter's widget map.
+        call = root.tk.call
+        box = str(call("focus"))
+        assert box.startswith(str(entry) + ".") and call("winfo", "class", box) == "Listbox"
+        assert tuple(call(box, "get", 0, "end")) == names
+        for symbol in ("Down", finish):
+            call("event", "generate", box, "<KeyPress>", "-keysym", symbol)
+            root.update()
+        assert not panel.modal and root.focus_get() == entry and root.grab_current() == panel.run
+
+    choose("F4", "Escape")
+    assert panel.value.get() == names[0]
+    choose("Down", "Return")
+    assert panel.value.get() == pebble
+    keys.press("Return")
+    assert root.grab_current() == panel.modal
+    if removed:
+        assert panel.modal.title() == "Run" and root.focus_get().cget("text") == "OK"
+        assert any(isinstance(w, tk.Label) and w.cget("text").startswith("No installed match.")
+                   for w in panel.modal.winfo_children())
+    else:
+        assert panel.modal.title() == "Open program" and root.focus_get() == panel.decline
+        assert panel.label.get().splitlines()[1] == catalog.target(PEBBLE).name
+    keys.press("Escape")
+    assert root.focus_get() == entry and panel.value.get() == pebble
+    keys.press("Escape")
+    assert not desk.dialog and not root.grab_current() and root.focus_get() == desk.search
+    assert (app.channels(), desk.recent, desk.filter.get(), desk.selected()) == before
+    assert not desk.tasks and not desk.pending
+    print("PASS Run history F4 Escape, Down Enter, quoted Pebble", "removed" if removed else "installed")
+
+
 def confirm(pkg, route, value):
     panel = app.shortcut("r" if route == "Run" else "s")
     if route == "Run":
@@ -2678,6 +2722,7 @@ if __name__ == "__main__":
             print("PASS five latest app notices retained")
             check_dismissal()
         assert len(app.channels()) == 11 and not keys.errors
+        check_run_history(removed=False)
         for pkg in (SPROUT, PEBBLE, ORBIT):
             ui.search(pkg)
             if desk.home_button and pkg == ORBIT:
@@ -2689,6 +2734,8 @@ if __name__ == "__main__":
                 ui.key(desk.remove, "space")
             ui.consent("Uninstalled " + pkg.name)
             assert not catalog.registered(pkg)
+            if pkg == PEBBLE:
+                check_run_history(removed=True)
         assert not keys.errors
         print("PASS eleven launches, all three removals")
     finally:
