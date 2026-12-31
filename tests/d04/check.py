@@ -31,22 +31,26 @@ def run():
             assert digest(path) == digest(HOME / "Trusted" / path.name)
 
     intact()
+    accepted = 0
     for title, path in paths.items():
         for value in (title.upper(), path.name, f'"{path}"',
                       f'"Z:{str(path).replace("/", chr(92))}"',
                       f'"%USERPROFILE%\\Files\\{path.name}"'):
             assert resolve(value) == title
-    for bad in ("", " ", '"', '""', "Linux", "control", "taskmgr", "explorer",
-                "Orbit Setup.msi", "Sprout Setup.exe", "Windows console --extra",
-                '"Linux console', '""Windows console""', "Linux console\n",
-                "%HOME%/Files/Console with spaces.exe", "Files/Console with spaces.exe",
-                str(FILES / ".." / "Files" / "Console with spaces.elf")):
+            accepted += 1
+    refused = ("", " ", '"', '""', "Linux", "control", "taskmgr", "explorer",
+               "Orbit Setup.msi", "Sprout Setup.exe", "Windows console --extra",
+               '"Linux console', '""Windows console""', "Linux console\n",
+               "%HOME%/Files/Console with spaces.exe", "Files/Console with spaces.exe",
+               str(FILES / ".." / "Files" / "Console with spaces.elf"))
+    for bad in refused:
         try:
             resolve(bad)
         except ValueError:
             continue
         raise AssertionError(bad)
-    print("PASS two targets, ten accepted forms and fifteen refusals")
+    assert (len(paths), accepted, len(refused)) == (2, 10, 17)
+    print(f"PASS {len(paths)} targets, {accepted} accepted forms and {len(refused)} refusals")
 
     root = tk.Tk()
     root.report_callback_exception = lambda kind, exc, tb: errors.append((kind, exc))
@@ -110,6 +114,10 @@ def run():
         ui.search.focus_force()
         update()
         fit(root, (ui.search, ui.results, ui.run_button), scale)
+        key("Down")
+        focus(ui.results)
+        key("s", 0x40)
+        focus(ui.search)
         correct(ui.search, "draft")
         key("r", 0x40)  # Mod4
         focus(ui.entry)
@@ -145,7 +153,7 @@ def run():
             assert ui.value.get() == bad
             key("Escape")
         assert not ui.history and not starts
-        print("PASS tab, reverse tab, Browse cancel, error parity and return focus", scale)
+        print("PASS search focus, tab, reverse tab, Browse cancel, error parity and return focus", scale)
         if scale == 1:
             for child in root.winfo_children():
                 child.destroy()
