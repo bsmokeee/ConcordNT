@@ -714,3 +714,20 @@ Use the [compact 150% recipe](#paired-desktop-at-1280-by-720) and run `timeout -
 All three checks reached the intended confirmation and backed out without changing the channels, request counts, Start selection, filter or command history. The edited buffer survived. I narrowed the gaps beside the two icons and between each app and its Close control. The new button measured 42 pixels wide and the focus border measured 4.49 to 1 against its idle state. The centered group measured 979 pixels with two apps. In the tightest layout the 84-pixel clock had 87 pixels of space, one more than the minimum including its gap. Both launch orders retained the clock, Tab order in both directions, Win+T traversal and numbered app slots.
 
 I verified 49 staged hashes, eleven Home windows, eleven app launches, an expected lock refusal, three removals, package inventories, audits, Wine signature and archive digest. I used Codex, original MIT fixtures and project artwork. These W03.03 and W03.05 checks use synthetic input in private Xvfb. Physical input, compositor focus, screen readers and reference parity remain open.
+
+## Compare the installed taskbar at two scales
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8261687715) · [100% trace](bar-100.txt) · [150% trace](search-button.txt) · [Local comparison](evidence/compare_bars.py)
+
+I used one fresh 100% guest and reused the [Search revision](https://github.com/bsmokeee/ConcordNT/pull/186) at 150%. Both used the same 1280 × 720 display, 49 staged file digests, QEMU, kernel, root image and D09 and D13 input digests. Each guest ran `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh` with the [compact setup](#paired-desktop-at-1280-by-720). Only the larger run included `concordnt.pair-scale=1`.
+
+| Shell scale | Sprout text | Two-app group | Search and Task View button width | Minimum spare space | Minimum focus ratio |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 100% | 42 px | 663 px | 30 px | 208 px | 4.49 to 1 |
+| 150% | 67 px | 979 px | 42 px | 1 px | 4.49 to 1 |
+
+Both launch orders gave the same group width at each scale. Spare space is the gap before Notifications less the clock width and its two-pixel separation. All eight layouts fit. At 150% even two extra pixels of clock width could hide the clock in the tightest layout. Win+Alt+D still opens the calendar in the crowded fixture. Focus ratios compare sampled focused and idle borders.
+
+Run `python -B tests/d04/commands/evidence/compare_bars.py` from the repository root. It compares the two saved transcripts, including five Tab walks, ten focus samples, Search cancellation, Task View entry, draft continuity and the final launch and removal markers. It reads the records as text. It cannot authenticate the original runs or establish the behavior of a later build. I also checked ten in-memory changes covering file and image identities, geometry, traversal, contrast, button behavior and width, draft continuity and guest failure. Each comparison refused the changed record.
+
+I verified the fresh archive digest, inventories, package audits and Wine signature. Eleven Home windows, eleven app launches, the expected lock refusal and three removals passed. I used Codex, original MIT fixtures and project artwork. W03.03, W03.05 and W03.06 remain limited to synthetic input in private Xvfb. Reference measurements, translations, compositor focus, physical input and screen readers remain open.
