@@ -132,6 +132,8 @@ class PairDesktop(CommandDesktop):
             target.bind("<Control-Escape>", start_key)
             target.bind("<Mod4-x>", self.quick_links)
             target.bind("<Mod4-d>", self.show_desktop)
+        # A widget Escape binding runs before the shell's Ctrl+Escape.
+        self.desktop_button.bind("<Control-Escape>", start_key)
         self.start.bind("<ButtonRelease-3>", self.quick_links)
         for button in (self.start, self.files, self.desktop_button):
             button.bind("<Return>", activate)

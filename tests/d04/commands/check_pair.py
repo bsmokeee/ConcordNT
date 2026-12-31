@@ -763,6 +763,15 @@ def check_edge(first, second):
     assert locked(first) and locked(second) and desk.tasks == {first: a, second: b}
     assert (app.channels(), desk.recent, desk.filter.get()) == before
     print("PASS desktop edge click, Tab, Escape and Enter", first.name, second.name)
+    b.stop.focus_force()
+    root.update()
+    keys.press("Tab")
+    assert root.focus_get() == edge and hint.winfo_viewable()
+    keys.press("Escape", 0x04)
+    assert root.focus_get() == desk.search and desk.apps and not desk.filter.get()
+    assert not hint.winfo_viewable() and not desk.desktop_hidden
+    assert desk.tasks == {first: a, second: b} and a.phase == b.phase == "shown"
+    print("PASS Ctrl+Escape from desktop edge opens Start", first.name, second.name)
 
 
 def overlap(first, second, retired=None):

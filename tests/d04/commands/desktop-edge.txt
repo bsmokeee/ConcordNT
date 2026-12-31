@@ -1,8 +1,8 @@
 D04 Show desktop control / Ubuntu Base 26.04.1 amd64 / offline TCG / Xvfb / synthetic inputs
 Geometry and scale 1280x720 1.5
-SHA-256 of evidence archive a1f34f2c337d9a0af5e0a98073c35a00afb111281c71cf7bd0ad8cd20ffdeb71
+SHA-256 of evidence archive f9af2aefd86a360bd797a26d3a12902a7b3f05d45a9a3e5b188cd2c8f7afe692
 SHA-256 of qemu c685be563d0e139596a8aa9ddb6be7236e205ab104b89a69a7798d1b319d11bc
-SHA-256 of root bd84a8719c8b2151ecd90d306a0bfb034a261ebbede9f1fe34de40d05fb0fad6
+SHA-256 of root da864ed01dabe3349368518da29a296ad708ff0cf63c57cfb219db6211849e79
 SHA-256 of kernel fc837bd51ccd3f92b3ac8d62cd7bf04e1f64e9f7d37fb96103cacac659e6bce3
 SHA-256 of D09 inputs 4934a4ca90fd6588c88032f0003b02aba4f8e015b29176d0dac01da243933346
 SHA-256 of D13 inputs 90a84a95660e54c93f1d2e1332012a7cd27ae15445a16334b113401f02709b62
@@ -11,11 +11,11 @@ Both dpkg audits empty. WineHQ signature and archive checked by guest setup.
 uid=1208(a04) gid=1208(a04) groups=1208(a04)
 Staged files, fixture build and test trace
 49b10487464597ae0a2f3c5e244b98384e1c38225d93965dd2ef650c5b967f24  /lab/tests/d04/commands/check_commands.py
-43bffb1c7a2228d77c67b89d1a614f42f03580328e4a153b120e46c01cc5e544  /lab/tests/d04/commands/check_pair.py
+04c8e5ba91209dd3ea910b1669bd49ce956b70dd56032ed3c1e70eb71ca612d7  /lab/tests/d04/commands/check_pair.py
 bc597daf008def8667c52db9ed8d088ecbc2547f5c298c398c058549c4987edb  /lab/tests/d04/commands/check_scale.py
 a4f6e8a98979ecba7101aff81fc088716b1dbae2b7e3acdf35a4b1418011fc05  /lab/tests/d04/commands/commands.py
 fb13c78a28fb5b0d8e6c80e99b231354505038f1beb5a68703e00142ca7f3842  /lab/tests/d04/commands/run.sh
-87b6e16a89efbcd35ce2ab02133b218fba504a9bdac41369139e43010006190b  /lab/tests/d04/commands/tasks.py
+990f699eba4949ba93ea440e4f6e920b02bc48d10894f8fd006711ab8c17e573  /lab/tests/d04/commands/tasks.py
 e182b59f57b5986986ae08747c1af67cb39e49492db2b4292d9e163eabbde695  /lab/tests/d04/shell.py
 62a8d1b1fc9737c2299b634c19876a59142043cfc9f137f0b2140f23947739f6  /lab/tests/d13/dispatch.py
 9aa508f9ac0861f54611365b019dd9d64d8e2a37888cf6d2c317ec2ab43ac8fa  /lab/d03/app-state
@@ -61,7 +61,7 @@ c687dde53d565f7207ec94ff1c191d4975111e5f335fef3d68e678d115e655b9  concord-explor
 OrbitFile	OrbitProgram	Orbit.exe	334390			512	1
 22ba5d5d8c4fdfab6903e3d0675bc006583722ab182448cf4b5f0b22d1016f65  Orbit.exe
 02cda8a8e649bddb0f7ae17d6bdd1ca9d31352727addd6790779c59a2792e37b  Sprout Setup.exe
-fabc6187073e60d29c9322a227584d733d15b1f712fbeaed35365a72f3d20e32  Orbit Setup.msi
+5a7d1007beebcd2d2d011d9007dd39477a45f00b4c2d387fdaae94f97ffe513d  Orbit Setup.msi
 PASS transparent Start 33 px, text fallback and keyboard return
 Sprout create exit 0
 Sprout copied
@@ -86,6 +86,7 @@ PASS Win+D Sprout Pebble preserved manual hide
 Pebble GTK hidden
 Pebble GTK visible
 PASS desktop edge click, Tab, Escape and Enter Sprout Pebble
+PASS Ctrl+Escape from desktop edge opens Start Sprout Pebble
 PASS focus border Hide Sprout 772 pixels, minimum 4.49
 PASS focus border Hide Pebble 772 pixels, minimum 4.49
 PASS focus border Close Pebble 772 pixels, minimum 4.49
@@ -168,6 +169,7 @@ PASS Win+D Pebble Sprout preserved both windows
 Pebble GTK hidden
 Pebble GTK visible
 PASS desktop edge click, Tab, Escape and Enter Pebble Sprout
+PASS Ctrl+Escape from desktop edge opens Start Pebble Sprout
 Pebble GTK continued
 PASS unsaved note, same buffer, line 2 offset 10 to 11
 PASS desktop edge width and gap px 32 36
