@@ -61,6 +61,38 @@ def start(pkg):
     return task
 
 
+def check_start():
+    button = desk.start
+    side = 33 if enlarged else 22
+
+    def activate():
+        root.update()
+        assert desk.start is button and button.cget("text") == "Start"
+        visible(button)
+        ui.key(button, "space")
+        assert desk.apps and root.focus_get() == desk.search
+        ui.key(desk.files, "space")
+        assert not desk.apps and not desk.tasks and not desk.recent
+
+    def check_image():
+        image = desk.emblem
+        assert image and image.width() == image.height() == side
+        assert image.transparency_get(0, 0) and image.transparency_get(side - 1, side - 1)
+        assert not image.transparency_get(side // 2, side // 2)
+        assert root.tk.splitlist(button.cget("image")) == (str(image),)
+        activate()
+
+    check_image()
+    data = Path("/lab/prototypes/desktop/start.png").read_bytes()
+    for refused in (b"", data[:-1] + bytes([data[-1] ^ 1])):
+        desk.set_emblem(refused)
+        assert desk.emblem is None and not button.cget("image")
+        activate()
+    desk.set_emblem(data)
+    check_image()
+    print("PASS transparent Start", side, "px, text fallback and keyboard return")
+
+
 def check_bar(*tasks, pin=None):
     buttons = [desk.start, desk.files]
     if pin is not None:
@@ -302,6 +334,8 @@ if __name__ == "__main__":
     desk = ui.desk = keys.desk = app.desk = ObservedPair(root, catalog, scale=1.5 if enlarged else 1)
     try:
         root.update()
+        if "concordnt.start-emblem=1" in args:
+            check_start()
         app.install()
         old_sprout = overlap(SPROUT, PEBBLE)
         overlap(PEBBLE, SPROUT, old_sprout)

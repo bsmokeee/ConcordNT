@@ -11,6 +11,10 @@ cd "$HOME"
 here=/lab/tests/d04/taskbar
 sha256sum /lab/tests/d04/commands/* /lab/tests/d04/shell.py /lab/tests/d13/dispatch.py
 sha256sum /lab/d03/* "$here"/* /lab/tests/d04/{pins,native}/*
+if grep -Fxq 'concordnt.start-emblem=1' < <(tr ' ' '\n' </proc/cmdline); then
+    grep -Fxq 'concordnt.pair=1' < <(tr ' ' '\n' </proc/cmdline)
+    sha256sum /lab/prototypes/desktop/start.png
+fi
 mkdir stock winelab headers native
 dpkg-deb -x /lab/wine.deb stock
 export CONCORDNT_WINE_BIN="$HOME/stock/opt/wine-stable/bin"
