@@ -111,6 +111,15 @@ def check_bar(*tasks, pin=None, tab=False):
         assert previous <= button.winfo_rootx(), button.cget("text")
         previous = button.winfo_rootx() + button.winfo_width()
 
+    if compact:
+        # Check the group against the display as well as its parent. Include
+        # the MSI and restored-pin layouts outside the two launch orders.
+        assert (root.winfo_width(), root.winfo_height()) == (1280, 720)
+        left = desk.bar.winfo_rootx()
+        right = 1280 - left - desk.bar.winfo_width()
+        assert min(left, right) >= 0 and abs(left - right) <= 1
+        print("PASS compact bar", len(buttons), "buttons, margins px", left, right)
+
     if tab and desk.home_button:
         # Walk from outside the bar to the other side and back. Use the
         # measured layout as the oracle, independent of Tk's focus order.
@@ -713,7 +722,10 @@ if __name__ == "__main__":
     if not __debug__ or "concordnt.pair=1" not in args:
         raise SystemExit(2)
     enlarged = "concordnt.pair-scale=1" in args
+    compact = "concordnt.pair-compact=1" in args
     size = "1920x1080" if enlarged else "1280x800"
+    if compact:
+        size = "1280x720"
     catalog = app.catalog = app.NativeCatalog("/lab/d03/app-state")
     root = app.root = keys.root = ui.root = tk.Tk()
     keys.errors = []

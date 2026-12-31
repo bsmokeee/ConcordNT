@@ -282,3 +282,20 @@ Repeat the [150% guest recipe](#wine-with-an-installed-app-running) with the cur
 All five paths passed. A running app disabled Setup files and removed it from keyboard traversal. The earlier Win+T, arrow and focus checks passed. The minimum contrast change over the sampled border pixels was 4.49:1. The centered two-app group remained 1,145 pixels wide in both orders. Eight Home openings, eleven installed launches, the expected busy refusal and three removals passed. I verified 44 staged hashes, package inventories, audits, the Wine signature and archive digest.
 
 I used Codex, Google Antigravity for disabled controls and GitHub Copilot for checking both exits. Same original MIT fixtures and Start artwork. These W03.02 and W03.03 checks use synthetic input at 1920 × 1080 on private Xvfb. Other scales, physical keyboards, compositor behavior, assistive technology and reference parity remain open.
+
+## Paired desktop at 1280 by 720
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8253103012) · [Runner](run.sh) · [Checks](check_pair.py) · [100% trace](compact-100.txt) · [150% trace](compact-150.txt)
+
+I added `concordnt.pair-compact=1` to choose a 1280 × 720 guest display independently of the shell scale. Without the flag the paired runner keeps 1280 × 800 at 100% and 1920 × 1080 at 150%. The [earlier panel checks](check_scale.py) still run separately.
+
+Start two fresh offline guests using the [paired Home recipe](#wine-with-an-installed-app-running). Include the compact flag in both, omit `concordnt.pair-scale=1` at 100% and include it at 150%. Run `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh` once per guest. Check the Start image dimensions and the width of “Sprout” in the taskbar font. Compare both launch orders and measure the space on either side of the whole button group. The checks also cover the idle bar, a failed launch beside a hidden task, restored pins and Orbit alongside each of the other two apps.
+
+| Shell scale | Start image | “Sprout” width | Two-app group | Left and right margins |
+| --- | --- | --- | --- | --- |
+| 100% | 22 × 22 px | 42 px | 755 px | 262 and 263 px |
+| 150% | 33 × 33 px | 67 px | 1,145 px | 67 and 68 px |
+
+All eight measured layouts at each scale fit inside the display with no overlap between taskbar buttons. Both launch orders gave the same measurements. Each guest passed five bidirectional Tab paths, eight focus checks with a minimum 4.49:1 contrast change, eight Home openings, eleven installed app launches, one expected lock refusal and three removals. The 44 staged hashes, kernel, guest filesystem and QEMU executable matched across runs. I also checked both inventories, package audits, the Wine signature and archive digest.
+
+I used Codex, Google Antigravity for clipping checks and GitHub Copilot for comparing icon sizes. I reused the MIT fixtures and Start artwork. The W03.02 and W03.03 measurements cover the English shell on private Xvfb. Shell scaling leaves the child applications and server DPI unchanged. Long translations, compositor behavior, assistive technology, physical input and visual parity remain open.
