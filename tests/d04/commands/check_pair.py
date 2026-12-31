@@ -49,10 +49,19 @@ def locked(pkg):
         os.close(fd)
 
 
-def start(pkg):
+def start(pkg, *, context=False):
     before = app.channels()
     ui.search(pkg)
-    ui.key(desk.search, "Return")
+    if context:
+        item_menu(pkg, ["Open"])
+        keys.press("u")
+        keys.press("p")
+        assert desk.dialog and not catalog.pinned(pkg)
+        keys.press("o")
+        assert not desk.dialog and not root.grab_current()
+        print("PASS Start row Open only beside a running client", pkg.name)
+    else:
+        ui.key(desk.search, "Return")
     task = desk.tasks[pkg]
     ui.key(desk.search, "Return")
     assert desk.tasks[pkg] is task and "already" in desk.status.get()
@@ -294,6 +303,81 @@ def check_cues(steps):
         assert root.focus_get() == origin and all(sample(b) == idle[b] for b in idle)
     finally:
         close(display)
+
+
+def item_menu(pkg, labels, *, pointer=False):
+    rows = desk.items
+    index = rows.get(0, "end").index(pkg.name)
+    if pointer:
+        _, y, _, height = rows.bbox(index)
+        rows.event_generate("<ButtonRelease-3>", x=rows.winfo_width() - 8, y=y + height // 2)
+        root.update()
+    else:
+        rows.focus_force()
+        root.update()
+        keys.press("F10", 1)
+    assert desk.choice == pkg and rows.curselection() == (index,)
+    menu = desk.dialog
+    assert isinstance(menu, tk.Menu) and root.grab_current() == root.focus_get() == menu
+    assert menu.grab_status() == "local" and menu.index("active") == 0
+    assert [menu.entrycget(i, "label") for i in range(menu.index("end") + 1)] == labels
+    assert 0 <= menu.winfo_rootx() <= root.winfo_screenwidth() - menu.winfo_width()
+    _, y, _, height = rows.bbox(index)
+    assert rows.winfo_rooty() + y + height <= menu.winfo_rooty()
+    assert menu.winfo_rooty() + menu.winfo_height() <= root.winfo_screenheight()
+
+
+def check_item_actions():
+    ui.key(desk.files, "Return")
+    keys.press("F10", 1)
+    assert not desk.apps and not desk.dialog
+    ui.key(desk.start, "Return")
+    rows, before, history = desk.items, app.channels(), desk.recent.copy()
+    ui.choose(desk.home_title)
+    rows.focus_force()
+    root.update()
+    keys.press("F10", 1)
+    assert not desk.dialog and desk.selected() == desk.home_title
+    rows.event_generate("<ButtonRelease-3>", x=20, y=rows.winfo_height() - 6)
+    root.update()
+    assert not desk.dialog and desk.selected() == desk.home_title
+    labels = ["Open", "Pin to taskbar", "Uninstall"]
+    item_menu(SPROUT, labels, pointer=True)
+    ui.choose(PEBBLE.name)
+    keys.press("o")
+    assert not desk.dialog and not desk.tasks and root.focus_get() == rows
+    item_menu(PEBBLE, labels)
+    catalog.set_pin(PEBBLE, True)
+    keys.press("p")
+    assert catalog.pinned(PEBBLE) and desk.pins[PEBBLE].winfo_viewable()
+    assert desk.status.get() == "Check the app and pin in Start again."
+    desk.toggle()
+    root.update()
+    assert not catalog.pinned(PEBBLE)
+    print("PASS Start row guards for setup, Home, blank space, changed selection and pin")
+    for pkg, peer in ((SPROUT, PEBBLE), (PEBBLE, SPROUT)):
+        ui.choose(peer.name)
+        item_menu(pkg, labels, pointer=True)
+        keys.press("Escape")
+        assert root.focus_get() == rows and not root.grab_current() and not desk.dialog
+        assert not catalog.pinned(pkg)
+        item_menu(pkg, labels)
+        keys.press("p")
+        assert catalog.pinned(pkg) and not catalog.pinned(peer) and desk.pins[pkg].winfo_viewable()
+        item_menu(pkg, ["Open", "Unpin from taskbar", "Uninstall"])
+        keys.press("p")
+        assert not catalog.pinned(pkg) and not desk.pins[pkg].winfo_manager()
+        item_menu(pkg, labels)
+        keys.press("u")
+        assert desk.dialog.title() == "Uninstall " + pkg.name and root.grab_current() == desk.dialog
+        assert desk.accept.cget("text") == "Uninstall"
+        desk.accept.focus_force()
+        root.update()
+        keys.press("Escape")
+        assert not desk.dialog and not root.grab_current() and not desk.busy.get()
+        assert catalog.registered(pkg) and catalog.registered(peer)
+        assert app.channels() == before and not desk.tasks and desk.recent == history
+        print("PASS Start row pointer, Escape, Pin, Unpin and cancelled Uninstall", pkg.name)
 
 
 def check_start_controls():
@@ -1403,7 +1487,7 @@ def overlap(first, second, retired=None):
             check_home(a)
         toggle_note(a, "hidden")
         blocked_launch(a)
-    b = start(second)
+    b = start(second, context=bool(desk.home_button))
     if editing:
         assert a.phase == "hidden" and locked(first) and locked(second)
         if desk.home_button:
@@ -1819,6 +1903,7 @@ if __name__ == "__main__":
         app.install()
         if "concordnt.paired-home=1" in args:
             check_start_controls()
+            check_item_actions()
         old_sprout = overlap(SPROUT, PEBBLE)
         overlap(PEBBLE, SPROUT, old_sprout)
         assert len(app.channels()) == 4 and not keys.errors
@@ -1829,7 +1914,13 @@ if __name__ == "__main__":
         assert len(app.channels()) == 11 and not keys.errors
         for pkg in (SPROUT, PEBBLE, ORBIT):
             ui.search(pkg)
-            ui.key(desk.remove, "space")
+            if desk.home_button and pkg == ORBIT:
+                item_menu(pkg, ["Open", "Pin to taskbar", "Uninstall"])
+                keys.press("u")
+                assert desk.dialog.title() == "Uninstall Orbit"
+                print("PASS Start row requested Orbit removal consent")
+            else:
+                ui.key(desk.remove, "space")
             ui.consent("Uninstalled " + pkg.name)
             assert not catalog.registered(pkg)
         assert not keys.errors
