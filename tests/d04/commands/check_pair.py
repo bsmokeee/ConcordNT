@@ -106,7 +106,8 @@ def check_start():
 def check_bar(*tasks, pin=None, tab=False):
     buttons = [desk.start, desk.files]
     if desk.home_button:
-        buttons[1:1] = [desk.view_button, desk.home_button]
+        buttons[1:1] = [desk.search_button, desk.view_button, desk.home_button]
+        assert desk.search_button.instate(["!disabled"])
         assert desk.view_button.instate(["!disabled" if tasks else "disabled"])
     if pin is not None:
         buttons.append(pin)
@@ -422,7 +423,9 @@ def check_start_controls():
     check_bar(tab=True)
     desk.view_button.invoke()
     assert not desk.dialog and not root.grab_current()
-    check_cues([(desk.start, None), (desk.home_button, ("Tab",)), (desk.files, ("Tab",))])
+    check_cues([(desk.start, None), (desk.search_button, ("Tab",)),
+                (desk.home_button, ("Tab",)), (desk.files, ("Tab",))])
+    check_search_button(SPROUT, pointer=True)
     keys.press("t", 0x40)
     assert root.focus_get() == desk.home_button
     print("PASS Start Explorer separate from Files and Sprout pin and removal")
@@ -529,6 +532,8 @@ def check_home(editor):
     desk.desktop_button.invoke()
     assert desk.view_button.instate(["disabled"])
     desk.view_button.invoke()
+    assert desk.search_button.instate(["disabled"])
+    desk.search_button.invoke()
     assert panel.value.get() == "pending", panel.value.get()
     keys.press("Tab", 0x40)
     keys.press("ISO_Left_Tab", 0x41)
@@ -829,6 +834,8 @@ def check_home(editor):
             assert desk.busy.get() and editor.requests == requests
             assert desk.view_button.instate(["disabled"])
             desk.view_button.invoke()
+            assert desk.search_button.instate(["disabled"])
+            desk.search_button.invoke()
             assert not desk.dialog
         until(lambda: not desk.busy.get())
         assert calls[count:] == [[HOME_PROVIDER]] and desk.status.get() == expected
@@ -903,6 +910,9 @@ def check_show_desktop(first, second, *, partial=False):
     assert desk.desktop_hidden == hidden and all(t.phase == "hiding" for t in hidden)
     assert desk.view_button.instate(["disabled"])
     desk.view_button.invoke()
+    assert not desk.dialog
+    assert desk.search_button.instate(["disabled"])
+    desk.search_button.invoke()
     assert not desk.dialog
     # Repeat before Tk can observe the first acknowledgement.
     desk.search.event_generate("<KeyPress>", keysym="d", state=0x40)
@@ -1387,9 +1397,61 @@ def check_task_view(first, second):
     print("PASS Task View Escape, pointer to", second.name, "stale refusal and keyboard restore to", first.name)
 
 
+def check_search_button(pkg, *, pointer=False):
+    button, hint = desk.search_button, desk.icon_hint
+    before = app.channels(), desk.recent.copy(), desk.filter.get(), desk.selected()
+    counts = {task: task.requests for task in desk.tasks.values()}
+    assert button.cget("text") == "Search" and button.instate(["!disabled"])
+    assert root.tk.splitlist(button.cget("image")) == (str(desk.search_mark),)
+    assert desk.search_mark.width() == desk.search_mark.height() == round(12 * desk.scale)
+    desk.start.focus_force()
+    root.update()
+    if pointer:
+        for event in ("Enter", "Motion"):
+            button.event_generate("<" + event + ">", x=8, y=8)
+        root.update()
+    else:
+        keys.press("Tab")
+        assert root.focus_get() == button
+    visible(hint)
+    assert hint.cget("text") == "Search (Win+S)" and desk.icon_target == button
+    assert hint.winfo_rooty() + hint.winfo_height() < button.winfo_rooty()
+    if pointer:
+        for event in ("ButtonPress-1", "ButtonRelease-1", "Leave"):
+            button.event_generate("<" + event + ">", x=8, y=8)
+        root.update()
+    else:
+        keys.press("Escape")
+        assert root.focus_get() == button and not hint.winfo_ismapped()
+        keys.press("Return" if pkg == SPROUT else "space")
+    panel = desk.panel
+    assert desk.dialog == panel.root == root.grab_current() and panel.root.grab_status() == "local"
+    assert not hint.winfo_ismapped() and button.instate(["disabled"])
+    assert panel.previous in ((desk.start, button) if pointer else (button,))
+    assert root.focus_get() == panel.search
+    for char in pkg.name[:3].lower():
+        keys.press(char)
+    assert panel.results.get(0, "end") == (pkg.name,)
+    keys.press("Down")
+    keys.press("Return")
+    assert root.grab_current() == panel.modal and root.focus_get() == panel.decline
+    assert panel.label.get().splitlines()[1] == catalog.target(pkg).name
+    button.invoke()
+    assert root.grab_current() == panel.modal and desk.panel == panel
+    keys.press("Escape")
+    assert not panel.modal and root.focus_get() == panel.search
+    assert panel.query.get() == pkg.name[:3].lower()
+    keys.press("Escape")
+    assert not desk.dialog and not root.grab_current() and root.focus_get() == panel.previous
+    assert (app.channels(), desk.recent, desk.filter.get(), desk.selected()) == before
+    assert counts == {task: task.requests for task in desk.tasks.values()}
+    print("PASS Search button", "pointer" if pointer else "keyboard", pkg.name,
+          "cancel and return", len(counts), button.winfo_width())
+
+
 def check_view_button(first, second):
     a, b = desk.tasks[first], desk.tasks[second]
-    button, hint = desk.view_button, desk.view_hint
+    button, hint = desk.view_button, desk.icon_hint
     counts = a.requests, b.requests
     before = app.channels(), desk.recent.copy(), desk.filter.get()
     assert button.cget("text") == "Task View" and button.instate(["!disabled"])
@@ -1416,8 +1478,11 @@ def check_view_button(first, second):
     desk.start.focus_force()
     root.update()
     keys.press("Tab")
-    assert root.focus_get() == button
+    assert root.focus_get() == desk.search_button and desk.icon_target == desk.search_button
+    keys.press("Tab")
+    assert root.focus_get() == button and desk.icon_target == button
     visible(hint)
+    assert hint.cget("text") == "Task View (Win+Tab)"
     keys.press("Escape")
     assert not hint.winfo_ismapped() and root.focus_get() == button
     keys.press("Return")
@@ -2033,6 +2098,7 @@ def overlap(first, second, retired=None):
         number_switch(first, "2", hidden=True)
         check_switcher(first, second)
         check_task_view(first, second)
+        check_search_button(first)
         check_view_button(first, second)
         check_snap(first, second)
         check_window_menu(first, second)
@@ -2325,7 +2391,7 @@ def routes(first, second, route):
     if desk.home_button and route == "Search":
         assert not panel.winfo_exists() and not desk.dialog and not root.grab_current()
         assert not b.button.winfo_exists() and b.requests == count and not desk.switch_order
-        assert desk.view_button.instate(["disabled"]) and not desk.view_hint.winfo_ismapped()
+        assert desk.view_button.instate(["disabled"]) and not desk.icon_hint.winfo_ismapped()
         keys.press("Tab", 0x40)
         assert not desk.dialog and not desk.busy.get()
         print("PASS Task View retired the last window and ignored empty entry", second.name)

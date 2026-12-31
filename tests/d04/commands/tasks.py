@@ -49,6 +49,7 @@ class PairDesktop(CommandDesktop):
         self.minimized = set()
         self.desktop_button = None
         self.view_button = None
+        self.search_button = None
         self.notices = None
         self.clock = None
         self.status_origin = None
@@ -153,13 +154,30 @@ class PairDesktop(CommandDesktop):
         self.view_mark.put("#005a9e", to=(offset, offset, side, side))
         self.view_button = ttk.Button(self.bar, text="Task View", style="Bar.TButton",
                                       image=self.view_mark, width=0, command=self.task_view)
-        self.view_button.pack(side="left", padx=4, before=self.home_button)
+        self.view_button.pack(side="left", padx=2, before=self.home_button)
         self.view_button.tkraise(self.start)
-        self.view_hint = ttk.Label(self.root, text="Task View (Win+Tab)", padding=5,
-                                   relief="solid", borderwidth=1, takefocus=False)
-        for event in ("Enter", "Leave", "FocusIn", "FocusOut"):
-            self.view_button.bind(f"<{event}>", self.view_cue)
-        self.view_button.bind("<Escape>", lambda _: self.view_hint.place_forget() or "break")
+
+        # Draw the lens and handle locally. Search uses the same catalog,
+        # confirmation and opener as the installed Win+S route.
+        self.search_mark = tk.PhotoImage(width=side, height=side)
+        center = (side - stroke) // 2
+        for x in range(2 * center + 1):
+            for y in range(2 * center + 1):
+                distance = (x - center) ** 2 + (y - center) ** 2
+                if (center - stroke) ** 2 < distance <= center ** 2:
+                    self.search_mark.put("#17324b", to=(x, y))
+        for x in range(center + center // 2, side - stroke + 1):
+            self.search_mark.put("#17324b", to=(x, x, x + stroke, x + stroke))
+        self.search_button = ttk.Button(self.bar, text="Search", style="Bar.TButton",
+                                        image=self.search_mark, width=0, command=self.bar_search)
+        self.search_button.pack(side="left", padx=2, before=self.view_button)
+        self.search_button.tkraise(self.start)
+        self.icon_hint = ttk.Label(self.root, padding=5, relief="solid", borderwidth=1, takefocus=False)
+        self.icon_target = None
+        for button in (self.search_button, self.view_button):
+            for event in ("Enter", "Leave", "FocusIn", "FocusOut"):
+                button.bind(f"<{event}>", self.icon_cue)
+            button.bind("<Escape>", self.dismiss_icon)
         # Anchor outside the centered group. The line is original artwork,
         # with the full action name on the button and in its visible hint.
         self.edge_mark = tk.PhotoImage(width=round(5 * self.scale), height=round(16 * self.scale))
@@ -222,8 +240,9 @@ class PairDesktop(CommandDesktop):
         # A widget Escape binding runs before the shell's Ctrl+Escape.
         self.desktop_button.bind("<Control-Escape>", start_key)
         self.view_button.bind("<Control-Escape>", start_key)
+        self.search_button.bind("<Control-Escape>", start_key)
         self.start.bind("<ButtonRelease-3>", self.quick_links)
-        for button in (self.start, self.files, self.desktop_button, self.view_button):
+        for button in (self.start, self.files, self.desktop_button, self.view_button, self.search_button):
             button.bind("<Return>", activate)
 
     def status_choices(self):
@@ -273,6 +292,10 @@ class PairDesktop(CommandDesktop):
     def switch_ready(self):
         return (not self.dialog and not self.busy.get() and not self.root.grab_current() and
                 all(t.phase in ("shown", "hidden") for t in self.tasks.values()))
+
+    def bar_search(self):
+        if self.switch_ready():
+            self.commands()
 
     def task_view(self, event=None):
         state = event.state if event else 0
@@ -756,14 +779,24 @@ class PairDesktop(CommandDesktop):
         future = self.launchers.submit(worker.launch, pkg)
         self.watch(pkg, task, future)
 
-    def view_cue(self, event):
-        if self.view_button.instate(["disabled"]) or event.type == tk.EventType.FocusOut:
-            self.view_hint.place_forget()
-        elif event.type in (tk.EventType.Enter, tk.EventType.FocusIn):
-            self.view_hint.place(in_=self.view_button, relx=0.5, y=-8, anchor="s", bordermode="ignore")
-            self.view_hint.lift()
-        elif self.root.focus_get() is not self.view_button:
-            self.view_hint.place_forget()
+    def dismiss_icon(self, event=None):
+        self.icon_hint.place_forget()
+        self.icon_target = None
+        return "break"
+
+    def icon_cue(self, event):
+        button = event.widget
+        if event.type in (tk.EventType.Enter, tk.EventType.FocusIn):
+            if button.instate(["disabled"]):
+                return
+            self.icon_target = button
+            key = "Win+S" if button is self.search_button else "Win+Tab"
+            self.icon_hint.configure(text=button.cget("text") + " (" + key + ")")
+            self.icon_hint.place(in_=button, relx=0.5, y=-8, anchor="s", bordermode="ignore")
+            self.icon_hint.lift()
+        elif self.icon_target is button and (event.type == tk.EventType.FocusOut or
+                                             self.root.focus_get() is not button):
+            self.dismiss_icon()
 
     def edge_hint(self, event=None):
         if event and event.type in (tk.EventType.Enter, tk.EventType.Leave):
@@ -829,10 +862,11 @@ class PairDesktop(CommandDesktop):
 
     def update_edge(self):
         if self.desktop_button:
-            available = self.switch_order and self.switch_ready()
-            self.view_button.configure(state="normal" if available else "disabled")
-            if not available:
-                self.view_hint.place_forget()
+            ready = self.switch_ready()
+            self.search_button.configure(state="normal" if ready else "disabled")
+            self.view_button.configure(state="normal" if self.switch_order and ready else "disabled")
+            if self.icon_target and self.icon_target.instate(["disabled"]):
+                self.dismiss_icon()
             self.task_marks()
             self.desktop_button.configure(text="Restore windows" if self.desktop_hidden else "Show desktop",
                                           state="normal" if self.desktop_ready() else "disabled")
@@ -1000,7 +1034,7 @@ class PairDesktop(CommandDesktop):
                         task.button.bind(key, lambda event: self.snap(event, pkg, task))
                     for key in ("<ButtonRelease-3>", "<Shift-F10>", "<Menu>"):
                         task.button.bind(key, lambda _: self.task_links(pkg, task))
-                task.stop.pack(side="left", padx=4)
+                task.stop.pack(side="left", padx=(0, 4) if self.home_button else 4)
                 if task.history:
                     self.recent[:] = [task.history] + [v for v in self.recent if v != task.history][:7]
             task.phase = "hidden" if signal == "hidden" else "shown"
