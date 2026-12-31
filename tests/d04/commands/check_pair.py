@@ -89,12 +89,43 @@ def toggle_note(task, phase):
     assert root.focus_get() == task.button and locked(PEBBLE)
 
 
+def blocked_launch(editor):
+    before = app.channels()
+    history = desk.recent.copy()
+    attempts = set(opening)
+    fd = os.open(catalog.profile(SPROUT).parent, os.O_DIRECTORY | os.O_RDONLY | os.O_NOFOLLOW)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        confirm(SPROUT, "Run", "Sprout")
+        until(lambda: SPROUT not in desk.tasks)
+        failed, = set(opening) - attempts
+        assert failed.history == "Sprout" and not failed.button and not failed.stop
+        assert not failed.channel.exists() and app.channels() == before
+        assert desk.recent == history and desk.pending is None and desk.origin is None
+        assert desk.status.get() == ("Sprout did not become ready. Check its app profile. "
+                                     "Press Win+T to return to the taskbar.")
+        assert desk.tasks == {PEBBLE: editor} and editor.phase == "hidden"
+        assert locked(PEBBLE) and root.focus_get() == desk.search and not desk.dialog
+        keys.press("t", 0x40)
+        assert root.focus_get() == editor.button
+        keys.press("Return")
+        until(lambda: editor.phase == "shown")
+        assert root.focus_get() == editor.button
+    finally:
+        os.close(fd)
+    toggle_note(editor, "hidden")
+    assert not locked(SPROUT) and desk.tasks == {PEBBLE: editor}
+    assert app.channels() == before and desk.recent == history
+    print("PASS blocked Sprout, no task or history, keyboard return to Pebble")
+
+
 def overlap(first, second, retired=None):
     a = start(first)
     editing = first is PEBBLE and "concordnt.note=1" in Path("/proc/cmdline").read_text().split()
     if editing:
         edit(a, "edit", "edited")
         toggle_note(a, "hidden")
+        blocked_launch(a)
     b = start(second)
     if editing:
         assert a.phase == "hidden" and locked(first) and locked(second)
