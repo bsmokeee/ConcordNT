@@ -1514,29 +1514,94 @@ def check_notices(first, second=None):
         button = task.button
         button.focus_force()
         root.update()
+        if first == SPROUT:
+            until(lambda: notices.timeout is None)
+            assert not notices.banner.winfo_ismapped() and root.focus_get() == button
+            # Leave just one pixel between the center group and desktop edge.
+            gap = desk.desktop_button.winfo_x() - desk.bar.winfo_x() - desk.bar.winfo_width()
+            desk.desktop_button.place_configure(x=1 - gap)
+            root.update()
+            assert not notices.button.winfo_ismapped()
         keys.press("a", 0x40)
+        if first == SPROUT:
+            assert desk.dialog and not notices.button.winfo_ismapped()
+            desk.desktop_button.place_configure(x=0)
+            root.update()
+            visible(notices.button)
+            print("PASS banner timeout retained history and crowded bar kept Win+A")
     panel = desk.dialog
     assert root.grab_current() == panel and panel.grab_status() == "local"
     assert root.focus_get() == panel.quiet
     assert not notices.banner.winfo_ismapped() and notices.timeout is None
-    assert notices.messages == expected and panel.history.cget("text") == "\n\n".join(expected)
+    assert notices.messages == expected and panel.history.get(0, "end") == tuple(expected)
     assert panel.winfo_rooty() + panel.winfo_height() <= desk.bar.master.winfo_rooty()
-    for widget in (panel, panel.history, panel.quiet, panel.clear, panel.close):
+    for widget in (panel, panel.history, panel.quiet, panel.dismiss, panel.clear, panel.close):
         visible(widget)
     keys.press("space")
     assert notices.quiet.get() == (second is None)
     if second:
         keys.press("Tab")
+        assert root.focus_get() == panel.dismiss
+        keys.press("Tab")
         assert root.focus_get() == panel.clear
         keys.press("Return")
         assert not notices.messages and panel.clear.instate(["disabled"])
-        assert panel.history.cget("text") == "No new notifications"
+        assert panel.history.get(0, "end") == ("No new notifications",)
+        assert panel.dismiss.instate(["disabled"]) and root.focus_get() == panel.quiet
         keys.press("a", 0x40)
     else:
         keys.press("Escape")
     assert not desk.dialog and not root.grab_current() and root.focus_get() == button
     assert before == (app.channels(), desk.recent, desk.filter.get(), task.requests)
     print("PASS notifications", first.name, "quiet and clear" if second else "banner and Win+A return")
+
+
+def check_dismissal():
+    notices = desk.notices
+    before = app.channels(), desk.recent.copy(), desk.filter.get()
+    expected = notices.messages.copy()
+    assert expected[0] == expected[3] and expected[2] == expected[4]
+    desk.search.focus_force()
+    root.update()
+    keys.press("a", 0x40)
+    panel = desk.dialog
+    rows = panel.history
+    visible(rows)
+    # Remove the second Sprout with the pointer, keeping the newest one.
+    _, y, _, height = rows.bbox(3)
+    for event in ("ButtonPress-1", "ButtonRelease-1"):
+        rows.event_generate("<" + event + ">", x=10, y=y + height // 2)
+    root.update()
+    assert rows.curselection() == (3,)
+    for event in ("ButtonPress-1", "ButtonRelease-1"):
+        panel.dismiss.event_generate("<" + event + ">", x=8, y=8)
+    root.update()
+    del expected[3]
+    assert root.focus_get() == rows and rows.curselection() == (3,)
+    assert notices.messages == expected and rows.get(0, "end") == tuple(expected)
+    keys.press("Escape")
+    assert not desk.dialog and root.focus_get() == desk.search
+    keys.press("a", 0x40)
+    panel = desk.dialog
+    rows = panel.history
+    assert rows.get(0, "end") == tuple(expected)
+    keys.press("Tab", 1)
+    assert root.focus_get() == rows
+    keys.press("Down")
+    assert rows.curselection() == (1,)
+    for index in (1, 1, 1, 0):
+        assert rows.curselection() == (index,) and root.focus_get() == rows
+        keys.press("Delete")
+        del expected[index]
+        assert notices.messages == expected
+        if expected:
+            assert rows.get(0, "end") == tuple(expected)
+    assert root.focus_get() == panel.quiet and rows.get(0, "end") == ("No new notifications",)
+    assert panel.clear.instate(["disabled"]) and panel.dismiss.instate(["disabled"])
+    keys.press("Escape")
+    assert root.focus_get() == desk.search and not desk.dialog and not root.grab_current()
+    assert before == (app.channels(), desk.recent, desk.filter.get())
+    print("PASS pointer dismissed second Sprout, reopen and four Delete keys, empty focus")
 
 
 def overlap(first, second, retired=None):
@@ -1981,6 +2046,7 @@ if __name__ == "__main__":
             assert desk.notices.messages == [p.name + " is ready." for p in
                                              (SPROUT, ORBIT, PEBBLE, SPROUT, PEBBLE)]
             print("PASS five latest app notices retained")
+            check_dismissal()
         assert len(app.channels()) == 11 and not keys.errors
         for pkg in (SPROUT, PEBBLE, ORBIT):
             ui.search(pkg)

@@ -614,3 +614,15 @@ Use the [compact 150% recipe](#paired-desktop-at-1280-by-720) and run `timeout -
 Both orders passed. The button fit beside all eight measured layouts. Run blocked the shortcut. Pebble kept its draft and caret through the exercise. The final list held the latest five launches. I verified 48 staged hashes, eleven Home windows, eleven app launches, an expected lock refusal, three removals, package inventories, audits, Wine signature and archive digest.
 
 I used Codex, the original MIT fixtures and project artwork. W03.07 here covers local shell notices on private Xvfb with synthetic input. There is no notification daemon, external sender, client content, audio routing or saved history. Physical shortcuts, compositor behavior, assistive technology and visual parity remain open.
+
+## Dismiss one notification
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8259095605) · [Center](notices.py) · [Checks](check_pair.py) · [Trace](notice-dismissal.txt)
+
+I added a selectable list to the [local notification center](#notifications-and-quiet-hours). Select a notice and click Dismiss selected, or press Win+A, Shift+Tab to the list, use the arrows and press Delete. The next notice takes its place. At the end of the list the previous item becomes selected. Removing the last item returns focus to Quiet hours and disables both removal buttons.
+
+Use the [compact 150% recipe](#paired-desktop-at-1280-by-720) and run `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh`. In the final five entries dismiss the older Sprout notice with the pointer, reopen the panel and verify that the newest Sprout remains first. Move down once and press Delete four times. Escape returns to the shell search field.
+
+The exact order, selection and focus checks passed. I also let the first banner expire without clearing its history, reduced the space next to Show desktop to one pixel and opened the center with Win+A while its button was hidden. Restoring the gap restored the button. I verified 48 staged hashes, eleven Home windows, eleven app launches, an expected lock refusal, three removals, package inventories, audits, Wine signature and archive digest.
+
+I used Codex, original MIT fixtures and project artwork. These W03.07 checks use synthetic input and a deliberately constrained gap on private Xvfb. They cover local notices only. Physical input, screen readers, external senders, exact timer latency and compositor layout remain open.
