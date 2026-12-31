@@ -1,0 +1,33 @@
+4862f2fdbfe7663c40477ffde99f76aded4fa82dcfb4b77164cec1ff477b56b6  evidence.tar.gz
+5435c0fec12468555ad7ed4190da3fbc9c931640f9cfa1d088e7f9efb90eb19a  /lab/e12/query.c
+cbed6531d603cfe43bb223326fec40b726a1091ca1abb0654f3bfe0781a4878c  /lab/e12/run.sh
+wine-11.0
+x86_64-w64-mingw32-gcc-posix (GCC) 13-posix
+wine: OK
+wineserver: OK
+8d95c6d51bb1a2988073a05b1cd9927faa1c8ce087cc65035c50cbe4f4022747  query.exe
+'DISPLAY' environment variable not set... skipping surface info
+    deviceName         = llvmpipe (LLVM 22.1.2, 256 bits)
+    deviceType         = PHYSICAL_DEVICE_TYPE_CPU
+    apiVersion         = 1.4.354
+    driverInfo         = Mesa 26.2.4-1ubuntu1~26.04.1 (LLVM 22.1.2)
+d3d12.dll: OK
+d3d12core.dll: OK
+dxgi.dll: OK
+d3d11.dll: OK
+CPU llvmpipe (LLVM 22.1.2, 256 bits) vendor=10005 device=0 flags=0
+empty levels=80070057
+D3D11 requested=b100,b000 returned=b100
+D3D12 requested=c200,c100,c000,b100,b000 returned=b100
+shader ceiling=67 returned=60
+tiers decimal DXR=11 VRS=0 mesh=0 feedback=90
+same adapter, query only
+143.938:0188:018c:info:vkd3d-proton:vkd3d_get_vk_version: vkd3d-proton - applicationVersion: 3.2.0.
+143.938:0188:018c:info:vkd3d-proton:vkd3d_instance_init: vkd3d-proton - build: 16ff748bd71a866.
+info:    Device : llvmpipe (LLVM 22.1.2, 256 bits)
+info:    Driver : llvmpipe 26.2.4
+info:  DXVK: Graphics pipeline libraries supported
+info:  DXVK: 2.6.0
+info:  llvmpipe (LLVM 22.1.2, 256 bits):
+info:    Driver : llvmpipe 26.2.4
+E12 query checks passed
