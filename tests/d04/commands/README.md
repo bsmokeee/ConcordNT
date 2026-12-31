@@ -212,3 +212,19 @@ Repeat the preceding 150% guest recipe with the current sources. Leave the origi
 The command guest passed. Win+E, Search and Run mapped Home once each. The editor resumed the same unsaved text and caret. The other eleven application launches, expected lock refusal and three removals passed. I verified 44 staged hashes, both package inventories and audits, the Wine signature and archive digest. A second guest ran the original Home recipe and passed both scales and all six mapped views. Its 23 staged hashes matched. Its evidence archive SHA-256 was `21615d3d79dd25277d1b5965baa96a1c1cd1720ee1763b940bfb17b7cff9a934`.
 
 I used Codex, Google Antigravity for keyboard correction and GitHub Copilot for history checks. I reused the existing MIT sources and Start asset without additional dependencies. W03.05 and W05.01 remain private-display checks under the same assumptions as Win+E. Start list integration, physical input, compositor focus, accessibility and visual parity remain open.
+
+## Explorer in the installed Start list
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8251957273) · [Start checks](check_pair.py) · [Guest trace](home-start.txt)
+
+I added **Concord Explorer** to Start alongside the installed apps. With `concordnt.paired-home=1`, [Start](tasks.py) calls the same fixed Home provider as Win+E. Explorer stays outside the package catalog. The shell passes no query, command or selected filename to the provider. The Start query and row survive both refusal and return from Home.
+
+Repeat the [150% paired Home recipe](#wine-with-an-installed-app-running) from the previous checks with the current sources. Run `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh` in the private guest.
+
+1. Before any task starts, compare Sprout and Explorer. Sprout offers pinning and removal. Explorer has Open, hides Pin and disables Uninstall. Invoking the package actions directly leaves the catalog and pins unchanged. Escape returns to the separate setup files.
+2. Keep the Pebble draft open. Type `eXpLor` in Start, press Down and Enter with another folder handler selected. Check the refusal, unchanged selection and list focus. Restore the Explorer preference and press Enter again without moving focus.
+3. Clear the filter by reopening Start. Double-click Explorer while another row is selected. When Home closes, press Enter again. Each attempt calls the provider once and retains the handler files, editor lock, task channels and Run history.
+
+Six GTK Home views mapped in offline Ubuntu Base 26.04.1 amd64 with Wine 11.0, including three from Start. Pebble resumed the same draft and caret. Eleven installed launches, one expected lock refusal and three removals passed. I verified 44 staged hashes, package inventories, both audits, the Wine signature and archive digest.
+
+I used Codex, Google Antigravity for keyboard return and GitHub Copilot for the package control comparison. I reused the original MIT fixtures and existing Start icon. These W03.02 and W05.01 checks use synthetic input and stable files on private Xvfb without a window manager. Cairo worked without DRI3 acceleration. Physical input, compositor focus, assistive technology and visual parity remain open.
