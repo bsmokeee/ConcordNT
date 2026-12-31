@@ -2,6 +2,7 @@
 """Synthetic keyboard and lock checks on the guest's private display."""
 import fcntl
 import os
+import sys
 from pathlib import Path
 import time
 import tkinter as tk
@@ -176,11 +177,83 @@ def blocked_launch(editor):
     print("PASS blocked Sprout, no task or history, keyboard return to Pebble")
 
 
+def check_home(editor):
+    from dispatch import HOME
+    from home import HOME_PROVIDER
+
+    explorer, other = "org.concordnt.Explorer.desktop", "other.desktop"
+    defaults = HOME / "settings/mimeapps.list"
+    entries = HOME / "data/applications"
+    defaults.parent.mkdir(exist_ok=True)
+    entries.mkdir(parents=True, exist_ok=True)
+    files = (defaults, entries / explorer, entries / other)
+    marker = HOME / "unexpected-handler"
+    assert not any(path.exists() for path in (*files, marker))
+    original = Path("/lab/apps/explorer", explorer).read_bytes()
+    files[1].write_bytes(original)
+    files[2].write_text("[Desktop Entry]\nType=Application\nName=Other\n"
+                        f"Exec=/usr/bin/touch {marker}\nMimeType=inode/directory;\n")
+
+    def select(name):
+        defaults.write_text("[Default Applications]\ninode/directory=" + name + ";\n"
+                            "[Added Associations]\ninode/directory=" + other + ";" + explorer + ";\n")
+
+    calls = []
+    observing = True
+
+    def observe(event, args):
+        if observing and event == "subprocess.Popen":
+            calls.append(args[1])
+
+    sys.addaudithook(observe)
+    history = desk.recent.copy()
+    channels = app.channels()
+    select(other)
+    panel = app.shortcut("r")
+    desk.search.event_generate("<KeyPress>", keysym="e", state=0x40)
+    root.update()
+    assert not calls and not desk.busy.get() and root.focus_get() == panel.entry
+    keys.press("Escape")
+    assert not desk.dialog and root.focus_get() == desk.search
+
+    def trigger(expected):
+        before = [path.read_bytes() for path in files]
+        desk.filter.set("pebble")
+        desk.search.selection_range(1, 3)
+        desk.search.icursor(3)
+        count = len(calls)
+        for _ in range(2):
+            desk.search.event_generate("<KeyPress>", keysym="e", state=0x40)
+            assert desk.busy.get()
+        until(lambda: not desk.busy.get())
+        assert desk.status.get() == expected, desk.status.get()
+        assert calls[count:] == [[HOME_PROVIDER]] and not marker.exists()
+        assert [path.read_bytes() for path in files] == before
+        assert desk.tasks == {PEBBLE: editor} and editor.phase == "shown" and locked(PEBBLE)
+        assert app.channels() == channels and desk.recent == history
+        assert root.focus_get() == desk.search and desk.filter.get() == "pebble"
+        assert [desk.search.index(i) for i in ("sel.first", "sel.last", "insert")] == [1, 3, 3]
+        keys.press("x")
+        assert desk.filter.get() == "pxble"
+        print("PASS local Win+E", expected, "one call, selection and typing intact")
+
+    trigger("Concord Explorer is not the selected folder handler.")
+    select(explorer)
+    files[1].write_bytes(original.replace(b"Exec=concord-explorer --desktop %u", b"Exec=/bin/false"))
+    trigger("Cannot open Home. Check the Explorer installation.")
+    files[1].write_bytes(original)
+    trigger("Concord Explorer closed")
+    observing = False
+    print("PASS Home under Run refused, original Pebble task and lock retained")
+
+
 def overlap(first, second, retired=None):
     a = start(first)
     editing = first is PEBBLE and "concordnt.note=1" in Path("/proc/cmdline").read_text().split()
     if editing:
         edit(a, "edit", "edited")
+        if "concordnt.paired-home=1" in args:
+            check_home(a)
         toggle_note(a, "hidden")
         blocked_launch(a)
     b = start(second)
@@ -385,6 +458,8 @@ if __name__ == "__main__":
         root.update()
         if "concordnt.start-emblem=1" in args:
             check_start()
+        if "concordnt.paired-home=1" in args:
+            desk.enable_home()
         app.install()
         old_sprout = overlap(SPROUT, PEBBLE)
         overlap(PEBBLE, SPROUT, old_sprout)

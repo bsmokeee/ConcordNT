@@ -33,6 +33,13 @@ if grep -Fxq 'concordnt.note=1' < <(tr ' ' '\n' </proc/cmdline); then
     grep -Fxq 'concordnt.pair=1' < <(tr ' ' '\n' </proc/cmdline)
     flags+=(-DD04_NOTE)
 fi
+if grep -Fxq 'concordnt.paired-home=1' < <(tr ' ' '\n' </proc/cmdline); then
+    grep -Fxq 'concordnt.note=1' < <(tr ' ' '\n' </proc/cmdline)
+    /bin/bash /lab/tests/d04/home.sh --paired-build
+    mkdir "$HOME/winelab/Home marker"
+    export PATH="$HOME/build:$PATH"
+    export XDG_CONFIG_HOME="$HOME/winelab/settings" XDG_DATA_HOME="$HOME/winelab/data"
+fi
 export HOME="$HOME/winelab"
 mkdir "$HOME/d03"
 cd "$HOME/d03"

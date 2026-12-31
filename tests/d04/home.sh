@@ -11,11 +11,18 @@ export PATH=/usr/bin:/bin LC_ALL=C.UTF-8 SOURCE_DATE_EPOCH=0 TZ=UTC
 cd "$HOME"
 lab=/lab/tests/d04
 src=/lab/apps/explorer
-sha256sum "$lab"/* "$src"/* /lab/tests/d13/dispatch.py /lab/d03/catalog.py
-mkdir headers native build winelab
-ln -s /usr/bin/x86_64-linux-gnu-ld.bfd native/ld
-ln -s /usr/bin/x86_64-linux-gnu-as native/as
-for pkg in /lab/headers/*.deb; do dpkg-deb -x "$pkg" headers; done
+if [[ $# == 1 && $1 == --paired-build ]]; then
+    grep -Fxq 'concordnt.paired-home=1' < <(tr ' ' '\n' </proc/cmdline)
+    sha256sum "$lab"/{home.sh,home.c,home.py,drive.h} "$src"/*
+    mkdir build
+else
+    [[ $# == 0 ]]
+    sha256sum "$lab"/* "$src"/* /lab/tests/d13/dispatch.py /lab/d03/catalog.py
+    mkdir headers native build winelab
+    ln -s /usr/bin/x86_64-linux-gnu-ld.bfd native/ld
+    ln -s /usr/bin/x86_64-linux-gnu-as native/as
+    for pkg in /lab/headers/*.deb; do dpkg-deb -x "$pkg" headers; done
+fi
 cd build
 
 # Match the D09 private headers and embedded stylesheet. Only the lab driver differs.
@@ -37,6 +44,7 @@ gio=(-l:libgio-2.0.so.0 -l:libgobject-2.0.so.0 -l:libglib-2.0.so.0)
 "${cc[@]}" -I. -I"$lab" -DEXPLORER_LAB "$src"/{main,scan,pane,actions,window,desktop,open,media}.c \
     -l:libgtk-4.so.1 "${gio[@]}" -l:libcairo.so.2 -o concord-explorer
 sha256sum open-home concord-explorer
+if [[ $# == 1 ]]; then exit 0; fi
 export PATH="$PWD:$PATH" HOME="$HOME/winelab"
 cd "$HOME"
 mkdir runtime "Home marker"

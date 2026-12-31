@@ -175,3 +175,24 @@ Repeat the 150% Start recipe above with current sources in a fresh guest. After 
 The 1920×1080 guest passed all eleven launches and three removals. Orbit’s MSI product state changed from 5 to −1. The earlier Sprout lock refusal still reached a worker. The later third-app refusal did not. I verified twelve distinct worker tickets including the lock refusal, all 27 staged hashes, both inventories and audits, the Wine signature and archive digest. The guest used Cairo without DRI3. I used the driver’s readiness signals and lock checks for overlap because a Windows sample’s buffered console output can appear after a later driver message.
 
 I used Codex, Google Antigravity for the keyboard return check and GitHub Copilot for the deferred launch check. I reused the project’s original fixtures without new dependencies. This exercises W03.02, W03.03 and W03.05 with synthetic input in the private Tk shell. Files is the guest sample picker. Native Explorer, compositor focus, assistive technology and visual parity remain separate checks.
+
+## Win+E with an installed app running
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8251379775) · [Existing Home contract](../HOME.md) · [Keyboard checks](check_pair.py) · [Guest trace](paired-home.txt)
+
+The [installed desktop](tasks.py) now has an opt-in Win+E shortcut for Concord Explorer. I used the existing [Home provider](../home.c) with no arguments. It requires the explicit and effective folder selections to match and checks the command as data. Only the fixed GTK build can open. The shell supplies no draft text, filesystem path or alternate command. The Files installer and the separate Explorer installation driver have their own routes.
+
+Repeat the 150% MSI recipe above with `concordnt.paired-home=1`. Include the existing pair, note, scale and emblem flags. Stage `home.sh`, `home.c`, `drive.h` and `home.py` under `/lab/tests/d04/` and the [Explorer sources and desktop entry](../../../apps/explorer/) under `/lab/apps/explorer/`. The [runner](run.sh) uses the [shared compiler steps](../home.sh) with the private headers and adds a Home marker directory. Only the test driver creates and changes synthetic handler choices. Keep the same offline guest, UID 1208, private Xvfb display and 860-second timeout.
+
+I opened an unsaved Pebble draft and kept the same task, lock, channels and history through these checks.
+
+| Action | Observed result |
+| --- | --- |
+| Send the shortcut to the shell with Run open | Run kept focus. No provider started. |
+| Select another directory handler and press Win+E twice | One provider call. The shell reported the different selection and the alternate handler left no marker. |
+| Select Explorer with a changed registration command | One call. Home stayed closed and the shell reported the failure. |
+| Restore the exact registration and repeat | One call. The mapped GTK grid showed the Home marker with focus, then the test driver closed it. |
+
+Each call preserved all three preference and registration files. The search field retained `pebble`, its selection and insertion point. The next synthetic key replaced the selected text with `x`, giving `pxble`. The existing editor check then resumed the same GTK buffer and advanced its caret from offset 10 to 11. The paired run passed eleven launches, one expected profile refusal and three removals. I checked 44 staged files, inventories, audits, the Wine signature and the evidence archive digest. In a separate fresh control guest I ran the original Home recipe with no arguments. All 23 staged source hashes matched. It passed both scale checks, six mapped Home views and the Run, search, history and refusal cases. Its evidence archive SHA-256 was `9176b36243ed72921e4e597faed850b8e0d59e8cff5fb4d1c69c1a13dbf247e9`.
+
+I used Codex, Google Antigravity for the caret and typing checks and GitHub Copilot for the refusal check. I reused original MIT fixtures and the existing Start cutout. No new packages. This covers the local shortcut and Home workflow under W03.05 and W05.01. It assumes stable guest files. Cairo still reported unavailable DRI3. The focus check uses synthetic keys in a private display without a window manager. Global shortcuts, physical input, accessibility and visual parity remain open.
