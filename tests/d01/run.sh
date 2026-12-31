@@ -23,12 +23,18 @@ EOF
     wayland-scanner client-header "$xml" "$HOME/protocols/$part.h"
     wayland-scanner private-code "$xml" "$HOME/protocols/$part.c"
  done)
+seat_flags=()
+if grep -Fxq 'concordnt.switch=1' < <(tr ' ' '\n' </proc/cmdline); then
+    grep -Fxq 'concordnt.d04=1' < <(tr ' ' '\n' </proc/cmdline)
+    seat_flags=(-DD04_SWITCH)
+    sha256sum /lab/d04/switch/{workflow,flip}.sh > rebuild/switch.sha
+fi
 for dir in a b; do
     mkdir "$dir"
     x86_64-linux-gnu-gcc-15 -B"$HOME/native/" "${common[@]}" -fPIE -pie \
         "$src/linux.c" -o "$dir/linux" -lX11
     x86_64-linux-gnu-gcc-15 -B"$HOME/native/" "${common[@]}" -fPIE -pie \
-        -Iprotocols "$src/seat.c" protocols/*.c -o "$dir/seat" -lwayland-client -lxkbcommon
+        "${seat_flags[@]}" -Iprotocols "$src/seat.c" protocols/*.c -o "$dir/seat" -lwayland-client -lxkbcommon
     x86_64-w64-mingw32-gcc-posix "${common[@]}" -municode -Wl,--no-insert-timestamp \
         "$src/windows.c" -o "$dir/windows.exe" -luser32
 done
@@ -132,22 +138,28 @@ win_log() { tr -d '\r' < windows.raw > windows.log; grep -Fxq "$1" windows.log; 
 until_ready win_log 'shown winex11'
 focus "$lin"
 until_ready win_log out
-click linux.log
-key F1 sent linux.log
-until_ready paste from-linux
-focus "$win"
-until_ready grep -Fxq out linux.log
-click windows.raw
-key F1 read windows.raw
-# Keep the two ownership changes apart. SelectionClear and both peers check the transfer.
-sleep .7
-key F2 sent windows.raw
-focus "$lin"
-until_ready grep -Fxq lost linux.log
-until_ready paste from-windows
-key F2 read linux.log
-swaymsg -q "[con_id=$win] kill"
-wait "$pe"
+expected_click=(click)
+if (( ${#seat_flags[@]} )); then
+    expected_click=()
+    source /lab/d04/switch/workflow.sh
+else
+    click linux.log
+    key F1 sent linux.log
+    until_ready paste from-linux
+    focus "$win"
+    until_ready grep -Fxq out linux.log
+    click windows.raw
+    key F1 read windows.raw
+    # Keep the two ownership changes apart. SelectionClear and both peers check the transfer.
+    sleep .7
+    key F2 sent windows.raw
+    focus "$lin"
+    until_ready grep -Fxq lost linux.log
+    until_ready paste from-windows
+    key F2 read linux.log
+    swaymsg -q "[con_id=$win] kill"
+    wait "$pe"
+fi
 swaymsg -q "[con_id=$lin] kill"
 wait "$native"
 tr -d '\r' < windows.raw > windows.log
@@ -159,9 +171,9 @@ for f in linux.log windows.log; do
          /^(F[12]|click)/ && !focused {bad=1}
          END {exit bad || gained<2 || !lost}' "$f"
 done
-diff -u <(printf '%s\n' shown click 'F1 sent' lost 'F2 read' close destroy) \
+diff -u <(printf '%s\n' shown "${expected_click[@]}" 'F1 sent' lost 'F2 read' close destroy) \
         <(grep -Ev '^(in|out)$' linux.log)
-diff -u <(printf '%s\n' 'shown winex11' click 'F1 read' 'F2 sent' close destroy) \
+diff -u <(printf '%s\n' 'shown winex11' "${expected_click[@]}" 'F1 read' 'F2 sent' close destroy) \
         <(grep -Ev '^(in|out)$' windows.log)
 timeout -k 5 45 wineserver -w
 echo >&"${SEAT[1]}"
@@ -170,4 +182,8 @@ wait "$seat_pid"
 swaymsg -q exit || echo "Checking compositor exit directly" >&2
 wait "$wm"
 trap - EXIT
-echo D01_PASS
+if (( ${#seat_flags[@]} )); then
+    echo D04_SWITCH_PASS
+else
+    echo D01_PASS
+fi

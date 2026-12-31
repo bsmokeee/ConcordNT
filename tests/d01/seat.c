@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MIT */
-/* Disposable headless guest only. Advance a fixed six-event script, one line at a time. */
+/* Disposable headless guest only. Advance a fixed script, one line at a time. */
 #define _GNU_SOURCE
 #include <linux/input-event-codes.h>
 #include <stdio.h>
@@ -73,16 +73,35 @@ int main(void)
     zwp_virtual_keyboard_v1_keymap(k, WL_KEYBOARD_KEYMAP_FORMAT_XKB_V1, fd, size);
     close(fd);
     free(text);
+#ifdef D04_SWITCH
+    xkb_mod_index_t alt = xkb_keymap_mod_get_index(map, XKB_MOD_NAME_ALT);
+    if (alt >= 32) return 11;
+#endif
     xkb_keymap_unref(map);
     xkb_context_unref(ctx);
 
+#ifdef D04_SWITCH
+    const unsigned int script[] = {KEY_F1, KEY_TAB, KEY_F1, KEY_F2, KEY_TAB, KEY_F2, KEY_TAB};
+#else
     const unsigned int script[] = {BTN_LEFT, KEY_F1, BTN_LEFT, KEY_F1, KEY_F2, KEY_F2};
+#endif
     for (size_t i = 0; i <= sizeof(script)/sizeof(script[0]); ++i) {
         if (wl_display_roundtrip(d) < 0) return 9;
         puts("ready");
         fflush(stdout);
         if (getchar() != '\n') return 10;
         if (i == sizeof(script)/sizeof(script[0])) break;
+#ifdef D04_SWITCH
+        if (script[i] == KEY_TAB) {
+            zwp_virtual_keyboard_v1_key(k, now(), KEY_LEFTALT, WL_KEYBOARD_KEY_STATE_PRESSED);
+            zwp_virtual_keyboard_v1_modifiers(k, 1u << alt, 0, 0, 0);
+            zwp_virtual_keyboard_v1_key(k, now(), KEY_TAB, WL_KEYBOARD_KEY_STATE_PRESSED);
+            zwp_virtual_keyboard_v1_key(k, now(), KEY_TAB, WL_KEYBOARD_KEY_STATE_RELEASED);
+            zwp_virtual_keyboard_v1_key(k, now(), KEY_LEFTALT, WL_KEYBOARD_KEY_STATE_RELEASED);
+            zwp_virtual_keyboard_v1_modifiers(k, 0, 0, 0, 0);
+            continue;
+        }
+#endif
         if (script[i] == BTN_LEFT) {
             zwlr_virtual_pointer_v1_motion_absolute(p, now(), i == 0 ? 1 : 3, 1, 4, 6);
             zwlr_virtual_pointer_v1_frame(p);
