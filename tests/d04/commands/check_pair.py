@@ -68,8 +68,40 @@ def cycle(task):
         assert root.focus_get() == task.button, (task.phase, root.focus_get())
 
 
+def edit(task, request, reply):
+    assert desk.tasks[PEBBLE] is task and task.phase == "shown"
+    ack = task.channel / reply
+    assert not ack.exists()
+    (task.channel / request).touch(exist_ok=False)
+    until(lambda: ack.exists() or desk.tasks.get(PEBBLE) is not task)
+    assert desk.tasks.get(PEBBLE) is task and ack.exists(), desk.status.get()
+    ack.unlink()
+
+
+def toggle_note(task, phase):
+    # As in ui.key, send the synthetic shortcut to the shell on bare Xvfb.
+    desk.search.focus_force()
+    root.update()
+    keys.press("t", 0x40)
+    assert root.focus_get() == task.button
+    keys.press("Return")
+    until(lambda: task.phase == phase)
+    assert root.focus_get() == task.button and locked(PEBBLE)
+
+
 def overlap(first, second, retired=None):
-    a, b = start(first), start(second)
+    a = start(first)
+    editing = first is PEBBLE and "concordnt.note=1" in Path("/proc/cmdline").read_text().split()
+    if editing:
+        edit(a, "edit", "edited")
+        toggle_note(a, "hidden")
+    b = start(second)
+    if editing:
+        assert a.phase == "hidden" and locked(first) and locked(second)
+        toggle_note(a, "shown")
+        edit(a, "continue", "continued")
+        assert desk.tasks[SPROUT] is b and b.phase == "shown"
+        print("PASS unsaved note, same buffer, line 2 offset 10 to 11")
     if retired:
         desk.request(second, retired, close=True)
         assert not list(retired.channel.iterdir()) and not list(b.channel.iterdir())

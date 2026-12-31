@@ -25,6 +25,10 @@ for dir in gtk-4.0 glib-2.0 cairo pango-1.0 graphene-1.0 gdk-pixbuf-2.0 harfbuzz
     flags+=(-isystem "$inc/$dir")
 done
 flags+=(-isystem "$inc")
+if grep -Fxq 'concordnt.note=1' < <(tr ' ' '\n' </proc/cmdline); then
+    grep -Fxq 'concordnt.pair=1' < <(tr ' ' '\n' </proc/cmdline)
+    flags+=(-DD04_NOTE)
+fi
 export HOME="$HOME/winelab"
 mkdir "$HOME/d03"
 cd "$HOME/d03"
