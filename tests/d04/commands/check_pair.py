@@ -1534,6 +1534,25 @@ def confirm(pkg, route, value):
     assert not desk.dialog
 
 
+def pin_menu(pin, *, pointer=False, running=False):
+    pin.focus_force()
+    root.update()
+    if pointer:
+        for event in ("ButtonPress-3", "ButtonRelease-3"):
+            pin.event_generate("<" + event + ">", x=6, y=6)
+        root.update()
+    else:
+        keys.press("F10", 1)
+    menu = desk.dialog
+    assert isinstance(menu, tk.Menu) and root.grab_current() == root.focus_get() == menu
+    assert menu.grab_status() == "local" and menu.index("active") == 0
+    labels = ["Open"] if running else ["Open", "Unpin from taskbar"]
+    assert [menu.entrycget(i, "label") for i in range(menu.index("end") + 1)] == labels
+    assert 0 <= menu.winfo_rootx() <= root.winfo_screenwidth() - menu.winfo_width()
+    assert 0 <= menu.winfo_rooty() <= pin.winfo_rooty() - menu.winfo_height()
+    return menu
+
+
 def routes(first, second, route):
     history = desk.recent.copy()
     before = app.channels()
@@ -1548,10 +1567,37 @@ def routes(first, second, route):
         check_cues([(pin, ("t", 0x40)), (desk.home_button, ("Left",))])
     keys.press("t", 0x40)
     assert root.focus_get() == pin
+    if desk.home_button:
+        pin_menu(pin)
+        keys.press("Down")
+        keys.press("Escape")
+        assert root.focus_get() == pin and not desk.dialog and not root.grab_current()
+        assert catalog.pinned(first) and not desk.tasks and app.channels() == before
+        # Remove the guest pin behind the open menu. Neither choice should
+        # re-create it or start an application from the now stale shortcut.
+        pin_menu(pin, pointer=True)
+        catalog.set_pin(first, False)
+        keys.press("o" if first is SPROUT else "u")
+        assert not catalog.pinned(first) and not pin.winfo_manager()
+        assert root.focus_get() == desk.start and not desk.tasks and app.channels() == before
+        assert desk.recent == history and not desk.dialog and not root.grab_current()
+        print("PASS pin menu Escape and stale", "Open" if first is SPROUT else "Unpin", first.name)
+        ui.search(first)
+        ui.key(desk.pin, "space")
+        assert catalog.pinned(first)
+        keys.press("t", 0x40)
+        assert root.focus_get() == pin
     if desk.home_button and first is PEBBLE:
         keys.press("2", 0x40)
         assert desk.tasks[first].from_pin
         print("PASS Win+2 opened pinned Pebble")
+    elif desk.home_button:
+        menu = pin_menu(pin, pointer=True)
+        for event in ("Motion", "ButtonPress-1", "ButtonRelease-1"):
+            menu.event_generate("<" + event + ">", x=10, y=menu.yposition(0) + 5)
+        root.update()
+        assert desk.tasks[first].from_pin and not desk.dialog and not root.grab_current()
+        print("PASS pin menu pointer opened Sprout")
     else:
         keys.press("Return")
     a = desk.tasks[first]
@@ -1625,6 +1671,12 @@ def routes(first, second, route):
     check_bar(b, pin=pin, tab=True)
     assert not locked(first) and locked(second)
     if desk.home_button:
+        pin_menu(pin, running=True)
+        keys.press("u")
+        assert desk.dialog and catalog.pinned(first)
+        keys.press("Escape")
+        assert root.focus_get() == pin and desk.tasks == {second: b} and locked(second)
+        print("PASS pin menu Open only while running", second.name)
         number_switch(second, "3")  # Returned pin occupies slot two.
         pin.focus_force()
         root.update()
@@ -1634,6 +1686,19 @@ def routes(first, second, route):
     until(lambda: not desk.tasks)
     assert root.focus_get() == desk.search and not locked(second)
     assert desk.recent == expected and desk.pending is None and not keys.errors
+    if desk.home_button:
+        ui.search(second)
+        assert desk.choice == second
+        pin_menu(pin)
+        keys.press("u")
+        assert not pin.winfo_manager() and root.focus_get() == desk.start
+        assert not catalog.pinned(first) and not catalog.pinned(second)
+        assert desk.choice == second and desk.recent == expected and not desk.tasks
+        assert app.channels() - before == {a.channel, b.channel}
+        print("PASS pin menu unpinned", first.name, "while selected", second.name)
+        ui.search(first)
+        ui.key(desk.pin, "space")
+        assert catalog.pinned(first)
     ui.search(first)
     ui.key(desk.pin, "space")
     assert not catalog.pinned(first)

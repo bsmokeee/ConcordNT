@@ -117,6 +117,9 @@ class PairDesktop(CommandDesktop):
         ttk.Style(self.root).map("Bar.TButton", bordercolor=edge, lightcolor=edge, darkcolor=edge)
         for button in (self.start, self.home_button, self.files, *self.pins.values()):
             button.configure(style="Bar.TButton")
+        for pkg, button in self.pins.items():
+            for key in ("<ButtonRelease-3>", "<Shift-F10>", "<Menu>"):
+                button.bind(key, lambda _, p=pkg: self.pin_links(p))
         # Anchor outside the centered group. The line is original artwork,
         # with the full action name on the button and in its visible hint.
         self.edge_mark = tk.PhotoImage(width=round(5 * self.scale), height=round(16 * self.scale))
@@ -252,6 +255,38 @@ class PairDesktop(CommandDesktop):
             ("S", "Search", self.commands),
             ("R", "Run…", lambda: self.commands(True)),
         ))
+
+    def pin_links(self, pkg):
+        button = self.pins[pkg]
+
+        def available():
+            return (self.switch_ready() and pkg not in self.tasks and
+                    button.winfo_viewable() and button.instate(["!disabled"]))
+
+        if not available():
+            return "break"
+
+        def choose(*, unpin=False):
+            if not available():
+                return
+            if not unpin:
+                self.launch_pin(pkg)
+            elif not self.tasks:
+                # The selected Start row can refer to a different app. Remove
+                # only this pin and never toggle a vanished preference back on.
+                try:
+                    self.catalog.set_pin(pkg, False)
+                    self.status.set("Unpinned " + pkg.name)
+                except (OSError, ValueError, Refused):
+                    self.status.set("Cannot unpin " + pkg.name + ". Check the app and preference.")
+                self.sync()
+                if not button.winfo_manager():
+                    self.start.focus_set()
+
+        links = [("O", "Open", choose)]
+        if not self.tasks:
+            links.append(("U", "Unpin from taskbar", lambda: choose(unpin=True)))
+        return self.bar_menu(button, links, require_focus=True)
 
     def task_links(self, pkg, task):
         phase, requests = task.phase, task.requests
