@@ -408,6 +408,8 @@ def check_home(editor):
     assert desk.desktop_button.instate(["disabled"])
     desk.desktop_button.invoke()
     assert panel.value.get() == "pending", panel.value.get()
+    keys.press("Tab", 0x08)
+    assert desk.dialog is panel.root and root.grab_current() == panel.run
     assert editor.phase == "shown" and not desk.desktop_hidden
     assert desk.dialog is panel.root and panel.run and root.grab_current() == panel.run
     assert desk.filter.get() == "p" and desk.home_button.instate(["disabled"])
@@ -939,6 +941,8 @@ def number_switch(pkg, digit, *, hidden=False):
     desk.search.event_generate("<KeyPress>", keysym=digit, state=0x40)
     phase = "revealing" if hidden else "activating"
     assert desk.busy.get() and task.phase == phase, (task.phase, desk.status.get())
+    desk.search.event_generate("<KeyPress>", keysym="Tab", state=0x08)
+    assert not desk.dialog
     for key in ("1", "2", "3"):
         desk.search.event_generate("<KeyPress>", keysym=key, state=0x40)
     until(lambda: not desk.busy.get())
@@ -950,6 +954,71 @@ def number_switch(pkg, digit, *, hidden=False):
         assert client.phase == "shown" and locked(app_pkg) and not list(client.channel.iterdir())
     assert (app.channels(), desk.recent, desk.filter.get()) == before
     print("PASS Win+" + digit, pkg.name, phase, "with", len(tasks), "running")
+
+
+def open_switcher(state, packages):
+    desk.search.focus_force()
+    root.update()
+    keys.press("ISO_Left_Tab" if state & 1 else "Tab", state)
+    panel = desk.dialog
+    assert panel and root.grab_current() == panel == root.focus_get(), (panel, root.focus_get())
+    assert panel.grab_status() == "local" and panel.sticky == bool(state & 4)
+    assert [row[0] for row in panel.rows] == packages
+    visible(panel)
+    visible(panel.caption)
+    for card, pkg in zip(panel.cards, packages):
+        visible(card)
+        task = desk.tasks[pkg]
+        assert card.cget("text") == pkg.name + ("\nHidden" if task.phase == "hidden" else "\nOpen")
+    assert abs(2 * panel.winfo_rootx() + panel.winfo_width() - root.winfo_screenwidth()) <= 1
+    assert abs(2 * panel.winfo_rooty() + panel.winfo_height() - root.winfo_screenheight()) <= 1
+    return panel
+
+
+def alt_up(panel):
+    panel.event_generate("<KeyRelease>", keysym="Alt_L", state=0x08)
+    root.update()
+
+
+def check_switcher(first, second):
+    a, b = desk.tasks[first], desk.tasks[second]
+    before = app.channels(), desk.recent.copy(), desk.filter.get()
+    counts = a.requests, b.requests
+    panel = open_switcher(0x08, [first, second])
+    assert panel.index == 0 and panel.caption.cget("text").endswith(first.name)
+    keys.press("Tab", 0x08)
+    assert panel.index == 1 and str(panel.cards[1].cget("highlightbackground")) == "white"
+    keys.press("ISO_Left_Tab", 0x09)
+    assert panel.index == 0
+    keys.press("Escape")
+    assert not panel.winfo_exists() and not desk.dialog and not root.grab_current()
+    assert root.focus_get() == desk.search and counts == (a.requests, b.requests)
+
+    # Start in reverse. Releasing Alt alone must choose the second app.
+    panel = open_switcher(0x09, [first, second])
+    assert panel.index == 1
+    alt_up(panel)
+    until(lambda: not desk.busy.get())
+    assert not panel.winfo_exists() and not root.grab_current()
+    assert desk.status.get() == "Switched to " + second.name and root.focus_get() is None
+    assert (a.requests, b.requests) == (counts[0], counts[1] + 1)
+
+    desk.request(first, a)
+    until(lambda: a.phase == "hidden")
+    panel = open_switcher(0x0c, [second, first])
+    alt_up(panel)
+    assert root.focus_get() == desk.dialog == panel and panel.index == 0
+    keys.press("Left")
+    assert panel.index == 1 and panel.caption.cget("text").endswith(first.name)
+    keys.press("Return")
+    until(lambda: not desk.busy.get())
+    assert not desk.dialog and not root.grab_current() and not panel.winfo_exists()
+    assert desk.status.get() == "Switched to " + first.name and root.focus_get() is None
+    assert (a.requests, b.requests) == (counts[0] + 3, counts[1] + 1)
+    assert desk.tasks == {first: a, second: b} and a.phase == b.phase == "shown"
+    assert locked(first) and locked(second) and not list(a.channel.iterdir()) and not list(b.channel.iterdir())
+    assert (app.channels(), desk.recent, desk.filter.get()) == before
+    print("PASS Alt+Tab Escape, reverse release to", second.name, "sticky restore to", first.name)
 
 
 def overlap(first, second, retired=None):
@@ -975,6 +1044,7 @@ def overlap(first, second, retired=None):
         switch_to(first, second)
         number_switch(second, "3")
         number_switch(first, "2", hidden=True)
+        check_switcher(first, second)
     if editing:
         edit(a, "continue", "continued")
         assert desk.tasks[SPROUT] is b and b.phase == "shown"
@@ -1118,8 +1188,20 @@ def routes(first, second, route):
     assert app.channels() - before == {a.channel, b.channel}
     assert not pin.winfo_manager() and a.button.winfo_viewable() and b.button.winfo_viewable()
     if route == "Run":
-        ui.key(a.stop, "space")
+        if desk.home_button:
+            panel = open_switcher(0x0c, [second, first])
+            keys.press("Right")
+            assert panel.index == 1
+            counts = a.requests, b.requests
+            (a.channel / "close").touch(exist_ok=False)
+        else:
+            ui.key(a.stop, "space")
         until(lambda: first not in desk.tasks)
+        if desk.home_button:
+            assert not panel.winfo_exists() and not desk.dialog and not root.grab_current()
+            assert counts == (a.requests, b.requests) and desk.switch_order == [(second, b)]
+            assert not list(b.channel.iterdir()) and not desk.busy.get()
+            print("PASS selected Sprout exit dismissed switcher and retained Pebble")
     else:
         # Simulate the first peer exiting while the command panel still
         # remembers its button. No input is redirected through the grab.
