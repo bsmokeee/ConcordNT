@@ -731,3 +731,15 @@ Both launch orders gave the same group width at each scale. Spare space is the g
 Run `python -B tests/d04/commands/evidence/compare_bars.py` from the repository root. It compares the two saved transcripts, including five Tab walks, ten focus samples, Search cancellation, Task View entry, draft continuity and the final launch and removal markers. It reads the records as text. It cannot authenticate the original runs or establish the behavior of a later build. I also checked ten in-memory changes covering file and image identities, geometry, traversal, contrast, button behavior and width, draft continuity and guest failure. Each comparison refused the changed record.
 
 I verified the fresh archive digest, inventories, package audits and Wine signature. Eleven Home windows, eleven app launches, the expected lock refusal and three removals passed. I used Codex, original MIT fixtures and project artwork. W03.03, W03.05 and W03.06 remain limited to synthetic input in private Xvfb. Reference measurements, translations, compositor focus, physical input and screen readers remain open.
+
+## Correct an unknown Run entry with Browse
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8261976769) · [Chooser](../shell.py) · [Installed names](commands.py) · [Checks](check_pair.py) · [Trace](run-browse.txt)
+
+From a running app’s taskbar button press Win+R. Enter an unknown name and press Enter again on the error’s OK button. The text stays in the Open field. Alt+B opens Browse. Escape returns to the Browse button with the original text intact. Reopen the list and double-click a file name or select one with the keyboard and press Enter. The quoted name replaces the entry. Press Enter in Run to review the file with Cancel focused. Escape returns to the corrected text. Another Escape returns to the opener.
+
+I added double-click to the same choice handler as Open and Enter. It checks the current chooser and its grab, the selection and the pointer’s position inside the selected label. The installed list supplies names. Picking a name leaves the launch decision to the existing confirmation path.
+
+Use the [compact 150% recipe](#paired-desktop-at-1280-by-720) and run `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh`. In each launch order I tried a retired chooser, a cleared selection and clicks below and beside the labels. The unknown entry stayed intact. The pointer and keyboard selected opposite apps, then swapped roles in the other order. Both confirmations named the intended file. The checks left task channels, request counts, Start selection, filter and history unchanged. The edited buffer survived.
+
+I verified 49 staged hashes, eleven Home views, eleven app launches, an expected lock refusal, three removals, package inventories, audits, Wine signature and archive digest. I used Codex and original MIT fixtures. This W03.04 check for the fourth #83 walkthrough covers installed names and synthetic input in private Xvfb. The shared chooser’s separate console route, unrestricted filesystem browsing, physical input, compositor focus and reference parity remain outside this run.
