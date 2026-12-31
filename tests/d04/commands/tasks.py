@@ -173,9 +173,20 @@ class PairDesktop(CommandDesktop):
                                         image=self.search_mark, width=0, command=self.bar_search)
         self.search_button.pack(side="left", padx=2, before=self.view_button)
         self.search_button.tkraise(self.start)
+        # An original tabbed folder with a dark rim and a gold front pocket.
+        self.folder_mark = tk.PhotoImage(width=side, height=side)
+        rim, tab = max(1, stroke // 2), side // 6
+        self.folder_mark.put("#17324b", to=(0, 0, side // 2, 2 * tab))
+        self.folder_mark.put("#17324b", to=(0, tab, side, side - rim))
+        self.folder_mark.put("#f6c452", to=(rim, rim, side // 2 - rim, 2 * tab))
+        self.folder_mark.put("#f6c452", to=(rim, tab + rim, side - rim, side - 2 * rim))
+        self.folder_mark.put("#17324b", to=(rim, 2 * tab, side - rim, 2 * tab + rim))
+        self.home_button.configure(image=self.folder_mark, width=0)
+
         self.icon_hint = ttk.Label(self.root, padding=5, relief="solid", borderwidth=1, takefocus=False)
         self.icon_target = None
-        for button in (self.search_button, self.view_button):
+        self.icon_keys = {self.search_button: "Win+S", self.view_button: "Win+Tab", self.home_button: "Win+E"}
+        for button in self.icon_keys:
             for event in ("Enter", "Leave", "FocusIn", "FocusOut"):
                 button.bind(f"<{event}>", self.icon_cue)
             button.bind("<Escape>", self.dismiss_icon)
@@ -240,8 +251,8 @@ class PairDesktop(CommandDesktop):
                 target.bind(key, self.task_view)
         # A widget Escape binding runs before the shell's Ctrl+Escape.
         self.desktop_button.bind("<Control-Escape>", start_key)
-        self.view_button.bind("<Control-Escape>", start_key)
-        self.search_button.bind("<Control-Escape>", start_key)
+        for button in self.icon_keys:
+            button.bind("<Control-Escape>", start_key)
         self.start.bind("<ButtonRelease-3>", self.quick_links)
         for button in (self.start, self.files, self.desktop_button, self.view_button, self.search_button):
             button.bind("<Return>", activate)
@@ -664,6 +675,8 @@ class PairDesktop(CommandDesktop):
 
     def actions(self, *_):
         super().actions()
+        if self.home_button:
+            self.home_button.configure(state="disabled" if self.dialog or self.busy.get() else "normal")
         self.update_edge()
         if self.notices:
             state = "disabled" if self.dialog or self.busy.get() else "normal"
@@ -672,7 +685,6 @@ class PairDesktop(CommandDesktop):
             if self.dialog:
                 self.notices.hide()
         if self.home_button:
-            self.home_button.configure(state="disabled" if self.dialog or self.busy.get() else "normal")
             if self.dialog:
                 self.dialog.bind("<Control-Escape>", "break")
             if self.apps and self.selected() == self.home_title:
@@ -791,7 +803,7 @@ class PairDesktop(CommandDesktop):
             if button.instate(["disabled"]):
                 return
             self.icon_target = button
-            key = "Win+S" if button is self.search_button else "Win+Tab"
+            key = self.icon_keys[button]
             self.icon_hint.configure(text=button.cget("text") + " (" + key + ")")
             self.icon_hint.place(in_=button, relx=0.5, y=-8, anchor="s", bordermode="ignore")
             self.icon_hint.lift()
