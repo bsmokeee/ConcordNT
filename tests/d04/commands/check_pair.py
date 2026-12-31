@@ -893,6 +893,77 @@ def check_minimize(first, second, *, partial=False):
           "prior hide" if partial else "separate Win+D group")
 
 
+def check_minimize_others(first, second):
+    keep, peer = desk.tasks[first], desk.tasks[second]
+    before = app.channels(), desk.recent.copy(), desk.filter.get(), desk.selected()
+    counts = keep.requests, peer.requests
+    assert keep.phase == peer.phase == "shown"
+    assert not desk.desktop_hidden and not desk.minimized
+
+    def press(state=0x40):
+        keep.button.event_generate("<KeyPress>", keysym="Home", state=state)
+
+    keep.button.focus_force()
+    root.update()
+    press(0x44)
+    press(0x41)
+    assert counts == (keep.requests, peer.requests)
+    press()
+    press()  # No second request while the first one is pending.
+    assert keep.phase == "shown" and peer.phase == "hiding" and peer.hidden_for is keep
+    until(lambda: peer.phase == "hidden")
+    assert root.focus_get() == keep.button
+    keys.press("r", 0x40)
+    panel = desk.panel
+    assert root.grab_current() == panel.run
+    keys.press("Home", 0x40)
+    assert peer.requests == counts[1] + 1 and peer.hidden_for is keep
+    keys.press("Escape")
+    assert root.focus_get() == keep.button
+
+    # Show Desktop or Minimize All operates on the remaining window only.
+    desktop = first is SPROUT
+    group = desk.desktop_hidden if desktop else desk.minimized
+    keys.press("d" if desktop else "m", 0x40)
+    until(lambda: keep.phase == "hidden")
+    assert group == {keep} and peer.hidden_for is keep
+    desk.search.focus_force()
+    root.update()
+    keys.press("d" if desktop else "M", 0x40 if desktop else 0x41)
+    until(lambda: keep.phase == "shown")
+    assert not group and peer.phase == "hidden" and peer.hidden_for is keep
+    keep.button.focus_force()
+    root.update()
+    press()
+    press()
+    assert peer.phase == "restoring" and peer.hidden_for is None
+    until(lambda: peer.phase == "shown")
+    assert root.focus_get() == keep.button and keep.phase == "shown"
+
+    # Manual restore supersedes the shortcut. A later manual hide must survive it.
+    press()
+    until(lambda: peer.phase == "hidden")
+    assert peer.hidden_for is keep
+    peer.button.invoke()
+    until(lambda: peer.phase == "shown")
+    assert peer.hidden_for is None
+    peer.button.invoke()
+    until(lambda: peer.phase == "hidden")
+    keep.button.focus_force()
+    root.update()
+    press()
+    assert peer.phase == "hidden" and keep.phase == "shown"
+    peer.button.invoke()
+    until(lambda: peer.phase == "shown")
+    assert (keep.requests, peer.requests) == (counts[0] + 2, counts[1] + 6)
+    assert desk.tasks == {first: keep, second: peer} and locked(first) and locked(second)
+    assert not desk.desktop_hidden and not desk.minimized
+    assert not list(keep.channel.iterdir()) and not list(peer.channel.iterdir())
+    assert (app.channels(), desk.recent, desk.filter.get(), desk.selected()) == before
+    print("PASS Win+Home focus and undo, Run and manual hide preserved", first.name,
+          second.name, "Win+D" if desktop else "Win+M")
+
+
 def check_show_desktop(first, second, *, partial=False):
     a, b = desk.tasks[first], desk.tasks[second]
     channels, history, query = app.channels(), desk.recent.copy(), desk.filter.get()
@@ -2220,6 +2291,7 @@ def overlap(first, second, retired=None):
     if desk.home_button:
         check_show_desktop(first, second)
         check_minimize(first, second)
+        check_minimize_others(first, second)
         check_edge(first, second)
         check_marks(first, second)
         check_running_menu(first, second)
