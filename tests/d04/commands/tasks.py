@@ -48,6 +48,7 @@ class PairDesktop(CommandDesktop):
         self.desktop_hidden = set()
         self.minimized = set()
         self.desktop_button = None
+        self.view_button = None
         self.notices = None
         self.clock = None
         self.status_origin = None
@@ -144,6 +145,21 @@ class PairDesktop(CommandDesktop):
             for y in (x, side - 1 - x):
                 top = max(0, y - stroke // 2)
                 self.close_mark.put("#17324b", to=(x, top, x + 1, min(side, top + stroke)))
+        # Draw two overlapping windows at the same scale as the Close icon.
+        self.view_mark = tk.PhotoImage(width=side, height=side)
+        offset = side // 3
+        self.view_mark.put("#345574", to=(0, 0, side - offset, side - offset))
+        self.view_mark.put("#edf2f8", to=(offset - 1, offset - 1, side, side))
+        self.view_mark.put("#005a9e", to=(offset, offset, side, side))
+        self.view_button = ttk.Button(self.bar, text="Task View", style="Bar.TButton",
+                                      image=self.view_mark, width=0, command=self.task_view)
+        self.view_button.pack(side="left", padx=4, before=self.home_button)
+        self.view_button.tkraise(self.start)
+        self.view_hint = ttk.Label(self.root, text="Task View (Win+Tab)", padding=5,
+                                   relief="solid", borderwidth=1, takefocus=False)
+        for event in ("Enter", "Leave", "FocusIn", "FocusOut"):
+            self.view_button.bind(f"<{event}>", self.view_cue)
+        self.view_button.bind("<Escape>", lambda _: self.view_hint.place_forget() or "break")
         # Anchor outside the centered group. The line is original artwork,
         # with the full action name on the button and in its visible hint.
         self.edge_mark = tk.PhotoImage(width=round(5 * self.scale), height=round(16 * self.scale))
@@ -205,8 +221,9 @@ class PairDesktop(CommandDesktop):
                 target.bind(key, self.task_view)
         # A widget Escape binding runs before the shell's Ctrl+Escape.
         self.desktop_button.bind("<Control-Escape>", start_key)
+        self.view_button.bind("<Control-Escape>", start_key)
         self.start.bind("<ButtonRelease-3>", self.quick_links)
-        for button in (self.start, self.files, self.desktop_button):
+        for button in (self.start, self.files, self.desktop_button, self.view_button):
             button.bind("<Return>", activate)
 
     def status_choices(self):
@@ -257,16 +274,16 @@ class PairDesktop(CommandDesktop):
         return (not self.dialog and not self.busy.get() and not self.root.grab_current() and
                 all(t.phase in ("shown", "hidden") for t in self.tasks.values()))
 
-    def task_view(self, event):
-        if (self.switch_order and self.switch_ready() and
-                not event.state & ~(0x40 | 0x01 | 0x02 | 0x10)):
-            WindowSwitcher(self, event, overview=True)
+    def task_view(self, event=None):
+        state = event.state if event else 0
+        if self.switch_order and self.switch_ready() and not state & ~(0x40 | 0x01 | 0x02 | 0x10):
+            WindowSwitcher(self, state, overview=True)
         return "break"
 
     def switch_windows(self, event):
         if (self.switch_order and self.switch_ready() and
                 not event.state & ~(0x01 | 0x02 | 0x04 | 0x08 | 0x10)):
-            WindowSwitcher(self, event)
+            WindowSwitcher(self, event.state)
         return "break"
 
     def snap(self, event, pkg, task):
@@ -739,6 +756,15 @@ class PairDesktop(CommandDesktop):
         future = self.launchers.submit(worker.launch, pkg)
         self.watch(pkg, task, future)
 
+    def view_cue(self, event):
+        if self.view_button.instate(["disabled"]) or event.type == tk.EventType.FocusOut:
+            self.view_hint.place_forget()
+        elif event.type in (tk.EventType.Enter, tk.EventType.FocusIn):
+            self.view_hint.place(in_=self.view_button, relx=0.5, y=-8, anchor="s", bordermode="ignore")
+            self.view_hint.lift()
+        elif self.root.focus_get() is not self.view_button:
+            self.view_hint.place_forget()
+
     def edge_hint(self, event=None):
         if event and event.type in (tk.EventType.Enter, tk.EventType.Leave):
             self.edge_hover = event.type == tk.EventType.Enter
@@ -803,6 +829,10 @@ class PairDesktop(CommandDesktop):
 
     def update_edge(self):
         if self.desktop_button:
+            available = self.switch_order and self.switch_ready()
+            self.view_button.configure(state="normal" if available else "disabled")
+            if not available:
+                self.view_hint.place_forget()
             self.task_marks()
             self.desktop_button.configure(text="Restore windows" if self.desktop_hidden else "Show desktop",
                                           state="normal" if self.desktop_ready() else "disabled")

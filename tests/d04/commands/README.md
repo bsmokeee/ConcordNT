@@ -690,3 +690,15 @@ Use the [compact 150% recipe](#paired-desktop-at-1280-by-720) and run `timeout -
 In the private guest both launch orders passed. A pointer click issued one activation. The stale card issued no request. The fresh selection issued one restore and one activation. Both apps retained their original channels and locks. The extra hide and restore brought Pebble to eighteen hide/show pairs in its edited run, including the final cycle after the draft check. The same buffer continued on line two. Run kept its pending text and grab. The separate Alt+Tab checks still passed.
 
 I verified 49 staged hashes, eleven Home windows, eleven app launches, an expected lock refusal, three removals, package inventories, audits, Wine signature and archive digest. I used Codex and original MIT fixtures and controls. These W03.06 checks use synthetic input in private Xvfb. Virtual desktops, live previews, global shortcuts, physical input, compositor focus, assistive technology and reference parity remain open.
+
+## Task View on the centered taskbar
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8260971063) · [Button](tasks.py) · [Overview](switcher.py) · [Checks](check_pair.py) · [Trace](view-button.txt)
+
+I drew two overlapping windows in Tk and put the button between Start and Concord Explorer. Hover or Tab to it for the label and Win+Tab hint. Click, press Enter or use Space to open the existing Task View. Escape dismisses the hint or returns from the panel. The button becomes available when at least one window is ready, including when both are hidden. It stays out of the numbered app slots and the Win+T ring.
+
+Use the [compact 150% recipe](#paired-desktop-at-1280-by-720) and run `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh`. Check both launch orders, keyboard and pointer entry, leaving the panel without switching, then choosing a window. Try the button with no windows, during Run, during a Home operation and while minimizing the pair. Check both directions through the Tab order and the gap before Notifications.
+
+In the private guest the new button measured 42 pixels across. The two-app group grew from 895 to 945 pixels and stayed centered. The 84-pixel clock fit all eight measured layouts with at least 104 pixels available. The button’s focused border measured 4.49 to 1 against its idle border across 248 sampled pixels. Both orders switched to the intended app once and left its peer untouched. Win+Tab and Alt+Tab still passed and the edited buffer survived.
+
+I verified 49 staged hashes, eleven Home windows, eleven app launches, an expected lock refusal, three removals, package inventories, audits, Wine signature and archive digest. I used Codex, original MIT fixtures and project artwork. These W03.03 and W03.06 checks use synthetic input and local button pixels on private Xvfb. Other widths, physical input, compositor focus, screen readers and reference parity remain open.

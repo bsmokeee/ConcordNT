@@ -4,7 +4,7 @@ import tkinter as tk
 
 
 class WindowSwitcher(tk.Toplevel):
-    def __init__(self, owner, event, *, overview=False):
+    def __init__(self, owner, modifiers, *, overview=False):
         super().__init__(owner.root)
         self.withdraw()
         self.overrideredirect(True)
@@ -12,7 +12,7 @@ class WindowSwitcher(tk.Toplevel):
         self.title("Task View" if overview else "Switch windows")
         self.owner = owner
         self.origin = owner.root.focus_get()
-        self.sticky = overview or bool(event.state & 0x04)
+        self.sticky = overview or bool(modifiers & 0x04)
         # Freeze identities, not taskbar positions. No client content is read.
         self.rows = [(pkg, task, task.requests) for pkg, task in owner.switch_order]
         self.cards = []
@@ -43,7 +43,7 @@ class WindowSwitcher(tk.Toplevel):
                 card.configure(width=21, height=6)
             card.grid(row=2, column=i, padx=pad)
             self.cards.append(card)
-        self.select(-1 if event.state & 1 else 0)
+        self.select(-1 if modifiers & 1 else 0)
         self.bindtags((str(self),))
         self.bind("<KeyPress>", self.press)
         self.bind("<KeyRelease>", self.release)
