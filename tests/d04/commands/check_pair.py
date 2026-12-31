@@ -14,6 +14,15 @@ from tasks import PairDesktop
 ui, keys = app.ui, app.task
 
 
+class ObservedPair(PairDesktop):
+    def watch(self, pkg, task, future):
+        # Capture the first synchronous check, even if the process becomes
+        # ready before Tk finishes handling the launch keystroke.
+        if task.phase == "ready":
+            opening.setdefault(task, self.recent.copy())
+        super().watch(pkg, task, future)
+
+
 def until(condition):
     deadline = time.monotonic() + 180
     while True:
@@ -94,28 +103,115 @@ def overlap(first, second, retired=None):
     return a
 
 
+def confirm(pkg, route, value):
+    panel = app.shortcut("r" if route == "Run" else "s")
+    if route == "Run":
+        panel.value.set(value)
+        ui.key(panel.entry, "Return")
+    else:
+        panel.query.set(pkg.name[:3])
+        root.update()
+        assert panel.results.get(0, "end") == (pkg.name,)
+        ui.key(panel.search, "Down")
+        keys.press("Return")
+    assert panel.modal and root.focus_get() == panel.decline
+    assert panel.label.get().splitlines()[1] == catalog.target(pkg).name
+    ui.key(panel.accept, "space")
+    assert not desk.dialog
+
+
+def routes(first, second, route):
+    history = desk.recent.copy()
+    before = app.channels()
+    # Only the first app is pinned. Win+T must find it again after resync.
+    ui.search(first)
+    ui.key(desk.pin, "space")
+    desk.sync()
+    root.update()
+    assert catalog.pinned(first) and not catalog.pinned(second)
+    pin = desk.pins[first]
+    keys.press("t", 0x40)
+    assert root.focus_get() == pin
+    keys.press("Return")
+    a = desk.tasks[first]
+    assert not pin.winfo_manager() and desk.recent == history
+    until(lambda: a.phase == "shown")
+    assert desk.recent == history and locked(first)
+
+    # Submitting another spelling of the already-running app must not
+    # reserve a new channel or leave pending history for the next app.
+    confirm(first, "Run", first.name.upper())
+    assert "already" in desk.status.get() and desk.tasks[first] is a
+    assert desk.pending is None and desk.recent == history
+    assert app.channels() - before == {a.channel}
+    value = f'"{catalog.target(second).name}"' if route == "Run" else None
+    confirm(second, route, value)
+    b = desk.tasks[second]
+    assert opening[b] == history and b.history == value
+    until(lambda: b.phase == "shown")
+    expected = [value] + history if value else history
+    assert desk.recent == expected and locked(first) and locked(second)
+    assert app.channels() - before == {a.channel, b.channel}
+    assert not pin.winfo_manager() and a.button.winfo_viewable() and b.button.winfo_viewable()
+    if route == "Run":
+        ui.key(a.stop, "space")
+        until(lambda: first not in desk.tasks)
+    else:
+        # Simulate the first peer exiting while the command panel still
+        # remembers its button. No input is redirected through the grab.
+        a.button.focus_force()
+        root.update()
+        keys.press("r", 0x40)
+        panel = desk.panel
+        assert panel.previous == a.button and root.focus_get() == panel.entry
+        print("Run also retained the opening button", panel.origin == a.button)
+        (a.channel / "close").touch(exist_ok=False)
+        until(lambda: first not in desk.tasks)
+        assert desk.dialog == panel.root and root.focus_get() == panel.entry
+        assert not a.button.winfo_exists() and panel.previous == pin
+        assert panel.origin.winfo_exists()
+        keys.press("Escape")
+        assert not desk.dialog and not keys.errors, (desk.dialog, keys.errors)
+    assert root.focus_get() == pin and pin.winfo_viewable(), (root.focus_get(), pin)
+    assert not locked(first) and locked(second)
+    keys.press("Right")
+    cycle(b)
+    ui.key(b.stop, "space")
+    until(lambda: not desk.tasks)
+    assert root.focus_get() == desk.search and not locked(second)
+    assert desk.recent == expected and desk.pending is None and not keys.errors
+    ui.search(first)
+    ui.key(desk.pin, "space")
+    assert not catalog.pinned(first)
+    print("PASS pin", first.name, "and", route, second.name, "history, return and survivor")
+
+
 if __name__ == "__main__":
     app.guest()
     if not __debug__ or "concordnt.pair=1" not in Path("/proc/cmdline").read_text().split():
         raise SystemExit(2)
     catalog = app.catalog = app.NativeCatalog("/lab/d03/app-state")
-    root = keys.root = ui.root = tk.Tk()
+    root = app.root = keys.root = ui.root = tk.Tk()
     keys.errors = []
     root.report_callback_exception = lambda kind, value, tb: keys.errors.append(value)
     ui.stamp = 1000
-    desk = ui.desk = keys.desk = app.desk = PairDesktop(root, catalog)
+    opening = {}
+    desk = ui.desk = keys.desk = app.desk = ObservedPair(root, catalog)
     try:
         root.update()
         app.install()
         old_sprout = overlap(SPROUT, PEBBLE)
         overlap(PEBBLE, SPROUT, old_sprout)
         assert len(app.channels()) == 4 and not keys.errors
+        routes(SPROUT, PEBBLE, "Run")
+        routes(PEBBLE, SPROUT, "Search")
+        assert len(app.channels()) == 8 and not keys.errors
         for pkg in (SPROUT, PEBBLE):
             ui.search(pkg)
             ui.key(desk.remove, "space")
             ui.consent("Uninstalled " + pkg.name)
             assert not catalog.registered(pkg)
-        print("PASS four launches, both removals")
+        print("PASS eight launches, both removals")
     finally:
         # A failed assertion must not leave the peers waiting for their timers.
         for task in desk.tasks.values():

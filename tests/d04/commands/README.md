@@ -80,3 +80,22 @@ The first attempt stopped after installation because the shared channel checker 
 The [fresh guest](paired.txt) passed both orders. Each survivor handled another hide and restore after its peer closed. I checked four distinct launch IDs, both removals, 26 source hashes, the archive digest, the Wine signature and both package inventories and audits. DRI3 remained unavailable. The guest used Cairo.
 
 For [#83](https://github.com/bsmokeee/ConcordNT/issues/83) and [#88](https://github.com/bsmokeee/ConcordNT/issues/88) this exercises part of W03.03, the Windows 11-style centered taskbar target. It checks local keyboard traversal in the shell and client acknowledgments. It does not measure foreground typing into either app, compositor focus, app authentication, global shortcuts, physical input, crash recovery or visual parity. Both programs are trusted. A peer in the same account could interfere with the channel files. The Run and search checks above remain separate. I used Codex, Google Antigravity for keyboard return to the survivor and GitHub Copilot for separate claims and acknowledgment handling. No external code or assets imported.
+
+## Returning to the right pin
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8249266858) · [Concurrent desktop](tasks.py) · [Guest checks](check_pair.py)
+
+The [first pair test](https://github.com/bsmokeee/ConcordNT/pull/143) launched both applications from Start. It discarded the pin that started a program and focused Start search on exit. A Run panel opened from a task could also retain the button after that task closed. I now keep the launch origin on each task. A pin launch returns to its registered pin when available. If the task exits while its command panel is open, the panel keeps focus and gets a live return target for Escape.
+
+Run the same isolated `concordnt.pair=1` recipe above with current sources. Keep the original four launches and add these four in the same guest before removal.
+
+| First launch | Second launch | Expected return |
+| --- | --- | --- |
+| Pin Sprout, refresh the pins and use Win+T and Enter | Win+R with Pebble's quoted installed basename | Close Sprout. The pin replaces its running button and receives focus. Right reaches Pebble. |
+| Pin Pebble, refresh the pins and use Win+T and Enter | Win+S and a partial Sprout search | Open Run from the Pebble task button. Request a cooperative Pebble exit through the fixture channel while Run is open. Keep focus in Run until Escape returns to the restored pin. Right reaches Sprout. |
+
+In each case the driver first tries to reopen the pinned application from Run using uppercase text. That attempt must leave the existing task, launch directories and history intact. The driver snapshots history on the first synchronous task check, before reading the ready marker. Only the successful Run adds an entry. Both profiles must be locked during overlap. The survivor must hide and restore before closing, then release its lock and return to Start search.
+
+The first trial restored the Sprout pin but failed the Pebble return after Escape. I had replaced only the command panel’s reference to the retiring button. Direct Win+R can also keep that button as the nested Run dialog’s return target. I now redirect that inner reference to its own search entry. In the [fresh run](routes.txt) the same button was recorded in both places. The driver confirmed the button had been destroyed, the Run entry still held focus and Escape reached the restored Pebble pin. All eight launches and both removals passed. I verified the 26 staged source hashes, package inventories, audits, Wine signature and archive digest. As before, Mesa reported unavailable DRI3.
+
+These W03.02–05 checks cover synthetic Tk events and trusted peers on Xvfb. They leave physical input, foreground app typing, reference fidelity, assistive technology and hostile channel behavior open. The driver requests the second pin owner's exit through the existing guest channel. Spontaneous process exits remain untested. I used Codex, Google Antigravity for keyboard continuity and GitHub Copilot for history controls. No upstream code imported.
