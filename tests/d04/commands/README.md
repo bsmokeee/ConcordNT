@@ -445,3 +445,19 @@ My first run switched to Pebble but could not confirm Sprout. In the next run Sp
 All five switches passed in the final run. Both launch orders kept the peer visible and the original note survived in the Pebble-first run. I verified ten Home windows, eleven installed launches, an expected lock refusal, three removals, 45 staged hashes, package inventories, audits, the Wine signature and archive digest.
 
 I used Codex with the original MIT test clients and existing artwork. This W03.06 check uses trusted clients, synthetic input and private Xvfb at 1280 × 720 and 150%. The shared request files and title match do not authenticate arbitrary applications. The handoff assumes stable original windows. Concurrent replacement during the X11 calls is outside the check. It leaves global shortcuts, compositor focus policy, physical input, screen readers and visual parity open. The [Sway Alt+Tab experiment](../switch/README.md) uses separate clients.
+
+## Numbered taskbar shortcuts
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8256137336) · [Bindings and task signals](tasks.py) · [Keyboard checks](check_pair.py) · [Trace](number-keys.txt)
+
+I added Win+number to the paired desktop. When the shell has focus, Win+1 opens Concord Explorer. Numbers to its right follow the app buttons from left to right, including pins and running tasks. Start, Setup files, Close and the Show desktop edge don’t take a number. The order is read at each keypress. A closed app can expose its pin or move the remaining app left.
+
+- A pin uses its normal launch checks. A visible task uses [Switch to](#switch-to-a-visible-installed-window).
+- A hidden task receives Restore first. Only after that same task responds does the shell request focus. The shell stays busy across both requests. Ordinary Restore keeps its prior behavior.
+- Missing numbers and shortcuts during a dialog, grab, launch or task transition have no effect. The binding accepts Mod4 with optional Caps Lock and Num Lock. It does not register global hotkeys.
+
+Use the [compact 150% guest recipe](#paired-desktop-at-1280-by-720) and run `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh`. In each launch order, check Win+3 on the second window, Win+2 on the hidden first window, then Win+2 on the survivor after closing the first. Repeat with a pin returning to slot two and the survivor staying at three. Check Win+1 with the wrong and correct folder handler, Win+2 with pinned Pebble, and the same keys during Run and Home.
+
+I verified all eight numbered switches, including both restore sequences. Only the selected task received a request. The same unsaved Pebble note survived. The guest recorded eleven Home views, eleven app launches, one expected lock refusal and three removals. All 45 staged hashes, package inventories, audits, Wine signature and archive digest matched.
+
+I used Codex, the original MIT fixtures and existing artwork. This W03.06 check uses synthetic keys, trusted clients and a private Xvfb display. The [focus handoff limits](#switch-to-a-visible-installed-window) still apply. Physical shortcuts, other keyboard layouts, global compositor dispatch, screen readers and reference parity remain open.
