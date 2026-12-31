@@ -14,6 +14,8 @@ from commands import CommandDesktop, InstalledSearch
 
 
 TASK_LIMIT = 2
+SWITCHING = ("revealing", "activating")
+NUMBER_KEYS = tuple(f"<Mod4-KeyPress-{digit}>" for digit in "1234567890")
 
 
 @dataclass(eq=False)
@@ -55,12 +57,16 @@ class PairDesktop(CommandDesktop):
                 for field in (self.search, self.results):
                     field.bind("<Mod4-x>", "break")
                     field.bind("<Mod4-d>", "break")
+                    for key in NUMBER_KEYS:
+                        field.bind(key, "break")
 
             def open_run(self):
                 super().open_run()
                 if self.run:
                     self.entry.bind("<Mod4-x>", "break")
                     self.entry.bind("<Mod4-d>", "break")
+                    for key in NUMBER_KEYS:
+                        self.entry.bind(key, "break")
 
             def window(self, parent, title):
                 window = super().window(parent, title)
@@ -134,11 +140,36 @@ class PairDesktop(CommandDesktop):
             target.bind("<Control-Escape>", start_key)
             target.bind("<Mod4-x>", self.quick_links)
             target.bind("<Mod4-d>", self.show_desktop)
+            for key in NUMBER_KEYS:
+                target.bind(key, self.number_key)
         # A widget Escape binding runs before the shell's Ctrl+Escape.
         self.desktop_button.bind("<Control-Escape>", start_key)
         self.start.bind("<ButtonRelease-3>", self.quick_links)
         for button in (self.start, self.files, self.desktop_button):
             button.bind("<Return>", activate)
+
+    def switch_ready(self):
+        return (not self.dialog and not self.busy.get() and not self.root.grab_current() and
+                all(t.phase in ("shown", "hidden") for t in self.tasks.values()))
+
+    def number_key(self, event):
+        # Mod4 plus optional Caps Lock and Num Lock. Keep disabled slots in
+        # their places and never count Start, Setup files or Close controls.
+        if (event.state & ~(0x40 | 0x02 | 0x10) or event.keysym not in "1234567890" or
+                not self.switch_ready()):
+            return "break"
+        running = {task.button: (pkg, task) for pkg, task in self.tasks.items()}
+        slots = [w for w in self.bar.pack_slaves()
+                 if w == self.home_button or w in self.pins.values() or w in running]
+        index = (int(event.keysym) - 1) % 10
+        if index < len(slots):
+            button = slots[index]
+            if button.winfo_viewable() and button.instate(["!disabled"]):
+                if button in running:
+                    self.request(*running[button], activate=True, allow_restore=True)
+                else:
+                    button.invoke()
+        return "break"
 
     def quick_links(self, event):
         return self.bar_menu(self.start, (
@@ -420,32 +451,42 @@ class PairDesktop(CommandDesktop):
                     self.desktop_hidden.add(task)
         return "break"
 
-    def request(self, pkg, task, close=False, *, activate=False):
+    @staticmethod
+    def send_request(task, signal, phase):
+        try:
+            (task.channel / signal).touch(exist_ok=False)
+        except OSError:
+            return False
+        task.phase = phase
+        task.requests += 1
+        return True
+
+    def request(self, pkg, task, close=False, *, activate=False, allow_restore=False):
         if self.tasks.get(pkg) is not task or task.phase not in ("shown", "hidden"):
             return
-        if any(t.phase == "activating" for t in self.tasks.values()):
+        if any(t.phase in SWITCHING for t in self.tasks.values()):
             return
         if activate:
-            if (not self.home_button or close or task.phase != "shown" or
-                    not self.desktop_ready() or self.root.grab_current()):
+            if not self.home_button or close or not self.switch_ready():
                 return
-            signal, phase = "activate", "activating"
+            if task.phase == "hidden":
+                if not allow_restore:
+                    return
+                signal, phase = "restore", "revealing"
+            else:
+                signal, phase = "activate", "activating"
         elif close:
             signal, phase = "close", "closing"
         elif task.phase == "shown":
             signal, phase = "hide", "hiding"
         else:
             signal, phase = "restore", "restoring"
-        try:
-            (task.channel / signal).touch(exist_ok=False)
-        except OSError:
+        if not self.send_request(task, signal, phase):
             self.status.set("Cannot send task request.")
             return
-        task.requests += 1
         # Manual actions supersede the shortcut for this exact window.
         self.desktop_hidden.discard(task)
         task.keyboard_return = not activate and self.root.focus_get() == task.button
-        task.phase = phase
         if activate:
             self.busy.set(True)
             self.actions()
@@ -464,7 +505,7 @@ class PairDesktop(CommandDesktop):
                 self.status.set(str(exc))
             self.desktop_hidden.discard(task)
             del self.tasks[pkg]
-            if task.phase == "activating":
+            if task.phase in SWITCHING:
                 self.busy.set(False)
             if task.button:
                 if self.posted_menu:
@@ -500,11 +541,21 @@ class PairDesktop(CommandDesktop):
                 if panel.previous in retiring:
                     panel.previous = target
             return
-        signal = {"ready": "ready", "hiding": "hidden", "restoring": "visible"}.get(task.phase)
+        signal = {"ready": "ready", "hiding": "hidden", "restoring": "visible",
+                  "revealing": "visible"}.get(task.phase)
         if task.phase == "activating":
             signal = "inactive" if (task.channel / "inactive").exists() else "active"
         if signal and (task.channel / signal).exists():
             (task.channel / signal).unlink()
+            if task.phase == "revealing":
+                # Keep the reservation through both acknowledgements. Use
+                # this same task even if a peer exit changed the bar order.
+                if (not self.dialog and not self.root.grab_current() and
+                        self.send_request(task, "activate", "activating")):
+                    self.root.after(50, self.watch, pkg, task, future)
+                    return
+                self.busy.set(False)
+                signal = "restored_only"
             if signal == "ready":
                 task.button = self.button(pkg.name, lambda: self.request(pkg, task))
                 task.stop = ttk.Button(self.bar, text="Close " + pkg.name,
@@ -537,6 +588,8 @@ class PairDesktop(CommandDesktop):
                     self.status.set(pkg.name + " did not report focus.")
                 else:
                     self.status.set("Focus stayed in the shell instead of " + pkg.name + ".")
+            elif signal == "restored_only":
+                self.status.set("Restored " + pkg.name + " but could not request focus.")
             else:
                 self.status.set(pkg.name + " is " + task.phase + ".")
         self.root.after(50, self.watch, pkg, task, future)

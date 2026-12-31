@@ -403,6 +403,8 @@ def check_home(editor):
     desk.start.event_generate("<ButtonRelease-3>", x=5, y=5)
     keys.press("x", 0x40)
     keys.press("d", 0x40)
+    keys.press("1", 0x40)
+    keys.press("2", 0x40)
     assert desk.desktop_button.instate(["disabled"])
     desk.desktop_button.invoke()
     assert panel.value.get() == "pending", panel.value.get()
@@ -482,6 +484,8 @@ def check_home(editor):
     panel = app.shortcut("s")
     panel.query.set("explor")
     root.update()
+    keys.press("2", 0x40)
+    assert panel.query.get() == "explor" and not desk.busy.get()
     assert panel.results.get(0, "end") == ("Concord Explorer",)
     visible(panel.home_button)
     ui.key(panel.search, "Down")
@@ -687,8 +691,22 @@ def check_home(editor):
     explorer_link(explorer, "Concord Explorer closed", "Return")
     print("PASS Win+X Explorer refusal and success, one call each, Run and worker guards, editor intact")
     explorer_link(explorer, "Concord Explorer closed", "e")
-    observing = False
     print("PASS Win+X E opens Explorer once with Search highlighted, same editor and history")
+    for handler, expected in ((other, "Concord Explorer is not the selected folder handler."),
+                              (explorer, "Concord Explorer closed")):
+        select(handler)
+        count = len(calls)
+        requests = editor.requests
+        for digit in "112":
+            editor.button.event_generate("<KeyPress>", keysym=digit, state=0x40)
+            assert desk.busy.get() and editor.requests == requests
+        until(lambda: not desk.busy.get())
+        assert calls[count:] == [[HOME_PROVIDER]] and desk.status.get() == expected
+        assert not marker.exists() and root.focus_get() == editor.button and locked(PEBBLE)
+        assert desk.tasks == {PEBBLE: editor} and desk.filter.get() == "peb"
+        assert app.channels() == channels and desk.recent == ["explorer"] + history
+    observing = False
+    print("PASS Win+1 Explorer refusal and success, busy and dialog guards, one call each")
 
 
 def check_show_desktop(first, second, *, partial=False):
@@ -896,6 +914,44 @@ def switch_to(target, other):
     print("PASS client focus", target.name, "beside", other.name, "shell released, one request")
 
 
+def number_switch(pkg, digit, *, hidden=False):
+    task = desk.tasks[pkg]
+    tasks = desk.tasks.copy()
+    before = app.channels(), desk.recent.copy(), desk.filter.get()
+    counts = {t: t.requests for t in tasks.values()}
+    desk.search.focus_force()
+    root.update()
+    if hidden:
+        desk.request(pkg, task)
+        desk.search.event_generate("<KeyPress>", keysym="3", state=0x40)
+        assert task.phase == "hiding" and not desk.busy.get()
+        until(lambda: task.phase == "hidden")
+        counts[task] += 1
+    # Missing slots, modified keys and a competing grab must do nothing.
+    for key, state in (("0", 0x40), ("4", 0x40), (digit, 0x44), (digit, 0x48)):
+        keys.press(key, state)
+    desk.search.grab_set()
+    try:
+        keys.press(digit, 0x40)
+    finally:
+        desk.search.grab_release()
+    assert counts == {t: t.requests for t in tasks.values()} and not desk.busy.get()
+    desk.search.event_generate("<KeyPress>", keysym=digit, state=0x40)
+    phase = "revealing" if hidden else "activating"
+    assert desk.busy.get() and task.phase == phase, (task.phase, desk.status.get())
+    for key in ("1", "2", "3"):
+        desk.search.event_generate("<KeyPress>", keysym=key, state=0x40)
+    until(lambda: not desk.busy.get())
+    assert desk.status.get() == "Switched to " + pkg.name, (desk.status.get(), root.focus_get())
+    assert root.focus_get() is None and desk.tasks == tasks
+    counts[task] += 2 if hidden else 1
+    assert counts == {t: t.requests for t in tasks.values()}
+    for app_pkg, client in tasks.items():
+        assert client.phase == "shown" and locked(app_pkg) and not list(client.channel.iterdir())
+    assert (app.channels(), desk.recent, desk.filter.get()) == before
+    print("PASS Win+" + digit, pkg.name, phase, "with", len(tasks), "running")
+
+
 def overlap(first, second, retired=None):
     a = start(first)
     editing = first is PEBBLE and "concordnt.note=1" in Path("/proc/cmdline").read_text().split()
@@ -917,6 +973,8 @@ def overlap(first, second, retired=None):
         check_running_menu(first, second)
         switch_to(second, first)
         switch_to(first, second)
+        number_switch(second, "3")
+        number_switch(first, "2", hidden=True)
     if editing:
         edit(a, "continue", "continued")
         assert desk.tasks[SPROUT] is b and b.phase == "shown"
@@ -988,6 +1046,9 @@ def overlap(first, second, retired=None):
         assert desk.recent == history and app.channels() == before and not locked(first)
         ui.choose(second.name)
         print("PASS Escape back to", second.name, "then Start after", first.name, "retired")
+        number_switch(second, "2")  # Survivor moved left after its peer closed.
+        desk.search.focus_force()
+        root.update()
     keys.press("t", 0x40)
     cycle(b)
     ui.key(b.stop, "space")
@@ -1030,7 +1091,12 @@ def routes(first, second, route):
         check_cues([(pin, ("t", 0x40)), (desk.home_button, ("Left",))])
     keys.press("t", 0x40)
     assert root.focus_get() == pin
-    keys.press("Return")
+    if desk.home_button and first is PEBBLE:
+        keys.press("2", 0x40)
+        assert desk.tasks[first].from_pin
+        print("PASS Win+2 opened pinned Pebble")
+    else:
+        keys.press("Return")
     a = desk.tasks[first]
     assert not pin.winfo_manager() and desk.recent == history
     until(lambda: a.phase == "shown")
@@ -1073,6 +1139,10 @@ def routes(first, second, route):
     assert root.focus_get() == pin and pin.winfo_viewable(), (root.focus_get(), pin)
     check_bar(b, pin=pin, tab=True)
     assert not locked(first) and locked(second)
+    if desk.home_button:
+        number_switch(second, "3")  # Returned pin occupies slot two.
+        pin.focus_force()
+        root.update()
     keys.press("Right")
     cycle(b)
     ui.key(b.stop, "space")
