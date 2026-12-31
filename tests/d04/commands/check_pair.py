@@ -399,6 +399,7 @@ def check_home(editor):
     keys.press("Escape", 0x04)
     desk.start.invoke()
     panel.value.set("pending")
+    editor.button.event_generate("<ButtonRelease-3>", x=5, y=5)
     desk.start.event_generate("<ButtonRelease-3>", x=5, y=5)
     keys.press("x", 0x40)
     keys.press("d", 0x40)
@@ -547,6 +548,7 @@ def check_home(editor):
         opener.event_generate("<KeyPress>", keysym="d", state=0x40)
         assert editor.phase == "shown" and not desk.desktop_hidden
         desk.start.event_generate("<ButtonRelease-3>", x=5, y=5)
+        editor.button.event_generate("<ButtonRelease-3>", x=5, y=5)
         assert not desk.dialog and desk.busy.get() and desk.filter.get() == query
         assert desk.desktop_button.instate(["disabled"])
         desk.desktop_button.invoke()
@@ -774,6 +776,63 @@ def check_edge(first, second):
     print("PASS Ctrl+Escape from desktop edge opens Start", first.name, second.name)
 
 
+def running_menu(task, pointer=False):
+    button = task.button
+    button.focus_force()
+    root.update()
+    if pointer:
+        for event in ("ButtonPress-3", "ButtonRelease-3"):
+            button.event_generate("<" + event + ">", x=6, y=6)
+        root.update()
+    else:
+        keys.press("F10", 1)
+    menu = desk.dialog
+    assert isinstance(menu, tk.Menu) and root.grab_current() == root.focus_get() == menu
+    assert menu.grab_status() == "local" and menu.index("active") == 0 and menu.index("end") == 1
+    expected = "Hide window" if task.phase == "shown" else "Restore window"
+    assert [menu.entrycget(i, "label") for i in (0, 1)] == [expected, "Close window"]
+    assert 0 <= menu.winfo_rootx() <= root.winfo_screenwidth() - menu.winfo_width()
+    assert 0 <= menu.winfo_rooty() <= button.winfo_rooty() - menu.winfo_height()
+    return menu
+
+
+def check_running_menu(first, second):
+    task, peer = desk.tasks[first], desk.tasks[second]
+    before = app.channels(), desk.recent.copy(), desk.filter.get()
+    menu = running_menu(task)
+    keys.press("Up")
+    assert menu.index("active") == 1
+    keys.press("Escape")
+    assert root.focus_get() == task.button and not desk.dialog and not root.grab_current()
+    assert not list(task.channel.iterdir()) and not list(peer.channel.iterdir())
+
+    menu = running_menu(task, pointer=True)
+    for event in ("Motion", "ButtonPress-1", "ButtonRelease-1"):
+        menu.event_generate("<" + event + ">", x=10, y=menu.yposition(0) + 5)
+    until(lambda: task.phase == "hidden")
+    assert not menu.winfo_exists() and not root.grab_current() and peer.phase == "shown"
+    menu = running_menu(task)
+    keys.press("r")
+    until(lambda: task.phase == "shown")
+    assert not menu.winfo_exists() and not desk.dialog and peer.phase == "shown"
+
+    # Simulate an independent visibility change during the local grab.
+    menu = running_menu(task)
+    desk.request(first, task)
+    until(lambda: task.phase == "hidden")
+    assert desk.dialog is menu and root.grab_current() == menu
+    keys.press("c")
+    assert not desk.dialog and not root.grab_current() and task.phase == "hidden"
+    assert not list(task.channel.iterdir()) and not list(peer.channel.iterdir())
+    running_menu(task)
+    keys.press("Return")
+    until(lambda: task.phase == "shown")
+    assert desk.tasks == {first: task, second: peer} and peer.phase == "shown"
+    assert locked(first) and locked(second) and not desk.desktop_hidden
+    assert (app.channels(), desk.recent, desk.filter.get()) == before
+    print("PASS task menu click, Shift+F10, Escape, Restore and stale Close refused", first.name, second.name)
+
+
 def overlap(first, second, retired=None):
     a = start(first)
     editing = first is PEBBLE and "concordnt.note=1" in Path("/proc/cmdline").read_text().split()
@@ -792,6 +851,7 @@ def overlap(first, second, retired=None):
     if desk.home_button:
         check_show_desktop(first, second)
         check_edge(first, second)
+        check_running_menu(first, second)
     if editing:
         edit(a, "continue", "continued")
         assert desk.tasks[SPROUT] is b and b.phase == "shown"
@@ -998,8 +1058,17 @@ def msi_pair():
     assert sprout.history is None and desk.recent == expected
     assert locked(ORBIT) and locked(SPROUT)
     check_bar(orbit, sprout)
-    ui.key(orbit.stop, "space")
+    if desk.home_button:
+        running_menu(orbit)
+        keys.press("c")
+        assert not desk.dialog and not root.grab_current()
+    else:
+        ui.key(orbit.stop, "space")
     until(lambda: ORBIT not in desk.tasks)
+    if desk.home_button:
+        assert desk.tasks == {SPROUT: sprout} and sprout.phase == "shown"
+        assert not list(sprout.channel.iterdir()) and desk.recent == expected
+        print("PASS task menu closes Orbit alone beside Sprout")
     assert root.focus_get() == desk.search and not locked(ORBIT) and locked(SPROUT)
     keys.press("t", 0x40)
     cycle(sprout)

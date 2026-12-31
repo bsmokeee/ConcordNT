@@ -139,6 +139,30 @@ class PairDesktop(CommandDesktop):
             button.bind("<Return>", activate)
 
     def quick_links(self, event):
+        return self.bar_menu(self.start, (
+            ("E", self.home_title, self.home_button.invoke),
+            ("S", "Search", self.commands),
+            ("R", "Run…", lambda: self.commands(True)),
+        ))
+
+    def task_links(self, pkg, task):
+        phase = task.phase
+        if self.tasks.get(pkg) is not task or phase not in ("shown", "hidden"):
+            return "break"
+
+        def choose(close=False):
+            # A peer may outlive the menu's target. Never redirect an old
+            # choice to a replacement task or invert a completed visibility change.
+            if self.tasks.get(pkg) is task and task.phase == phase:
+                self.request(pkg, task, close=close)
+
+        label = "Hide window" if phase == "shown" else "Restore window"
+        return self.bar_menu(task.button, (
+            (label[0], label, choose),
+            ("C", "Close window", lambda: choose(close=True)),
+        ))
+
+    def bar_menu(self, anchor, links):
         if self.dialog or self.busy.get() or self.root.grab_current():
             return "break"
         origin = self.root.focus_get() or self.start
@@ -164,8 +188,6 @@ class PairDesktop(CommandDesktop):
                     action()
             return "break"
 
-        links = (("E", self.home_title, self.home_button.invoke), ("S", "Search", self.commands),
-                 ("R", "Run…", lambda: self.commands(True)))
         for letter, label, action in links:
             menu.add_command(label=label, underline=label.index(letter),
                              command=lambda run=action: finish(run))
@@ -206,7 +228,8 @@ class PairDesktop(CommandDesktop):
         menu.bind("<ButtonRelease-3>", lambda _: finish())
         self.actions()
         menu.update_idletasks()
-        menu.post(self.start.winfo_rootx(), self.start.winfo_rooty() - menu.winfo_reqheight() - 4)
+        x = min(anchor.winfo_rootx(), self.root.winfo_screenwidth() - menu.winfo_reqwidth())
+        menu.post(x, anchor.winfo_rooty() - menu.winfo_reqheight() - 4)
         menu.grab_set()
         menu.focus_force()
         menu.activate(0)
@@ -462,6 +485,8 @@ class PairDesktop(CommandDesktop):
                 if self.home_button:
                     task.button.configure(style="Bar.TButton")
                     task.stop.configure(style="Bar.TButton")
+                    for key in ("<ButtonRelease-3>", "<Shift-F10>", "<Menu>"):
+                        task.button.bind(key, lambda _: self.task_links(pkg, task))
                 task.stop.pack(side="left", padx=4)
                 if task.history:
                     self.recent[:] = [task.history] + [v for v in self.recent if v != task.history][:7]
