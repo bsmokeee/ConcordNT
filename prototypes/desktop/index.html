@@ -19,10 +19,6 @@
   <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#ffe68a"/><stop offset="1" stop-color="#ee9b13"/></linearGradient>
   <linearGradient id="peak" x2=".3" y2="1"><stop stop-color="#ffb64c"/><stop offset="1" stop-color="#ed4d21"/></linearGradient>
  </defs>
- <symbol id="i-start" viewBox="0 0 32 32">
-  <path fill="url(#blue)" d="M16 1 30 9l-6 4-8-5-8 5v7l8 5 8-5 6 3-14 8L2 23V9Z"/>
-  <path fill="#1950a9" d="m16 11 8 5-8 5-5-3v-4Z"/>
- </symbol>
  <symbol id="i-editor" viewBox="0 0 32 32">
   <rect x="4" y="3" width="24" height="28" rx="2" fill="#1264a0"/>
   <rect x="5" y="4" width="22" height="25" rx="1" fill="#f5fcff"/>
@@ -191,7 +187,11 @@ Remember to check the ferry times.</textarea>
 <aside id="banner" role="status" hidden></aside>
 <footer aria-label="Taskbar">
   <button id="guide" title="Simulation and keyboard guide">Simulation</button>
-  <nav id="pinned" aria-label="Applications"></nav>
+  <nav id="pinned" aria-label="Applications">
+    <button id="start" title="Start" aria-label="Start" aria-haspopup="dialog" aria-controls="overlay">
+      <img src="../../assets/branding/concordnt-gold-icon.png" width="32" height="32" alt="">
+    </button>
+  </nav>
   <div id="tray">
     <button data-tray="sound" aria-label="Sound"><svg aria-hidden="true"><use href="#i-sound"/></svg></button>
     <button data-tray="clock" aria-label="Clock and calendar">7:42 AM<br>6/12/2027</button>

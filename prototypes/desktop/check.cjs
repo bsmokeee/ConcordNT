@@ -2,9 +2,16 @@
 const assert = require("node:assert/strict");
 const { chromium } = require("playwright");
 const path = require("node:path");
+const { readFileSync, realpathSync } = require("node:fs");
+const { createHash } = require("node:crypto");
 const { pathToFileURL } = require("node:url");
 
 const url = pathToFileURL(path.join(__dirname, "index.html")).href;
+const emblem = path.resolve(__dirname, "../../assets/branding/concordnt-gold-icon.png");
+const emblemURL = pathToFileURL(emblem).href;
+assert.equal(realpathSync(emblem), emblem);
+assert.equal(createHash("sha256").update(readFileSync(emblem)).digest("hex"),
+  "db17b7c7704a476dd56ca77f46636e1c28e49dd27ea0f305a009495d62173bc0");
 async function run() {
   const browser = await chromium.launch({
     executablePath: process.env.D18_BROWSER,
@@ -23,6 +30,7 @@ async function run() {
         const errors = [];
         await context.route("**/*", route => {
           const address = route.request().url();
+          if (address === emblemURL && route.request().resourceType() === "image") return route.continue();
           if (address.startsWith(url.slice(0, url.lastIndexOf("/") + 1))) return route.continue();
           errors.push(address);
           return route.abort();
@@ -77,6 +85,30 @@ async function journey(page, width, height, scale) {
     sheet[name] = [x, y, w, h].map(Math.round).join(",");
     return rect;
   }
+  async function checkStart(keyName) {
+    const start = page.getByRole("button", {name:"Start", exact:true});
+    assert.equal(await start.getAttribute("id"), "start");
+    const image = start.locator("img");
+    assert.deepEqual(await image.evaluate(async node => {
+      await node.decode();
+      return [node.currentSrc, node.alt, node.naturalWidth, node.naturalHeight];
+    }), [emblemURL, "", 1254, 1254]);
+    const tile = await image.boundingBox(), hit = await start.boundingBox();
+    assert.ok(tile && hit && tile.width === 32 && tile.height === 32);
+    assert.ok(hit.width >= tile.width && hit.height >= tile.height);
+    for (const [axis, extent] of [["x","width"], ["y","height"]]) {
+      assert.ok(Math.abs(tile[axis] + tile[extent]/2 - hit[axis] - hit[extent]/2) < 1);
+    }
+    await q("#guide").focus();
+    await key("Tab");
+    assert.ok(await focused("#start"));
+    assert.ok(await start.evaluate(el => el.matches(":focus-visible") &&
+      getComputedStyle(el).outlineStyle !== "none"));
+    await key(keyName);
+    assert.ok(await focused("#search"));
+    await key("Escape");
+    assert.ok(await focused("#document"));
+  }
   async function checkBar(name, expected) {
     const group = await measure(name, "#pinned");
     const guide = await q("#guide").boundingBox();
@@ -93,6 +125,7 @@ async function journey(page, width, height, scale) {
   await measure("Normal editor", "#editor");
   await fits("#editor, #shortcuts button, footer button, .status");
   assert.ok(await focused("#document"));
+  await checkStart("Enter");
   await key("Control+End");
   await page.keyboard.type(" Pack a compass.");
   await note.evaluate(el => el.setSelectionRange(5, 13, "backward"));
@@ -482,6 +515,7 @@ async function journey(page, width, height, scale) {
 
   await page.emulateMedia({ forcedColors:"active", reducedMotion:"reduce" });
   await page.goto(url + "?labels=de");
+  await checkStart("Space");
   assert.ok(await page.evaluate(() => matchMedia("(forced-colors: active)").matches &&
     matchMedia("(prefers-reduced-motion: reduce)").matches));
   assert.ok(!(await state()).text.includes("compass"));
