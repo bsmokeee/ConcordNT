@@ -1,0 +1,38 @@
+D04 guest comparison, 2026-12-31 UTC
+
+direct1 source matches 4
+evidence archive 710dfd24e2cabf673fd5e9d7f6fbf2b4438f8b3cdaa0f0ea24c38e9d021535b6
+installed.tsv a885aa2e067dbe11e3d68268dc5bb520537cc1b4eeb33cd3f0ff21549a9d0d93
+x11.tsv c59cc5b81e922f99b1592fd163793cc2025030ecc6bceacd8e10710242573722
+bcefc0a38e596b648e5e196bdc28e8b4eff321cbcc7fdbc09db15ddd8bc0d650  /lab/d01/linux.c
+837e16b287c9ac2e63e8b4dd3d7139ab910354cad0615b227ec5055fa85ddac9  /lab/d01/seat.c
+ddae7e3f4b22004d90640c574b5b99d1acbd9d48a62ae37e7983b987c3edffd0  /lab/d01/windows.c
+692c93b0b5499114c715c48b179573212aad9590be6e511ea7d8401300b36e5b  /lab/d01/run.sh
+a79d366db0320dd2d442152aaac11e0b6f9f50e48ead0b4152c06ba8da184e5f  a/linux
+6a3358736c78ceef4f31466ad538bb4e410191dc1307883a9158fce3a2d7179b  a/seat
+bd857f7e8b61530f06d74acd193b6b54a724a34adba974ca0df9792413319586  a/windows.exe
+focus D01-Linux 6/4194305 | D01-Windows 7/16777217 | D01-Linux 6/4194305
+linux shown | in | out | in | click | F1 sent | out | in | out | in | lost | F2 read | close | out | destroy
+windows in | shown winex11 | out | in | click | F1 read | F2 sent | out | in | close | out | destroy
+D01_PASS
+guest exit 0
+
+switch1 source matches 6
+evidence archive e027f3650797285cbf36d304678a94854bd8c9321e252952c2580f3943d18d00
+installed.tsv a885aa2e067dbe11e3d68268dc5bb520537cc1b4eeb33cd3f0ff21549a9d0d93
+x11.tsv c59cc5b81e922f99b1592fd163793cc2025030ecc6bceacd8e10710242573722
+bcefc0a38e596b648e5e196bdc28e8b4eff321cbcc7fdbc09db15ddd8bc0d650  /lab/d01/linux.c
+837e16b287c9ac2e63e8b4dd3d7139ab910354cad0615b227ec5055fa85ddac9  /lab/d01/seat.c
+ddae7e3f4b22004d90640c574b5b99d1acbd9d48a62ae37e7983b987c3edffd0  /lab/d01/windows.c
+692c93b0b5499114c715c48b179573212aad9590be6e511ea7d8401300b36e5b  /lab/d01/run.sh
+a79d366db0320dd2d442152aaac11e0b6f9f50e48ead0b4152c06ba8da184e5f  a/linux
+4b99b05b7dcb931a850bbd60fa1e3091f0beb28746ce8c97acd067d6b702cdf7  a/seat
+bd857f7e8b61530f06d74acd193b6b54a724a34adba974ca0df9792413319586  a/windows.exe
+1938e628be514a736ede068e00144f4d83f69c043b941d3f1b27e532470f3af0  /lab/d04/switch/workflow.sh
+47e0bfee6273d4d3d5345aada797a0492eacbd0f0932854a2d64a72d377f87e2  /lab/d04/switch/flip.sh
+focus D01-Linux 6/4194305 | D01-Windows 7/16777217 | D01-Linux 6/4194305
+binding 7 | 6 | alone
+linux shown | in | out | in | F1 sent | out | in | lost | F2 read | close | out | destroy
+windows in | shown winex11 | out | in | F1 read | F2 sent | out | in | close | out | destroy
+D04_SWITCH_PASS
+guest exit 0
