@@ -109,6 +109,7 @@ def check_bar(*tasks, pin=None, tab=False):
         buttons[1:1] = [desk.search_button, desk.view_button, desk.home_button]
         assert desk.search_button.instate(["!disabled"])
         assert desk.view_button.instate(["!disabled" if tasks else "disabled"])
+        assert desk.home_button.winfo_width() == desk.search_button.winfo_width()
     if pin is not None:
         buttons.append(pin)
     for task in tasks:
@@ -426,8 +427,26 @@ def check_start_controls():
     check_cues([(desk.start, None), (desk.search_button, ("Tab",)),
                 (desk.home_button, ("Tab",)), (desk.files, ("Tab",))])
     check_search_button(SPROUT, pointer=True)
+    button, mark, hint = desk.home_button, desk.folder_mark, desk.icon_hint
+    side = round(12 * desk.scale)
+    assert root.tk.splitlist(button.cget("image")) == (str(mark),)
+    assert mark.width() == mark.height() == side and mark.transparency_get(side - 1, 0)
+    assert mark.get(0, 0) == (23, 50, 75) and mark.get(side // 2, side // 2) == (246, 196, 82)
+    button.event_generate("<Enter>", x=6, y=6)
+    root.update()
+    visible(hint)
+    assert hint.cget("text") == NAME + " (Win+E)" and desk.icon_target == button
+    assert hint.winfo_rooty() + hint.winfo_height() < button.winfo_rooty()
+    button.event_generate("<Leave>", x=6, y=6)
+    root.update()
+    assert not hint.winfo_ismapped()
     keys.press("t", 0x40)
-    assert root.focus_get() == desk.home_button
+    assert root.focus_get() == button and desk.icon_target == button
+    visible(hint)
+    assert hint.cget("text") == NAME + " (Win+E)"
+    keys.press("Escape")
+    assert root.focus_get() == button and not hint.winfo_ismapped()
+    print("PASS Explorer folder hover, Win+T and Escape, icon and button px", side, button.winfo_width())
     print("PASS Start Explorer separate from Files and Sprout pin and removal")
 
     keys.press("Escape", 0x05)  # Ctrl+Shift+Escape is a different shortcut.
@@ -678,6 +697,7 @@ def check_home(editor):
             keys.press("Return")
         assert desk.busy.get() and desk.open_button.instate(["disabled"])
         assert desk.home_button.instate(["disabled"])
+        assert desk.icon_target != desk.home_button
         desk.home_button.invoke()
         opener.event_generate("<KeyPress>", keysym="Escape", state=0x04)
         opener.event_generate("<KeyPress>", keysym="x", state=0x40)

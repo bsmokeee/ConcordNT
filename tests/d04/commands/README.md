@@ -787,3 +787,34 @@ I kept the binding on the running task buttons. The shell checks the current tas
 Use the [compact 150% recipe](#paired-desktop-at-1280-by-720) and run `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh`. I ran the shortcut from both Sprout and Pebble. I checked Ctrl and Shift variants, a repeat during each transition, Win+Home in Run, Escape and focus on undo. I used Win+D from Sprout and Win+M from Pebble to hide the remaining window, then restored each group independently. Both orders preserved a later manual hide, task identities, locks, history and search. Pebble continued in the same edited buffer.
 
 I verified 49 staged hashes, eleven Home views, eleven app launches, an expected lock refusal, three removals, package inventories, audits, Wine signature and archive digest. I used Codex and original MIT fixtures. This W03.03 and W03.06 check uses synthetic input in private Xvfb. It covers at most two installed tasks. System-wide shortcuts, actual compositor focus, physical input, assistive technology and reference parity remain open.
+
+## Concord Explorer on the centered taskbar
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8262916451) · [Taskbar](tasks.py) · [Checks](check_pair.py) · [100% trace](explorer-button-100.txt) · [150% trace](explorer-button.txt)
+
+I drew a tabbed folder with a dark rim and gold pocket in Tk for the original Concord Explorer button. Hover or focus it to see “Concord Explorer (Win+E)”. Escape dismisses the hint and keeps focus. Ctrl+Escape still opens Start. The button keeps its name, place in the Tab order and existing Home handler. The Start cutout is unchanged.
+
+I used two fresh offline guests with the [compact 1280 × 720 recipe](#paired-desktop-at-1280-by-720) and `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh`. Only the 150% guest had `concordnt.pair-scale=1`. I compared the new traces with each other and measured the earlier [text-button traces](#compare-the-installed-taskbar-at-two-scales) separately.
+
+| Shell scale | Folder icon | Button width | Two-app group before → now | Minimum spare clock space before → now |
+| --- | ---: | ---: | ---: | ---: |
+| 100% | 12 px | 30 px | 663 → 564 px | 208 → 257 px |
+| 150% | 18 px | 42 px | 979 → 824 px | 1 → 78 px |
+
+Spare space excludes the clock and the two-pixel gap before Notifications. At each scale I checked eight centered layouts, five Tab walks in both directions and ten focus borders with a minimum sampled contrast of 4.49 to 1. Both launch orders gave the same width. I checked the folder pixels, hover, Win+T, Escape, disabled state, handler refusal and return from pointer and keyboard launches. The edited buffer survived.
+
+To compare this pair from the repository root, pass the new traces explicitly to the [comparison function](evidence/compare_bars.py). The script’s default inputs still cover the older pair.
+
+```python
+from pathlib import Path
+import sys
+
+folder = Path("tests/d04/commands")
+sys.path.insert(0, str(folder / "evidence"))
+from compare_bars import compare
+
+print(compare((folder / "explorer-button-100.txt").read_text(encoding="utf-8"),
+              (folder / "explorer-button.txt").read_text(encoding="utf-8")))
+```
+
+Both guests matched all 49 staged hashes and the same guest inputs. Each passed eleven Home views, eleven app launches, an expected lock refusal and three removals. I verified package inventories, audits, Wine signature and evidence digests. I used Codex and original MIT fixtures and artwork. These W03.03 measurements use synthetic input, English text and private Xvfb. Physical input, compositor rendering, screen readers, translation and reference parity remain open.
