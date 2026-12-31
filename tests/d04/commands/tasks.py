@@ -92,6 +92,58 @@ class PairDesktop(CommandDesktop):
                     for key in NUMBER_KEYS + MINIMIZE_KEYS + STATUS_KEYS + VIEW_KEYS:
                         self.entry.bind(key, "break")
 
+            def review(self, value):
+                owner = self.owner
+                if self.run or not owner.tasks:
+                    return super().review(value)
+                if self.modal or self.child or owner.dialog is not self.root:
+                    return
+                try:
+                    title = self.resolve(value)
+                except ValueError:
+                    # Home has its own aliases outside the installed catalog.
+                    return super().review(value)
+                pkg = self.by_name[title]
+                task = owner.tasks.get(pkg)
+                if not task:
+                    return super().review(value)
+                phase, requests = task.phase, task.requests
+                if phase not in ("shown", "hidden"):
+                    self.error("The window is changing. Try Search again.")
+                    return
+
+                def selection():
+                    return self.query.get(), self.results.curselection()
+
+                original = selection()
+                action = "Restore and switch" if phase == "hidden" else "Switch"
+                modal = self.popup("Switch to a running app", self.search)
+
+                def switch():
+                    if (self.modal is not modal or owner.dialog is not self.root or
+                            self.root.grab_current() is not modal or self.child or self.run):
+                        return
+                    self.dismiss()
+                    try:
+                        if (self.resolve(value) != title or selection() != original or
+                                owner.tasks.get(pkg) is not task or
+                                (task.phase, task.requests) != (phase, requests)):
+                            raise ValueError("The window or selection changed. Check Search again.")
+                    except ValueError as exc:
+                        self.error(str(exc))
+                        return
+                    self.close()
+                    owner.request(pkg, task, activate=True, allow_restore=True)
+
+                self.label = tk.StringVar(value=f"{action} to {title}?\n{self.programs[title]}")
+                tk.Label(modal, textvariable=self.label, justify="left", bg="white",
+                         padx=self.px(18), pady=self.px(15)).pack(fill="x")
+                self.decline = ttk.Button(modal, text="Cancel", command=self.dismiss)
+                self.decline.pack(side="right", padx=self.px(10), pady=self.px(10))
+                self.accept = ttk.Button(modal, text=action, command=switch)
+                self.accept.pack(side="right")
+                self.decline.focus_set()
+
             def window(self, parent, title):
                 window = super().window(parent, title)
                 # Ctrl+Escape must not fall through to a dialog's Escape.
