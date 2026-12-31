@@ -30,9 +30,9 @@ const outputs = long
 const icon = name => `<svg aria-hidden="true"><use href="#i-${name}"/></svg>`;
 const task = (name, label, attr) =>
   `<button title="${label}" aria-label="${label}" ${attr}>${icon(name)}</button>`;
-byId("pinned").innerHTML = task("start", "Start", 'id="start"') +
+byId("pinned").insertAdjacentHTML("beforeend",
   task("search", "Search", 'id="find" data-alt') + task("switch", "Switch windows", 'id="switch"') +
-  [...pinned, ...utilities].map(id => task(id, apps[id].name, `data-task="${id}"`)).join("");
+  [...pinned, ...utilities].map(id => task(id, apps[id].name, `data-task="${id}"`)).join(""));
 byId("shortcuts").innerHTML = ["files", "panel", "editor", "game"].map(id =>
   `<button data-open="${id}">${icon(id)}${id === "editor" ? apps[id].title : apps[id].name}</button>`
 ).join("");

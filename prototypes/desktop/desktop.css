@@ -64,6 +64,7 @@ footer nav,#tray {display:flex;align-items:center;gap:3px}
 footer button {position:relative;border-radius:4px;height:40px;width:44px;display:grid;place-items:center;padding:0}
 footer button:hover:not(:disabled),footer button:focus-visible,footer button[aria-pressed=true] {background:#ffffffa8;border-color:#fff9}
 footer svg {height:26px;width:26px}
+#start img {display:block;object-fit:contain}
 #pinned .open::after {content:"";position:absolute;bottom:0;height:3px;width:6px;background:#64727e;border-radius:3px}
 #pinned .open[aria-pressed=true]::after {width:16px;background:var(--accent)}
 #guide {justify-self:start;margin-left:12px;padding:0 8px;width:auto;height:30px;color:#31455a;font-size:12px}
