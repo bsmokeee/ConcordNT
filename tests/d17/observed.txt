@@ -1,0 +1,357 @@
+D17 / Ubuntu Base 26.04.1 amd64 / offline TCG / Xvfb / synthetic inputs
+SHA-256 of evidence archive 9f1f01cd0ae2010381d2a422547822596c10306aff54cb3d194da22ae0094c36
+SHA-256 of qemu c685be563d0e139596a8aa9ddb6be7236e205ab104b89a69a7798d1b319d11bc
+SHA-256 of root ea27aae88f4c6b28e030750e639ea35e37622ec7c2abd3666c44fed517274684
+SHA-256 of kernel fc837bd51ccd3f92b3ac8d62cd7bf04e1f64e9f7d37fb96103cacac659e6bce3
+SHA-256 of D09 inputs 4934a4ca90fd6588c88032f0003b02aba4f8e015b29176d0dac01da243933346
+SHA-256 of D13 inputs 90a84a95660e54c93f1d2e1332012a7cd27ae15445a16334b113401f02709b62
+122 base packages, 232 supplemental hashes (excluding libxtst6), 342 installed records matched
+Both dpkg audits empty. WineHQ signature and Wine 11.0 archive matched.
+uid=1208(a04) gid=1208(a04) groups=1208(a04)
+9aa508f9ac0861f54611365b019dd9d64d8e2a37888cf6d2c317ec2ab43ac8fa  /lab/d17/app-state
+327310a3c7f70d0d2fb564a585c7c5de65d0786f200f67a2006609df8ca13207  /lab/d17/check.py
+310e2fc1b55823f4c3f29f249aa278a100d01dcc213027b0d3011f8afc32bc72  /lab/d17/corpus.h
+8019b4f440198574f36ee5bbf6102c576dca78dff12e370cef4f8f2e3b5e41b4  /lab/d17/native.c
+daf8660d3149bc493c7f7125ca61b6d67b36851c104864fd7454f12e11622d56  /lab/d17/run.sh
+d2bc07b51cef635b381b94f0738833ab57aebfbe86d1e921fe998aa89e5ea627  /lab/d17/session.sh
+5e72abe339dcaa076aeb6b3043211d42069f6b74d839b304381194faf442b117  /lab/d17/windows.c
+/lab/cjk.deb: OK
+fonts/DejaVuSans.ttf: OK
+fonts/NotoSansCJK-Regular.ttc: OK
+notices/dejavu: OK
+notices/noto: OK
+/home/a04/fonts/DejaVuSans.ttf 0 DejaVu Sans 155320
+/home/a04/fonts/NotoSansCJK-Regular.ttc 0 Noto Sans CJK JP 131334
+/home/a04/fonts/NotoSansCJK-Regular.ttc 1 Noto Sans CJK KR 131334
+/home/a04/fonts/NotoSansCJK-Regular.ttc 2 Noto Sans CJK SC 131334
+/home/a04/fonts/NotoSansCJK-Regular.ttc 3 Noto Sans CJK TC 131334
+/home/a04/fonts/NotoSansCJK-Regular.ttc 4 Noto Sans CJK HK 131334
+/home/a04/fonts/NotoSansCJK-Regular.ttc 5 Noto Sans Mono CJK JP 131334
+/home/a04/fonts/NotoSansCJK-Regular.ttc 6 Noto Sans Mono CJK KR 131334
+/home/a04/fonts/NotoSansCJK-Regular.ttc 7 Noto Sans Mono CJK SC 131334
+/home/a04/fonts/NotoSansCJK-Regular.ttc 8 Noto Sans Mono CJK TC 131334
+/home/a04/fonts/NotoSansCJK-Regular.ttc 9 Noto Sans Mono CJK HK 131334
+wine: OK
+wineserver: OK
+wine-11.0
+C.UTF-8
+x86_64-linux-gnu-gcc-15 (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+x86_64-w64-mingw32-gcc-posix (GCC) 13-posix
+Python 3.14.4
+458541e9db2c380d9e753764918bf60e751a28219249f98315f61fba76f06c0a  text-elf
+60ca7ef6a6a27e2f061dcc3f9413527afdf2f5f6daa6daff77bee3fd801ed65b  text.exe
+  Class:                             ELF64
+  Machine:                           Advanced Micro Devices X86-64
+text.exe:     file format pei-x86-64
+Pango 1.57.0 Cairo 1.18.4 38px 96dpi LTR
+DirectWrite 38px 96dpi LTR
+UNSUPPORTED windows HitTestTextPosition 80004001
+CHECK native sq ink 991 missing []
+CHECK native sq-marks ink 991 missing []
+CHECK native de ink 823 missing []
+CHECK native de-marks ink 823 missing []
+CHECK native ru ink 1381 missing []
+CHECK native isolated ink 170 missing []
+ORDER native mixed [0, 5, 6, 3, 2, 8]
+CHECK native mixed ink 1241 missing []
+CHECK native zh ink 1765 missing []
+CHECK native ja ink 2107 missing []
+AUTO zh-auto zh-CN Noto Sans CJK JP covered
+CHECK native zh-auto ink 1010 missing []
+AUTO ja-auto ja-JP Noto Sans CJK JP covered
+CHECK native ja-auto ink 1010 missing []
+CHECK native zh-pick ink 1010 missing []
+CHECK native ja-pick ink 1010 missing []
+CHECK native missing ink 1132 missing [1]
+ACCENTS native sq absolute pixel delta 0 ink mass 222429
+ACCENTS native de absolute pixel delta 0 ink mass 187797
+CHECK windows sq ink 991 missing []
+CHECK windows sq-marks ink 989 missing []
+CHECK windows de ink 823 missing []
+CHECK windows de-marks ink 819 missing []
+CHECK windows ru ink 1381 missing []
+CHECK windows isolated ink 170 missing []
+MISMATCH windows mixed expected [0, 5, 6, 3, 2, 8] observed [0, 3, 2, 5, 6, 8]
+CHECK windows mixed ink 1241 missing []
+CHECK windows zh ink 1765 missing []
+CHECK windows ja ink 2107 missing []
+AUTO zh-auto zh-CN Noto Sans CJK SC covered
+CHECK windows zh-auto ink 1010 missing []
+AUTO ja-auto ja-JP Noto Sans CJK SC covered
+CHECK windows ja-auto ink 1010 missing []
+CHECK windows zh-pick ink 1010 missing []
+CHECK windows ja-pick ink 1010 missing []
+CHECK windows missing ink 796 missing [1]
+ACCENTS windows sq absolute pixel delta 5559 ink mass 222429
+ACCENTS windows de absolute pixel delta 2548 ink mass 187797
+64953fdf637b9b209b4e6234f122692dbdc223e438acddf0b74e84f1a6d0b1c5  native.tsv
+45f83656f12c16d98e2e9ca7ee294f012526185b9e026ef54e65f3cb2a1dba4b  windows.tsv
+7af352573234b9f4eb9046170c74abf80538f076217c043f45e677fe51645480  native.gray
+e68fedde701d2cbfaffec83a2474823d5ec53050a77b7b6c73e28729bdfbb8ce  windows.gray
+b906903b8d3e12af4f25cc0921786e5637230da907ec434b10963bbe7b75ac05  comparison.png
+D17 checks passed
+B01_EXIT=0
+
+native.tsv (line endings normalized to LF)
+CASE	name	locale	text	requested	alternative
+RUN	start	length	level	family	file	face
+GLYPH	cluster	id	missing	center	advance
+Pango 1.57.0 Cairo 1.18.4 38px 96dpi LTR
+CASE	sq	sq-AL	Ç ç Ë ë	DejaVu Sans	-
+RUN	0	7	0	DejaVu Sans	/home/a04/fonts/DejaVuSans.ttf	0
+GLYPH	0	137	0	25.500	27.000
+GLYPH	1	3	0	45.000	12.000
+GLYPH	2	169	0	61.500	21.000
+GLYPH	3	3	0	78.000	12.000
+GLYPH	4	141	0	96.000	24.000
+GLYPH	5	3	0	114.000	12.000
+GLYPH	6	173	0	131.500	23.000
+CASE	sq-marks	sq-AL	Ç ç Ë ë	DejaVu Sans	-
+RUN	0	11	0	DejaVu Sans	/home/a04/fonts/DejaVuSans.ttf	0
+GLYPH	0	137	0	25.500	27.000
+GLYPH	2	3	0	45.000	12.000
+GLYPH	3	169	0	61.500	21.000
+GLYPH	5	3	0	78.000	12.000
+GLYPH	6	141	0	96.000	24.000
+GLYPH	8	3	0	114.000	12.000
+GLYPH	9	173	0	131.500	23.000
+CASE	de	de-DE	Ä ö ß	DejaVu Sans	-
+RUN	0	5	0	DejaVu Sans	/home/a04/fonts/DejaVuSans.ttf	0
+GLYPH	0	134	0	25.000	26.000
+GLYPH	1	3	0	44.000	12.000
+GLYPH	2	184	0	61.500	23.000
+GLYPH	3	3	0	79.000	12.000
+GLYPH	4	161	0	97.000	24.000
+CASE	de-marks	de-DE	Ä ö ß	DejaVu Sans	-
+RUN	0	7	0	DejaVu Sans	/home/a04/fonts/DejaVuSans.ttf	0
+GLYPH	0	134	0	25.000	26.000
+GLYPH	2	3	0	44.000	12.000
+GLYPH	3	184	0	61.500	23.000
+GLYPH	5	3	0	79.000	12.000
+GLYPH	6	161	0	97.000	24.000
+CASE	ru	ru-RU	Привет	DejaVu Sans	-
+RUN	0	6	0	DejaVu Sans	/home/a04/fonts/DejaVuSans.ttf	0
+GLYPH	0	948	0	26.500	29.000
+GLYPH	1	981	0	53.000	24.000
+GLYPH	2	973	0	77.500	25.000
+GLYPH	3	967	0	101.000	22.000
+GLYPH	4	970	0	123.500	23.000
+GLYPH	5	983	0	146.000	22.000
+CASE	isolated	ar-EG	ب	DejaVu Sans	-
+RUN	0	1	1	DejaVu Sans	/home/a04/fonts/DejaVuSans.ttf	0
+GLYPH	0	1366	0	30.000	36.000
+CASE	mixed	ar-EG	A بب 12 B	DejaVu Sans	-
+RUN	0	2	0	DejaVu Sans	/home/a04/fonts/DejaVuSans.ttf	0
+GLYPH	0	36	0	25.000	26.000
+GLYPH	1	3	0	44.000	12.000
+RUN	5	2	2	DejaVu Sans	/home/a04/fonts/DejaVuSans.ttf	0
+GLYPH	5	20	0	62.000	24.000
+GLYPH	6	21	0	86.000	24.000
+RUN	2	3	1	DejaVu Sans	/home/a04/fonts/DejaVuSans.ttf	0
+GLYPH	4	3	0	104.000	12.000
+GLYPH	3	5258	0	128.500	37.000
+GLYPH	2	5259	0	152.500	11.000
+RUN	7	1	0	DejaVu Sans	/home/a04/fonts/DejaVuSans.ttf	0
+GLYPH	7	3	0	164.000	12.000
+RUN	8	1	0	DejaVu Sans	/home/a04/fonts/DejaVuSans.ttf	0
+GLYPH	8	37	0	183.000	26.000
+CASE	zh	zh-CN	简体中文	Noto Sans CJK SC	-
+RUN	0	4	0	Noto Sans CJK SC	/home/a04/fonts/NotoSansCJK-Regular.ttc	2
+GLYPH	0	29967	0	31.000	38.000
+GLYPH	1	9966	0	69.000	38.000
+GLYPH	2	9544	0	107.000	38.000
+GLYPH	3	20036	0	145.000	38.000
+CASE	ja	ja-JP	日本語かな	Noto Sans CJK JP	-
+RUN	0	3	0	Noto Sans CJK JP	/home/a04/fonts/NotoSansCJK-Regular.ttc	0
+GLYPH	0	20220	0	31.000	38.000
+GLYPH	1	20758	0	69.000	38.000
+GLYPH	2	37860	0	107.000	38.000
+RUN	3	2	0	Noto Sans CJK JP	/home/a04/fonts/NotoSansCJK-Regular.ttc	0
+GLYPH	3	1470	0	145.000	38.000
+GLYPH	4	1501	0	183.000	38.000
+CASE	zh-auto	zh-CN	A中B	DejaVu Sans	-
+RUN	0	1	0	DejaVu Sans	/home/a04/fonts/DejaVuSans.ttf	0
+GLYPH	0	36	0	25.000	26.000
+RUN	1	1	0	Noto Sans CJK JP	/home/a04/fonts/NotoSansCJK-Regular.ttc	0
+GLYPH	1	9544	0	57.000	38.000
+RUN	2	1	0	DejaVu Sans	/home/a04/fonts/DejaVuSans.ttf	0
+GLYPH	2	37	0	89.000	26.000
+CASE	ja-auto	ja-JP	A中B	DejaVu Sans	-
+RUN	0	1	0	DejaVu Sans	/home/a04/fonts/DejaVuSans.ttf	0
+GLYPH	0	36	0	25.000	26.000
+RUN	1	1	0	Noto Sans CJK JP	/home/a04/fonts/NotoSansCJK-Regular.ttc	0
+GLYPH	1	9544	0	57.000	38.000
+RUN	2	1	0	DejaVu Sans	/home/a04/fonts/DejaVuSans.ttf	0
+GLYPH	2	37	0	89.000	26.000
+CASE	zh-pick	zh-CN	A中B	DejaVu Sans	Noto Sans CJK SC
+RUN	0	1	0	DejaVu Sans	/home/a04/fonts/DejaVuSans.ttf	0
+GLYPH	0	36	0	25.000	26.000
+RUN	1	1	0	Noto Sans CJK SC	/home/a04/fonts/NotoSansCJK-Regular.ttc	2
+GLYPH	1	9544	0	57.000	38.000
+RUN	2	1	0	DejaVu Sans	/home/a04/fonts/DejaVuSans.ttf	0
+GLYPH	2	37	0	89.000	26.000
+CASE	ja-pick	ja-JP	A中B	DejaVu Sans	Noto Sans CJK JP
+RUN	0	1	0	DejaVu Sans	/home/a04/fonts/DejaVuSans.ttf	0
+GLYPH	0	36	0	25.000	26.000
+RUN	1	1	0	Noto Sans CJK JP	/home/a04/fonts/NotoSansCJK-Regular.ttc	0
+GLYPH	1	9544	0	57.000	38.000
+RUN	2	1	0	DejaVu Sans	/home/a04/fonts/DejaVuSans.ttf	0
+GLYPH	2	37	0	89.000	26.000
+CASE	missing	vai-LR	AꔀB	DejaVu Sans	-
+RUN	0	1	0	DejaVu Sans	/home/a04/fonts/DejaVuSans.ttf	0
+GLYPH	0	36	0	25.000	26.000
+RUN	1	1	0	DejaVu Sans	/home/a04/fonts/DejaVuSans.ttf	0
+GLYPH	1	268477696	1	58.000	40.000
+RUN	2	1	0	DejaVu Sans	/home/a04/fonts/DejaVuSans.ttf	0
+GLYPH	2	37	0	91.000	26.000
+
+windows.tsv (line endings normalized to LF)
+CASE	name	locale	text	requested	alternative
+RUN	start	length	level	family	file	face
+GLYPH	cluster	id	missing	center	advance
+MAP	source	raw clusterMap entries by character
+HIT_UNSUPPORTED	HRESULT for HitTestTextPosition at index 0
+DirectWrite 38px 96dpi LTR
+CASE	sq	sq-AL	Ç ç Ë ë	DejaVu Sans	-
+RUN	0	7	0	DejaVu Sans	Z:\home\a04\fonts\DejaVuSans.ttf	0
+MAP	cmap	0	1	1	3	3	5	5
+GLYPH	0	137	0	25.267	26.533
+GLYPH	1	3	0	44.573	12.079
+GLYPH	2	169	0	61.059	20.893
+GLYPH	3	3	0	77.544	12.079
+GLYPH	4	141	0	95.589	24.010
+GLYPH	5	3	0	113.633	12.079
+GLYPH	6	173	0	131.362	23.379
+CASE	sq-marks	sq-AL	Ç ç Ë ë	DejaVu Sans	-
+RUN	0	11	0	DejaVu Sans	Z:\home\a04\fonts\DejaVuSans.ttf	0
+MAP	cluster	0	0	2	3	3	5	6	6	8	9	9
+GLYPH	0	38	0	25.267	26.533
+GLYPH	0	728	0	38.533	0.000
+GLYPH	2	3	0	44.573	12.079
+GLYPH	3	70	0	61.059	20.893
+GLYPH	3	728	0	71.505	0.000
+GLYPH	5	3	0	77.544	12.079
+GLYPH	6	40	0	95.589	24.010
+GLYPH	6	5922	0	107.594	0.000
+GLYPH	8	3	0	113.633	12.079
+GLYPH	9	72	0	131.362	23.379
+GLYPH	9	697	0	143.052	0.000
+CASE	de	de-DE	Ä ö ß	DejaVu Sans	-
+RUN	0	5	0	DejaVu Sans	Z:\home\a04\fonts\DejaVuSans.ttf	0
+MAP	cmap	0	1	1	3	4
+GLYPH	0	134	0	24.998	25.995
+GLYPH	1	3	0	44.035	12.079
+GLYPH	2	184	0	61.699	23.249
+GLYPH	3	3	0	79.363	12.079
+GLYPH	4	161	0	97.370	23.936
+CASE	de-marks	de-DE	Ä ö ß	DejaVu Sans	-
+RUN	0	7	0	DejaVu Sans	Z:\home\a04\fonts\DejaVuSans.ttf	0
+MAP	cluster	0	0	2	3	3	5	6
+GLYPH	0	36	0	24.998	25.995
+GLYPH	0	5922	0	37.995	0.000
+GLYPH	2	3	0	44.035	12.079
+GLYPH	3	82	0	61.699	23.249
+GLYPH	3	697	0	73.323	0.000
+GLYPH	5	3	0	79.363	12.079
+GLYPH	6	161	0	97.370	23.936
+CASE	ru	ru-RU	Привет	DejaVu Sans	-
+RUN	0	6	0	DejaVu Sans	Z:\home\a04\fonts\DejaVuSans.ttf	0
+MAP	cmap	0	1	2	3	4	5
+GLYPH	0	948	0	26.287	28.574
+GLYPH	1	981	0	52.635	24.121
+GLYPH	2	973	0	77.043	24.696
+GLYPH	3	967	0	100.589	22.396
+GLYPH	4	970	0	123.477	23.379
+GLYPH	5	983	0	146.234	22.136
+CASE	isolated	ar-EG	ب	DejaVu Sans	-
+RUN	0	1	1	DejaVu Sans	Z:\home\a04\fonts\DejaVuSans.ttf	0
+MAP	cluster	0
+GLYPH	0	1366	0	29.887	35.773
+CASE	mixed	ar-EG	A بب 12 B	DejaVu Sans	-
+RUN	0	2	0	DejaVu Sans	Z:\home\a04\fonts\DejaVuSans.ttf	0
+MAP	cmap	0	1
+GLYPH	0	36	0	24.998	25.995
+GLYPH	1	3	0	44.035	12.079
+RUN	2	3	1	DejaVu Sans	Z:\home\a04\fonts\DejaVuSans.ttf	0
+MAP	cluster	0	1	2
+GLYPH	2	5259	0	104.755	10.576
+GLYPH	3	5258	0	80.810	37.313
+GLYPH	4	3	0	56.114	12.079
+RUN	5	2	2	DejaVu Sans	Z:\home\a04\fonts\DejaVuSans.ttf	0
+MAP	cmap	0	1
+GLYPH	5	20	0	122.131	24.177
+GLYPH	6	21	0	146.308	24.177
+RUN	7	1	0	DejaVu Sans	Z:\home\a04\fonts\DejaVuSans.ttf	0
+MAP	cmap	0
+GLYPH	7	3	0	164.436	12.079
+RUN	8	1	0	DejaVu Sans	Z:\home\a04\fonts\DejaVuSans.ttf	0
+MAP	cmap	0
+GLYPH	8	37	0	183.510	26.069
+HIT_UNSUPPORTED	80004001
+CASE	zh	zh-CN	简体中文	Noto Sans CJK SC	-
+RUN	0	4	0	Noto Sans CJK SC	Z:\home\a04\fonts\NotoSansCJK-Regular.ttc	2
+MAP	cmap	0	1	2	3
+GLYPH	0	29967	0	31.000	38.000
+GLYPH	1	9966	0	69.000	38.000
+GLYPH	2	9544	0	107.000	38.000
+GLYPH	3	20036	0	145.000	38.000
+CASE	ja	ja-JP	日本語かな	Noto Sans CJK JP	-
+RUN	0	3	0	Noto Sans CJK JP	Z:\home\a04\fonts\NotoSansCJK-Regular.ttc	0
+MAP	cmap	0	1	2
+GLYPH	0	20220	0	31.000	38.000
+GLYPH	1	20758	0	69.000	38.000
+GLYPH	2	37860	0	107.000	38.000
+RUN	3	2	0	Noto Sans CJK JP	Z:\home\a04\fonts\NotoSansCJK-Regular.ttc	0
+MAP	cmap	0	1
+GLYPH	3	1470	0	145.000	38.000
+GLYPH	4	1501	0	183.000	38.000
+CASE	zh-auto	zh-CN	A中B	DejaVu Sans	-
+RUN	0	1	0	DejaVu Sans	Z:\home\a04\fonts\DejaVuSans.ttf	0
+MAP	cmap	0
+GLYPH	0	36	0	24.998	25.995
+RUN	1	1	0	Noto Sans CJK SC	Z:\home\a04\fonts\NotoSansCJK-Regular.ttc	2
+MAP	cmap	0
+GLYPH	1	9544	0	56.995	38.000
+RUN	2	1	0	DejaVu Sans	Z:\home\a04\fonts\DejaVuSans.ttf	0
+MAP	cmap	0
+GLYPH	2	37	0	89.030	26.069
+CASE	ja-auto	ja-JP	A中B	DejaVu Sans	-
+RUN	0	1	0	DejaVu Sans	Z:\home\a04\fonts\DejaVuSans.ttf	0
+MAP	cmap	0
+GLYPH	0	36	0	24.998	25.995
+RUN	1	1	0	Noto Sans CJK SC	Z:\home\a04\fonts\NotoSansCJK-Regular.ttc	2
+MAP	cmap	0
+GLYPH	1	9544	0	56.995	38.000
+RUN	2	1	0	DejaVu Sans	Z:\home\a04\fonts\DejaVuSans.ttf	0
+MAP	cmap	0
+GLYPH	2	37	0	89.030	26.069
+CASE	zh-pick	zh-CN	A中B	DejaVu Sans	Noto Sans CJK SC
+RUN	0	1	0	DejaVu Sans	Z:\home\a04\fonts\DejaVuSans.ttf	0
+MAP	cmap	0
+GLYPH	0	36	0	24.998	25.995
+RUN	1	1	0	Noto Sans CJK SC	Z:\home\a04\fonts\NotoSansCJK-Regular.ttc	2
+MAP	cmap	0
+GLYPH	1	9544	0	56.995	38.000
+RUN	2	1	0	DejaVu Sans	Z:\home\a04\fonts\DejaVuSans.ttf	0
+MAP	cmap	0
+GLYPH	2	37	0	89.030	26.069
+CASE	ja-pick	ja-JP	A中B	DejaVu Sans	Noto Sans CJK JP
+RUN	0	1	0	DejaVu Sans	Z:\home\a04\fonts\DejaVuSans.ttf	0
+MAP	cmap	0
+GLYPH	0	36	0	24.998	25.995
+RUN	1	1	0	Noto Sans CJK JP	Z:\home\a04\fonts\NotoSansCJK-Regular.ttc	0
+MAP	cmap	0
+GLYPH	1	9544	0	56.995	38.000
+RUN	2	1	0	DejaVu Sans	Z:\home\a04\fonts\DejaVuSans.ttf	0
+MAP	cmap	0
+GLYPH	2	37	0	89.030	26.069
+CASE	missing	vai-LR	AꔀB	DejaVu Sans	-
+RUN	0	1	0	DejaVu Sans	Z:\home\a04\fonts\DejaVuSans.ttf	0
+MAP	cmap	0
+GLYPH	0	36	0	24.998	25.995
+RUN	1	1	0	DejaVu Sans	Z:\home\a04\fonts\DejaVuSans.ttf	0
+MAP	cmap	0
+GLYPH	1	0	1	49.397	22.804
+RUN	2	1	0	DejaVu Sans	Z:\home\a04\fonts\DejaVuSans.ttf	0
+MAP	cmap	0
+GLYPH	2	37	0	73.833	26.069
