@@ -244,3 +244,23 @@ Repeat the [150% guest recipe](#wine-with-an-installed-app-running) using the cu
 The offline Ubuntu Base 26.04.1 amd64 guest mapped eight GTK Home views, two from the taskbar. The bar stayed centered and its controls fit in both launch orders at 1920 × 1080. Each layout measured 1,145 pixels across. The unsaved text and caret survived. Eleven installed app launches, an expected lock refusal and three removals passed with Wine 11.0 and the native app. I checked 44 staged hashes, inventories, both package audits, the Wine signature and archive digest.
 
 I used Codex, Google Antigravity for Win+T traversal and GitHub Copilot for the draft preservation scenario. Same MIT fixtures and Start artwork. W03.03 and W05.01 have synthetic input on private Xvfb with stable files and Cairo without DRI3. The shortcut has a text label. Icon treatment, compositor focus, assistive technology, reference parity and physical input remain open.
+
+## Keyboard focus on the installed taskbar
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8252505657) · [Button style](tasks.py) · [Pixel checks](check_pair.py) · [Guest trace](focus-cues.txt)
+
+I added a dark blue border to focused buttons on the paired Home taskbar. The style uses the two existing Clam border lines, so focusing Start leaves the transparent emblem at its original size. Setup files, Explorer, pinned apps and the running app controls use the same style.
+
+Repeat the [150% guest recipe](#wine-with-an-installed-app-running) with the current sources. Run `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh` on the private 24-bit Xvfb display.
+
+| Starting state | Focus sequence |
+| --- | --- |
+| No apps or pins | Focus Start, Tab to Setup files, then Win+T to Concord Explorer |
+| Sprout and Pebble running | Win+T to Hide Sprout, Right to Hide Pebble, Tab to Close Pebble |
+| Sprout pinned | Win+T to Sprout, Left to Concord Explorer |
+
+In each sequence the guest checks Tk focus and uses the existing X11 library to read only the test buttons. The outer two rows and columns must turn `#003366`, excluding four pixels at each end. The test requires at least 3:1 contrast between those pixels and the same positions before focus. It compares the button bounds and a horizontal center sample, checks that the other buttons in the sequence stay at their baseline and checks every sample again after returning focus. The pointer stays off the measured buttons. The trace records labels, counts and minimum ratios without storing images.
+
+All eight transitions passed at 1920 × 1080. Start changed 368 sampled border pixels, Explorer changed 892 in each check and each remaining button changed 772. The minimum ratio was 4.49:1. Both two-app layouts remained 1,145 pixels wide. I also checked 44 staged hashes, inventories, package audits, the Wine signature and archive digest. The eight Home openings, eleven app launches, expected lock refusal and three removals still passed.
+
+I used Codex, Google Antigravity for the border comparison and GitHub Copilot for the unfocused control. Same MIT fixtures and Start artwork, with no new dependencies. These W03.02 and W03.03 checks cover synthetic input and sampled pixels in the paired guest. Tab from Start reaches Setup files ahead of the visually adjacent Explorer button. Tab order, other scales, the desktop compositor, assistive technology and physical input remain open.
