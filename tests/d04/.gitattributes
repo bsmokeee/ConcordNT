@@ -1,3 +1,6 @@
 *.py text eol=lf
 *.sh text eol=lf
 observed.txt text eol=lf
+home.txt text eol=lf
+home.c text eol=lf
+drive.h text eol=lf

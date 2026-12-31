@@ -1,0 +1,59 @@
+D04 Home / Ubuntu Base 26.04.1 amd64 / offline TCG / Xvfb / synthetic inputs
+SHA-256 of evidence archive fadf2ab3baed4221834e65cd75f1f9090b51bfa9e9b0f9f9113e07267ba9e905
+SHA-256 of qemu c685be563d0e139596a8aa9ddb6be7236e205ab104b89a69a7798d1b319d11bc
+SHA-256 of root e17fd09f31694b46cc412e1ceb8b5d676b222004f46936fe3c9dfd0b730bb1c3
+SHA-256 of kernel fc837bd51ccd3f92b3ac8d62cd7bf04e1f64e9f7d37fb96103cacac659e6bce3
+SHA-256 of D09 inputs 4934a4ca90fd6588c88032f0003b02aba4f8e015b29176d0dac01da243933346
+SHA-256 of D13 inputs 90a84a95660e54c93f1d2e1332012a7cd27ae15445a16334b113401f02709b62
+122 base packages, 233 supplemental hashes, 343 installed records matched
+Both dpkg audits empty. WineHQ signature and archive checked by guest setup. No Wine launch.
+uid=1208(a04) gid=1208(a04) groups=1208(a04)
+Staged files, fixture build and test trace
+d7b89c3cb8195003908914d725d7b863cf77ac4e7664753d1cb9c0c75b4f068d  /lab/tests/d04/check.py
+2210e528d3d0d19dfdfaada08674498d9022acd0c1c9010d67be2f28f0c8f2d0  /lab/tests/d04/check_home.py
+a6072980c610829b94ff5a97b9bf54bac0a72b010116c800e6e4b025052105f8  /lab/tests/d04/drive.h
+cdc1e76763e916223f1bc466157334e1bbff8a2b28d8d409b15f4f8390c65f49  /lab/tests/d04/home.c
+8c0c2cd8162e3b392658e8760bafe82c21b85b2ad147ec99263f024c9b15d548  /lab/tests/d04/home.py
+ae1bc261853e1516efe82fb559bfcb84df14a2c082ad515db3fe8b5ab846c7e5  /lab/tests/d04/home.sh
+533e6e3d3d5c3c1b23d51382b10dbd4f9b9391369ae75cd6f198a429bd7fd291  /lab/tests/d04/run.sh
+27a248b8d0799dcc6b14d008846de7de6b1a49aeb982e7c8db333901a3b5eb9e  /lab/tests/d04/shell.py
+d0965971eb1825cf191065ca5f80ea66d5edbb44d33bd08dc9dcf6f940c4da97  /lab/apps/explorer/actions.c
+01042c0aba7f3fc84417efeaaa2f9e19892f80719f5e98e527d20c4fe8341341  /lab/apps/explorer/build.sh
+55c569f19ee63e20fb64a6d2b3dc3cdbd1585368131b935bc9e7198eda1d11b4  /lab/apps/explorer/desktop.c
+57257cde343d5989e25fb27ff631414c1f30aeee560761a650b21b5939c42ea0  /lab/apps/explorer/explorer.css
+f781b53ef4329d2e2305a2bf61437ab96306118a9ea78880ebadaef4daf05cdb  /lab/apps/explorer/main.c
+14e296a7b27d3f373d1f41c83c226936e3ea70944cd897fa7632b4a28447ff38  /lab/apps/explorer/media.c
+2e89117424df893971e6504fdbfcd1420237a6e220e3962e4f4d66e83c2f44f5  /lab/apps/explorer/open.c
+fe4b4432a639ae1c905e4054255017547922dc4f65f28d62ae3644bbf56e4964  /lab/apps/explorer/org.concordnt.Explorer.desktop
+bea7798360073839367d912d35e559ec3a5bf6ea5c83135219fc24839d3c5d99  /lab/apps/explorer/pane.c
+bb8e6dcd6796917bc6b5a7d770cd9f3435a75ae6abde603f9bb4ba93cb1ad5a1  /lab/apps/explorer/scan.c
+448c1e1499fba0e737b3b29eff8bc0268dfaa9c2fcc77a82a2175406df2e6c65  /lab/apps/explorer/scan.h
+9bac52ba6779046ff6616860b28a5cab80b48e1f4e11e972b330b8f465777c76  /lab/apps/explorer/ui.h
+76da8a2f7232205be522775762aee2b7e9dd0b42686bb499d43092c638784b44  /lab/apps/explorer/window.c
+62a8d1b1fc9737c2299b634c19876a59142043cfc9f137f0b2140f23947739f6  /lab/tests/d13/dispatch.py
+fca2fae7b07a34437fdd9cafea7832203cbfe4ffff52d94207d2e5cb9416fb4a  /lab/d03/catalog.py
+f5a8e9a39513eaa2480143b536fb6b2b70e085e7639959a6d36f26a896bccd3f  open-home
+c687dde53d565f7207ec94ff1c191d4975111e5f335fef3d68e678d115e655b9  concord-explorer
+MESA-EGL: warning: DRI3 error: Could not get DRI3 device
+MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering
+D04 mapped Explorer with Home marker and GTK focus
+MESA-EGL: warning: DRI3 error: Could not get DRI3 device
+MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering
+D04 mapped Explorer with Home marker and GTK focus
+PASS Win+E, alternate preference, visible button and return focus 1
+MESA-EGL: warning: DRI3 error: Could not get DRI3 device
+MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering
+D04 mapped Explorer with Home marker and GTK focus
+MESA-EGL: warning: DRI3 error: Could not get DRI3 device
+MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering
+D04 mapped Explorer with Home marker and GTK focus
+PASS Win+E, alternate preference, visible button and return focus 1.5
+MESA-EGL: warning: DRI3 error: Could not get DRI3 device
+MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering
+D04 mapped Explorer with Home marker and GTK focus
+MESA-EGL: warning: DRI3 error: Could not get DRI3 device
+MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering
+D04 mapped Explorer with Home marker and GTK focus
+PASS search result, refused arguments, changed handler, Run and history
+D04 Home checks passed
+B01_EXIT=0
