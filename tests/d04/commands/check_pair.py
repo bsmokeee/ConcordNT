@@ -9,7 +9,7 @@ from tkinter import ttk
 
 import check_commands as app
 from check_scale import visible
-from catalog import SPROUT
+from catalog import ORBIT, SPROUT
 from native import PEBBLE
 from tasks import PairDesktop
 
@@ -317,6 +317,55 @@ def routes(first, second, route):
     print("PASS pin", first.name, "and", route, second.name, "history, return and survivor")
 
 
+def msi_pair():
+    ui.key(desk.files, "space")
+    ui.double_click(ORBIT.installer)
+    ui.consent("Installed Orbit")
+    assert catalog.registered(ORBIT)
+    before = app.channels()
+    history = desk.recent.copy()
+    editor = start(PEBBLE)
+    value = '"Orbit.exe"'
+    confirm(ORBIT, "Run", value)
+    orbit = desk.tasks[ORBIT]
+    assert opening[orbit] == history and orbit.history == value
+    until(lambda: orbit.phase == "shown")
+    expected = [value] + history
+    assert desk.recent == expected and locked(PEBBLE) and locked(ORBIT)
+    check_bar(editor, orbit)
+    pair = before | {editor.channel, orbit.channel}
+    attempts = set(opening)
+    confirm(SPROUT, "Run", "Sprout.exe")
+    assert desk.status.get() == "Close one of the two open apps first."
+    assert desk.tasks == {PEBBLE: editor, ORBIT: orbit}
+    assert app.channels() == pair and set(opening) == attempts and not locked(SPROUT)
+    assert desk.pending is None and desk.origin is None and desk.recent == expected
+    ui.key(editor.stop, "space")
+    until(lambda: PEBBLE not in desk.tasks)
+    assert root.focus_get() == desk.search and not locked(PEBBLE)
+    keys.press("t", 0x40)
+    cycle(orbit)
+    assert desk.tasks == {ORBIT: orbit} and locked(ORBIT) and not locked(SPROUT)
+    assert app.channels() == pair and set(opening) == attempts and desk.recent == expected
+    print("PASS Orbit and Pebble, third Run refused, Win+T returns to Orbit alone")
+
+    sprout = start(SPROUT)
+    assert desk.tasks == {ORBIT: orbit, SPROUT: sprout}
+    assert app.channels() == pair | {sprout.channel} and set(opening) == attempts | {sprout}
+    assert sprout.history is None and desk.recent == expected
+    assert locked(ORBIT) and locked(SPROUT)
+    check_bar(orbit, sprout)
+    ui.key(orbit.stop, "space")
+    until(lambda: ORBIT not in desk.tasks)
+    assert root.focus_get() == desk.search and not locked(ORBIT) and locked(SPROUT)
+    keys.press("t", 0x40)
+    cycle(sprout)
+    ui.key(sprout.stop, "space")
+    until(lambda: not desk.tasks)
+    assert not locked(SPROUT) and desk.recent == expected and root.focus_get() == desk.search
+    print("PASS explicit Sprout Start beside Orbit, locks released, Run history unchanged")
+
+
 if __name__ == "__main__":
     app.guest()
     args = Path("/proc/cmdline").read_text().split()
@@ -343,12 +392,15 @@ if __name__ == "__main__":
         routes(SPROUT, PEBBLE, "Run")
         routes(PEBBLE, SPROUT, "Search")
         assert len(app.channels()) == 8 and not keys.errors
-        for pkg in (SPROUT, PEBBLE):
+        msi_pair()
+        assert len(app.channels()) == 11 and not keys.errors
+        for pkg in (SPROUT, PEBBLE, ORBIT):
             ui.search(pkg)
             ui.key(desk.remove, "space")
             ui.consent("Uninstalled " + pkg.name)
             assert not catalog.registered(pkg)
-        print("PASS eight launches, both removals")
+        assert not keys.errors
+        print("PASS eleven launches, all three removals")
     finally:
         # A failed assertion must not leave the peers waiting for their timers.
         for task in desk.tasks.values():

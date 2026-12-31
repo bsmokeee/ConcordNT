@@ -7,9 +7,11 @@ from pathlib import Path
 import secrets
 from tkinter import ttk
 
-from catalog import SPROUT, Refused
+from catalog import Refused
 from commands import CommandDesktop
-from native import PEBBLE
+
+
+TASK_LIMIT = 2
 
 
 @dataclass(eq=False)
@@ -27,7 +29,7 @@ class PairDesktop(CommandDesktop):
     def __init__(self, root, catalog, *, scale=1):
         self.tasks = {}
         super().__init__(root, catalog, scale=scale)
-        self.launchers = ThreadPoolExecutor(max_workers=2)
+        self.launchers = ThreadPoolExecutor(max_workers=TASK_LIMIT)
 
     def close(self):
         if self.tasks:
@@ -66,14 +68,19 @@ class PairDesktop(CommandDesktop):
             if not self.tasks:
                 super().open(event)
             return
-        pkg = next((p for p in (SPROUT, PEBBLE) if p.name == self.selected()), None)
+        pkg = next((p for p in self.packages if p.name == self.selected()), None)
         history, origin = self.pending, self.origin
         self.pending = self.origin = None
         if pkg is None:
-            self.status.set("Choose Sprout or Pebble for this lab.")
+            self.status.set("Choose an installed app for this lab.")
             return
         if pkg in self.tasks:
             self.status.set(pkg.name + " is already open or starting.")
+            return
+        # The executor queues excess work. Count starting and closing tasks
+        # too, so a refused app cannot launch later as a worker becomes free.
+        if len(self.tasks) >= TASK_LIMIT:
+            self.status.set("Close one of the two open apps first.")
             return
         # Freeze this launch's ticket separately. The shared catalog retains
         # the original measured inputs and never receives a mutable ticket.
