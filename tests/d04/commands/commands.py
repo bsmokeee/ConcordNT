@@ -60,7 +60,7 @@ class InstalledSearch(Shell):
                 self.root.grab_set()
 
     def close(self):
-        if self.run or self.modal or self.owner.dialog is not self.root:
+        if self.child or self.run or self.modal or self.owner.dialog is not self.root:
             return
         self.root.destroy()
         self.owner.dialog = None
@@ -92,6 +92,8 @@ class InstalledSearch(Shell):
 
 
 class CommandDesktop(NativeDesktop):
+    panel_type = InstalledSearch
+
     def __init__(self, root, catalog, *, scale=None):
         if scale not in (None, 1, 1.5):
             raise ValueError("Unsupported lab scale")
@@ -148,7 +150,7 @@ class CommandDesktop(NativeDesktop):
     def commands(self, direct=False):
         if not self.busy.get() and not self.dialog:
             try:
-                self.panel = InstalledSearch(self, direct)
+                self.panel = self.panel_type(self, direct)
                 self.dialog = self.panel.root
                 self.actions()
             except (OSError, ValueError, Refused):

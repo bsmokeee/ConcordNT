@@ -243,8 +243,69 @@ def check_home(editor):
     trigger("Cannot open Home. Check the Explorer installation.")
     files[1].write_bytes(original)
     trigger("Concord Explorer closed")
-    observing = False
     print("PASS Home under Run refused, original Pebble task and lock retained")
+
+    def request(panel, control, code):
+        before = [path.read_bytes() for path in files]
+        count = len(calls)
+        assert root.focus_get() == control
+        control.event_generate("<KeyPress-Return>")
+        child = panel.child
+        assert child and desk.recent == history
+        # Completion owns the panel. Ignore another Open or an early close.
+        panel.open_home("explorer")
+        panel.close_run()
+        panel.close()
+        assert desk.dialog is panel.root and panel.child is child
+        until(lambda: panel.child is None)
+        assert child.returncode == code and calls[count:] == [[HOME_PROVIDER]]
+        assert [path.read_bytes() for path in files] == before and not marker.exists()
+        assert app.channels() == channels and desk.tasks == {PEBBLE: editor} and locked(PEBBLE)
+        if code:
+            assert panel.modal and desk.recent == history
+            keys.press("Escape")
+            assert not panel.modal and desk.dialog is panel.root
+
+    select(other)
+    panel = app.shortcut("s")
+    panel.query.set("explor")
+    root.update()
+    assert panel.results.get(0, "end") == ("Concord Explorer",)
+    visible(panel.home_button)
+    ui.key(panel.search, "Down")
+    request(panel, panel.results, 3)
+    assert root.focus_get() == panel.search and panel.query.get() == "explor"
+    select(explorer)
+    keys.press("Down")
+    request(panel, panel.results, 0)
+    assert root.focus_get() == panel.results and desk.recent == history
+    keys.press("Escape")
+    assert not desk.dialog and root.focus_get() == desk.search
+    print("PASS Home Search refusal, correction, return to result, no history")
+
+    select(other)
+    panel = app.shortcut("r")
+    count = len(calls)
+    panel.value.set("explorer /")
+    ui.key(panel.entry, "Return")
+    assert panel.modal and not panel.child and len(calls) == count
+    keys.press("Escape")
+    assert root.focus_get() == panel.entry and panel.value.get() == "explorer /"
+    for key in ("End", "BackSpace", "BackSpace"):
+        keys.press(key)
+    assert panel.value.get() == "explorer"
+    request(panel, panel.entry, 3)
+    assert root.focus_get() == panel.entry and panel.value.get() == "explorer"
+    select(explorer)
+    request(panel, panel.entry, 0)
+    assert not desk.dialog and root.focus_get() == desk.search
+    assert desk.recent == ["explorer"] + history and desk.filter.get() == "pxble"
+    panel = app.shortcut("r")
+    assert panel.value.get() == "explorer"
+    keys.press("Escape")
+    assert not desk.dialog and not keys.errors
+    observing = False
+    print("PASS Home Run argument refused, keyboard correction, one success recalled")
 
 
 def overlap(first, second, retired=None):
