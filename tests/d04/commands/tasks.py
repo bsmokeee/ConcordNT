@@ -267,7 +267,7 @@ class PairDesktop(CommandDesktop):
 
     def item_links(self, event):
         rows = self.items
-        if not self.apps or not self.switch_ready() or len(self.tasks) >= TASK_LIMIT:
+        if not self.apps or not self.switch_ready():
             return "break"
         pointer = event.type == tk.EventType.ButtonRelease
         if pointer:
@@ -286,22 +286,33 @@ class PairDesktop(CommandDesktop):
         else:
             return "break"
         pkg, box = self.choice, rows.bbox(index)
-        if not pkg or pkg in self.tasks or not box:
+        task = self.tasks.get(pkg)
+        if not pkg or not box or (task is None and len(self.tasks) >= TASK_LIMIT):
             return "break"
         x, y, _, height = box
         position = (event.x if pointer else x, y + height)
 
         def peers():
-            return [(task, task.requests) for task in self.tasks.values()]
+            return [(app, client, client.phase, client.requests) for app, client in self.tasks.items()]
 
         original, adding = peers(), self.adding
 
+        def current():
+            # A hide and restore can leave the same label and visibility.
+            return (self.apps and self.switch_ready() and self.root.focus_get() is rows and
+                    rows.curselection() == (index,) and self.selected() == pkg.name and
+                    self.choice == pkg and peers() == original)
+
+        if task is not None:
+            def switch():
+                if current() and self.tasks.get(pkg) is task:
+                    self.request(pkg, task, activate=True, allow_restore=True)
+
+            label = "Switch to" if task.phase == "shown" else "Restore and switch"
+            return self.bar_menu(rows, [("S", label, switch)], require_focus=True, position=position)
+
         def choose(action):
-            # Recheck the row after closing the menu. Never apply a retained
-            # command to the new selection or invert a changed preference.
-            if (not self.apps or not self.switch_ready() or self.root.focus_get() is not rows or
-                    rows.curselection() != (index,) or self.selected() != pkg.name or
-                    self.choice != pkg or self.adding != adding or peers() != original):
+            if not current() or self.adding != adding:
                 return
             try:
                 if not self.catalog.registered(pkg) or self.catalog.pinned(pkg) == adding:
