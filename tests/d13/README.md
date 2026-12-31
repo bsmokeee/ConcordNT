@@ -1,0 +1,64 @@
+# D13 · Opening a file from Explorer
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/61#issuecomment-8244027643) · [Locale finding](https://github.com/bsmokeee/ConcordNT/issues/61#issuecomment-8236414681) · [Desktop contract](../d12/README.md#contracts-with-the-shell-and-application-launcher)
+
+## Baseline and component decisions
+
+I checked `bd5367bbef944194d0dfc0ba720de3f03082fd79`. [Explorer](../../apps/explorer/actions.c) at that revision enables Open for a single navigable directory and disables Open with. The D12 service selects an item without executing it. The [B01 launcher](../../tools/launch-a05) supports its one reviewed console program. The [D03 catalog](../d03/catalog.py) supports two specific fixtures, Orbit MSI and Sprout EXE, in an isolated session with [per-app state](../../tools/app-state). Neither mechanism establishes a general application handler.
+
+| Existing implementation | Decision for this experiment |
+| --- | --- |
+| RustyFiles `43b9c39f8d17d134f45b6630b9a396e0b14d9c7a`, [MIT](https://github.com/gelenmedya/rustyfiles/blob/43b9c39f8d17d134f45b6630b9a396e0b14d9c7a/LICENSE), [Linux Open With](https://github.com/gelenmedya/rustyfiles/blob/43b9c39f8d17d134f45b6630b9a396e0b14d9c7a/crates/rf-linux/src/openwith.rs#L224-L250) | The upstream implementation can look beyond associated handlers, expand desktop command lines and record recent documents. I inspected the source only. Keep this fixture on reviewed associations, leave defaults untouched and add no recent-file log. |
+| [GIO applications for a type](https://docs.gtk.org/gio/type_func.AppInfo.get_all_for_type.html) and [GAppInfo launch](https://docs.gtk.org/gio/method.AppInfo.launch.html) | Reuse native handler discovery and argument passing. Check the receiving program’s actual arguments and output. A successful dispatch alone cannot establish that the selected file opened. |
+| [FileChooser portal](https://flatpak.github.io/xdg-desktop-portal/docs/doc-org.freedesktop.portal.FileChooser.html) and [GTK file dialog](https://docs.gtk.org/gtk4/class.FileDialog.html) | The initiator owns the dialog and must handle cancellation. Passing a name to Explorer grants no extra access. Leave compatibility dialogs and global runtime settings intact. |
+
+## Test scope
+
+- Start with original, reviewed fixtures on an isolated desktop. Keep inspection and reveal passive. Test actual activation, a one-time Open With choice, separate install confirmation and cancellation. Compare existing defaults before and after. Unsupported targets must explain the refusal without launching.
+- Exercise a document with spaces and Ω in its name through native and Windows-compatible paths. Check name, content, exact argument boundaries, save result and access denials. Cover a cold and an existing profile with UTF-8 support. Preserve the parent locale and never change system settings.
+- Keep the user unprivileged. Use only private synthetic files, original ELF, PE and MSI samples, a disposable profile root and no network, personal desktop or host mounts. Identify which paths were measured, including any test-only behavior.
+
+Google Antigravity suggested separating install consent from opening a registered handler. GitHub Copilot suggested comparing a unique document marker and the filename in both programs. I used Codex to check these proposals against the baseline. Both outside questions used public project scope only.
+
+## What runs
+
+A user launches the integrated window with `explorer --applications ABSOLUTE_ROOT` in the lab. Explorer needs the matching per-user session catalog and executable at `/usr/libexec/concordnt/explorer-dispatch`. A missing service, mismatched root or privileged process cannot start this mode. Existing scoped browsing, desktop launch, FileManager1 and reveal do not opt in. The catalog and dispatcher are fixture inputs in the disposable guest. This change registers nothing on a personal desktop.
+
+1. The existing GTK row activation handles Enter and double-click. Directories still navigate. For files Explorer checks the current selection, row identity, location and read access. Only clean, regular, direct children of the fixed root can use the session catalog. The lab lists exact supported names. A file extension alone cannot add a route.
+2. The catalog supplies the operation, MIME type and approved IDs. GIO resolves the current default. A missing or unapproved default produces an error without fallback. File and context menus offer **Open with** for a one-time choice among the registered, approved document handlers. A program or installer cannot use that choice. The session keeps its associations.
+3. An explicit dialog names the file and action. Installation identifies the program and its per-user effect. Cancel has initial focus. The service receives no request until the user chooses the action. Explorer rechecks identity and association before submission. It waits asynchronously for one child and disables dismissal during that call. A failure reports an error and never retries automatically.
+4. The fixed service gets three separate arguments, the verb, approved desktop ID and absolute path. Explorer uses GIO to resolve associations and [GSubprocess](https://docs.gtk.org/gio/method.Subprocess.wait_check_async.html) to request checked completion. It never interprets a registration’s Exec text. The fixture registrations themselves reopen Explorer without authorizing an action. The provider checks its own allowlist and compares the selected bytes and separate trusted inputs against the private build manifest. It executes only the reviewed application copies. No command parser receives a filename as code.
+
+| Approved operation | Route in the disposable guest |
+| --- | --- |
+| Open a document | Native Notes is the default. Windows Notes is the alternate. The two original [receivers](document.c) check a single argument, read a known marker, verify a denied create and save a new copy in the designated output folder. The application controls the save. No save is triggered by browsing. |
+| Run an executable | The [original B01 pair](../../docs/experiments/b01-console-launch.md) opens as ELF or PE. The latter uses the unchanged [A05 launcher](../../tools/launch-a05) with a separate initialized console profile. Its plain C locale covers the ASCII console case only. |
+| Install | The [D03 catalog](../d03/catalog.py) handles the approved MSI and EXE after confirmation. It validates product state or the installed copy and records the matching profile. Uninstall and repair remain with [D03](../d03/README.md). |
+
+The provider and the session catalog assume trusted provisioning, one cooperative controller, stable parents and a private guest. The timestamp and identity checks do not protect against hostile concurrent replacement. Per-app state keeps settings separate but cannot isolate processes from account-readable files. A failed install can leave partial state. Stop and inspect the private profile or discard the guest. No general download support, permanent default editing, arbitrary desktop commands, third-party installers or untrusted code are enabled.
+
+[#27](https://github.com/bsmokeee/ConcordNT/issues/27) owns shell entry and focus. The [D12 picker contract](../d12/README.md#contracts-with-the-shell-and-application-launcher) still applies. Sandboxed native dialogs require the initiating parent, explicit choice and a checked portal reply. Windows-compatible applications retain their existing runtime dialogs. These receivers exercise file I/O with fixed destinations. They do not measure a picker backend, dialog parity, Windows timing or physical hardware. [#83](https://github.com/bsmokeee/ConcordNT/issues/83) and [#88](https://github.com/bsmokeee/ConcordNT/issues/88) still govern the complete interaction and appearance.
+
+## Reproduction
+
+Use an isolated test system with no NIC, personal data, host files, input devices, audio, host display or device pass-through. Do not install the sample provider on a real system. The simulated keyboard and pointer infrastructure in this repository belongs only on private test seats. This test sends two pairs of clicks using [XTest](https://www.x.org/releases/current/doc/libXtst/xtestlib.html) on the application's own [X11 surface](https://docs.gtk.org/gdk4-x11/method.X11Surface.get_xid.html) under Xvfb. No personal input is read.
+
+1. Prepare a fresh Ubuntu Base 26.04.1 amd64 guest as in [A04](../../docs/experiments/a04-build-method/UBUNTU.md) and [B01](../../docs/experiments/b01-console-launch.md#reproduction-inputs). I used one TCG vCPU, 12 GiB of memory and an 8 GiB temporary user home. Append `concordnt.d13=1` to the guest command line. The VM is test infrastructure only.
+2. Verify the 122-package base, then stage the [D09 lock](../d09/inputs.tsv) and [49 extra records](inputs.tsv) against the authenticated [Ubuntu snapshot](../../docs/experiments/a12-ubuntu-compiler-inputs.md). The additional records cover 48 D03 packages outside D09 and the [E01 libxtst6 record](../e01/ubuntu-extra.tsv). Install 221 additional packages offline without recommendations. Extract the 12 header packages from `/lab/headers` into the private build directory. Match 343 installed name/version/architecture triples and require clean package audits. Preserve distribution notices and [Wine provenance](../../docs/experiments/b01-console-launch.md). No third-party binaries are redistributed.
+3. Verify the WineHQ 11.0 package and stage it at `/lab/wine.deb`. Stage the checked original A05 pair at `/lab/console` (executable) and `/lab/console.exe`. Copy executable `tools/launch-a05` to `/lab/launch-a05`, executable `tools/app-state` to `/lab/d03/app-state` and D03's `catalog.py`, `fixture.c` and `orbit.wxs` alongside the latter. Use LF sources from `apps/explorer` and the D13 C, header, shell and Python files under `/lab/apps/explorer` and `/lab/tests/d13`. In the guest image only, add an executable copy of [dispatch.py](dispatch.py) at the fixed provider path. All these inputs are read-only to the test user.
+4. As UID and GID 1208 with no supplementary groups, no new privileges, a clean environment and a private home at `/home/a04`, run `timeout -k 10 860 /bin/bash /lab/tests/d13/run.sh`. The [runner](run.sh) builds the normal binary and a separate instrumented window, uses the same installer sources as D03 and starts Xvfb on private display 77 with TCP disabled. [Preparation](prepare.py) creates synthetic registrations, seals the input manifest and exposes only the selected files. [The UI verifier](drive.h) exercises real GTK controls and inspects the modal choices. Require `D13 checks passed`, matching hashes and guest exit zero. Discard the guest. Only the text observations belong in the repository.
+
+## Observed behavior
+
+The [trace](observed.txt) records the 15 cases in driver order and all seven dispatches. I checked the returned archive against 23 staged source and helper hashes, the original console pair, the package inventory and both package audits.
+
+| UI exercise | Observed result |
+| --- | --- |
+| Double-click `Lab $ Ω.TXT` | A confirmation showed Native Notes. The Linux receiver verified one literal argument and marker, encountered the expected save denial, then wrote the allowed copy. |
+| Open with → Windows Notes, twice | The PE received the exact wide path under `C.UTF-8` with a fresh profile and then the same existing profile. Both denied writes reported access denied. The two permitted outputs and native output matched the source. The harness renamed the first Windows output between opens. |
+| Ordinary Open of both console samples | Both produced the expected A05 greeting, including their respective line endings. The PE used the exact B01 adapter with a path containing spaces. |
+| Double-click Orbit MSI and open Sprout Setup EXE | Each required its own confirmation. Orbit reported installed state 5. Both installed payloads and records matched. |
+| Denied, unknown, indirect and changed selections | The window showed a refusal. Choosing Open with on the MSI offered no install. Cancelling either installer and changing the selection before approval left the profile root absent. |
+| Open the document again | Native Notes remained the offered default. I cancelled this final prompt. The policy, association files, registrations and source bytes matched the original controls. |
+
+Double-clicks were sent to the live GTK list on the private display. Other cases used GTK actions and button signals. I checked the Cancel focus and focusability of the tested choices. I did not test a physical pointer, screen reader, arbitrary third-party handler, user locale migration or desktop deployment. The cold and existing profile tests cover UTF-8 initialization and launch together. They do not distinguish which stage caused the earlier failure under `C`.

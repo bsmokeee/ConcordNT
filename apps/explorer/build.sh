@@ -27,7 +27,7 @@ fi
     od -An -tu1 -v "$src/explorer.css" | awk '{for(i=1;i<=NF;i++) printf "%s,", $i; print ""}'
     echo '0};'
 } >style.h
-common=("$src"/{main,scan,pane,actions,window,desktop}.c)
+common=("$src"/{main,scan,pane,actions,window,desktop,open}.c)
 files=("${common[@]}" "$src/media.c")
 "$compiler" "${flags[@]}" -I. "${files[@]}" "${libs[@]}" -o explorer
 if [[ ${D09_FIXTURES-} == 1 ]]; then
@@ -42,4 +42,8 @@ if [[ ${D12_FIXTURES-} == 1 ]]; then
     lab="$src/../../tests/d12"
     "$compiler" "${flags[@]}" -I. -I"$lab" -DEXPLORER_LAB "${common[@]}" "${libs[@]}" -o desktop-ui
     "$compiler" "${flags[@]}" "$lab/choice.c" "${libs[@]}" -o choice
+fi
+if [[ ${D13_FIXTURES-} == 1 ]]; then
+    lab="$src/../../tests/d13"
+    "$compiler" "${flags[@]}" -I. -I"$lab" -DEXPLORER_LAB "${files[@]}" "${libs[@]}" -l:libXtst.so.6 -l:libX11.so.6 -o launch-ui
 fi

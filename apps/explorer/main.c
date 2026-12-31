@@ -36,7 +36,7 @@ static void painted(GdkFrameClock *clock, gpointer data)
 static gboolean closing(GtkWindow *window, gpointer data)
 {
     (void)window; (void)data;
-    g_main_loop_quit(app.loop);
+    if (!app.dispatching) g_main_loop_quit(app.loop);
     return TRUE;
 }
 
@@ -48,13 +48,18 @@ int main(int argc, char **argv)
 {
     app.start = g_get_monotonic_time();
     measure = argc == 3 && !strcmp(argv[1], "--measure");
+    gboolean applications = argc == 3 && !strcmp(argv[1], "--applications");
     gboolean serve = argc == 3 && !strcmp(argv[1], "--file-manager");
     gboolean desktop = (argc == 2 || argc == 3) && !strcmp(argv[1], "--desktop");
     const char *root = desktop ? g_get_home_dir() : argv[argc - 1];
-    if ((!measure && !desktop && !serve && argc != 2) || !root || !g_path_is_absolute(root)) {
-        g_printerr("Usage: explorer [--measure | --file-manager] ABSOLUTE_ROOT\n"
+    if ((!measure && !desktop && !serve && !applications && argc != 2) || !root || !g_path_is_absolute(root)) {
+        g_printerr("Usage: explorer [--measure | --file-manager | --applications] ABSOLUTE_ROOT\n"
                    "       explorer --desktop [LOCAL_FOLDER_OR_URI]\n");
         return 2;
+    }
+    if (applications && !load_routes(root)) {
+        g_printerr("No approved application catalog for this folder.\n");
+        return 1;
     }
     g_set_prgname("concord-explorer");
     g_set_application_name("Concord Explorer");
@@ -96,6 +101,8 @@ int main(int argc, char **argv)
     for (int i = 0; i < 2; i++) pane_free(&app.panes[i]);
     g_object_unref(app.actions);
     g_main_loop_unref(app.loop);
+    g_clear_pointer(&app.routes, g_key_file_unref);
+    g_free(app.root);
     mark("exit", NULL);
     return 0;
 }
