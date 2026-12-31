@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="desktop.css">
   <script src="desktop.js" defer></script>
   <script src="utilities.js" defer></script>
+  <script src="network.js" defer></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" class="library">
@@ -39,6 +40,14 @@
   <path fill="url(#blue)" d="M2 5h28v20H2Z"/>
   <path d="M5 10h22M5 15h22M5 20h22" stroke="white" stroke-width="1.7"/>
   <path d="M12 7v6m9-1v6m-11-1v6" stroke="#244678" stroke-width="3.5"/>
+ </symbol>
+ <symbol id="i-network" viewBox="0 0 32 32">
+  <path fill="#304e68" d="M2 3h22v16H2zM5 23h6v-4h4v4h5v2H5z"/>
+  <path fill="url(#blue)" d="M4 5h18v12H4z"/>
+  <path fill="#eee" d="M15 13h16v14H15z"/>
+  <path fill="#365264" d="M16 14h14v12H16z"/>
+  <path fill="#26a376" d="M18 16h10v6h-3v2h-4v-2h-3z"/>
+  <path stroke="#fdc745" d="M20 17v2m2-2v2m2-2v2m2-2v2"/>
  </symbol>
  <symbol id="i-manager" viewBox="0 0 32 32">
   <rect x="1" y="3" width="26" height="19" rx="1" fill="#3a4b57"/>
@@ -115,6 +124,18 @@ Remember to check the ferry times.</textarea>
         <button data-tray="alerts"><svg aria-hidden="true"><use href="#i-bell"/></svg><span>System and Security</span></button>
       </div>
     </div>
+  </section>
+  <section id="network" class="window" aria-label="Network Connections" hidden>
+    <div class="path">Control Panel　›　Network and Internet　›　Network Connections</div>
+    <div class="menu">
+      <button id="linkStatus">View status</button>
+      <button id="linkProperties">Change settings</button>
+    </div>
+    <button id="ethernetLink" aria-haspopup="dialog">
+      <svg aria-hidden="true"><use href="#i-network"/></svg>
+      <span>Ethernet<small>Study network</small><small>Ridgeway Ethernet Adapter</small></span>
+    </button>
+    <div class="status">1 item　·　Simulated connection</div>
   </section>
   <section id="manager" class="window" aria-label="Device Manager" hidden>
     <div class="menu"><button id="deviceAction">Action</button></div>

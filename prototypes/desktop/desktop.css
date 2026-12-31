@@ -187,3 +187,26 @@ dialog.run {inset:auto auto calc(var(--bar) + 8px) 10px;margin:0}
     color:HighlightText;background:Highlight
   }
 }
+
+/* Network Connections and its simulated property sheets. */
+#network .status {margin-top:auto}
+#ethernetLink {display:flex;align-items:center;gap:9px;width:max-content;text-align:left;margin:12px;padding:6px 16px 6px 6px}
+#ethernetLink svg {width:48px;height:48px}
+#ethernetLink small {display:block;color:#515151;font-size:12px;line-height:17px}
+dialog.networkSheet {width:424px}
+.networkSheet article {background:#f0f0f0;padding:8px 14px 0}
+.networkSheet .actions {padding:9px 14px}
+.networkSheet fieldset {min-width:0;border:1px solid #aaa;margin:0 0 7px;padding:3px 10px 6px}
+.networkSheet legend {padding:0 4px}
+.networkSheet p {margin:0 0 4px}
+.networkSheet dl {display:grid;grid-template-columns:45% 55%;margin:0 0 6px;background:white;border:1px solid #bbb;padding:6px}
+.networkSheet dt,.networkSheet dd {padding:3px;margin:0}
+.networkSheet .adapter {background:white;border:1px solid #aaa;padding:7px;margin:3px 0 14px}
+#bindings {display:block;width:100%;margin:5px 0}
+#ipv4 {margin:0 0 10px}
+.networkSheet label {display:block;line-height:22px}
+.networkSheet label:has(input[type=text]),.networkSheet .bottom {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.networkSheet input[type=text] {width:165px;padding:1px 6px;border:1px solid #888;margin:2px 0}
+.networkSheet input:disabled {color:GrayText;border-color:#ccc}
+.networkSheet input[aria-invalid] {border-color:#ac1700}
+#networkError {color:#9d1800;line-height:16px}
