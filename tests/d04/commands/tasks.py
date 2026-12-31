@@ -43,7 +43,11 @@ class PairDesktop(CommandDesktop):
         # Keep installed-app resolution and consent. The Home layer adds
         # only its fixed aliases, search result and button before Shell.
         class InstalledHome(InstalledSearch, HomeShell):
-            pass
+            def window(self, parent, title):
+                window = super().window(parent, title)
+                # Ctrl+Escape must not fall through to a dialog's Escape.
+                window.bind("<Control-Escape>", "break")
+                return window
 
         self.panel_type = InstalledHome
 
@@ -80,8 +84,23 @@ class PairDesktop(CommandDesktop):
         self.files.configure(text="Setup files")
         if not self.apps:
             self.heading.configure(text="Setup files    /    Samples")
+
+        def start_key(event):
+            # Leave Shift, Alt and Super combinations out of this shortcut.
+            if not event.state & (0x01 | 0x08 | 0x40):
+                self.start.invoke()
+            return "break"
+
+        def activate(event):
+            event.widget.invoke()
+            return "break"
+
         for target in (self.root, self.search):
             target.bind("<Mod4-e>", home_key)
+        for target in (self.root, self.search, self.items):
+            target.bind("<Control-Escape>", start_key)
+        for button in (self.start, self.files):
+            button.bind("<Return>", activate)
 
     def refresh(self, *_):
         if self.busy.get():
@@ -123,6 +142,8 @@ class PairDesktop(CommandDesktop):
         super().actions()
         if self.home_button:
             self.home_button.configure(state="disabled" if self.dialog or self.busy.get() else "normal")
+            if self.dialog:
+                self.dialog.bind("<Control-Escape>", "break")
             if self.apps and self.selected() == self.home_title:
                 self.remove.state(["disabled"])
         if self.tasks:
