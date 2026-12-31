@@ -163,6 +163,7 @@ class Shell:
                                   values=self.history, width=35)
         self.entry.grid(row=1, column=1, sticky="ew", pady=(px(14), 0))
         self.entry.bind("<Return>", lambda _: self.ok.invoke())
+        self.entry.bind("<F4>", self.open_history)
         w.bind("<Alt-o>", lambda _: self.edit())
         bar = ttk.Frame(w, padding=px(12))
         bar.pack(anchor="e")
@@ -174,6 +175,15 @@ class Shell:
         self.value.trace_add("write", self.enable)
         self.enable()
         self.edit()
+
+    def open_history(self, event):
+        # Reuse the native combobox list. Leave modified keys such as Alt+F4 alone.
+        if event.state & ~0x12:  # allow Caps Lock and Num Lock on the lab display
+            return
+        if (self.run and not self.modal and not self.child and event.widget is self.entry
+                and self.run.grab_current() == self.run and self.entry.cget("values")):
+            self.entry.event_generate("<KeyPress-Down>")
+        return "break"
 
     def enable(self, *_):
         self.ok.configure(state="normal" if self.value.get().strip() else "disabled")

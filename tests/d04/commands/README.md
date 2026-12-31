@@ -763,3 +763,15 @@ Start names the unavailable tool in its status line when there is no result. Sea
 Use the [compact 150% recipe](#paired-desktop-at-1280-by-720) and run `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh`. With Pebble’s edited buffer and Sprout open, I checked the five aliases, five quoted mixed-case titles and four unknown entries in each surface. An unmatched quote, an extra argument and a non-ASCII lookalike kept the generic error, as did an unknown name. I checked focus, text, unchanged Start filter and selection, channels, request counts and history. The editor continued in the same buffer. The existing Home and installed-app routes still ran.
 
 I verified 49 staged hashes, eleven Home views, eleven app launches, an expected lock refusal, three removals, package inventories, audits, Wine signature and archive digest. I used Codex and original MIT fixtures. This #83 check covers messages and synthetic input in private Xvfb. The applets, physical keyboard, assistive technology, compositor and reference parity remain unverified.
+
+## Choose a remembered Run entry
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8262484307) · [Run](../shell.py) · [Installed names](commands.py) · [Checks](check_pair.py) · [Trace](run-history.txt)
+
+Press Win+R from the desktop search field. In Open, press F4 to see this session’s recent entries. Move down once and press Escape to keep the original text. Press Down to reopen the list, then Down and Enter to copy the second entry into Open. Press Enter again to review that name against the current installed list. Escape dismisses the dialog with the text intact. Another Escape returns to the desktop search field.
+
+I bound F4 in Open to the existing combobox’s Down key path. The binding leaves modified keys such as Alt+F4 alone. History still holds at most eight successful Run entries in memory for the session. An entry can outlive its app. The installed list and its existing registration checks still govern launch.
+
+Use the [compact 150% recipe](#paired-desktop-at-1280-by-720) and run `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh`. I used the history from the preceding guest launches. I kept the quoted Orbit entry on Escape, recalled the quoted Pebble name and checked that the review named its file and focused Cancel. After uninstalling Pebble, the same recall showed the missing-app message with OK focused. Neither check started a task, changed history or disturbed the desktop search and selection.
+
+I verified 49 staged digests, eleven Home views, eleven app launches, an expected lock refusal, three removals, package inventories, audits, Wine signature and archive digest. I used Codex and original MIT fixtures. This W03.04 run covers the paired desktop and synthetic input in private Xvfb. The separate console route, physical keyboard, assistive technology, compositor focus and reference parity remain unverified.
