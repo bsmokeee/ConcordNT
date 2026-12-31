@@ -129,6 +129,11 @@ def check_bar(*tasks, pin=None, tab=False):
         assert edge.instate(["!disabled"]) == any(task.phase == "shown" for task in tasks)
         assert edge.cget("text") == "Show desktop"
         print("PASS desktop edge width and gap px", edge.winfo_width(), gap)
+        notice = desk.notices.button
+        visible(notice)
+        assert previous <= notice.winfo_rootx()
+        assert notice.winfo_rootx() + notice.winfo_width() + 2 == edge.winfo_rootx()
+        print("PASS notification width and gap", notice.winfo_width(), gap)
 
     if compact:
         # Check the group against the display as well as its parent. Include
@@ -144,7 +149,7 @@ def check_bar(*tasks, pin=None, tab=False):
         # measured layout as the oracle, independent of Tk's focus order.
         origin = root.focus_get()
         assert origin and desk.files.instate(["disabled" if tasks else "!disabled"])
-        stops = [button for button in (*buttons, edge) if button.instate(["!disabled"])]
+        stops = [button for button in (*buttons, notice, edge) if button.instate(["!disabled"])]
         desk.items.focus_set()
         root.update()
         assert root.focus_get() == desk.items
@@ -489,6 +494,9 @@ def check_home(editor):
     keys.press("d", 0x40)
     keys.press("m", 0x40)
     keys.press("M", 0x41)
+    keys.press("a", 0x40)
+    assert desk.notices.button.instate(["disabled"])
+    desk.notices.button.invoke()
     keys.press("1", 0x40)
     keys.press("2", 0x40)
     assert desk.desktop_button.instate(["disabled"])
@@ -906,6 +914,9 @@ def check_edge(first, second):
     b.stop.focus_force()
     root.update()
     keys.press("Tab")
+    if desk.notices.button.winfo_viewable():
+        assert root.focus_get() == desk.notices.button
+        keys.press("Tab")
     assert root.focus_get() == edge
     visible(hint)
     assert hint.cget("text") == "Restore windows (Win+D)"
@@ -920,6 +931,8 @@ def check_edge(first, second):
     print("PASS desktop edge click, Tab, Escape and Enter", first.name, second.name)
     b.stop.focus_force()
     root.update()
+    keys.press("Tab")
+    assert root.focus_get() == desk.notices.button
     keys.press("Tab")
     assert root.focus_get() == edge and hint.winfo_viewable()
     keys.press("Escape", 0x04)
@@ -1478,16 +1491,69 @@ def check_snap(first, second):
           width, height, "original bounds restored")
 
 
+def check_notices(first, second=None):
+    notices = desk.notices
+    task = desk.tasks[first]
+    before = app.channels(), desk.recent.copy(), desk.filter.get(), task.requests
+    expected = [first.name + " is ready."]
+    if second:
+        expected.insert(0, second.name + " is ready.")
+        assert notices.quiet.get() and not notices.banner.winfo_ismapped()
+        assert notices.timeout is None
+        button = notices.button
+        visible(button)
+        button.focus_force()
+        root.update()
+        for event in ("ButtonPress-1", "ButtonRelease-1"):
+            button.event_generate("<" + event + ">", x=8, y=8)
+        root.update()
+    else:
+        visible(notices.banner)
+        assert notices.banner.cget("text") == expected[0] and notices.timeout is not None
+        assert desk.heading.winfo_rootx() + desk.heading.winfo_width() <= notices.banner.winfo_rootx()
+        button = task.button
+        button.focus_force()
+        root.update()
+        keys.press("a", 0x40)
+    panel = desk.dialog
+    assert root.grab_current() == panel and panel.grab_status() == "local"
+    assert root.focus_get() == panel.quiet
+    assert not notices.banner.winfo_ismapped() and notices.timeout is None
+    assert notices.messages == expected and panel.history.cget("text") == "\n\n".join(expected)
+    assert panel.winfo_rooty() + panel.winfo_height() <= desk.bar.master.winfo_rooty()
+    for widget in (panel, panel.history, panel.quiet, panel.clear, panel.close):
+        visible(widget)
+    keys.press("space")
+    assert notices.quiet.get() == (second is None)
+    if second:
+        keys.press("Tab")
+        assert root.focus_get() == panel.clear
+        keys.press("Return")
+        assert not notices.messages and panel.clear.instate(["disabled"])
+        assert panel.history.cget("text") == "No new notifications"
+        keys.press("a", 0x40)
+    else:
+        keys.press("Escape")
+    assert not desk.dialog and not root.grab_current() and root.focus_get() == button
+    assert before == (app.channels(), desk.recent, desk.filter.get(), task.requests)
+    print("PASS notifications", first.name, "quiet and clear" if second else "banner and Win+A return")
+
+
 def overlap(first, second, retired=None):
     a = start(first)
     editing = first is PEBBLE and "concordnt.note=1" in Path("/proc/cmdline").read_text().split()
     if editing:
         edit(a, "edit", "edited")
+    if desk.home_button:
+        check_notices(first)
+    if editing:
         if "concordnt.paired-home=1" in args:
             check_home(a)
         toggle_note(a, "hidden")
         blocked_launch(a)
     b = start(second, context=bool(desk.home_button))
+    if desk.home_button:
+        check_notices(first, second)
     if editing:
         assert a.phase == "hidden" and locked(first) and locked(second)
         if desk.home_button:
@@ -1911,6 +1977,10 @@ if __name__ == "__main__":
         routes(PEBBLE, SPROUT, "Search")
         assert len(app.channels()) == 8 and not keys.errors
         msi_pair()
+        if desk.home_button:
+            assert desk.notices.messages == [p.name + " is ready." for p in
+                                             (SPROUT, ORBIT, PEBBLE, SPROUT, PEBBLE)]
+            print("PASS five latest app notices retained")
         assert len(app.channels()) == 11 and not keys.errors
         for pkg in (SPROUT, PEBBLE, ORBIT):
             ui.search(pkg)

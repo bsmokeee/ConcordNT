@@ -1,0 +1,134 @@
+# SPDX-License-Identifier: MIT
+"""Session-only notifications for the paired installed desktop."""
+import tkinter as tk
+from tkinter import ttk
+
+
+class Notices:
+    def __init__(self, owner):
+        self.owner = owner
+        self.messages = []
+        self.quiet = tk.BooleanVar(value=False)
+        self.timeout = None
+        self.banner = tk.Label(owner.heading.master, bg="#005a9e", fg="white",
+                               font=("DejaVu Sans", -round(13 * owner.scale)), padx=8)
+        # Draw a small speech bubble. A second square marks new notices.
+        side = round(12 * owner.scale)
+        self.image = tk.PhotoImage(width=side, height=side)
+        ttk.Style(owner.root).configure("Notice.Bar.TButton", padding=0)
+        self.button = ttk.Button(owner.bar.master, text="Notifications", image=self.image,
+                                 style="Notice.Bar.TButton", width=0, command=self.open)
+        self.button.bind("<Return>", lambda _: self.button.invoke())
+        self.indicate(False)
+
+    def layout(self, *_):
+        owner = self.owner
+        edge = owner.desktop_button
+        width = round(20 * owner.scale)
+        if edge.winfo_x() - owner.bar.winfo_x() - owner.bar.winfo_width() >= width + 2:
+            self.button.place(in_=edge, anchor="ne", x=-2, width=width,
+                              relheight=1, bordermode="ignore")
+        else:
+            self.button.place_forget()  # Win+A still works in a crowded bar.
+
+    def indicate(self, unread):
+        ink = "#17324b"
+        n = self.image.width()
+        self.image.blank()
+        self.image.put(ink, to=(1, 1, n - 1, n - 3))
+        self.image.put(ink, to=(3, n - 3, 5, n))
+        if unread:
+            self.image.put("#edf2f8", to=(n // 2, n // 2, n, n))
+            self.image.put("#005a9e", to=(n // 2 + 1, n // 2 + 1, n, n))
+
+    def hide(self):
+        if self.timeout is not None:
+            self.owner.root.after_cancel(self.timeout)
+            self.timeout = None
+        self.banner.place_forget()
+
+    def ready(self, pkg):
+        self.hide()
+        self.messages = [pkg.name + " is ready.", *self.messages[:4]]
+        self.indicate(True)
+        if not self.quiet.get() and not self.owner.dialog:
+            self.banner.configure(text=self.messages[0])
+            self.banner.place(relx=1, anchor="ne")
+            self.timeout = self.owner.root.after(5000, self.hide)
+
+    def open(self, event=None):
+        if self.owner.switch_ready() and (not event or not event.state & ~(0x40 | 0x02 | 0x10)):
+            self.hide()
+            Center(self)
+        return "break"
+
+
+class Center(tk.Toplevel):
+    def __init__(self, notices):
+        owner = notices.owner
+        super().__init__(owner.root)
+        self.withdraw()
+        self.overrideredirect(True)
+        self.origin = owner.root.focus_get()
+        self.notices = notices
+        owner.dialog = self
+        owner.actions()
+        pad = round(12 * owner.scale)
+        dark = "#24272b"
+        self.configure(bg=dark, padx=pad, pady=pad)
+        tk.Label(self, text="Action center", bg=dark, fg="white", anchor="w",
+                 font=("DejaVu Sans", -round(18 * owner.scale))).pack(fill="x")
+        self.history = tk.Label(self, width=28, height=10, justify="left", anchor="nw",
+                                bg="#373b41", fg="white", padx=pad, pady=pad,
+                                font=("DejaVu Sans", -round(14 * owner.scale)))
+        self.history.pack(fill="x", pady=pad)
+        self.quiet = ttk.Checkbutton(self, text="Quiet hours", variable=notices.quiet)
+        self.clear = ttk.Button(self, text="Clear all", command=self.clear_all)
+        self.close = ttk.Button(self, text="Close", command=self.finish)
+        for control in (self.quiet, self.clear, self.close):
+            control.pack(fill="x", pady=3)
+            control.bind("<Return>", lambda event: event.widget.invoke())
+        self.refresh()
+        self.bind("<Escape>", self.finish)
+        self.bind("<Mod4-a>", self.finish)
+        self.bind("<ButtonPress-1>", self.outside)
+        self.update_idletasks()
+        x = owner.root.winfo_rootx() + owner.root.winfo_width() - self.winfo_reqwidth()
+        y = owner.bar.master.winfo_rooty() - self.winfo_reqheight()
+        self.geometry(f"+{max(0, x)}+{max(0, y)}")
+        self.deiconify()
+        self.update_idletasks()
+        self.grab_set()
+        self.quiet.focus_force()
+        notices.indicate(False)
+
+    def refresh(self):
+        self.history.configure(text="\n\n".join(self.notices.messages) or "No new notifications")
+        self.clear.configure(state="normal" if self.notices.messages else "disabled")
+
+    def clear_all(self):
+        self.notices.messages.clear()
+        self.refresh()
+        self.quiet.focus_set()
+
+    def outside(self, event):
+        x, y = event.x_root - self.winfo_rootx(), event.y_root - self.winfo_rooty()
+        if not (0 <= x < self.winfo_width() and 0 <= y < self.winfo_height()):
+            self.finish()
+
+    def finish(self, event=None):
+        owner = self.notices.owner
+        if owner.dialog is not self:
+            return
+        owned = self.grab_current() is self
+        if owned:
+            self.grab_release()
+        owner.dialog = None
+        self.destroy()
+        owner.actions()
+        if owned:
+            origin = self.origin
+            if not origin or not origin.winfo_exists() or not origin.winfo_viewable():
+                origin = owner.start
+            origin.focus_force()
+        return "break"
