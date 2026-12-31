@@ -369,6 +369,91 @@ async function journey(page, width, height, scale) {
   await click("#network .close");
   assert.deepEqual(await state(), edited);
 
+  // The registry study uses only a local key tree and its own path copy slot.
+  const root = "Computer\\HKEY_CURRENT_USER";
+  const testPath = root + "\\Software\\ConcordStudy";
+  const treeFocus = "#regTree [aria-selected=true]";
+  const valueFocus = "#regValues [aria-selected=true]";
+  await key("Control+Shift+Space");
+  await q("#command").fill("regedit");
+  await key("Enter");
+  assert.ok(await focused(treeFocus));
+  assert.equal(await q("#regAddress").inputValue(), root);
+  assert.ok(await q("#regRecall").isDisabled() && await q("#regModify").isDisabled());
+  for (let i = 0; i < 4; i++) await key("ArrowRight");
+  assert.equal(await q("#regAddress").inputValue(), testPath);
+  assert.deepEqual(await q("#regValues span").allTextContents(),
+    ["Greeting","REG_SZ","Trail map","LastView","REG_SZ","Trail notes"]);
+  await click("#regCopy");
+  assert.equal(await q("#regMessage").textContent(), "Page copy · " + testPath);
+  await fits("#registry, #regTree, #regValues, #regAddress, #regMessage, #pinned, #tray");
+  await key("Tab");
+  assert.ok(await focused(treeFocus));
+  await key("ArrowLeft");
+  assert.equal(await q("#regAddress").inputValue(), root + "\\Software");
+  await key("ArrowLeft");
+  assert.equal(await q(treeFocus).getAttribute("aria-expanded"), "false");
+  await click("#regRecall");
+  assert.equal(await q("#regAddress").inputValue(), testPath);
+  assert.ok(await focused(treeFocus));
+  await key("ArrowDown");
+  assert.equal(await q("#overlay").getAttribute("aria-label"), "Access denied");
+  await key("Escape");
+  assert.ok(await focused(treeFocus));
+  assert.equal(await q("#regAddress").inputValue(), testPath);
+  await key("Tab");
+  assert.ok(await focused(valueFocus));
+  await key("ArrowDown");
+  await key("Enter");
+  assert.ok(await focused("#regData"));
+  assert.equal(await q("#regName").inputValue(), "LastView");
+  await q("#regData").fill("Discard this");
+  await key("Escape");
+  assert.ok(await focused(valueFocus));
+  assert.equal(await q(valueFocus + " span:last-child").textContent(), "Trail notes");
+  await key("Control+f");
+  assert.ok(await focused("#regQuery"));
+  assert.ok(await q("#regOK").isDisabled());
+  await q("#regQuery").fill("tRAil");
+  await key("Enter");
+  assert.equal(await q(valueFocus + " span:first-child").textContent(), "Greeting");
+  await key("F3");
+  assert.equal(await q(valueFocus + " span:first-child").textContent(), "LastView");
+  await key("F3");
+  assert.match(await q("#overlay article").textContent(), /Finished searching/);
+  await click("#regBack");
+  assert.ok(await focused(valueFocus));
+  await q(valueFocus).dblclick();
+  const literal = '<span id="untrusted">Fixture</span>';
+  await q("#regData").fill(literal);
+  await key("Enter");
+  assert.equal(await q(valueFocus + " span:last-child").textContent(), literal);
+  assert.equal(await q("#untrusted").count(), 0);
+  assert.ok(await focused(valueFocus));
+  await click("#registry .close");
+  assert.deepEqual(await state(), edited);
+
+  await search("Registry Editor");
+  assert.ok(await focused(treeFocus));
+  assert.equal(await q("#regAddress").inputValue(), root);
+  await q("#regAddress").fill(root + "\\Unknown");
+  await key("Enter");
+  await key("Escape");
+  assert.ok(await focused("#regAddress"));
+  assert.equal(await q("#regAddress").inputValue(), root + "\\Unknown");
+  await q("#regAddress").fill(testPath);
+  await key("Enter");
+  assert.ok(await focused(treeFocus));
+  await click("#regFind");
+  await q("#regQuery").fill("LastView");
+  await click("#regOK");
+  await click("#regModify");
+  assert.equal(await q("#regData").inputValue(), literal);
+  await click("#regBack");
+  assert.ok(await focused(valueFocus));
+  await click("#registry .close");
+  assert.deepEqual(await state(), edited);
+
   await page.emulateMedia({ forcedColors:"active", reducedMotion:"reduce" });
   await page.goto(url + "?labels=de");
   assert.ok(await page.evaluate(() => matchMedia("(forced-colors: active)").matches &&
@@ -410,4 +495,16 @@ async function journey(page, width, height, scale) {
     await key("Escape");
     assert.ok(await focused(selector));
   }
+  await search("regedit");
+  assert.ok(await focused(treeFocus));
+  await click("#regTree button:first-child span");
+  await q("#regTree button").nth(1).dblclick();
+  await q("#regTree button").nth(2).click();
+  assert.equal(await q("#regAddress").inputValue(), testPath);
+  assert.equal(await q("#regValues button:last-child span:last-child").textContent(), "Trail notes");
+  await fits("#registry, #regTree, #regValues, #regAddress, #pinned, #tray");
+  await click("#regModify");
+  await fits("#overlay, #regData, #regBack");
+  await key("Escape");
+  assert.ok(await focused(valueFocus));
 }
