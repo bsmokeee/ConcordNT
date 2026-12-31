@@ -210,3 +210,30 @@ dialog.networkSheet {width:424px}
 .networkSheet input:disabled {color:GrayText;border-color:#ccc}
 .networkSheet input[aria-invalid] {border-color:#ac1700}
 #networkError {color:#9d1800;line-height:16px}
+
+/* Registry Editor. The columns, tree and copy slot exist only in the page. */
+#registry {width:min(88vw,850px);left:6vw;top:7%;height:min(83%,535px)}
+#regAddress {margin:1px 0;border:1px solid #bcbcbc;padding:3px 6px}
+.regPanes {display:grid;grid-template-columns:32% 68%;flex:1;min-height:0}
+#regTree,.regRight {overflow:auto}
+#regTree {border-right:3px double #c9c9c9;padding:3px 0}
+#regTree button {display:block;white-space:nowrap;text-align:left;padding:1px 5px 1px 2px}
+#regTree [aria-level="2"] {margin-left:16px}
+#regTree [aria-level="3"] {margin-left:32px}
+#regTree svg {width:16px;height:16px;margin-right:4px}
+#regTree span {display:inline-block;width:16px;text-align:center}
+#regTree [aria-expanded=false] span::before {content:"›"}
+#regTree [aria-expanded=true] span::before {content:"⌄"}
+.regColumns {display:grid;grid-template-columns:32% 22% 46%;width:100%;padding:0;text-align:left;overflow-wrap:anywhere}
+.regColumns span {padding:3px 7px}
+.regRight > .regColumns span {border-right:1px solid #ddd;border-bottom:1px solid #ddd}
+#regEmpty {padding:6px 8px;color:#555}
+.regPanes [aria-selected=true] {background:#e7e7e7}
+.regPanes [aria-selected=true]:focus {background:#cce8ff;border:1px solid #86b8e4}
+.regPanes button:focus-visible {outline:1px dotted currentColor}
+.regBox input {display:block;width:100%;margin:4px 0 10px;padding:3px 5px}
+.regBox input:read-only {background:#eee;border:1px solid #aaa}
+@media (forced-colors:active) {
+  .regPanes [aria-selected=true] {border:1px solid Highlight}
+  .regPanes button:focus-visible {outline:2px solid Highlight}
+}

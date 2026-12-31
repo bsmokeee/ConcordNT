@@ -8,6 +8,7 @@ const note = byId("document");
 const apps = {
   manager: { name: "Device Manager", title: "Device Manager", target: "#manager [tabindex='0']", command:"devmgmt.msc" },
   network: { name: "Network Connections", title: "Network Connections", target:"#ethernetLink", command:"ncpa.cpl" },
+  registry: { name: "Registry Editor", title: "Registry Editor", target:"#regTree [tabindex='0']", command:"regedit" },
   files:  { name: "Concord Explorer", title: "Documents", target: "#files .explorer button" },
   editor: { name: "Notepad", title: "Trail notes.txt", target: "#document" },
   game:   { name: "Summit Run", title: "Summit Run", target: "#advance" },

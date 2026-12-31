@@ -10,6 +10,7 @@
   <script src="desktop.js" defer></script>
   <script src="utilities.js" defer></script>
   <script src="network.js" defer></script>
+  <script src="registry.js" defer></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" class="library">
@@ -40,6 +41,10 @@
   <path fill="url(#blue)" d="M2 5h28v20H2Z"/>
   <path d="M5 10h22M5 15h22M5 20h22" stroke="white" stroke-width="1.7"/>
   <path d="M12 7v6m9-1v6m-11-1v6" stroke="#244678" stroke-width="3.5"/>
+ </symbol>
+ <symbol id="i-registry" viewBox="0 0 32 32">
+  <path fill="#135080" d="M4 11h10v10H4zm0 12h10v8H4zm12 0h10v8H16zm0-12h10v10H16zm7-10h8v8h-8Z"/>
+  <path fill="#32bed5" d="M4 11h8v7H4zm0 12h8v6H4zm12 0h8v6h-8zm0-12h8v7h-8zm7-10h6v6h-6Z"/>
  </symbol>
  <symbol id="i-network" viewBox="0 0 32 32">
   <path fill="#304e68" d="M2 3h22v16H2zM5 23h6v-4h4v4h5v2H5z"/>
@@ -124,6 +129,25 @@ Remember to check the ferry times.</textarea>
         <button data-tray="alerts"><svg aria-hidden="true"><use href="#i-bell"/></svg><span>System and Security</span></button>
       </div>
     </div>
+  </section>
+  <section id="registry" class="window" aria-label="Registry Editor" hidden>
+    <div class="menu">
+      <button id="regFind">Find…</button>
+      <button id="regNext">Find Next</button>
+      <button id="regCopy">Copy Key Name</button>
+      <button id="regRecall" disabled>Go to copy</button>
+      <button id="regModify" disabled>Modify…</button>
+    </div>
+    <input id="regAddress" aria-label="Simulated registry address" autocomplete="off" spellcheck="false">
+    <div class="regPanes">
+      <div id="regTree" role="tree" aria-label="Simulated registry keys"></div>
+      <div class="regRight">
+        <div class="regColumns" aria-hidden="true"><span>Name</span><span>Type</span><span>Data</span></div>
+        <div id="regValues" role="listbox" aria-label="Values"></div>
+        <p id="regEmpty">No values</p>
+      </div>
+    </div>
+    <div class="status" id="regMessage" role="status">Simulation · Changes stay in this page</div>
   </section>
   <section id="network" class="window" aria-label="Network Connections" hidden>
     <div class="path">Control Panel　›　Network and Internet　›　Network Connections</div>
