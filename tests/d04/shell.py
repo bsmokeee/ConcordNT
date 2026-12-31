@@ -43,6 +43,9 @@ def command(title):
 
 
 class Shell:
+    programs = PROGRAMS
+    resolve = staticmethod(resolve)
+
     def __init__(self, root, scale):
         guest()
         self.root = root
@@ -106,7 +109,7 @@ class Shell:
     def refresh(self, *_):
         self.results.delete(0, "end")
         query = self.query.get().strip().lower()
-        for title, name in PROGRAMS.items():
+        for title, name in self.programs.items():
             if query in title.lower() or query in name.lower():
                 self.results.insert("end", title)
         if self.results.size():
@@ -208,6 +211,9 @@ class Shell:
         if self.run:
             self.run.grab_set()
 
+    def browse_value(self, name):
+        return f'"{FILES / name}"'
+
     def browse(self):
         if self.modal or self.child:
             return
@@ -215,7 +221,7 @@ class Shell:
         self.files = self.listbox(w)
         self.files.configure(width=38)
         self.files.pack(padx=self.px(12), pady=self.px(12))
-        self.files.insert("end", *PROGRAMS.values())
+        self.files.insert("end", *self.programs.values())
         self.files.selection_set(0)
         self.files.activate(0)
 
@@ -224,7 +230,7 @@ class Shell:
             if selected:
                 name = self.files.get(selected[0])
                 self.dismiss()
-                self.value.set(f'"{FILES / name}"')
+                self.value.set(self.browse_value(name))
                 self.edit()
 
         ttk.Button(w, text="Cancel", command=self.dismiss).pack(side="right", padx=self.px(10))
@@ -236,12 +242,12 @@ class Shell:
         if self.modal or self.child:
             return
         try:
-            title = resolve(value)
+            title = self.resolve(value)
         except ValueError as exc:
             self.error(str(exc))
             return
         w = self.popup("Open program", self.entry if self.run else self.search)
-        self.label = tk.StringVar(value=f"Open {title}?\n{PROGRAMS[title]}\n"
+        self.label = tk.StringVar(value=f"Open {title}?\n{self.programs[title]}\n"
                                  "It will run with your access to local files.")
         tk.Label(w, textvariable=self.label, justify="left", bg="white",
                  padx=self.px(18), pady=self.px(15)).pack(fill="x")
