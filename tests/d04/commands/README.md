@@ -743,3 +743,23 @@ I added double-click to the same choice handler as Open and Enter. It checks the
 Use the [compact 150% recipe](#paired-desktop-at-1280-by-720) and run `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh`. In each launch order I tried a retired chooser, a cleared selection and clicks below and beside the labels. The unknown entry stayed intact. The pointer and keyboard selected opposite apps, then swapped roles in the other order. Both confirmations named the intended file. The checks left task channels, request counts, Start selection, filter and history unchanged. The edited buffer survived.
 
 I verified 49 staged hashes, eleven Home views, eleven app launches, an expected lock refusal, three removals, package inventories, audits, Wine signature and archive digest. I used Codex and original MIT fixtures. This W03.04 check for the fourth #83 walkthrough covers installed names and synthetic input in private Xvfb. The shared chooser’s separate console route, unrestricted filesystem browsing, physical input, compositor focus and reference parity remain outside this run.
+
+## Unavailable tools in Start, Search and Run
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8262251594) · [Name table](../shell.py) · [Resolution](commands.py) · [Start](tasks.py) · [Checks](check_pair.py) · [Trace](unavailable-tools.txt)
+
+From a running app’s taskbar button use Ctrl+Esc, Win+S or Win+R. Type one of the following and press Enter.
+
+| Name | Alias |
+| --- | --- |
+| Device Manager | `devmgmt.msc` |
+| Network Connections | `ncpa.cpl` |
+| Registry Editor | `regedit` |
+| Control Panel | `control` |
+| Task Manager | `taskmgr` |
+
+Start names the unavailable tool in its status line when there is no result. Search and Run show the same message in a dialog. Press Enter on OK to edit the retained text. Escape from the field returns to the taskbar button. The message uses the existing shell table with ASCII case matching, optional surrounding spaces and one optional pair of double quotes. I left Explorer on its existing Home route. These names add no installed rows, executable targets, command arguments or permissions. #41 owns the Control Panel implementation.
+
+Use the [compact 150% recipe](#paired-desktop-at-1280-by-720) and run `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh`. With Pebble’s edited buffer and Sprout open, I checked the five aliases, five quoted mixed-case titles and four unknown entries in each surface. An unmatched quote, an extra argument and a non-ASCII lookalike kept the generic error, as did an unknown name. I checked focus, text, unchanged Start filter and selection, channels, request counts and history. The editor continued in the same buffer. The existing Home and installed-app routes still ran.
+
+I verified 49 staged hashes, eleven Home views, eleven app launches, an expected lock refusal, three removals, package inventories, audits, Wine signature and archive digest. I used Codex and original MIT fixtures. This #83 check covers messages and synthetic input in private Xvfb. The applets, physical keyboard, assistive technology, compositor and reference parity remain unverified.

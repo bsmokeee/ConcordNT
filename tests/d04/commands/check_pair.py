@@ -1449,6 +1449,54 @@ def check_search_button(pkg, *, pointer=False):
           "cancel and return", len(counts), button.winfo_width())
 
 
+def check_unavailable(first):
+    opener = desk.tasks[first].button
+    before = app.channels(), desk.recent.copy(), desk.filter.get(), desk.selected()
+    counts = {task: task.requests for task in desk.tasks.values()}
+    tools = {"devmgmt.msc": "Device Manager", "ncpa.cpl": "Network Connections",
+             "regedit": "Registry Editor", "control": "Control Panel", "taskmgr": "Task Manager"}
+    cases = [(text, title + " is unavailable in this session.") for alias, title in tools.items()
+             for text in (alias, f'  "{title.swapcase()}" ')]
+    cases += [(text, None) for text in ("Unknown Local Program", '"control', "regedit extra", "tasKmgr")]
+
+    opener.focus_force()
+    root.update()
+    keys.press("Escape", 0x04)
+    assert root.focus_get() == desk.search
+    for text, message in cases:
+        desk.filter.set(text)
+        root.update()
+        assert not desk.items.size()
+        keys.press("Return")
+        assert desk.status.get() == (message or "Choose an installed app for this lab.")
+        assert root.focus_get() == desk.search and desk.filter.get() == text
+    keys.press("Escape")
+    assert root.focus_get() == opener
+    for key, title in (("s", "Search"), ("r", "Run")):
+        keys.press(key, 0x40)
+        panel = desk.panel
+        field, entry = (panel.query, panel.search) if key == "s" else (panel.value, panel.entry)
+        assert panel.previous == opener and root.focus_get() == entry
+        for text, message in cases:
+            field.set(text)
+            root.update()
+            keys.press("Return")
+            assert panel.modal.title() == title and root.grab_current() == panel.modal
+            labels = [w for w in panel.modal.winfo_children() if isinstance(w, tk.Label)]
+            assert len(labels) == 1
+            assert labels[0].cget("text") == (message or "No installed match. Check the name or browse the list.")
+            button = root.focus_get()
+            assert button.master == panel.modal and button.cget("text") == "OK"
+            visible(button)
+            keys.press("Return")
+            assert not panel.modal and root.focus_get() == entry and field.get() == text
+        keys.press("Escape")
+        assert not desk.dialog and not root.grab_current() and root.focus_get() == opener
+    assert (app.channels(), desk.recent, desk.filter.get(), desk.selected()) == before
+    assert counts == {task: task.requests for task in desk.tasks.values()}
+    print("PASS Start Search Run unavailable tools, names and unknowns, focus and state", len(cases))
+
+
 def check_run_browse(first, second):
     opener = desk.tasks[first].button
     before = app.channels(), desk.recent.copy(), desk.filter.get(), desk.selected()
@@ -2184,6 +2232,8 @@ def overlap(first, second, retired=None):
         check_search_button(first)
         check_run_browse(first, second)
         check_view_button(first, second)
+        if editing:
+            check_unavailable(first)
         check_snap(first, second)
         check_window_menu(first, second)
         check_start_switch(first, second)
