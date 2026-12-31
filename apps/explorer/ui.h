@@ -9,7 +9,7 @@ typedef enum {
     BACK, FORWARD, UP, RELOAD, ROOT, OPEN, NEW_TAB, FOLDER_TAB, CLOSE_TAB,
     SPLIT, OTHER, DETAILS, PROPERTIES, COPY_PATH, ADDRESS, FIND, HIDDEN,
     SELECT_ALL, SELECT_NONE, INVERT, SORT_NAME, SORT_DATE, SORT_TYPE, SORT_SIZE,
-    CONTRAST, RIBBON, QUIT, BLOCKED, COMMAND_COUNT
+    CONTRAST, RIBBON, QUIT, BLOCKED, OPEN_WITH, COMMAND_COUNT
 } Command;
 
 typedef struct {
@@ -33,6 +33,9 @@ typedef struct {
 
 typedef struct {
     GMainLoop *loop;
+    GKeyFile *routes;
+    char *root;
+    gboolean dispatching;
     GtkWidget *window, *title, *address, *search, *tree, *tabs, *ribbon, *crumbs;
     GtkWidget *details, *detail_title, *detail_text, *popup, *dialog, *children;
     GSimpleActionGroup *actions;
@@ -93,6 +96,8 @@ void chrome(void);
 void refresh_tree(void);
 void build_window(const char *root);
 void show_properties(void);
+gboolean load_routes(const char *root);
+void open_file(Pane *p, Entry *entry, gboolean choose);
 gboolean select_name(Pane *p, const char *name);
 GtkWidget *destination(const char *path, const char *title, const char *kind);
 

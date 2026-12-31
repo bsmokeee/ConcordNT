@@ -5,7 +5,7 @@ static const char *ids[] = {
     "back", "forward", "up", "refresh", "root", "open", "tab", "folder-tab", "close",
     "split", "other", "details", "properties", "copy-path", "address", "search", "hidden",
     "all", "none", "invert", "name", "date", "type", "size", "contrast", "ribbon",
-    "quit", "unavailable"
+    "quit", "unavailable", "open-with"
 };
 G_STATIC_ASSERT(G_N_ELEMENTS(ids) == COMMAND_COUNT);
 
@@ -41,7 +41,9 @@ void enable_commands(void)
     g_simple_action_set_enabled(action(BACK), t->back.length > 0);
     g_simple_action_set_enabled(action(FORWARD), t->forward.length > 0);
     g_simple_action_set_enabled(action(UP), *t->path != 0);
-    g_simple_action_set_enabled(action(OPEN), n == 1 && e->navigable);
+    gboolean file = n == 1 && !e->navigable && app.routes;
+    g_simple_action_set_enabled(action(OPEN), file || (n == 1 && e->navigable));
+    g_simple_action_set_enabled(action(OPEN_WITH), file);
     g_simple_action_set_enabled(action(NEW_TAB), p->count < MAX_TABS);
     g_simple_action_set_enabled(action(FOLDER_TAB), n == 1 && e->navigable && p->count < MAX_TABS);
     g_simple_action_set_enabled(action(COPY_PATH), n <= 1 && (!e || !strcmp(e->label, e->name)));
@@ -109,13 +111,18 @@ static void change_selection(Pane *p, Command cmd)
 
 void invoke(Command cmd)
 {
-    if (!g_action_get_enabled(G_ACTION(action(cmd)))) return;
+    if (app.dispatching || !g_action_get_enabled(G_ACTION(action(cmd)))) return;
     Pane *p = app.active;
     Entry *e = selected(p, NULL);
     Tab *t = tab(p);
     switch (cmd) {
     case ROOT: go(p, ""); break;
+    case OPEN_WITH: open_file(p, e, TRUE); break;
     case OPEN: {
+        if (!e->navigable) {
+            open_file(p, e, FALSE);
+            break;
+        }
         char *to = g_build_filename(t->path, e->name, NULL);
         go(p, to);
         g_free(to);
@@ -217,7 +224,8 @@ GtkWidget *file_menu(void)
     gtk_menu_button_set_always_show_arrow(GTK_MENU_BUTTON(w), FALSE);
     GMenu *m = g_menu_new();
     append(m, "New tab     Ctrl+T", NEW_TAB);
-    append(m, "Open selected folder", OPEN);
+    append(m, app.routes ? "Open" : "Open selected folder", OPEN);
+    if (app.routes) append(m, "Open with…", OPEN_WITH);
     append(m, "Close tab or pane     Ctrl+W", CLOSE_TAB);
     append(m, "Properties     Alt+Enter", PROPERTIES);
     append(m, "High contrast", CONTRAST);
@@ -235,7 +243,7 @@ void popup(Pane *p, GtkWidget *relative, double x, double y, gboolean item)
     if (item) {
         append(group, "Open", OPEN);
         append(group, "Open in new tab", FOLDER_TAB);
-        append(group, "Open with…", BLOCKED);
+        append(group, "Open with…", OPEN_WITH);
         append(group, "Pin to Quick access", BLOCKED);
         group = section(m);
         append(group, "Share", BLOCKED);
