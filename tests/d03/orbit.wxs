@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: MIT -->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="{A9D84C0A-CC17-40D3-96CF-4B36E37306C9}" Name="Orbit"
+           Manufacturer="ConcordNT samples" Language="1033" Version="1.0.0"
+           UpgradeCode="{73D72BED-9E46-4C6E-93E4-FDE494373A25}">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser"/>
+    <Media Id="1" Cabinet="orbit.cab" EmbedCab="yes"/>
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="LocalAppDataFolder">
+        <Component Id="OrbitProgram" Guid="{6C894C19-0831-496C-B096-166BE3511DF6}" Win64="yes">
+          <File Id="OrbitFile" Source="Orbit.exe" KeyPath="yes"/>
+        </Component>
+      </Directory>
+    </Directory>
+    <Feature Id="OrbitApp" Title="Orbit" Level="1">
+      <ComponentRef Id="OrbitProgram"/>
+    </Feature>
+  </Product>
+</Wix>
