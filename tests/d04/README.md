@@ -30,6 +30,14 @@ The check reads recorded guest results without starting a desktop, installing pa
 
 These studies use original MIT fixtures. The command checks consistency of the recorded paired workflow. It cannot authenticate the original recordings, reproduce every linked study or establish Windows parity, hardware behavior, accessibility for real users or production readiness. [#27 remains open](https://github.com/bsmokeee/ConcordNT/issues/27).
 
+## Check the four guest records
+
+The installed check expects the same study title and offline Ubuntu Base 26.04.1 amd64 guest recipe at both resolutions and both scales. The QEMU, root image, kernel and two input list digests must match across runs. Each display must have a **distinct evidence archive digest**. One repeated digest means the records cannot show four separate captures.
+
+The [individual check](commands/evidence/verify_pair.py) also checks the header order, package counts, audit statement and unprivileged guest account. If it fails, compare the recording with the original run. Keep private archives out of the repository. Changing a label to make a check pass would lose the record of the mismatch.
+
+For [this review](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8289367609) I matched the four [Start action](commands/README.md#use-the-action-button-in-start) archive references against the local archives. I used Codex to check 130 altered sets in memory, including a duplicate digest for each of the six possible display pairs. The earlier checker accepted all 130. The revised checker refused all 130. The public check reads only the recorded references. It cannot authenticate a recording, confirm its private archive contents or repeat the package audits.
+
 ## Where the installed workflow still stops
 
 [Desktop task #27](https://github.com/bsmokeee/ConcordNT/issues/27) · [Design brief #83](https://github.com/bsmokeee/ConcordNT/issues/83) · [Coverage #88](https://github.com/bsmokeee/ConcordNT/issues/88) · [Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8287293049)
