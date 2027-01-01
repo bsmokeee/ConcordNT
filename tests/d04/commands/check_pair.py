@@ -1596,6 +1596,56 @@ def check_search_prefix():
     print("PASS Search prefix cancel, changed text and row, ambiguous, substring, Home and Run refusals")
 
 
+def check_launch_consent():
+    before = app.channels(), desk.recent.copy(), desk.filter.get(), desk.selected()
+    for route in ("Run", "nested Run", "Search"):
+        panel = app.shortcut("r" if route == "Run" else "s")
+        if route != "Run":
+            panel.query.set("Spr")
+            root.update()
+        if route == "nested Run":
+            keys.press("r", 0x40)
+        if panel.run:
+            panel.value.set(f'"{catalog.target(SPROUT).name}"')
+        keys.press("Return")
+        modal = panel.modal
+        assert modal.title() == "Open program" and root.focus_get() == panel.decline
+        assert panel.label.get().splitlines()[:2] == ["Open Sprout?", catalog.target(SPROUT).name]
+
+        # Supply an interrupted grab without closing the original window.
+        # Even an explicit button invocation must leave the new grab alone.
+        parent = panel.run or panel.root
+        assert root.grab_current() == modal
+        parent.grab_set()
+        panel.accept.invoke()
+        root.update()
+        assert panel.modal is modal and root.grab_current() == parent and not desk.tasks
+        modal.grab_set()
+        if panel.run:
+            # A replacement name and an equivalent spelling both need a new review.
+            edited = PEBBLE.name if route == "Run" else SPROUT.name.upper()
+            panel.value.set(edited)
+            ui.key(panel.accept, "space")
+            assert panel.modal.title() == "Run" and root.focus_get().cget("text") == "OK"
+            assert root.grab_current() == panel.modal
+            keys.press("Return")
+            assert not panel.modal and root.focus_get() == panel.entry
+            assert panel.value.get() == edited and root.grab_current() == panel.run
+            keys.press("Return")
+            pkg = PEBBLE if route == "Run" else SPROUT
+            assert panel.label.get().splitlines()[:2] == [f"Open {pkg.name}?", catalog.target(pkg).name]
+            assert panel.modal is not modal and root.focus_get() == panel.decline
+        keys.press("Escape")
+        keys.press("Escape")
+        if route == "nested Run":
+            assert root.focus_get() == panel.search and panel.query.get() == "Spr"
+            keys.press("Escape")
+        assert root.focus_get() == desk.search and not root.grab_current()
+        assert not desk.dialog and not desk.tasks and not desk.pending and not desk.busy.get()
+        assert (app.channels(), desk.recent, desk.filter.get(), desk.selected()) == before
+        print("PASS launch consent and keyboard return", route)
+
+
 def check_unavailable(first):
     opener = desk.tasks[first].button
     before = app.channels(), desk.recent.copy(), desk.filter.get(), desk.selected()
@@ -2968,6 +3018,7 @@ if __name__ == "__main__":
             check_start_controls()
             check_item_actions()
             check_search_prefix()
+            check_launch_consent()
         old_sprout = overlap(SPROUT, PEBBLE)
         overlap(PEBBLE, SPROUT, old_sprout)
         assert len(app.channels()) == 4 and not keys.errors
