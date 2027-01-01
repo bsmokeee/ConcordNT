@@ -17,6 +17,7 @@ The check reads recorded guest results without starting a desktop, installing pa
 | Installation from Explorer, consent, closing and removal | [Explorer and installed tasks](installed/README.md) |
 | Opening an installed app from Start, Run or desktop search | [Three routes](commands/README.md#three-routes) |
 | Switching between a Windows app and a native editor without losing edits | [Unsaved note](commands/README.md#return-to-an-unsaved-note) and [keyboard switcher](commands/README.md#keyboard-window-switcher) |
+| Recovering from a failed launch while editing, then switching between apps | [Return to the draft](commands/README.md#review-the-interrupted-edit) |
 | Cancelling Close on an unsaved note and returning to the editor | [Keep editing and Discard](commands/README.md#keep-editing-after-a-taskbar-close) |
 | Pinning, taskbar shortcuts and returning to the right window | [Pins](commands/README.md#returning-to-the-right-pin) and [numbered shortcuts](commands/README.md#numbered-taskbar-shortcuts) |
 | Keyboard access to the clock, Notifications and Show desktop | [Focus walkthrough](commands/README.md#keyboard-focus-at-the-clock-and-desktop-edge) |
