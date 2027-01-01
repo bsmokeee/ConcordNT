@@ -126,6 +126,7 @@ class PairDesktop(CommandDesktop):
         self.status_origin = None
         self.home_origin = None
         self.start_return = None
+        self.contrast_restore = None
         self.home_title = None
         self.home_button = None
         self.return_home = False
@@ -338,6 +339,8 @@ class PairDesktop(CommandDesktop):
             self.items.bind(key, self.open_row)
             self.search.bind(key, self.filter_key)
         self.search.bind("<Down>", self.filter_key)
+        for target in (self.search, self.items):
+            target.bind("<Control-Mod1-h>", self.preview_contrast)
         for key in ("<ButtonRelease-3>", "<Shift-F10>", "<Menu>"):
             self.items.bind(key, self.item_links)
             for pkg, button in self.pins.items():
@@ -648,6 +651,39 @@ class PairDesktop(CommandDesktop):
             unavailable("N", "ms-settings:"),
             ("D", "Desktop", self.show_desktop),
         ))
+
+    def preview_contrast(self, event):
+        if (event.state & ~(0x02 | 0x10) != 0x0c or not self.switch_ready() or
+                event.widget is not self.root.focus_get() or not event.widget.winfo_viewable()):
+            return "break"
+        if self.contrast_restore:
+            self.restore_contrast()
+            return "break"
+
+        # Change only the shared selection pane. Keep the same widgets,
+        # including the Entry's insertion point and the Listbox's active row.
+        ink, paper, focus, selection = "#ffffff", "#000000", "#00ffff", "#ffff00"
+        style = ttk.Style(self.root)
+        style.configure("Preview.TEntry", foreground=ink, fieldbackground=paper, insertcolor=ink)
+        style.map("Preview.TEntry", bordercolor=[("focus", focus)],
+                  lightcolor=[("focus", focus)], darkcolor=[("focus", focus)],
+                  selectbackground=[("!disabled", selection)], selectforeground=[("!disabled", paper)])
+        changes = {
+            self.items.master: dict(background=paper),
+            self.heading: dict(background=paper, foreground=ink),
+            self.search: dict(style="Preview.TEntry"),
+            self.items: dict(background=paper, foreground=ink, selectbackground=selection,
+                             selectforeground=paper, highlightcolor=focus, highlightbackground=ink),
+        }
+        self.contrast_restore = {w: {k: w.cget(k) for k in options} for w, options in changes.items()}
+        for widget, options in changes.items():
+            widget.configure(**options)
+        return "break"
+
+    def restore_contrast(self):
+        for widget, options in self.contrast_restore.items():
+            widget.configure(**options)
+        self.contrast_restore = None
 
     def filter_key(self, event):
         if (event.state & ~(0x02 | 0x10) or not self.apps or self.dialog or self.busy.get() or
@@ -1041,6 +1077,10 @@ class PairDesktop(CommandDesktop):
         super().show_apps()
 
     def escape(self, event):
+        if (self.contrast_restore and event.widget in (self.search, self.items) and
+                not event.state & ~(0x02 | 0x10) and self.switch_ready()):
+            self.restore_contrast()
+            return "break"
         if self.status_origin and event.widget in self.status_buttons and not self.dialog:
             self.status_return()
             return "break"

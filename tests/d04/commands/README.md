@@ -1507,3 +1507,23 @@ The button is disabled during task transitions. I held a pointer press, changed 
 | 150% | [Compact trace](startaction-compact150.txt) | [Wide trace](startaction-wide150.txt) |
 
 I used Codex and original MIT fixtures in the [offline guest](../README.md#plan-fresh-installed-desktop-runs). The driver supplies button focus and synthetic pointer events. System focus policy, physical input and assistive technology remain open.
+
+## Preview high contrast in Start and Setup files
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8289477000) · [Shell](tasks.py) · [Guest checks](check_pair.py) · [Installed check](../README.md#review-the-installed-desktop)
+
+In the installed desktop lab, focus the Setup files list, the Start list or the Start filter. Press Ctrl+Alt+H to preview white text on black with a yellow selected row. Press the shortcut again or press Escape in one of those controls to restore the previous colors. In Start, a second Escape resumes normal navigation. The preview stays in this pane until dismissed or the session ends. It leaves the taskbar, emblem, dialogs, apps and host settings alone.
+
+I selected Sprout's installer and toggled the preview twice. In Start I typed `peb`, moved the caret left and canceled the preview with Escape. The focus, caret, selected and active rows, scroll position, installed apps, launch history and channels stayed the same. A grab or an additional Super modifier blocked the shortcut.
+
+| Guest pixel sampled away from text | Ordinary | Preview | Restored |
+| --- | --- | --- | --- |
+| List background and Start filter | `ffffff` | `000000` | `ffffff` |
+| Selected row | `1267ad` | `ffff00` | `1267ad` |
+
+| Shell scale | 1280 × 720 | 1920 × 1080 |
+| --- | --- | --- |
+| 100% | [Compact trace](startcontrast-compact100.txt) | [Wide trace](startcontrast-wide100.txt) |
+| 150% | [Compact trace](startcontrast-compact150.txt) | [Wide trace](startcontrast-wide150.txt) |
+
+I used Codex and original MIT fixtures. The [offline guest](../README.md#plan-fresh-installed-desktop-runs) samples its own 24-bit Xvfb widgets with synthetic input and checks text colors through Tk. All 20 ordinary taskbar focus comparisons per display run after restoration. The preview is local to this lab. System-wide themes, physical keyboard access and screen-reader feedback remain open.
