@@ -1,6 +1,6 @@
 # D04 · Run and search for installed apps
 
-Start with [taskbar keyboard focus](#keyboard-focus-at-the-clock-and-desktop-edge) for the current display checks, [long hints](#keep-long-taskbar-hints-on-screen) for the label comparison and [the checkout comparison](#check-a-compact-run-against-a-checkout) for the recorded inputs.
+Start with [keeping the unsaved note](#keep-editing-after-a-taskbar-close) for the current workflow, [taskbar focus](#keyboard-focus-at-the-clock-and-desktop-edge) for contrast and [long hints](#keep-long-taskbar-hints-on-screen) for layout.
 
 [Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8248012661) · [Shell #27](https://github.com/bsmokeee/ConcordNT/issues/27) · [Mixed catalog](../native/README.md)
 
@@ -113,7 +113,7 @@ Add `concordnt.note=1` alongside `concordnt.pair=1` in the private guest recipe 
 3. Require the original buffer by identity, no [content change](https://docs.gtk.org/gtk4/signal.TextBuffer.changed.html) during the switch and the same text, flag and caret. [Insert](https://docs.gtk.org/gtk4/method.TextBuffer.insert_at_cursor.html) an exclamation point at the current caret without positioning it again. Require the changed signal, exact new text and an offset change from 10 to 11. Keep Sprout running.
 4. Check the next two Pebble launches start with empty, unmodified buffers. No note file is created. Only request and acknowledgment names cross the task channel. The trace omits the text.
 
-These are synthetic taskbar keys on Xvfb and in-process GTK edits. They leave physical typing, input methods, compositor focus, game switching, audio and notification behavior, assistive technology and visual fidelity open. Closing the lab sample discards its synthetic edit. There is no save or recovery feature here. I used Codex, Google Antigravity for the line and caret check and GitHub Copilot for the fresh-process control. Original MIT work with no upstream source imported.
+These are synthetic taskbar keys on Xvfb and in-process GTK edits. They leave physical typing, input methods, compositor focus, game switching, audio and notification behavior, assistive technology and visual fidelity open. At this earlier revision, closing the sample discarded its synthetic edit. The [later close dialog](#keep-editing-after-a-taskbar-close) adds a choice to continue editing. There is still no file save or crash recovery. I used Codex, Google Antigravity for the line and caret check and GitHub Copilot for the fresh-process control. Original MIT work with no upstream source imported.
 
 The [recorded run](notes.txt) passed. All four GTK launches started blank. The second logged edited, hidden, visible and continued in that order. All eight launches and both removals succeeded. I verified 26 staged hashes, both package inventories and audits, the Wine signature and archive digest. DRI3 remained unavailable under Cairo.
 
@@ -1045,7 +1045,7 @@ Each number counts sampled border pixels on one button. The guest compares two r
 
 An initial keyboard test also sent pointer Leave events. Two 1280 × 720 runs at 100% stopped at the later Show desktop check. A diagnostic run recorded an enabled button, a hover and a visible hint while Search had focus. I removed the synthetic pointer events from the keyboard sample, checked the absence of a hover and hint after focus returned, and retained the later edge assertion and separate pointer test. I rebuilt the image and reran all four settings.
 
-Use the [same four boot options](#compare-both-installed-desktop-sizes-and-scales) with the current checkout. Then run these checks from the repository root.
+Use the [same four boot options](#compare-both-installed-desktop-sizes-and-scales) at [19aa182](https://github.com/bsmokeee/ConcordNT/tree/19aa1827f9b6f6b356be423ba4a04cff680b07cb). Then run these checks from that repository root.
 
 ```sh
 python3 -I -B tests/d04/commands/evidence/compare_bars.py --display-grid contrast
@@ -1056,3 +1056,30 @@ done
 ```
 
 I used Codex, original MIT samples and a private 24-bit Xvfb display. The measurement covers the change at the sampled pixels. Contrast against surrounding surfaces, a full high contrast theme, assistive technology, physical input and comparisons with Windows remain open.
+
+## Keep editing after a taskbar close
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8274402426) · [Pebble](../native/pebble.c) · [Taskbar](tasks.py) · [Guest check](check_pair.py) · [Recorded workflow check](evidence/verify_pair.py)
+
+Previously the taskbar's Close action discarded Pebble's unsaved test note immediately. In the installed desktop study the native GTK editor now checks its modified flag and asks whether to discard the note. **Keep editing** has initial focus and is the default. Closing the question also keeps the note. **Discard** closes the editor. An unchanged note closes without a question.
+
+The editor owns the modal window and its buttons. The taskbar disables both actions for that task while waiting. A cancelled close returns the same running task to the bar after the editor has mapped its window again. The launcher keeps its lock. The taskbar does not read the buffer or infer a successful close from the initial request.
+
+### Recorded sequence
+
+| Step | What the guest checks |
+| --- | --- |
+| Open Pebble, make the fixed edit and switch to Sprout | Both app locks remain held. The original note has an insertion point at character 10 on line two. |
+| Request Close and dismiss the question | The prompt is modal, belongs to Pebble and has both buttons mapped. Repeated Close sends no second request. The same task returns with the editor focused. |
+| Request Close again and choose Keep editing | A leftover discard signal numbered for the first question stays untouched. The task buttons return. Sprout gets no new request. |
+| Continue typing | GTK checks the same buffer object, exact unsaved text and caret with no intervening text change. One inserted character moves the caret to 11. |
+| Request Close a third time and choose Discard | Pebble exits and releases its lock. Sprout remains usable. Three later Pebble launches each open a blank buffer. |
+
+I used the [paired guest setup](#wine-with-an-installed-app-running) with `concordnt.note=1` and the [four display settings](#compare-both-installed-desktop-sizes-and-scales). From a trusted checkout run the [installed desktop check](../README.md#review-the-installed-desktop). It requires the decisions, acknowledgements, clean exits and blank starts in order alongside the earlier keyboard, layout and removal checks.
+
+| Shell scale | 1280 × 720 | 1920 × 1080 |
+| --- | --- | --- |
+| 100% | [Compact trace](draft-compact100.txt) | [Wide trace](draft-wide100.txt) |
+| 150% | [Compact trace](draft-compact150.txt) | [Wide trace](draft-wide150.txt) |
+
+I used Codex and the original MIT samples. The private Xvfb test sends synthetic taskbar keystrokes. Pebble's own test driver closes the dialog or emits the chosen button's GTK signal after mapping. It uses numbered filenames in the trusted per-launch directory for the fixed edit. They distinguish these successive questions within a run and assume a trusted writer. The trace omits note text. No file save, crash recovery, hostile-writer protection, physical input or general application support is established. The guest still reports missing DRI3 acceleration under Cairo.

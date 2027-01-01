@@ -11,6 +11,7 @@ from tkinter import ttk
 
 from catalog import ORBIT, SPROUT, Refused
 from commands import CommandDesktop, InstalledSearch, installed_name, unavailable_tool
+from native import PEBBLE
 from placement import Placement
 from switcher import WindowSwitcher
 
@@ -1178,6 +1179,10 @@ class PairDesktop(CommandDesktop):
             return
         signal = {"ready": "ready", "hiding": "hidden", "restoring": "visible",
                   "revealing": "visible"}.get(task.phase)
+        if pkg is PEBBLE and task.phase == "closing":
+            # Pebble can decline the close and show its existing window.
+            # As with restore, the client acknowledges only after mapping.
+            signal = "kept"
         if task.phase == "activating":
             signal = "inactive" if (task.channel / "inactive").exists() else "active"
         if signal and (task.channel / signal).exists():
