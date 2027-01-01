@@ -283,10 +283,42 @@ def edit(task, request, reply):
     ack.unlink()
 
 
+def type_in_note(editor, peer):
+    from guest_focus import focus_note, note_key
+
+    assert desk.tasks == {PEBBLE: editor, SPROUT: peer}
+    assert root.focus_get() == editor.button and desk.switch_ready()
+    before = app.channels(), desk.recent.copy(), editor.requests, peer.requests
+    # As for the dialog, supply the X focus transfer on bare Xvfb. GTK
+    # must independently confirm that the original text view is active.
+    target = focus_note(root)
+    if not target:
+        raise AssertionError("Could not focus Pebble")
+    until(lambda: root.focus_get() is None)
+    assert not desk.dialog and not root.grab_current()
+    edit(editor, "continue", "typing")
+    for step, reply in enumerate(("typed", "erased", "continued"), 1):
+        assert not list(editor.channel.iterdir())
+        note_key(target, step)
+        ack = editor.channel / reply
+        deadline = time.monotonic() + 15
+        until(lambda: ack.exists() or desk.tasks.get(PEBBLE) is not editor or
+              time.monotonic() >= deadline)
+        assert desk.tasks == {PEBBLE: editor, SPROUT: peer} and ack.is_file(), reply
+        ack.unlink()
+        assert root.focus_get() is None and not list(peer.channel.iterdir())
+        assert editor.phase == peer.phase == "shown" and locked(PEBBLE) and locked(SPROUT)
+    assert (app.channels(), desk.recent, editor.requests, peer.requests) == before
+    editor.button.focus_force()
+    root.update()
+    assert root.focus_get() == editor.button
+    print("PASS focused editor typed, Backspace, retyped, offsets 10 11 10 11, Sprout untouched")
+
+
 def decide_close(editor, peer, number, action):
     before = app.channels(), desk.recent.copy(), editor.requests, peer.requests
     if desk.home_button:
-        from guest_focus import answer_note
+        from guest_focus import answer_note, focus_note
         if number == 1:
             editor.button.focus_force()
             root.update()
@@ -316,6 +348,7 @@ def decide_close(editor, peer, number, action):
         # The bare guest has no window manager to focus transient dialogs.
         root.focus_force()
         root.update()
+        assert not focus_note(root), "Editor input allowed with an outstanding question"
         answer_note(root, number)
     else:
         (editor.channel / f"{action}-{number}").touch(exist_ok=False)
@@ -2926,7 +2959,10 @@ def overlap(first, second, retired=None):
     if editing:
         decide_close(a, b, 1, "dismiss")
         decide_close(a, b, 2, "keep")
-        edit(a, "continue", "continued")
+        if desk.home_button:
+            type_in_note(a, b)
+        else:
+            edit(a, "continue", "continued")
         assert desk.tasks[SPROUT] is b and b.phase == "shown"
         print("PASS unsaved note, same buffer, line 2 offset 10 to 11")
     if retired:

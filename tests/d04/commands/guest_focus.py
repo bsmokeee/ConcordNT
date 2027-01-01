@@ -70,6 +70,18 @@ def garden_key(target, move):
     _send_keys(target, (code[move],))
 
 
+def focus_note(root):
+    """Supply focus for the fixed editor input test after Keep editing."""
+    from native import PEBBLE
+
+    return _window(root, PEBBLE, transfer=True, editor=True)
+
+
+def note_key(target, step):
+    """One fixed ASCII edit, Backspace and the same edit again."""
+    _send_keys(target, ({1: 0x73, 2: 0xff08, 3: 0x73}[step],))
+
+
 def _send_keys(target, keys):
     guest()
     if "concordnt.paired-home=1" not in Path("/proc/cmdline").read_text().split() or target <= 1:
@@ -98,13 +110,16 @@ def _send_keys(target, keys):
         x.XCloseDisplay(display)
 
 
-def _window(root, pkg, *, transfer, change=None, question=False):
+def _window(root, pkg, *, transfer, change=None, question=False, editor=False):
     from native import PEBBLE
 
     guest()
-    if question and (pkg is not PEBBLE or not transfer or change is not None):
+    if question and editor:
         return False
-    if ((pkg is not SPROUT and pkg is not ORBIT and (pkg is not PEBBLE or (transfer and not question))) or
+    if (question or editor) and (pkg is not PEBBLE or not transfer or change is not None):
+        return False
+    if ((pkg is not SPROUT and pkg is not ORBIT and
+         (pkg is not PEBBLE or (transfer and not (question or editor)))) or
             root.focus_get() is None or
             "concordnt.paired-home=1" not in Path("/proc/cmdline").read_text().split()):
         return False
@@ -196,12 +211,14 @@ def _window(root, pkg, *, transfer, change=None, question=False):
                 title = string_at(value(buf), length(buf)) if length(buf) else b""
                 if title == pkg.name.encode():
                     matches.append(window)
-                elif question and title == b"Pebble - Unsaved note":
+                elif (question or editor) and title == b"Pebble - Unsaved note":
                     dialogs.append(window)
                 free(buf)
         if len(matches) != 1 or focused() not in (shell, frame):
             return False
         target, above = matches[0], word(0)
+        if editor and (dialogs or not bounds(target)):
+            return False
         if question:
             if len(dialogs) != 1 or not bounds(target) or not bounds(dialogs[0]):
                 return False
@@ -235,6 +252,6 @@ def _window(root, pkg, *, transfer, change=None, question=False):
         if not (accepted(send(display, 2, target, 0)) and
                 accepted(stack(display, target, 1 << 6, byref(above))) and focused() == target):
             return False
-        return target if question else True
+        return target if question or editor else True
     finally:
         disconnect(display)

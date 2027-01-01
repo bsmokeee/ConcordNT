@@ -12,9 +12,14 @@ static GMainLoop *loop;
 static const char *waiting = "ready";
 
 #ifdef D04_NOTE
-// The desktop can request two fixed edits. No file content crosses the channel.
+// Only fixed test text lives here. No note content crosses the channel.
 static GtkTextBuffer *draft;
-static gboolean contents_changed;
+static unsigned changes;
+static const char initial_note[] = "Review\nCafé draft ready\nFinish";
+#ifdef D04_ACTIVATE
+static gboolean typing;
+static unsigned checked;
+#endif
 static GtkWindow *question;
 static GtkWidget *keep, *discard;
 static gboolean taskbar_close, announced;
@@ -24,7 +29,7 @@ static void changed(GtkTextBuffer *buffer, gpointer data)
 {
     (void)buffer;
     (void)data;
-    contents_changed = TRUE;
+    changes++;
 }
 
 static void check_note(const char *expected, int offset)
@@ -44,26 +49,53 @@ static void edit_note(gboolean resume)
     GtkWidget *child = gtk_window_get_child(window);
     if (!gtk_widget_get_mapped(child)) exit(6);
     GtkTextBuffer *current = gtk_text_view_get_buffer(GTK_TEXT_VIEW(child));
-    const char *before = "Review\nCafé draft ready\nFinish";
     if (!resume) {
         if (draft || gtk_text_buffer_get_char_count(current)) exit(6);
         draft = g_object_ref(current);
-        gtk_text_buffer_insert_at_cursor(draft, before, -1);
+        gtk_text_buffer_insert_at_cursor(draft, initial_note, -1);
         GtkTextIter caret;
         gtk_text_buffer_get_iter_at_line_offset(draft, &caret, 1, 10);
         gtk_text_buffer_place_cursor(draft, &caret);
-        check_note(before, 10);
+        check_note(initial_note, 10);
         g_signal_connect(draft, "changed", G_CALLBACK(changed), NULL);
         waiting = "edited";
     } else {
-        if (current != draft || contents_changed) exit(6);
-        check_note(before, 10);
+        if (current != draft || changes) exit(6);
+        check_note(initial_note, 10);
+#ifdef D04_ACTIVATE
+        if (typing || !gtk_window_is_active(window) || !gtk_widget_has_focus(child)) exit(6);
+        typing = TRUE;
+        waiting = "typing";
+#else
         gtk_text_buffer_insert_at_cursor(draft, "!", -1);
         check_note("Review\nCafé draft! ready\nFinish", 11);
-        if (!contents_changed) exit(6);
+        if (changes != 1) exit(6);
         waiting = "continued";
+#endif
     }
 }
+
+#ifdef D04_ACTIVATE
+// Wait for each real GtkTextView edit before the driver sends another key.
+// A duplicate change, moved cursor or edit to another buffer fails the run.
+static void check_typing(void)
+{
+    GtkWidget *child = gtk_window_get_child(window);
+    if (!gtk_window_is_active(window) || !gtk_widget_has_focus(child) ||
+        gtk_text_view_get_buffer(GTK_TEXT_VIEW(child)) != draft) exit(6);
+    if (changes == checked) return;
+    if (changes != checked + 1 || changes > 3) exit(6);
+    checked = changes;
+    if (checked == 2) {
+        check_note(initial_note, 10);
+        waiting = "erased";
+    } else {
+        check_note("Review\nCafé drafts ready\nFinish", 11);
+        waiting = checked == 1 ? "typed" : "continued";
+        if (checked == 3) typing = FALSE;
+    }
+}
+#endif
 
 static gboolean keep_draft(GtkWindow *dialog, gpointer data)
 {
@@ -226,6 +258,12 @@ static gboolean tick(gpointer data)
 #endif
 #ifdef D04_ACTIVATE
     static unsigned focus_ticks;
+#ifdef D04_NOTE
+    if (typing && !waiting) {
+        check_typing();
+        if (!waiting) return G_SOURCE_CONTINUE;
+    }
+#endif
     if (focus_ticks) {
         gboolean active = gtk_widget_get_mapped(widget) && gtk_window_is_active(window) &&
                           gtk_widget_has_focus(gtk_window_get_child(window));
