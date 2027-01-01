@@ -54,7 +54,12 @@ sha256sum Pebble.elf
 cc=(x86_64-w64-mingw32-gcc-posix -Wall -Wextra -Werror -O2 -municode
     -Wl,--no-insert-timestamp "${activate[@]}" "$here/sample.c" -luser32)
 "${cc[@]}" -lmsi -o Orbit.exe
-"${cc[@]}" -DSPROUT -lshell32 -o 'Sprout Setup.exe'
+garden=()
+if grep -Fxq 'concordnt.garden=1' < <(tr ' ' '\n' </proc/cmdline); then
+    grep -Fxq 'concordnt.paired-home=1' < <(tr ' ' '\n' </proc/cmdline)
+    garden=(-DD04_GARDEN -lcomctl32 -lgdi32)
+fi
+"${cc[@]}" -DSPROUT -lshell32 "${garden[@]}" -o 'Sprout Setup.exe'
 cp /lab/d03/orbit.wxs .
 wixl -a x64 -o 'Orbit Setup.msi' orbit.wxs
 msiinfo export 'Orbit Setup.msi' File | grep -F 'Orbit.exe'

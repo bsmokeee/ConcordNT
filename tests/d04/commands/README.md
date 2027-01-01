@@ -1142,3 +1142,36 @@ On my first compact 150% run, all three decisions worked, but the driver then fo
 | 150% | [Compact trace](keys-compact150.txt) | [Wide trace](keys-wide150.txt) |
 
 I used Codex, original MIT fixtures and the existing guest libraries. I staged no new dependencies. Run only in the disposable guest. Window titles and focus checks assume trusted clients on a private display. They do not authenticate a window or exclude a competing focus change. Physical input, window manager policy, assistive technology, visual parity, saving and crash recovery remain open.
+
+## Play Rain Garden and return to the draft
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8276436586) · [Win32 sample](../taskbar/sample.c) · [Guest driver](check_pair.py) · [Installed desktop check](../README.md#review-the-installed-desktop)
+
+I added a small offline game to the installed Sprout fixture for the [work, game and return scenario](https://github.com/bsmokeee/ConcordNT/issues/83). Use the arrows to move the green seedling, collect both blue drops and reach the gold flower. Stones block movement. **R** starts a new game.
+
+| Starting board | | | | |
+| --- | --- | --- | --- | --- |
+| Seedling | Stone | · | · | Flower |
+| · | Drop | · | Stone | · |
+| · | Stone | · | Stone | · |
+| · | · | · | Drop | · |
+
+### Walkthrough
+
+1. Leave the edited note open in Pebble. After the [failed launch and return](#review-the-interrupted-edit), open Sprout. Left hits the boundary and Right hits a stone. Down, Right collects the first drop at move 2.
+2. Open Win+A. Change the [simulated output and volume](#change-a-simulated-output-while-editing) and check Quiet hours and notification history. Show, hide and restore the two apps. Return to Sprout using **Switch to**.
+3. Down still hits the stone below the first drop. The same window retains the first drop and move count. Right, Down, Down, Right collects the second drop at move 6. Right and three Up presses reach the flower at move 10. A further Down leaves the completed board unchanged. R resets it.
+4. Switch back to Pebble. The [close dialog](#keyboard-choices-for-an-unsaved-note) lets the editor keep the original buffer and insertion point. Continue typing, then deliberately discard the sample edit. Finish the existing removal checks.
+
+### Reproduce in the disposable guest
+
+Add `concordnt.garden=1` to the [paired keyboard runs](#keyboard-choices-for-an-unsaved-note), including `concordnt.paired-home=1`. The [build script](run.sh) adds the game only to Sprout. Without the option it retains the plain readiness label. Orbit and the D03 installer source stay unchanged. The guest uses its existing Win32 controls and GDI libraries.
+
+| Shell scale | 1280 × 720 | 1920 × 1080 |
+| --- | --- | --- |
+| 100% | [Compact trace](garden-compact100.txt) | [Wide trace](garden-wide100.txt) |
+| 150% | [Compact trace](garden-compact150.txt) | [Wide trace](garden-wide150.txt) |
+
+On the private Xvfb display the driver supplies initial focus to Sprout, then checks the original X window before each synthetic key. The game handles Win32 key messages for its own focused window. For each of the 15 inputs it must complete a board paint and report the expected tile, collected drops, move count and completion state on the existing per-launch test channel. No game progress is saved.
+
+I used Codex and original MIT fixtures and drew the game with simple shapes. The test checks a single sample and trusted guest inputs. It leaves pixel accuracy, physical input, accessibility technology, real sound, frame timing, accelerated rendering and other games open.

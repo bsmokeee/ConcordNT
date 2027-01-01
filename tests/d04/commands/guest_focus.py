@@ -59,6 +59,21 @@ def answer_note(root, number):
     target = _window(root, PEBBLE, transfer=True, question=True)
     if not target:
         raise RuntimeError("Could not focus the Pebble question")
+    _send_keys(target, keys)
+
+
+def garden_key(target, move):
+    """Send one game control only to the already focused guest window."""
+    if "concordnt.garden=1" not in Path("/proc/cmdline").read_text().split():
+        raise RuntimeError("Missing game fixture")
+    code = {"left": 0xff51, "up": 0xff52, "right": 0xff53, "down": 0xff54, "restart": 0x72}
+    _send_keys(target, (code[move],))
+
+
+def _send_keys(target, keys):
+    guest()
+    if "concordnt.paired-home=1" not in Path("/proc/cmdline").read_text().split() or target <= 1:
+        raise RuntimeError("Missing paired guest or target")
     x, test = CDLL("libX11.so.6"), CDLL("libXtst.so.6")
     x.XOpenDisplay.argtypes, x.XOpenDisplay.restype = [c_char_p], c_void_p
     x.XCloseDisplay.argtypes = [c_void_p]
@@ -74,7 +89,7 @@ def answer_note(root, number):
         for key in keys:
             code = x.XKeysymToKeycode(display, key)
             if not code or not x.XGetInputFocus(display, byref(current), byref(revert)) or current.value != target:
-                raise RuntimeError("Missing key or changed dialog focus")
+                raise RuntimeError("Missing key or changed guest focus")
             for pressed in (1, 0):
                 if not test.XTestFakeKeyEvent(display, code, pressed, 0):
                     raise RuntimeError("Guest keyboard event failed")
