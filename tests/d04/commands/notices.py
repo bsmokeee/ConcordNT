@@ -12,6 +12,7 @@ class Notices:
         # These two examples live only in this guest's desktop session.
         self.output = 0
         self.levels = [tk.IntVar(value=54), tk.IntVar(value=54)]
+        self.muted = [tk.BooleanVar(value=False) for _ in self.levels]
         self.timeout = None
         self.banner = tk.Label(owner.heading.master, bg="#005a9e", fg="white",
                                font=("DejaVu Sans", -round(13 * owner.scale)), padx=8)
@@ -137,6 +138,9 @@ class SoundPreview(tk.Frame):
                               font=font, bg=self["bg"], fg="white", highlightcolor="white",
                               troughcolor="#707880", activebackground="#005a9e")
         self.level.pack(fill="x")
+        self.mute = ttk.Checkbutton(self, text="Mute output", variable=notices.muted[notices.output])
+        self.mute.pack(fill="x")
+        self.mute.bind("<Return>", lambda event: event.widget.invoke())
         self.outputs.bind("<<ListboxSelect>>", self.select_output)
 
     def select_output(self, event):
@@ -146,6 +150,7 @@ class SoundPreview(tk.Frame):
             return
         self.notices.output, = selection
         self.level.configure(variable=self.notices.levels[self.notices.output])
+        self.mute.configure(variable=self.notices.muted[self.notices.output])
 
 
 class Center(Flyout):
