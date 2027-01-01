@@ -416,6 +416,19 @@ class PairDesktop(CommandDesktop):
             WindowSwitcher(self, event.state)
         return "break"
 
+    def cycle_window(self, event, pkg, source):
+        if (event.state & ~(0x08 | 0x02 | 0x10) or not self.switch_ready() or
+                self.tasks.get(pkg) is not source or source.phase != "shown" or
+                self.root.focus_get() is not source.button):
+            return "break"
+        # In this pair there is at most one other window in opening order.
+        # Keep minimized windows hidden and leave Alt+Tab's chooser closed.
+        for other, peer in self.tasks.items():
+            if peer is not source and peer.phase == "shown":
+                self.request(other, peer, activate=True)
+                break
+        return "break"
+
     def snap(self, event, pkg, task):
         if not event.state & ~(0x40 | 0x02 | 0x10):
             self.position(pkg, task, event.keysym, minimize_if_restored=True)
@@ -1166,6 +1179,7 @@ class PairDesktop(CommandDesktop):
                         for control in (task.button, task.stop):
                             control.bind(f"<{event}>", lambda e: self.task_cue(e, pkg, task))
                     task.button.bind("<Mod1-space>", lambda event: self.window_menu(event, pkg, task))
+                    task.button.bind("<Mod1-Escape>", lambda event: self.cycle_window(event, pkg, task))
                     task.button.bind("<Mod4-Home>", lambda event: self.minimize_others(event, pkg, task))
                     for key in ("<Mod4-Left>", "<Mod4-Right>", "<Mod4-Up>", "<Mod4-Down>"):
                         task.button.bind(key, lambda event: self.snap(event, pkg, task))

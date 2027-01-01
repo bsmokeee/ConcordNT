@@ -1390,6 +1390,13 @@ def check_switcher(first, second):
 
     desk.request(first, a)
     until(lambda: a.phase == "hidden")
+    for task in (a, b):
+        task.button.focus_force()
+        root.update()
+        keys.press("Escape", 0x08)
+        assert root.focus_get() == task.button and not desk.dialog and not desk.busy.get()
+        assert a.phase == "hidden" and b.phase == "shown"
+        assert (a.requests, b.requests) == (counts[0] + 1, counts[1] + 1)
     panel = open_switcher(0x0c, [second, first])
     alt_up(panel)
     assert root.focus_get() == desk.dialog == panel and panel.index == 0
@@ -1404,6 +1411,31 @@ def check_switcher(first, second):
     assert locked(first) and locked(second) and not list(a.channel.iterdir()) and not list(b.channel.iterdir())
     assert (app.channels(), desk.recent, desk.filter.get()) == before
     print("PASS Alt+Tab Escape, reverse release to", second.name, "sticky restore to", first.name)
+
+
+def check_cycle(first, second):
+    tasks = desk.tasks.copy()
+    before = app.channels(), desk.recent.copy(), desk.filter.get()
+    counts = {task: task.requests for task in tasks.values()}
+    for source, target, state in ((first, second, 0x08), (second, first, 0x1a)):
+        button = tasks[source].button
+        button.focus_force()
+        root.update()
+        keys.press("Escape", 0x0c)  # Ctrl+Alt+Esc
+        assert root.focus_get() == button and counts == {t: t.requests for t in tasks.values()}
+        for _ in range(2):
+            button.event_generate("<KeyPress>", keysym="Escape", state=state)
+        assert not desk.dialog and not root.grab_current() and desk.busy.get()
+        assert tasks[target].phase == "activating" and tasks[source].phase == "shown"
+        until(lambda: not desk.busy.get())
+        assert desk.status.get() == "Switched to " + target.name and root.focus_get() is None
+        assert desk.switch_order == [(target, tasks[target]), (source, tasks[source])]
+        counts[tasks[target]] += 1
+        assert desk.tasks == tasks and counts == {t: t.requests for t in tasks.values()}
+        for pkg, task in tasks.items():
+            assert task.phase == "shown" and locked(pkg) and not list(task.channel.iterdir())
+        assert (app.channels(), desk.recent, desk.filter.get()) == before
+    print("PASS Alt+Esc direct switch and return", first.name, second.name)
 
 
 def open_view(source, packages, *, reverse=False):
@@ -2551,6 +2583,7 @@ def overlap(first, second, retired=None):
         number_switch(second, "3")
         number_switch(first, "2", hidden=True)
         check_switcher(first, second)
+        check_cycle(first, second)
         check_task_view(first, second)
         check_search_button(first)
         check_run_browse(first, second)
