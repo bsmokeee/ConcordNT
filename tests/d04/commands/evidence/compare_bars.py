@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Compare two saved compact guest traces. Never follow paths inside a trace."""
+"""Compare saved guest traces. Never follow paths inside a trace."""
 import argparse
 from pathlib import Path
 import re
@@ -19,9 +19,10 @@ def inputs(trace):
     return sorted(files), dict(images)
 
 
-def measure(trace, scale):
+def measure(trace, scale, *, wide=False):
+    mode, size, screen = ("wide", "1920x1080", 1920) if wide else ("compact", "1280x720", 1280)
     require(trace.endswith("D04 installed pair passed\nB01_EXIT=0\n"), "incomplete guest")
-    require(re.findall(r"^Geometry and scale (.+)$", trace, re.M) == ["1280x720 " + scale], "scale")
+    require(re.findall(r"^Geometry and scale (.+)$", trace, re.M) == [size + " " + scale], "display")
 
     def rows(pattern):
         return re.findall("^PASS " + pattern + "$", trace, re.M)
@@ -29,12 +30,12 @@ def measure(trace, scale):
     def numbers(pattern):
         return [tuple(map(int, row)) for row in rows(pattern)]
 
-    pairs = rows(r"paired layout 1280x720 (\S+) (\w+ \w+) text and bar px (\d+) (\d+) both directions")
-    require([(s, order) for s, order, _, _ in pairs] ==
-            [(scale, "Sprout Pebble"), (scale, "Pebble Sprout")], "paired launch orders")
-    require(pairs[0][2:] == pairs[1][2:], "size changed with launch order")
-    text, width = map(int, pairs[0][2:])
-    groups = numbers(r"compact bar (\d+) buttons, margins px (\d+) (\d+)")
+    pairs = rows(r"paired layout (\S+) (\S+) (\w+ \w+) text and bar px (\d+) (\d+) both directions")
+    require([row[:3] for row in pairs] ==
+            [(size, scale, "Sprout Pebble"), (size, scale, "Pebble Sprout")], "paired launch orders")
+    require(pairs[0][3:] == pairs[1][3:], "size changed with launch order")
+    text, width = map(int, pairs[0][3:])
+    groups = numbers(mode + r" bar (\d+) buttons, margins px (\d+) (\d+)")
     require([n for n, _, _ in groups] == [5, 9, 7, 9, 8, 8, 9, 9], "bar layouts")
     edges = numbers(r"desktop edge width and gap px (\d+) (\d+)")
     notices = numbers(r"notification width and gap (\d+) (\d+)")
@@ -44,7 +45,7 @@ def measure(trace, scale):
     for i, (_, left, right) in enumerate(groups):
         require(min(left, right) >= 0 and abs(left - right) <= 1, "off-center group")
         if i in (1, 3):
-            require(1280 - left - right == width, "paired width")
+            require(screen - left - right == width, "paired width")
         edge, gap = edges[i]
         notice, measured = notices[i]
         visible, clock, room, _ = clocks[i]
@@ -79,16 +80,38 @@ def compare(small, large):
     return small_values, large_values
 
 
+def compare_grid(compact100, compact150, wide100, wide150):
+    baseline = inputs(compact100)
+    focus, first = measure(compact100, "1")
+    values = [first]
+    for trace, scale, wide in ((compact150, "1.5", False), (wide100, "1", True), (wide150, "1.5", True)):
+        require(inputs(trace) == baseline, "different staged files or guest inputs")
+        checks, result = measure(trace, scale, wide=wide)
+        require(checks == focus, "different focus samples or Tab order")
+        values.append(result)
+    for narrow, broad in zip(values[:2], values[2:]):
+        require(narrow[:3] == broad[:3], "different control sizes at the same scale")
+        require(broad[3] - narrow[3] == 320, "unexpected spare space on wider display")
+    return values
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--local-folder", action="store_true",
-                        help="Compare the installed Local AppData runs")
+    choice = parser.add_mutually_exclusive_group()
+    choice.add_argument("--local-folder", action="store_true", help="Compare the installed Local AppData runs")
+    choice.add_argument("--display-grid", action="store_true", help="Compare both sizes at both scales")
     args = parser.parse_args()
     folder = Path(__file__).resolve().parent.parent
-    small, large = (("local-folder-100.txt", "local-folder.txt") if args.local_folder
-                    else ("bar-100.txt", "search-button.txt"))
-    measurements = compare((folder / small).read_text(encoding="utf-8"),
-                           (folder / large).read_text(encoding="utf-8"))
+    if args.display_grid:
+        labels = ("compact100", "compact150", "wide100", "wide150")
+        measurements = compare_grid(*[(folder / f"display-{name}.txt").read_text(encoding="utf-8")
+                                      for name in labels])
+    else:
+        labels = ("100%", "150%")
+        small, large = (("local-folder-100.txt", "local-folder.txt") if args.local_folder
+                        else ("bar-100.txt", "search-button.txt"))
+        measurements = compare((folder / small).read_text(encoding="utf-8"),
+                               (folder / large).read_text(encoding="utf-8"))
     print("Scale  Sprout-px  group-px  icon-button-px  spare-px  min-focus-ratio")
-    for label, values in zip(("100%", "150%"), measurements):
+    for label, values in zip(labels, measurements):
         print(label, *values, sep="    ")

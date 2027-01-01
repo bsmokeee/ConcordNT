@@ -1,6 +1,6 @@
 # D04 · Run and search for installed apps
 
-To review a recorded compact run, start with [the checkout comparison](#check-a-compact-run-against-a-checkout).
+Start with [the four guest runs](#compare-both-installed-desktop-sizes-and-scales) for display measurements and [the checkout comparison](#check-a-compact-run-against-a-checkout) to check recorded inputs.
 
 [Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8248012661) · [Shell #27](https://github.com/bsmokeee/ConcordNT/issues/27) · [Mixed catalog](../native/README.md)
 
@@ -930,7 +930,7 @@ Pass a trace filename in this directory. The checker uses a fixed list of guest 
 | A pass checks | Still needs separate evidence |
 | --- | --- |
 | 49 staged file hashes and both input lists | Actual package downloads, guest archive, signatures and build provenance |
-| Both launch orders at 1280 × 720 at the declared 100% or 150% scale, lock and survivor messages, unsaved note and third-window refusal | Per-feature checks, pixel comparisons, physical input and accessibility |
+| Both launch orders at 1280 × 720 or 1920 × 1080 at the declared 100% or 150% scale, lock and survivor messages, unsaved note and third-window refusal | Per-feature checks, pixel comparisons, physical input and accessibility |
 | Eleven normalized successful process records, one refused Sprout record, three ordered removals and the terminal success records | Actual execution, complete privacy review and independent review of the exact change |
 
 I used Codex and the original MIT fixtures. With the Local AppData files, the example passed and [the preceding trace](keypad-review.txt) failed on changed source. In a separate comparison I supplied source bytes from its own revision via `git show` and that trace matched. I checked 23 rejection cases in memory including the stale trace, altered or missing hashes, repeated and unlisted paths, an exposed launch ID, a changed app count, removal failure and truncated output. A directory argument was also refused.
@@ -959,3 +959,32 @@ python3 -I -B tests/d04/commands/evidence/compare_bars.py --local-folder
 The group stayed centered within one pixel in all eight arrangements per scale. Spare space is the smallest remaining gap after allowing for the status controls and their spacing. The same ten focus samples and five keyboard walks matched by name and order. Both runs restored Sprout, kept the edited Pebble buffer and refused the Orbit history entry after its removal. Each ended with eleven successful launches and all three removals.
 
 Without the option the comparator still uses the [earlier Search pair](#compare-the-installed-taskbar-at-two-scales). I checked mixed or invalid scale records and incompatible pairs in memory. I used Codex and the original MIT fixtures. This measures synthetic interactions on private Xvfb. The comparison does not cover 1920 × 1080, translated labels, screen readers, physical input or Windows reference parity.
+
+## Compare both installed desktop sizes and scales
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8272286291) · [Guest runner](run.sh) · [Workflow](check_pair.py) · [Comparison](evidence/compare_bars.py) · [Design brief](https://github.com/bsmokeee/ConcordNT/issues/83)
+
+I used one guest image and four fresh offline boots. Follow the [paired Home setup](#wine-with-an-installed-app-running) and select one size below. Add `concordnt.pair-scale=1` only for 150%. Run `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh` once per boot. The runner and the Python checks both reject conflicting sizes. Without a size flag the paired runner retains its earlier defaults of 1280 × 800 at 100% and 1920 × 1080 at 150%.
+
+| Trace | Display flag | Shell scale | Sprout text | Two-app group | Search and Task View button width | Minimum spare space |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| [1280 × 720](display-compact100.txt) | `concordnt.pair-compact=1` | 100% | 42 px | 564 px | 30 px | 257 px |
+| [1280 × 720](display-compact150.txt) | `concordnt.pair-compact=1` | 150% | 67 px | 824 px | 42 px | 78 px |
+| [1920 × 1080](display-wide100.txt) | `concordnt.pair-wide=1` | 100% | 42 px | 564 px | 30 px | 577 px |
+| [1920 × 1080](display-wide150.txt) | `concordnt.pair-wide=1` | 150% | 67 px | 824 px | 42 px | 398 px |
+
+At each scale the wider display added 320 px of minimum spare room on the right. The group stayed centered within one pixel across eight arrangements per boot. Each trace recorded the same ten named focus samples with minimum contrast 4.49 to 1 and the same five forward and reverse Tab walks. Both launch orders, the unsaved Pebble edit, the Orbit history check after removal and all three removals passed each time.
+
+From the repository root at this revision, compare the recorded layouts and use the [checkout checker](#check-a-compact-run-against-a-checkout) on each trace.
+
+```sh
+python3 -I -B tests/d04/commands/evidence/compare_bars.py --display-grid
+for name in compact100 compact150 wide100 wide150
+do
+    python3 -I -B tests/d04/commands/evidence/verify_pair.py "display-$name.txt" || exit 1
+done
+```
+
+I checked the 49 staged inputs, both input lists, guest binaries and root image across all four runs. I exercised all eight size and scale flag combinations in isolated shell and Python selection checks. The two conflicting combinations stopped. I also checked 50 mismatched comparisons and trace inputs in memory. The earlier comparator modes remain available.
+
+I used Codex and the original MIT fixtures. The guest used synthetic input and private Xvfb. These measurements cover shell scale and the named focus samples. They leave physical monitors, per-monitor scaling, screen readers, long translated labels, high contrast, reduced motion and Windows reference comparisons open.
