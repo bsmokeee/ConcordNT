@@ -339,7 +339,14 @@ class PairDesktop(CommandDesktop):
             self.items.bind(key, self.open_row)
             self.search.bind(key, self.filter_key)
         self.search.bind("<Down>", self.filter_key)
-        for target in (self.search, self.items):
+        button = self.contrast_button = ttk.Button(
+            self.items.master, text="High contrast   Ctrl+Alt+H", style="Bar.TButton",
+            command=self.preview_contrast)
+        button.place(relx=1, anchor="ne")
+        button.lower(self.items)  # Shift+Tab from either list, without changing the bar exits.
+        for key in ("<Return>", "<KP_Enter>", "<space>"):
+            button.bind(key, self.preview_contrast)
+        for target in (self.search, self.items, button):
             target.bind("<Control-Mod1-h>", self.preview_contrast)
         for key in ("<ButtonRelease-3>", "<Shift-F10>", "<Menu>"):
             self.items.bind(key, self.item_links)
@@ -652,10 +659,15 @@ class PairDesktop(CommandDesktop):
             ("D", "Desktop", self.show_desktop),
         ))
 
-    def preview_contrast(self, event):
-        if (event.state & ~(0x02 | 0x10) != 0x0c or not self.switch_ready() or
-                event.widget is not self.root.focus_get() or not event.widget.winfo_viewable()):
+    def preview_contrast(self, event=None):
+        button = self.contrast_button
+        if not self.switch_ready() or not button.winfo_viewable() or button.instate(["disabled"]):
             return "break"
+        if event is not None:
+            required = 0x0c if event.keysym.lower() == "h" else 0
+            if (event.state & ~(0x02 | 0x10) != required or event.widget is not self.root.focus_get()
+                    or not event.widget.winfo_viewable()):
+                return "break"
         if self.contrast_restore:
             self.restore_contrast()
             return "break"
@@ -668,7 +680,11 @@ class PairDesktop(CommandDesktop):
         style.map("Preview.TEntry", bordercolor=[("focus", focus)],
                   lightcolor=[("focus", focus)], darkcolor=[("focus", focus)],
                   selectbackground=[("!disabled", selection)], selectforeground=[("!disabled", paper)])
+        edge = [("focus", focus), ("!focus", ink)]
+        style.map("Preview.TButton", background=[("!disabled", paper)], foreground=[("!disabled", ink)],
+                  bordercolor=edge, lightcolor=edge, darkcolor=edge, focuscolor=[("focus", focus)])
         changes = {
+            button: dict(style="Preview.TButton", text="Restore colors   Ctrl+Alt+H"),
             self.items.master: dict(background=paper),
             self.heading: dict(background=paper, foreground=ink),
             self.search: dict(style="Preview.TEntry"),
@@ -1049,6 +1065,7 @@ class PairDesktop(CommandDesktop):
         self.update_footer()
         if self.home_button:
             self.home_button.configure(state="disabled" if self.dialog or self.busy.get() else "normal")
+            self.contrast_button.configure(state="disabled" if self.dialog or self.busy.get() else "normal")
         self.update_edge()
         if self.notices:
             state = "disabled" if self.dialog or self.busy.get() else "normal"
@@ -1077,7 +1094,7 @@ class PairDesktop(CommandDesktop):
         super().show_apps()
 
     def escape(self, event):
-        if (self.contrast_restore and event.widget in (self.search, self.items) and
+        if (self.contrast_restore and event.widget in (self.search, self.items, self.contrast_button) and
                 not event.state & ~(0x02 | 0x10) and self.switch_ready()):
             self.restore_contrast()
             return "break"

@@ -836,6 +836,56 @@ def check_contrast():
                 rows.yview(), desk.choice, desk.status.get(), desk.open_button.cget("text"),
                 tuple(catalog.applications()), desk.recent.copy(), desk.tasks.copy(), app.channels())
 
+    def check_button(start, original, ordinary, preview):
+        button = desk.contrast_button
+        below = field if start else rows
+        if start:
+            keys.press("Down")
+        assert root.focus_get() == rows
+        keys.press("Tab", 1)
+        assert root.focus_get() == button
+        before = state()
+
+        def check(active):
+            visible(button)
+            assert root.focus_get() == button and button.instate(["focus", "!disabled"])
+            assert button.winfo_rootx() >= desk.heading.winfo_rootx() + desk.heading.winfo_width()
+            assert button.winfo_rooty() + button.winfo_height() <= below.winfo_rooty()
+            label = "Restore colors" if active else "High contrast"
+            assert button.cget("text") == label + "   Ctrl+Alt+H"
+            assert color(button, button.winfo_width() // 2, 0) == (0x00ffff if active else 0)
+            assert state() == before and palette() == (preview if active else ordinary)
+            assert (settings() == original) == (not active)
+
+        button.grab_set()
+        button.invoke()
+        button.grab_release()
+        desk.busy.set(True)
+        try:
+            button.invoke()
+        finally:
+            desk.busy.set(False)
+        keys.press("Return", 0x04)
+        check(False)
+        for key, undo in (("Return", "Escape"), ("space", "KP_Enter")):
+            keys.press(key)
+            check(True)
+            keys.press(undo)
+            check(False)
+        for active in (True, False):
+            for event in ("Enter", "Motion", "ButtonPress-1"):
+                button.event_generate(f"<{event}>", x=8, y=8)
+            root.update()
+            assert button.instate(["pressed"]) and palette() == (ordinary if active else preview)
+            button.event_generate("<ButtonRelease-1>", x=8, y=8)
+            button.event_generate("<Leave>", x=8, y=8)
+            root.update()
+            check(active)
+        keys.press("Tab")
+        assert root.focus_get() == rows and state()[1:] == before[1:]
+        print("PASS contrast button", "Start" if start else "Setup files",
+              "Tab, keyboard, pointer, focus 000000/00ffff")
+
     display = connect(b":77")
     assert display
     try:
@@ -875,6 +925,7 @@ def check_contrast():
             assert state() == before and settings() == original and palette() == ordinary
             print("PASS contrast", "Start filter Escape" if start else "Setup files toggle",
                   "ffffff/1267ad to 000000/ffff00 and back")
+            check_button(start, original, ordinary, preview)
         keys.press("Escape")
         assert not desk.apps and root.focus_get() == rows
     finally:
@@ -950,6 +1001,9 @@ def check_start_controls():
     ui.key(desk.remove, "space")
     dialog = desk.dialog
     setup_buttons(SPROUT, "Uninstall")
+    assert desk.contrast_button.instate(["disabled"])
+    desk.contrast_button.invoke()
+    assert not desk.contrast_restore
     keys.press("Escape", 0x04)
     assert desk.dialog is dialog and root.grab_current() == dialog and root.focus_get() == desk.accept
     assert desk.selected() == SPROUT.name and not desk.busy.get()
