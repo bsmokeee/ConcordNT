@@ -866,3 +866,13 @@ The paired shell checks that the Open button belongs to the current confirmation
 Use the [compact 150% recipe](#paired-desktop-at-1280-by-720) and run `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh`. I moved the grab to the parent and invoked Open in direct Run, nested Run and Search. Each left the parent in control. After restoring the grab, I replaced the quoted Sprout file with Pebble in direct Run and with the uppercase Sprout title in nested Run. Both required a new confirmation. Escape preserved the outer Search query. The fixture changes the controls programmatically on private Xvfb. I did not observe a user typing through a modal prompt.
 
 I checked unchanged task channels and history on refusal, fresh launches in both orders, the same unsaved editor buffer and three removals. The trace normalizes line endings and random launch IDs. I used Codex with existing original MIT fixtures. W03.04 and W03.05 remain open for physical input, compositor focus, assistive technology and Windows reference comparison.
+
+## Restore then minimize with Win+Down
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8270836083) · [Keys](tasks.py) · [Checks](check_pair.py) · [Guest trace](down-minimize.txt)
+
+Use Win+T and the arrow keys to focus a running app in the paired taskbar. Press Win+Up to maximize it. Win+Down restores the original window bounds first. Press Win+Down again on the focused button to minimize just that app. Space shows it again. I used the [Windows keyboard reference](https://support.microsoft.com/en-us/windows/keyboard-shortcuts-in-windows-dcc61a57-8ff0-cffe-9796-cb9706c75eec) for the minimize shortcut. The shell only handles it on the focused task button.
+
+I kept the existing single-window hide request separate from group undo. A delayed menu Restore with no saved bounds still does nothing. The check supplies that call directly, tries Ctrl and Shift with Win+Down, then sends two plain Win+Down events before the hide completes. It requires exactly one hide. Another Win+Down and Win+Shift+M leave the app hidden. The other window keeps its bounds.
+
+Use the [compact 150% recipe](#paired-desktop-at-1280-by-720) and run `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh`. I checked both launch orders with Sprout and Pebble, including task identity, locks, empty request channels after restore, unchanged history and the unsaved note. The trace normalizes line endings and random launch IDs. I used Codex with the original MIT fixtures. This W03.06 check uses synthetic input on private Xvfb. Physical keys, compositor shortcuts, assistive technology and Windows reference parity remain open.

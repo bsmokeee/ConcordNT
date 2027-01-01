@@ -2084,6 +2084,35 @@ def check_snap(first, second):
     print("PASS Alt+Space Maximize from snap and Win+Up", first.name, second.name,
           width, height, "original bounds restored")
 
+    # The first Down restores the placement. Only a fresh keyboard command
+    # may minimize a normal window, never a late menu Restore.
+    move(first, "Up", full)
+    move(first, "Down", original[first][1])
+    settled()
+    desk.position(first, a, "Down")
+    keys.press("Down", 0x44)
+    keys.press("Down", 0x41)
+    assert (app.channels(), desk.recent, desk.filter.get(), a.requests, b.requests) == before
+    assert root.focus_get() == a.button and not desk.minimized and not desk.desktop_hidden
+    for _ in range(2):
+        a.button.event_generate("<KeyPress>", keysym="Down", state=0x40)
+    assert a.phase == "hiding" and a.requests == before[3] + 1
+    until(lambda: a.phase == "hidden")
+    assert root.focus_get() == a.button and a.unsnapped is None
+    keys.press("Down", 0x40)
+    keys.press("M", 0x41)
+    assert a.phase == "hidden" and a.requests == before[3] + 1
+    assert not desk.minimized and not desk.desktop_hidden and a.hidden_for is None
+    assert b.phase == "shown" and geometry(root, second) == original[second]
+    assert root.focus_get() == a.button
+    keys.press("space")
+    until(lambda: a.phase == "shown")
+    assert desk.tasks == {first: a, second: b} and locked(first) and locked(second)
+    assert (a.requests, b.requests) == (before[3] + 2, before[4])
+    assert not list(a.channel.iterdir()) and not list(b.channel.iterdir())
+    assert (app.channels(), desk.recent, desk.filter.get()) == before[:3]
+    print("PASS Win+Down restored then minimized", first.name, "repeat and group undo ignored")
+
 
 def check_status_keys(first, second):
     clock, notice = desk.clock.button, desk.notices.button

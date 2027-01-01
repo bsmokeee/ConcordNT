@@ -418,13 +418,13 @@ class PairDesktop(CommandDesktop):
 
     def snap(self, event, pkg, task):
         if not event.state & ~(0x40 | 0x02 | 0x10):
-            self.position(pkg, task, event.keysym)
+            self.position(pkg, task, event.keysym, minimize_if_restored=True)
         return "break"
 
     def work_area(self):
         return 0, 0, self.root.winfo_screenwidth(), self.bar.master.winfo_rooty()
 
-    def position(self, pkg, task, direction, *, preview=None):
+    def position(self, pkg, task, direction, *, preview=None, minimize_if_restored=False):
         from guest_focus import geometry, place
 
         if (not self.switch_ready() or self.tasks.get(pkg) is not task or
@@ -432,6 +432,10 @@ class PairDesktop(CommandDesktop):
             return
         restoring = direction == "Down"
         if restoring and not task.unsnapped:
+            # Only Win+Down can minimize here. A deferred menu Restore
+            # must still do nothing if another action restored it first.
+            if minimize_if_restored:
+                self.request(pkg, task)
             return
         current = geometry(self.root, pkg)
         if not current or (task.unsnapped and task.unsnapped[0] != current[0]):
