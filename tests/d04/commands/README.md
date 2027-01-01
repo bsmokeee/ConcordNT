@@ -1357,3 +1357,18 @@ I kept Explorer, Search and Run first, with the same E, S and R keys. The four m
 | 150% | [Compact trace](quickdesk-compact150.txt) | [Wide trace](quickdesk-wide150.txt) |
 
 I used Codex and the existing MIT fixtures. The [offline guest checks](../README.md#plan-fresh-installed-desktop-runs) cover the eight labels and underlines, wrap, dismissal, local focus, modified keys, window requests, unchanged history and the return to the game and unsaved note. The menu remains a subset. The complete Windows menu order, administration tools, power actions, global input, physical devices, screen readers and reference parity remain open.
+
+## Undo a change in Run
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8284292350) · [Run field](tasks.py) · [Checks](check_pair.py) · [W03.04 and W04.03](https://github.com/bsmokeee/ConcordNT/issues/88)
+
+In the installed desktop press **Win+R**. In **Open**, press **Ctrl+A** and type a name. **Ctrl+Z** restores the previous text and **Ctrl+Y** reapplies the change. You can also undo a choice made in Browse. A new edit after Undo discards the redo choices. Restoring text moves the caret to the end. Press Enter separately to review the name.
+
+I kept these edits separate from [recent successful commands](#choose-a-remembered-run-entry). The field groups writes from one selection replacement into one edit. It keeps up to 32 changes in the current dialog and clears the list on close. A recorded value longer than 512 characters clears the list without truncating the input. The field does not export its selection to X11 PRIMARY. Automatic editing history adds no file or clipboard writes.
+
+| Shell scale | 1280 × 720 | 1920 × 1080 |
+| --- | --- | --- |
+| 100% | [Compact trace](runedit-compact100.txt) | [Wide trace](runedit-wide100.txt) |
+| 150% | [Compact trace](runedit-compact150.txt) | [Wide trace](runedit-wide150.txt) |
+
+I used Codex and original MIT fixtures. The [private guest check](../README.md#plan-fresh-installed-desktop-runs) tests selected text replacement, blank input, the 32-change limit, an oversized entry and closing before the last edit settles. It reopens Run, checks both Browse choices, keeps the confirmation intact and verifies unchanged task requests and successful command history. The game and unsaved note stay open. Physical typing, input methods, screen readers and Windows reference behavior remain open.

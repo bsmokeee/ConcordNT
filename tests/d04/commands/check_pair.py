@@ -2119,6 +2119,70 @@ def check_unavailable(first):
     print("PASS Start Search Run unavailable tools, names and unknowns, focus and state", len(cases))
 
 
+def check_run_edits(first):
+    opener = desk.tasks[first].button
+    before = app.channels(), desk.recent.copy(), desk.filter.get(), desk.selected()
+    counts = {task: task.requests for task in desk.tasks.values()}
+    opener.focus_force()
+    root.update()
+    keys.press("r", 0x40)
+    panel = desk.panel
+    field = panel.entry
+    assert root.focus_get() == field and not field.tk.getboolean(field.cget("exportselection"))
+    original = field.get()
+    panel.value.set("Unknown Local Program")
+    root.update()
+    keys.press("a", 0x04)
+    assert field.index("sel.first") == 0 and field.index("sel.last") == field.index("end")
+    keys.press("p")
+    assert field.get() == "p"
+    keys.press("z", 0x04)
+    assert field.get() == "Unknown Local Program" and field.index("insert") == field.index("end")
+    keys.press("y", 0x16)
+    assert field.get() == "p" and panel.ok.instate(["!disabled"])
+    keys.press("e")
+    keys.press("z", 0x05)
+    assert field.get() == "pe"
+    keys.press("z", 0x04)
+    keys.press("i")
+    keys.press("y", 0x04)
+    assert field.get() == "pi"
+    keys.press("a", 0x04)
+    keys.press("BackSpace")
+    assert not field.get() and panel.ok.instate(["disabled"])
+    keys.press("z", 0x04)
+    assert field.get() == "pi" and panel.ok.instate(["!disabled"])
+
+    panel.value.set("x" * 513)
+    root.update()
+    keys.press("z", 0x04)
+    assert field.get() == "x" * 513
+    panel.value.set("")
+    root.update()
+    keys.press("z", 0x04)
+    assert field.get() == ""
+    for _ in range(34):
+        keys.press("x")
+    for _ in range(34):
+        keys.press("z", 0x04)
+    assert field.get() == "xx" and root.focus_get() == field
+    # Close with a pending text change, before the idle snapshot can run.
+    panel.value.set("unsubmitted")
+    panel.close_run()
+    root.update()
+    assert not field.winfo_exists() and root.focus_get() == opener
+    keys.press("r", 0x40)
+    assert desk.panel.entry is not field
+    for key in ("z", "y"):
+        keys.press(key, 0x04)
+        assert desk.panel.value.get() == original and root.focus_get() == desk.panel.entry
+    keys.press("Escape")
+    assert not desk.dialog and not root.grab_current() and root.focus_get() == opener
+    assert (app.channels(), desk.recent, desk.filter.get(), desk.selected()) == before
+    assert counts == {task: task.requests for task in desk.tasks.values()}
+    print("PASS Run select all, undo, redo, branch, 32 changes, long reset and clean reopen")
+
+
 def check_run_browse(first, second):
     opener = desk.tasks[first].button
     before = app.channels(), desk.recent.copy(), desk.filter.get(), desk.selected()
@@ -2182,8 +2246,16 @@ def check_run_browse(first, second):
         name = catalog.target(pkg).name
         assert not panel.modal and root.focus_get() == panel.entry and root.grab_current() == panel.run
         assert panel.value.get() == f'"{name}"' and panel.entry.selection_present()
+        previous = missing if pkg == first else f'"{catalog.target(first).name}"'
+        keys.press("z", 0x04)
+        assert panel.value.get() == previous and root.focus_get() == panel.entry
+        keys.press("y", 0x04)
+        assert panel.value.get() == f'"{name}"' and root.focus_get() == panel.entry
         keys.press("Return")
         assert root.focus_get() == panel.decline and root.grab_current() == panel.modal
+        panel.entry.event_generate("<Control-z>")
+        root.update()
+        assert panel.value.get() == f'"{name}"' and root.focus_get() == panel.decline
         assert panel.label.get().splitlines() == [f"Switch to {pkg.name}?", name]
         keys.press("Escape")
         assert root.focus_get() == panel.entry and panel.value.get() == f'"{name}"'
@@ -3366,6 +3438,8 @@ def overlap(first, second, retired=None):
         check_cycle(first, second)
         check_task_view(first, second)
         check_search_button(first)
+        if editing:
+            check_run_edits(first)
         check_run_browse(first, second)
         check_view_button(first, second)
         if editing:

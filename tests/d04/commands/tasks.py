@@ -25,6 +25,74 @@ VIEW_KEYS = ("<Mod4-Tab>", "<Mod4-ISO_Left_Tab>")
 TOOL_KEYS = ("<Mod4-i>", "<Mod4-I>", "<Control-Shift-Escape>")
 
 
+def bind_run_edits(panel):
+    """Keep at most 32 text changes in this Open field, separate from Run history."""
+    field, value = panel.entry, panel.value
+    field.configure(exportselection=False)
+    edits = []
+    pending = None
+    index = -1
+
+    def record():
+        nonlocal index, pending
+        pending = None
+        text = value.get()
+        if len(text) > 512:
+            edits.clear()
+            index = -1
+        elif index < 0 or text != edits[index]:
+            del edits[index + 1:]
+            edits.append(text)
+            del edits[:-33]
+            index = len(edits) - 1
+
+    def flush(_=None):
+        if pending is not None:
+            field.after_cancel(pending)
+            record()
+
+    def changed(*_):
+        nonlocal pending
+        # Replacing a selection can write twice during one Tk key event.
+        if pending is None:
+            pending = field.after_idle(record)
+
+    def edit(event):
+        nonlocal index
+        if (event.state & ~0x12 != 0x04 or panel.modal or panel.child or
+                panel.owner.dialog is not panel.root or panel.entry is not field or
+                field.grab_current() is not panel.run or field.focus_get() is not field or
+                not field.instate(("!disabled", "!readonly"))):
+            return "break"
+        flush()
+        key = event.keysym.lower()
+        if key == "a":
+            field.selection_range(0, "end")
+            field.icursor("end")
+        else:
+            target = index + (-1 if key == "z" else 1)
+            if 0 <= target < len(edits):
+                index = target
+                value.set(edits[index])
+                field.selection_clear()
+                field.icursor("end")
+                field.xview_moveto(1.0)
+        return "break"
+
+    def discard(_):
+        value.trace_remove("write", trace)
+        if pending is not None:
+            field.after_cancel(pending)
+        edits.clear()
+
+    record()
+    trace = value.trace_add("write", changed)
+    field.bind("<Destroy>", discard, add=True)
+    field.bind("<KeyPress>", flush, add=True)
+    for letter in "aAzZyY":
+        field.bind(f"<Control-{letter}>", edit)
+
+
 @dataclass(eq=False)
 class Task:
     channel: Path
@@ -86,8 +154,11 @@ class PairDesktop(CommandDesktop):
                         field.bind(key, "break")
 
             def open_run(self):
+                if self.run:
+                    return
                 super().open_run()
                 if self.run:
+                    bind_run_edits(self)
                     self.bind_enter(self.entry)
                     self.entry.bind("<Mod4-x>", "break")
                     self.entry.bind("<Mod4-d>", "break")
