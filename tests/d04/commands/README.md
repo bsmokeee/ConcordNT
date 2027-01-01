@@ -1255,3 +1255,20 @@ Each [simulated output](#change-a-simulated-output-while-editing) has its own **
 | 150% | [Compact trace](mute-compact150.txt) | [Wide trace](mute-wide150.txt) |
 
 I used Codex and original MIT fixtures in [four offline guests](../README.md#plan-fresh-installed-desktop-runs). The controls affect only the preview. Real audio routing, playback, device changes and persistence across sessions remain outside this check.
+
+## Check mute at the volume slider
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8280353125) · [Action center](notices.py) · [Guest check](check_pair.py) · [Installed desktop check](../README.md#review-the-installed-desktop)
+
+The simulated slider reads **Volume (muted)** as soon as you reopen Win+A with a muted output selected. The label uses the existing slider, so you can check the setting before tabbing to **Mute output**. You can change the level for later without unmuting.
+
+1. Follow the [per-output mute steps](#mute-one-output-and-keep-its-volume) until you reopen the panel with Headphones muted at 55. Tab to the slider and press Right. The value becomes 56 and the label still says **Volume (muted)**.
+2. Tab to **Mute output** and press Enter. The check clears once. The label returns to **Volume** and the value stays at 56. Press Shift+Tab and Left to restore 55, then Tab and Space to mute again.
+3. Click Speakers. Its slider reads **Volume** even when you move it to zero. At 100, click the checkbox twice and watch the label change each time. Click Headphones to see **Volume (muted)** at 55. Continue the [game and draft return](#play-rain-garden-and-return-to-the-draft).
+
+| Shell scale | 1280 × 720 | 1920 × 1080 |
+| --- | --- | --- |
+| 100% | [Compact trace](volume-compact100.txt) | [Wide trace](volume-wide100.txt) |
+| 150% | [Compact trace](volume-compact150.txt) | [Wide trace](volume-wide150.txt) |
+
+The [four offline guests](../README.md#plan-fresh-installed-desktop-runs) check the slider label and checkbox together. They compare the font width plus the two focus margins with the mapped slider width. Pixel rendering, screen reader announcements and actual audio remain unverified. I used Codex and original MIT fixtures. Kiro suggested showing mute near the slider.

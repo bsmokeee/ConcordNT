@@ -133,15 +133,25 @@ class SoundPreview(tk.Frame):
         self.outputs.selection_set(notices.output)
         self.outputs.activate(notices.output)
         self.outputs.pack(fill="x")
-        self.level = tk.Scale(self, from_=0, to=100, orient="horizontal", label="Volume",
+        self.level = tk.Scale(self, from_=0, to=100, orient="horizontal",
                               variable=notices.levels[notices.output], takefocus=True,
                               font=font, bg=self["bg"], fg="white", highlightcolor="white",
                               troughcolor="#707880", activebackground="#005a9e")
         self.level.pack(fill="x")
-        self.mute = ttk.Checkbutton(self, text="Mute output", variable=notices.muted[notices.output])
+        self.mute = ttk.Checkbutton(self, text="Mute output", variable=notices.muted[notices.output],
+                                    command=self.label_volume)
         self.mute.pack(fill="x")
-        self.mute.bind("<Return>", lambda event: event.widget.invoke())
+        self.mute.bind("<Return>", self.toggle_mute)
+        self.label_volume()
         self.outputs.bind("<<ListboxSelect>>", self.select_output)
+
+    def toggle_mute(self, event):
+        self.mute.invoke()
+        return "break"
+
+    def label_volume(self):
+        muted = self.notices.muted[self.notices.output].get()
+        self.level.configure(label="Volume (muted)" if muted else "Volume")
 
     def select_output(self, event):
         selection = self.outputs.curselection()
@@ -151,6 +161,7 @@ class SoundPreview(tk.Frame):
         self.notices.output, = selection
         self.level.configure(variable=self.notices.levels[self.notices.output])
         self.mute.configure(variable=self.notices.muted[self.notices.output])
+        self.label_volume()
 
 
 class Center(Flyout):
