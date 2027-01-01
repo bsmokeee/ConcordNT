@@ -435,7 +435,7 @@ def blocked_launch(editor):
 
 
 def check_cues(steps, *, status=False):
-    """Compare only our own mapped buttons on the private 24-bit Xvfb."""
+    """Sample our own mapped buttons and bar on the private 24-bit Xvfb."""
     app.guest()
     from ctypes import CDLL, c_char_p, c_int, c_uint, c_ulong, c_void_p
 
@@ -453,7 +453,23 @@ def check_cues(steps, *, status=False):
     destroy = function("XDestroyImage", c_int, c_void_p)
     close = function("XCloseDisplay", c_int, c_void_p)
 
-    def sample(button):
+    def outside(button):
+        # The centered buttons have a gutter above them. The status
+        # buttons fill the bar height but have space on their left.
+        x = button.winfo_rootx() + (-1 if status else button.winfo_width() // 2)
+        y = button.winfo_rooty() + (button.winfo_height() // 2 if status else -1)
+        frame = root.winfo_containing(x, y)
+        assert frame in (desk.bar, desk.bar.master) and frame.winfo_depth() == 24, (button, frame)
+        left, top = x - frame.winfo_rootx(), y - frame.winfo_rooty()
+        assert 0 <= left < frame.winfo_width() and 0 <= top < frame.winfo_height()
+        image = get_image(display, frame.winfo_id(), left, top, 1, 1, 0xffffff, 2)
+        assert image
+        try:
+            return pixel(image, 0, 0)
+        finally:
+            destroy(image)
+
+    def sample(button, *, focused=False):
         assert isinstance(button, ttk.Button)
         if status:
             assert button.master is desk.bar.master
@@ -476,6 +492,12 @@ def check_cues(steps, *, status=False):
             # The clock can advance between the two samples.
             center = [] if button is desk.clock.button else [
                 pixel(image, i, h // 2) for i in range(6, w - 6)]
+            if focused:
+                # Immediately inside the two border lines, along the
+                # same straight runs. Exclude the same four-pixel corners.
+                inside = [pixel(image, i, j) for j in (2, h - 3) for i in range(4, w - 4)]
+                inside.extend(pixel(image, i, j) for i in (2, w - 3) for j in range(4, h - 4))
+                return (x, y, w, h, center), edge, inside
             return (x, y, w, h, center), edge
         finally:
             destroy(image)
@@ -500,7 +522,7 @@ def check_cues(steps, *, status=False):
                 button.focus_set()
                 root.update()
             assert root.focus_get() == button
-            geometry, edge = sample(button)
+            geometry, edge, inside = sample(button, focused=True)
             before, plain = idle[button]
             assert geometry == before and set(edge) == {0x000000}, (button, set(edge))
             ratio = (.05 + min(map(luminance, set(plain)))) / (.05 + luminance(edge[0]))
@@ -511,6 +533,15 @@ def check_cues(steps, *, status=False):
             name = "Clock" if button is desk.clock.button else button.cget("text")
             print("PASS status focus border" if status else "PASS focus border",
                   name, len(edge), "pixels, minimum", round(ratio, 2))
+            bar = outside(button)
+            assert len(inside) * 2 == len(edge)
+            inner = min(set(inside), key=luminance)
+            # The focused border was checked above against pure black.
+            inner_ratio = (luminance(inner) + .05) / .05
+            outer_ratio = (luminance(bar) + .05) / .05
+            assert min(inner_ratio, outer_ratio) >= 3, (name, hex(inner), hex(bar))
+            print(f"PASS adjacent focus {name} {len(inside)} inside {inner:06x} {inner_ratio:.2f}"
+                  f" bar {bar:06x} {outer_ratio:.2f}")
         origin.focus_set()
         root.update()
         assert root.focus_get() == origin and all(sample(b) == idle[b] for b in idle)
