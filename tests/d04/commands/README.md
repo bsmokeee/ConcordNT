@@ -1314,3 +1314,26 @@ Three early compact runs stopped on pointer navigation. In the last two, the lis
 | 150% | [Compact trace](hidden-compact150.txt) | [Wide trace](hidden-wide150.txt) |
 
 I used Codex and original MIT fixtures, including the arrow. The [four offline guests](../README.md#plan-fresh-installed-desktop-runs) visit all three pages by keyboard and pointer. The check measures focus and spacing and follows the game and unsaved draft through the second visit. More icons hides before Sound when space runs out. Real device integration, assistive technology and visual comparison with Windows remain open.
+
+## Settings and Task Manager shortcuts
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8282931227) · [Local keys](tasks.py) · [Name lookup](commands.py) · [Guest checks](check_pair.py)
+
+With the installed desktop focused, press **Win+I** or **Ctrl+Shift+Esc**. The status line names the unavailable tool. Focus stays on the taskbar button or in the Start filter so you can continue typing. Ctrl+Esc still opens Start. Search and Run keep their text and focus when you press either tool shortcut inside their input fields.
+
+| Tool | Local shortcut | Name accepted for an availability check |
+| --- | --- | --- |
+| Settings | Win+I | `Settings` or `ms-settings:` |
+| Task Manager | Ctrl+Shift+Esc | `Task Manager` or `taskmgr` |
+| Classic Control Panel | None added | `Control Panel` or `control` |
+
+I kept Settings distinct from [Control Panel](https://github.com/bsmokeee/ConcordNT/issues/41). The existing [unavailable tool messages](#unavailable-tools-in-start-search-and-run) cover Start, Search and Run. A subpage such as `ms-settings:display` still gets the unknown-name error. No URI or executable is dispatched.
+
+| Shell scale | 1280 × 720 | 1920 × 1080 |
+| --- | --- | --- |
+| 100% | [Compact trace](shortcuts-compact100.txt) | [Wide trace](shortcuts-wide100.txt) |
+| 150% | [Compact trace](shortcuts-compact150.txt) | [Wide trace](shortcuts-wide150.txt) |
+
+I used Codex and original MIT fixtures. The [offline guest check](../README.md#plan-fresh-installed-desktop-runs) exercises six aliases, six quoted names and five unknown inputs per surface while Pebble has unsaved text and Sprout stays open. It checks focus, lock modifiers, extra modifiers, history, app channels and request counts. The editor then resumes in the same buffer.
+
+[W06.02 and W11.01](https://github.com/bsmokeee/ConcordNT/issues/88) remain open. The shortcuts are local to this shell. Launching Settings or [the separate process view](../../d20/README.md), global keyboard handling, physical keys, screen readers and a Windows reference comparison remain unverified.
