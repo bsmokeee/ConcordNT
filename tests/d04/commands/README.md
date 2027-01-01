@@ -1094,4 +1094,28 @@ Both launch orders include keyboard switching. Only the second has an unsaved no
 2. Sprout opens beside Pebble. The guest checks Quiet hours, clearing notifications and returning from the status area with the keyboard.
 3. Focus moves to Sprout and back to Pebble. Alt+Tab, Alt+Esc and Task View return to Pebble. Search, Run and Start restore the same editor before the [close decisions](#keep-editing-after-a-taskbar-close).
 
-Previously I could move the failed launch before the edit or remove the keyboard return from a copy of any recording and still pass the check. Both changes now fail. I reused the four matching guest runs because the checker lives outside the staged image. It checks consistency of trusted logs. The exercise uses sample apps and synthetic input. It leaves audio switching, a real game and physical input open.
+Previously I could move the failed launch before the edit or remove the keyboard return from a copy of any recording and still pass the check. Both changes now fail. I reused the four matching guest runs because the checker lives outside the staged image. It checks consistency of trusted logs. The exercise uses sample apps and synthetic input. It leaves real audio switching, a real game and physical input open.
+
+## Change a simulated output while editing
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8275026275) · [Action center](notices.py) · [Guest check](check_pair.py) · [Installed desktop check](../README.md#review-the-installed-desktop)
+
+While Pebble has an unsaved note and Sprout is running, open **Win+A**. The **Sound output (simulated)** section holds two example outputs in memory. Each starts at 54. Closing the panel retains both levels for the current desktop session. This lab shortcut to the controls in Action center leaves a separate taskbar sound flyout and reference measurements open.
+
+| With two notices and Quiet hours on | Result |
+| --- | --- |
+| From Quiet hours, Tab through Dismiss selected and Clear all to the output list. Press Down, Tab and Right. | Headphones changes to 55. Speakers stays at 54. |
+| Press Shift+Tab, then Escape. | Focus returns from the output list to Pebble’s taskbar button. |
+| Open Win+A again. Click Speakers. Tab to Volume. Press Home and Left, then End and Right. | Headphones was still selected at 55 on reopening. Speakers starts at 54 and stops at 0 and 100. |
+| Click Headphones and press Escape. | Headphones is still at 55. Both tasks retain their locks and request counts. Quiet hours and notification history are intact. |
+
+The [interrupted edit](#review-the-interrupted-edit) continues. The same editor buffer and insertion point survive both visits. The desktop check requires both sound records after the successful second launch and before clearing notifications.
+
+I used the [paired guest setup](#wine-with-an-installed-app-running) and [four display settings](#compare-both-installed-desktop-sizes-and-scales) with the same options as the [draft runs](#keep-editing-after-a-taskbar-close). Each run checks that the panel fits above the bar and that the title, both list rows and the slider fit.
+
+| Shell scale | 1280 × 720 | 1920 × 1080 |
+| --- | --- | --- |
+| 100% | [Compact trace](sound-compact100.txt) | [Wide trace](sound-wide100.txt) |
+| 150% | [Compact trace](sound-compact150.txt) | [Wide trace](sound-wide150.txt) |
+
+I used Codex and original MIT fixtures on private Xvfb. The keys and pointer clicks are synthetic. These controls neither query nor change an audio device. The [D02 signal test](../../d02/README.md) is separate. Real routing, playback, a game, physical input, assistive technology and visual parity remain open.

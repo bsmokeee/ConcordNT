@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Session-only notifications for the paired installed desktop."""
+"""Session-only notifications and simulated sound controls for the paired desktop."""
 import tkinter as tk
 from tkinter import ttk
 
@@ -9,6 +9,9 @@ class Notices:
         self.owner = owner
         self.messages = []
         self.quiet = tk.BooleanVar(value=False)
+        # These two examples live only in this guest's desktop session.
+        self.output = 0
+        self.levels = [tk.IntVar(value=54), tk.IntVar(value=54)]
         self.timeout = None
         self.banner = tk.Label(owner.heading.master, bg="#005a9e", fg="white",
                                font=("DejaVu Sans", -round(13 * owner.scale)), padx=8)
@@ -111,6 +114,40 @@ class Flyout(tk.Toplevel):
         return "break"
 
 
+class SoundPreview(tk.Frame):
+    """Choose a simulated output without opening any audio endpoint."""
+
+    def __init__(self, parent, notices):
+        super().__init__(parent, bg="#24272b")
+        self.notices = notices
+        font = ("DejaVu Sans", -round(14 * notices.owner.scale))
+        self.title = tk.Label(self, text="Sound output (simulated)", anchor="w",
+                              font=font, bg=self["bg"], fg="white")
+        self.title.pack(fill="x")
+        self.outputs = tk.Listbox(self, height=2, exportselection=False, selectmode="browse",
+                                  bg="#373b41", fg="white", font=font, highlightcolor="white",
+                                  selectbackground="#005a9e", selectforeground="white",
+                                  activestyle="underline", takefocus=True)
+        self.outputs.insert("end", "Speakers", "Headphones")
+        self.outputs.selection_set(notices.output)
+        self.outputs.activate(notices.output)
+        self.outputs.pack(fill="x")
+        self.level = tk.Scale(self, from_=0, to=100, orient="horizontal", label="Volume",
+                              variable=notices.levels[notices.output], takefocus=True,
+                              font=font, bg=self["bg"], fg="white", highlightcolor="white",
+                              troughcolor="#707880", activebackground="#005a9e")
+        self.level.pack(fill="x")
+        self.outputs.bind("<<ListboxSelect>>", self.select_output)
+
+    def select_output(self, event):
+        selection = self.outputs.curselection()
+        if not selection:
+            self.outputs.selection_set(self.notices.output)
+            return
+        self.notices.output, = selection
+        self.level.configure(variable=self.notices.levels[self.notices.output])
+
+
 class Center(Flyout):
     def __init__(self, notices):
         owner = notices.owner
@@ -131,10 +168,12 @@ class Center(Flyout):
         self.quiet = ttk.Checkbutton(self, text="Quiet hours", variable=notices.quiet)
         self.dismiss = ttk.Button(self, text="Dismiss selected", command=self.dismiss_one)
         self.clear = ttk.Button(self, text="Clear all", command=self.clear_all)
+        self.sound = SoundPreview(self, notices)
         self.close = ttk.Button(self, text="Close", command=self.finish)
         for control in (self.quiet, self.dismiss, self.clear, self.close):
             control.pack(fill="x", pady=3)
             control.bind("<Return>", lambda event: event.widget.invoke())
+        self.sound.pack(fill="x", before=self.close, pady=3)
         self.refresh()
         self.bind("<Mod4-a>", self.finish)
         self.show(self.quiet)
