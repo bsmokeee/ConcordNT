@@ -1,0 +1,124 @@
+# SPDX-License-Identifier: MIT
+"""Check a compact paired-desktop trace against the local source files."""
+from collections import Counter
+from hashlib import sha256
+from pathlib import Path
+import re
+import sys
+
+
+COMMANDS = Path(__file__).resolve().parents[1]
+ROOT = COMMANDS.parents[2]
+
+# Guest names come from the staging recipe, never from the supplied trace.
+STAGED = {
+    "tests/d04/commands": (
+        "calendar_panel.py check_commands.py check_pair.py check_scale.py commands.py "
+        "guest_focus.py notices.py placement.py run.sh switcher.py tasks.py"
+    ),
+    "tests/d04": "shell.py home.sh home.c home.py drive.h",
+    "tests/d13": "dispatch.py",
+    "d03": "app-state catalog.py check.py desktop.py fixture.c orbit.wxs run.sh",
+    "tests/d04/taskbar": "desktop_bar.py run.sh sample.c workflow.py",
+    "tests/d04/pins": "check_pins.py pins.py run.sh",
+    "tests/d04/native": "check_native.py native.py pebble.c run.sh",
+    "prototypes/desktop": "start.png",
+    "apps/explorer": (
+        "actions.c build.sh desktop.c explorer.css main.c media.c open.c "
+        "org.concordnt.Explorer.desktop pane.c scan.c scan.h ui.h window.c"
+    ),
+}
+
+
+def digest(name):
+    path = ROOT / name
+    if path.resolve(strict=True) != path or not path.is_file():
+        raise ValueError(f"Expected a regular checkout file at {name}")
+    return sha256(path.read_bytes()).hexdigest()
+
+
+def staged_hashes():
+    for directory, names in STAGED.items():
+        for name in names.split():
+            guest = f"{directory}/{name}"
+            source = guest
+            if directory == "d03":
+                source = "tools/app-state" if name == "app-state" else f"tests/{guest}"
+            yield guest, digest(source)
+
+
+def check(text):
+    lines = text.splitlines()
+    counts = Counter(lines)
+    staged = dict(staged_hashes())
+    rows = [line for line in lines if "  /lab/" in line]
+    if len(rows) != len(staged):
+        raise ValueError(f"Expected {len(staged)} staged records, found {len(rows)}")
+    for name, expected in staged.items():
+        if counts[f"{expected}  /lab/{name}"] != 1:
+            raise ValueError(f"Missing, duplicate or changed staged input {name}")
+    for label in ("D09", "D13"):
+        prefix = f"SHA-256 of {label} inputs "
+        expected = digest(f"tests/{label.lower()}/inputs.tsv")
+        if [s for s in lines if s.startswith(prefix)] != [prefix + expected]:
+            raise ValueError(f"Missing or changed {label} input list")
+
+    # Check the complete normalized process records, including the one refused launch.
+    launches = Counter()
+    for app, successes in (("Sprout", 5), ("Pebble", 5), ("Orbit", 1)):
+        command = f"{app} with"
+        if app != "Pebble":
+            command += (f" /home/a04/winelab/.concordnt-apps/{app.lower()}/active/prefix"
+                        f"/drive_c/users/a04/AppData/Local/{app}.exe")
+        launches[f"{command} --taskbar <launch-id> exit 0"] = successes
+        if app == "Sprout":
+            launches[f"{command} --taskbar <launch-id> exit 1"] = 1
+    if Counter(s for s in lines if "--taskbar" in s or "<launch-id>" in s) != launches:
+        raise ValueError("Unexpected taskbar launch records or unnormalized launch IDs")
+
+    layouts = [s for s in lines if s.startswith("PASS paired layout ")]
+    if len(layouts) != 2:
+        raise ValueError("Expected two compact layout records")
+    for pair, line in zip(("Sprout Pebble", "Pebble Sprout"), layouts):
+        pattern = rf"PASS paired layout 1280x720 1\.5 {pair} text and bar px \d+ \d+ both directions"
+        if not re.fullmatch(pattern, line):
+            raise ValueError(f"Unexpected compact layout for {pair}")
+    milestones = [
+        "Geometry and scale 1280x720 1.5",
+        "PASS pair Sprout then Pebble both locked, survivor responsive",
+        "PASS unsaved note, same buffer, line 2 offset 10 to 11",
+        "PASS pair Pebble then Sprout both locked, survivor responsive",
+        "PASS Orbit and Pebble, third Run refused, Win+T returns to Orbit alone",
+        "Sprout uninstall exit 0",
+        "Pebble uninstall exit 0",
+        "Orbit uninstall exit 0",
+        "PASS eleven launches, all three removals",
+        "D04 installed pair passed",
+        "B01_EXIT=0",
+    ]
+    if [s for s in lines if s in milestones or " uninstall exit " in s or
+            s.startswith("Geometry and scale ")] != milestones:
+        raise ValueError("Missing, duplicated or out-of-order lifecycle evidence")
+    if (not text.endswith("B01_EXIT=0\n") or text.count("B01_EXIT=") != 1 or
+            "Traceback (most recent call last)" in text):
+        raise ValueError("Incomplete or conflicting guest result")
+    return len(staged)
+
+
+def main():
+    if len(sys.argv) != 2 or not re.fullmatch(r"[a-z0-9-]+\.txt", sys.argv[1]):
+        sys.exit("Supply one trace name such as local-folder.txt")
+    path = COMMANDS / sys.argv[1]
+    try:
+        if path.resolve(strict=True) != path or not path.is_file():
+            sys.exit("Expected a regular trace file")
+        checked = check(path.read_text(encoding="utf-8"))
+    except OSError:
+        sys.exit("Could not read the trace or a checkout input")
+    except ValueError as exc:
+        sys.exit(str(exc))
+    print(f"PASS {checked} staged hashes, two input lists and compact desktop lifecycle records")
+
+
+if __name__ == "__main__":
+    main()
