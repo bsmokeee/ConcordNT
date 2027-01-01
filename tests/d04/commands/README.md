@@ -1215,3 +1215,26 @@ My first four compact 150% attempts stopped at the focus check. In the diagnosti
 | 150% | [Compact trace](kept-compact150.txt) | [Wide trace](kept-wide150.txt) |
 
 I used Codex with the existing MIT fixtures. The result covers the trusted private guest with synthetic input. Competing clients, hardware input, compositor behavior, assistive technology, saving and crash recovery remain open.
+
+## Focus contrast inside and outside the ring
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8279066169) · [Style](tasks.py) · [Guest measurements](check_pair.py) · [Installed desktop check](../README.md#review-the-installed-desktop)
+
+I found that the [earlier 7.48 ratio](#keyboard-focus-at-the-clock-and-desktop-edge) could coexist with two black pixels touching across the inner boundary. On the first compact 150% run, the Start button’s black focus ring met a black dot on the inside. The check stopped there at 1.00. I kept the two black border lines and changed the enabled focus dots to blue (`#356e96`). The button size, Start artwork and keyboard order stayed the same.
+
+| Comparison to the black ring | Samples for each control | Minimum measured ratio |
+| --- | --- | ---: |
+| Change on focus | Same border pixels while unfocused | 7.48 |
+| Inside | Adjacent line on all four sides, excluding four pixels at each end | 3.82 |
+| Outside | One neighboring bar pixel above the center or immediately left of a status control | 18.66 |
+
+I used 3 as the minimum for the two new comparisons before rounding. The guest takes the darkest inner sample and checks the outside point belongs to the taskbar frame before reading it. It discards the images and logs counts, colors and ratios. The guest still checks that other controls remain unchanged and that moving focus back restores the initial samples.
+
+Each trace covers ten centered button samples plus the clock, Notifications and Show desktop in both launch orders. The [verifier](evidence/verify_pair.py) checks 16 pairs of measurements in order per display. The last column of `--installed` reports the change on focus. Look for `PASS adjacent focus` in the traces for the two neighboring colors.
+
+| Shell scale | 1280 × 720 | 1920 × 1080 |
+| --- | --- | --- |
+| 100% | [Compact trace](adjacent-compact100.txt) | [Wide trace](adjacent-wide100.txt) |
+| 150% | [Compact trace](adjacent-compact150.txt) | [Wide trace](adjacent-wide150.txt) |
+
+I used Codex and existing MIT fixtures in the [four private guests](../README.md#plan-fresh-installed-desktop-runs). These samples cover enabled buttons without hover or press. Corners, the rest of the outside perimeter, high contrast themes, physical displays, assistive technology and comparison with Windows remain open.

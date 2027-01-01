@@ -124,6 +124,27 @@ def check_return(lines, refused):
         raise ValueError("Expected the hidden editor to return after the failed launch")
 
 
+def check_neighbors(lines, scale):
+    # The two-line black ring has twice as many samples as the adjacent
+    # one-line inset. Keep each measurement with its own control and run.
+    start, icon, label, clock, notice, edge = (
+        (120, 80, 242, 172, 104, 110) if scale == "1" else (184, 124, 386, 262, 154, 158))
+    status = {"Clock": clock, "Notifications": notice, "Show desktop": edge}
+    order = [
+        ("Start", start), ("Search", icon), ("Concord Explorer", icon), ("Setup files", label),
+        *status.items(), ("Task View", icon), ("Hide Sprout", label), ("Hide Pebble", label),
+        ("Close Pebble", icon), *status.items(), ("Sprout", label), ("Concord Explorer", icon),
+    ]
+    expected = []
+    for name, count in order:
+        prefix = "status " if name in status else ""
+        expected.append(f"PASS {prefix}focus border {name} {2 * count} pixels, minimum 7.48")
+        expected.append(f"PASS adjacent focus {name} {count} inside 356e96 3.82 bar edf2f8 18.66")
+    prefixes = ("PASS focus border", "PASS status focus", "PASS adjacent focus")
+    if [s for s in lines if s.startswith(prefixes)] != expected:
+        raise ValueError("Unexpected focus border or adjacent contrast evidence")
+
+
 def check(text):
     lines = text.splitlines()
     counts = Counter(lines)
@@ -159,6 +180,7 @@ def check(text):
             r"Geometry and scale (1280x720|1920x1080) (1|1\.5)", geometry[0]):
         raise ValueError("Expected one supported geometry at 100% or 150%")
     size, scale = geometry[0].split()[-2:]
+    check_neighbors(lines, scale)
     layouts = [s for s in lines if s.startswith("PASS paired layout ")]
     if len(layouts) != 2:
         raise ValueError("Expected two paired layout records")
@@ -231,7 +253,7 @@ def main():
             sys.exit("Cannot build the plan from regular checkout files")
         return
     if len(sys.argv) != 2 or not re.fullmatch(r"[a-z0-9-]+\.txt", sys.argv[1]):
-        sys.exit("Supply --plan or one trace name such as kept-compact100.txt")
+        sys.exit("Supply --plan or one trace name such as adjacent-compact100.txt")
     path = COMMANDS / sys.argv[1]
     try:
         if path.resolve(strict=True) != path or not path.is_file():

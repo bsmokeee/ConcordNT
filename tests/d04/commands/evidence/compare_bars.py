@@ -163,7 +163,7 @@ def main():
     def read(name):
         return regular(here.parent / name).read_text(encoding="utf-8")
 
-    grid = "kept" if args.installed else args.display_grid
+    grid = "adjacent" if args.installed else args.display_grid
     if grid:
         labels = ("compact100", "compact150", "wide100", "wide150")
         traces = {name: read(f"{grid}-{name}.txt") for name in labels}
@@ -177,9 +177,9 @@ def main():
                 except ValueError as error:
                     raise ValueError(f"{name}: {error}") from error
         measurements = compare_grid(*traces.values())
-        if grid in ("labels", "contrast", "kept"):
+        if args.installed or grid in ("labels", "contrast"):
             compare_hints(traces)
-        if grid in ("contrast", "kept"):
+        if args.installed or grid == "contrast":
             controls = [read(f"labels-{name}.txt") for name in labels]
             for before, after in zip(compare_grid(*controls), measurements):
                 require(before[:4] == after[:4], "taskbar dimensions changed")
@@ -192,7 +192,8 @@ def main():
         measurements = compare(read(small), read(large))
     if args.installed:
         print("PASS installed desktop, four traces match this checkout and the display checks")
-    print("Scale  Sprout-px  group-px  icon-button-px  spare-px  min-focus-ratio")
+    heading = "min-focus-change-ratio" if args.installed else "min-focus-ratio"
+    print("Scale  Sprout-px  group-px  icon-button-px  spare-px ", heading)
     for label, values in zip(labels, measurements):
         print(label, *values, sep="    ")
 

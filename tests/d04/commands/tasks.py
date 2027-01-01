@@ -248,10 +248,11 @@ class PairDesktop(CommandDesktop):
         self.home_button.pack(before=self.files)
         # Tab follows sibling stacking order, independently of pack order.
         self.home_button.tkraise(self.start)
-        # Recolor the existing two Clam border lines. Keep the button size,
-        # label, transparent emblem and interior focus mark unchanged.
+        # Keep the black two-pixel ring distinct from Clam's dotted inset
+        # without changing layout, the label or the transparent emblem.
         edge = [("focus", "!disabled", "#000000")]
-        ttk.Style(self.root).map("Bar.TButton", bordercolor=edge, lightcolor=edge, darkcolor=edge)
+        ttk.Style(self.root).map("Bar.TButton", bordercolor=edge, lightcolor=edge, darkcolor=edge,
+                                 focuscolor=[("focus", "!disabled", "#356e96")])
         for button in (self.start, self.home_button, self.files, *self.pins.values()):
             button.configure(style="Bar.TButton")
         for key in ("<ButtonRelease-3>", "<Shift-F10>", "<Menu>"):
