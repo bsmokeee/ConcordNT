@@ -94,7 +94,7 @@ class PairDesktop(CommandDesktop):
 
             def review(self, value):
                 owner = self.owner
-                if self.run or not owner.tasks:
+                if not owner.tasks:
                     return super().review(value)
                 if self.modal or self.child or owner.dialog is not self.root:
                     return
@@ -107,32 +107,40 @@ class PairDesktop(CommandDesktop):
                 task = owner.tasks.get(pkg)
                 if not task:
                     return super().review(value)
+                run = self.run
+                source = "Run" if run else "Search"
                 phase, requests = task.phase, task.requests
                 if phase not in ("shown", "hidden"):
-                    self.error("The window is changing. Try Search again.")
+                    self.error(f"The window is changing. Try {source} again.")
                     return
 
                 def selection():
+                    if run:
+                        return self.value.get()
                     return self.query.get(), self.results.curselection()
 
-                original = selection()
+                original = value if run else selection()
                 action = "Restore and switch" if phase == "hidden" else "Switch"
-                modal = self.popup("Switch to a running app", self.search)
+                modal = self.popup("Switch to a running app", self.entry if run else self.search)
 
                 def switch():
                     if (self.modal is not modal or owner.dialog is not self.root or
-                            self.root.grab_current() is not modal or self.child or self.run):
+                            self.root.grab_current() is not modal or self.child or self.run is not run):
                         return
                     self.dismiss()
                     try:
                         if (self.resolve(value) != title or selection() != original or
                                 owner.tasks.get(pkg) is not task or
                                 (task.phase, task.requests) != (phase, requests)):
-                            raise ValueError("The window or selection changed. Check Search again.")
+                            raise ValueError(f"The window or selection changed. Check {source} again.")
                     except ValueError as exc:
                         self.error(str(exc))
                         return
-                    self.close()
+                    if run:
+                        self.close_run()
+                    # A direct Win+R closes its parent too. Nested Run leaves Search open.
+                    if owner.dialog is self.root:
+                        self.close()
                     owner.request(pkg, task, activate=True, allow_restore=True)
 
                 self.label = tk.StringVar(value=f"{action} to {title}?\n{self.programs[title]}")

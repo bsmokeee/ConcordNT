@@ -1653,7 +1653,7 @@ def check_run_browse(first, second):
         assert panel.value.get() == f'"{name}"' and panel.entry.selection_present()
         keys.press("Return")
         assert root.focus_get() == panel.decline and root.grab_current() == panel.modal
-        assert panel.label.get().splitlines()[:2] == [f"Open {pkg.name}?", name]
+        assert panel.label.get().splitlines() == [f"Switch to {pkg.name}?", name]
         keys.press("Escape")
         assert root.focus_get() == panel.entry and panel.value.get() == f'"{name}"'
 
@@ -2231,19 +2231,26 @@ def check_dismissal():
     print("PASS pointer dismissed second Sprout, reopen and four Delete keys, empty focus")
 
 
-def check_search_switch(first, second):
+def check_command_switch(first, second, *, run):
     from copy import copy
 
+    source = "Run" if run else "Search"
     a, b = desk.tasks[first], desk.tasks[second]
     before = app.channels(), desk.recent.copy(), desk.notices.messages.copy(), desk.filter.get()
     counts = a.requests, b.requests
 
-    def review(pkg, action="Switch"):
-        panel = app.shortcut("s")
-        panel.query.set(pkg.name[:3])
-        root.update()
-        assert panel.results.get(0, "end") == (pkg.name,)
-        keys.press("Down")
+    def review(pkg, action="Switch", *, nested=False):
+        panel = app.shortcut("r" if run and not nested else "s")
+        if run:
+            if nested:
+                keys.press("r", 0x40)
+            assert root.focus_get() == panel.entry and root.grab_current() == panel.run
+            panel.value.set(f'"{catalog.target(pkg).name}"')
+        else:
+            panel.query.set(pkg.name[:3])
+            root.update()
+            assert panel.results.get(0, "end") == (pkg.name,)
+            keys.press("Down")
         keys.press("Return")
         assert panel.modal.title() == "Switch to a running app"
         assert root.grab_current() == panel.modal and root.focus_get() == panel.decline
@@ -2258,10 +2265,10 @@ def check_search_switch(first, second):
             assert pkg == second
             return False
 
-    for change in ("query", "registration", "identity", "visibility"):
+    for change in ("input", "registration", "identity", "visibility"):
         panel = review(second)
-        if change == "query":
-            panel.query.set(first.name)
+        if change == "input":
+            (panel.value if run else panel.query).set(first.name)
         elif change == "visibility":
             for phase in ("hidden", "shown"):
                 desk.request(second, b)
@@ -2281,14 +2288,18 @@ def check_search_switch(first, second):
             desk.tasks[second] = b
             desk.catalog = catalog
         root.update()
-        assert not desk.busy.get() and panel.modal.title() == "Search"
+        assert not desk.busy.get() and panel.modal.title() == source
         assert root.grab_current() == panel.modal and root.focus_get().cget("text") == "OK"
         keys.press("Return")
-        assert not panel.modal and root.focus_get() == panel.search
+        assert not panel.modal and root.focus_get() == (panel.entry if run else panel.search)
+        if run:
+            assert root.grab_current() == panel.run
+            if change == "input":
+                assert panel.value.get() == first.name
         keys.press("Escape")
         assert not desk.dialog and root.focus_get() == desk.search
         assert (a.requests, b.requests) == (counts[0], counts[1] + (2 if change == "visibility" else 0))
-    print("PASS Search refused changed query, registration, task and repeated visibility", second.name)
+    print("PASS", source, "refused changed input, registration, task and repeated visibility", second.name)
 
     for pkg, task, peer in ((second, b, a), (first, a, b)):
         restoring = task is a
@@ -2297,7 +2308,7 @@ def check_search_switch(first, second):
             until(lambda: task.phase == "hidden")
         count, other = task.requests, peer.requests
         label = "Restore and switch" if restoring else "Switch"
-        panel = review(pkg, label)
+        panel = review(pkg, label, nested=run and restoring)
         ui.key(panel.accept, "space")
         assert not desk.dialog and not root.grab_current()
         until(lambda: not desk.busy.get())
@@ -2308,7 +2319,7 @@ def check_search_switch(first, second):
         assert not list(a.channel.iterdir()) and not list(b.channel.iterdir())
         assert locked(first) and locked(second)
         assert (app.channels(), desk.recent, desk.notices.messages, desk.filter.get()) == before
-        print("PASS Search", label, pkg.name, "same window, locks and history")
+        print("PASS", source, label, pkg.name, "same window, locks and history")
 
 
 def check_start_switch(first, second):
@@ -2408,7 +2419,8 @@ def overlap(first, second, retired=None):
             check_unavailable(first)
         check_snap(first, second)
         check_window_menu(first, second)
-        check_search_switch(first, second)
+        check_command_switch(first, second, run=False)
+        check_command_switch(first, second, run=True)
         check_start_switch(first, second)
     if editing:
         edit(a, "continue", "continued")
@@ -2657,8 +2669,15 @@ def routes(first, second, route):
 
     # Submitting another spelling of the already-running app must not
     # reserve a new channel or leave pending history for the next app.
+    count = a.requests
     confirm(first, "Run", first.name.upper())
-    assert "already" in desk.status.get() and desk.tasks[first] is a
+    if desk.home_button:
+        until(lambda: not desk.busy.get())
+        assert desk.status.get() == "Switched to " + first.name
+        assert desk.last_switch is a and a.requests == count + 1
+    else:
+        assert "already" in desk.status.get()
+    assert desk.tasks[first] is a
     assert desk.pending is None and desk.recent == history
     assert app.channels() - before == {a.channel}
     value = f'"{catalog.target(second).name}"' if route == "Run" else None
