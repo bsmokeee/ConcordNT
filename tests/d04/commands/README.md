@@ -1238,3 +1238,20 @@ Each trace covers ten centered button samples plus the clock, Notifications and 
 | 150% | [Compact trace](adjacent-compact150.txt) | [Wide trace](adjacent-wide150.txt) |
 
 I used Codex and existing MIT fixtures in the [four private guests](../README.md#plan-fresh-installed-desktop-runs). These samples cover enabled buttons without hover or press. Corners, the rest of the outside perimeter, high contrast themes, physical displays, assistive technology and comparison with Windows remain open.
+
+## Mute one output and keep its volume
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8279767341) · [Action center](notices.py) · [Guest check](check_pair.py) · [Installed desktop check](../README.md#review-the-installed-desktop)
+
+Each [simulated output](#change-a-simulated-output-while-editing) has its own **Mute output** checkbox state. Moving the slider to zero leaves the checkbox alone. Changing the checkbox keeps the slider where you left it. Closing Action center retains both settings until the desktop session ends.
+
+1. With the draft open and [Rain Garden](#play-rain-garden-and-return-to-the-draft) paused at move 2, open **Win+A**. Select Headphones and set Volume to 55. Press Tab and Space to mute. Press Shift+Tab twice to return to the output list, then Escape to return to Pebble’s taskbar button.
+2. Reopen **Win+A**. Headphones still shows 55 with the box checked. Click Speakers. Its box stays clear as you move the slider from 54 to 0 and then 100. Click **Mute output** twice. Speakers returns to unmuted at 100. Select Headphones again and check that it remains muted at 55.
+3. Close the panel, clear notifications, finish the game and switch back to Pebble. Both output settings survive. The [trace verifier](evidence/verify_pair.py) checks both mute records in order during the interrupted edit.
+
+| Shell scale | 1280 × 720 | 1920 × 1080 |
+| --- | --- | --- |
+| 100% | [Compact trace](mute-compact100.txt) | [Wide trace](mute-wide100.txt) |
+| 150% | [Compact trace](mute-compact150.txt) | [Wide trace](mute-wide150.txt) |
+
+I used Codex and original MIT fixtures in [four offline guests](../README.md#plan-fresh-installed-desktop-runs). The controls affect only the preview. Real audio routing, playback, device changes and persistence across sessions remain outside this check.

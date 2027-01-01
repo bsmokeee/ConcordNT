@@ -2572,7 +2572,7 @@ def check_sound(editor, peer):
     keys.press("a", 0x40)
     panel = desk.dialog
     sound = panel.sound
-    for widget in (panel, sound, sound.title, sound.outputs, sound.level, panel.close):
+    for widget in (panel, sound, sound.title, sound.outputs, sound.level, sound.mute, panel.close):
         visible(widget)
     assert panel.winfo_rooty() + panel.winfo_height() <= desk.bar.master.winfo_rooty()
     assert root.focus_get() == panel.quiet and root.grab_current() == panel
@@ -2587,6 +2587,13 @@ def check_sound(editor, peer):
     assert root.focus_get() == sound.level
     keys.press("Right")
     assert sound.level.get() == 55 and [v.get() for v in notices.levels] == [54, 55]
+    keys.press("Tab")
+    assert root.focus_get() == sound.mute and sound.mute.instate(["!selected"])
+    keys.press("space")
+    assert sound.mute.instate(["selected"]) and sound.level.get() == 55
+    assert [v.get() for v in notices.muted] == [False, True]
+    keys.press("Tab", 1)
+    assert root.focus_get() == sound.level
     keys.press("Tab", 1)
     assert root.focus_get() == sound.outputs
     keys.press("Escape")
@@ -2598,6 +2605,7 @@ def check_sound(editor, peer):
     sound = panel.sound
     rows = sound.outputs
     assert rows.curselection() == (1,) and sound.level.get() == 55
+    assert sound.mute.instate(["selected"])
     for index, expected in ((0, 54), (1, 55)):
         _, y, _, height = rows.bbox(index)
         for event in ("ButtonPress-1", "ButtonRelease-1"):
@@ -2605,13 +2613,23 @@ def check_sound(editor, peer):
         root.update()
         assert rows.curselection() == (index,) and notices.output == index
         assert sound.level.get() == expected
+        assert sound.mute.instate(["selected" if index else "!selected"])
         if index == 0:
             keys.press("Tab")
             assert root.focus_get() == sound.level
             for key, value in (("Home", 0), ("Left", 0), ("End", 100), ("Right", 100)):
                 keys.press(key)
                 assert sound.level.get() == value
+                assert sound.mute.instate(["!selected"])
+            for muted in (True, False):
+                for event in ("ButtonPress-1", "ButtonRelease-1"):
+                    sound.mute.event_generate("<" + event + ">", x=8, y=8)
+                root.update()
+                assert [v.get() for v in notices.muted] == [muted, True]
+                assert sound.mute.instate(["selected" if muted else "!selected"])
+                assert sound.level.get() == 100
     assert [v.get() for v in notices.levels] == [100, 55]
+    print("PASS output mute, Space kept Headphones 55 muted, pointer restored Speakers 100")
     keys.press("Escape")
     assert not desk.dialog and not root.grab_current() and root.focus_get() == opener
     assert notices.quiet.get() and not notices.banner.winfo_ismapped()
@@ -2985,6 +3003,11 @@ def overlap(first, second, retired=None):
         if garden is not None:
             play_garden(a, b, garden)
         switch_to(first, second)
+        if editing:
+            assert desk.notices.output == 1
+            assert [v.get() for v in desk.notices.muted] == [False, True]
+            assert [v.get() for v in desk.notices.levels] == [100, 55]
+            print("PASS output mute, returned to Pebble with Speakers 100 and Headphones 55 muted")
         number_switch(second, "3")
         number_switch(first, "2", hidden=True)
         check_switcher(first, second)

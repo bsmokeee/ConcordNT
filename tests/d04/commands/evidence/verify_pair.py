@@ -88,10 +88,12 @@ def check_return(lines, refused):
     start = lines.index("Pebble GTK edited") + 1
     stop = lines.index("Pebble GTK question 1, Keep editing focused")
     draft = lines[start:stop]
+    if any(s.startswith("PASS output mute") for s in lines[:start] + lines[stop:]):
+        raise ValueError("Unexpected output mute record outside the unsaved note")
     banner = "PASS notifications Pebble banner and Win+A return"
     returned = "PASS blocked Sprout, no task or history, keyboard return to Pebble"
     events = ("PASS notifications ", "PASS blocked ", "PASS Start row ", "PASS Win+B ",
-              "PASS simulated sound", "PASS Rain Garden",
+              "PASS simulated sound", "PASS output mute", "PASS Rain Garden",
               "PASS client focus ", "PASS Alt+Tab ", "PASS Alt+Esc ", "PASS Task View Escape",
               "PASS Search Restore ", "PASS Run Restore ")
     observed = [s for s in draft if s.startswith(events) or "--taskbar" in s]
@@ -100,12 +102,14 @@ def check_return(lines, refused):
         "PASS Start row Open only beside a running client Sprout",
         "PASS Rain Garden edge and stone blocked, first drop at move 2",
         "PASS simulated sound, keyboard Headphones 55 and Escape to Pebble",
+        "PASS output mute, Space kept Headphones 55 muted, pointer restored Speakers 100",
         "PASS simulated sound, pointer Speakers 0 to 100, Headphones 55, both tasks intact",
         "PASS notifications Pebble quiet and clear",
         "PASS Win+B arrows, both panels, Escape and Tab Pebble Sprout",
         "PASS client focus Sprout beside Pebble shell released, one request",
         "PASS Rain Garden resumed at move 2, second drop at 6, bloom at 10, restart",
         "PASS client focus Pebble beside Sprout shell released, one request",
+        "PASS output mute, returned to Pebble with Speakers 100 and Headphones 55 muted",
         "PASS Alt+Tab Escape, reverse release to Sprout sticky restore to Pebble",
         "PASS Alt+Esc direct switch and return Pebble Sprout",
         "PASS Task View Escape, pointer to Sprout stale refusal and keyboard restore to Pebble",
@@ -253,7 +257,7 @@ def main():
             sys.exit("Cannot build the plan from regular checkout files")
         return
     if len(sys.argv) != 2 or not re.fullmatch(r"[a-z0-9-]+\.txt", sys.argv[1]):
-        sys.exit("Supply --plan or one trace name such as adjacent-compact100.txt")
+        sys.exit("Supply --plan or one trace name such as mute-compact100.txt")
     path = COMMANDS / sys.argv[1]
     try:
         if path.resolve(strict=True) != path or not path.is_file():
