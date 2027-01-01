@@ -1175,3 +1175,26 @@ Add `concordnt.garden=1` to the [paired keyboard runs](#keyboard-choices-for-an-
 On the private Xvfb display the driver supplies initial focus to Sprout, then checks the original X window before each synthetic key. The game handles Win32 key messages for its own focused window. For each of the 15 inputs it must complete a board paint and report the expected tile, collected drops, move count and completion state on the existing per-launch test channel. No game progress is saved.
 
 I used Codex and original MIT fixtures and drew the game with simple shapes. The test checks a single sample and trusted guest inputs. It leaves pixel accuracy, physical input, accessibility technology, real sound, frame timing, accelerated rendering and other games open.
+
+## Type after returning to the note
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8277031192) · [Pebble](../native/pebble.c) · [Private keyboard driver](guest_focus.py) · [Review the installed desktop](../README.md#review-the-installed-desktop)
+
+Use the [Rain Garden walkthrough and guest options](#play-rain-garden-and-return-to-the-draft) with the current sources. After the game, press Escape with Discard focused, then reopen the question and press Enter on Keep editing. Switch to the same Pebble window. The caret should still be after the word `draft` on line two of the fixed sample.
+
+| Key | Expected word | Character offset within the line |
+| --- | --- | --- |
+| s | drafts | 11 |
+| Backspace | draft | 10 |
+| s | drafts | 11 |
+
+Pebble creates the initial three-line sample in memory and places the caret at offset 10. The paired driver now sends the three fixed keys above through XTEST. It checks the focused X window before each key and waits for a separate acknowledgement before continuing. Pebble checks the active text view, original buffer, one change per key, entire expected text, caret and lack of a selection. The test channel carries acknowledgements without the note text. Sprout stays open with no further requests. The final [deliberate Discard](#keyboard-choices-for-an-unsaved-note) and removal checks still run.
+
+| Shell scale | 1280 × 720 | 1920 × 1080 |
+| --- | --- | --- |
+| 100% | [Compact trace](typing-compact100.txt) | [Wide trace](typing-wide100.txt) |
+| 150% | [Compact trace](typing-compact150.txt) | [Wide trace](typing-wide150.txt) |
+
+On compact 150% my first activation request after Keep editing failed the desktop switch check. The second attempt stopped at the existing Win32-only focus helper. Both stopped before typing. I kept the [ordinary switch policy](tasks.py) and added a test-only focus transfer to one mapped Pebble window on bare Xvfb. It refuses while a close question exists. After typing, the driver returns to Pebble’s taskbar button. Automatic focus return after the dialog remains open.
+
+I used Codex and the existing MIT fixtures. Earlier note-only runs without paired activation still insert `!` directly into the buffer. Run this check only on the disposable guest’s private Xvfb display with trusted fixtures. Physical keyboards, input methods, assistive technology, saving and crash recovery remain open.
