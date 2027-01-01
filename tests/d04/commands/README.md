@@ -1589,3 +1589,25 @@ Open **Pinned** beside [Recent apps](#choose-a-recent-app-in-start). From the li
 I used Codex and original MIT fixtures. The [offline guest](../README.md#plan-fresh-installed-desktop-runs) uses synthetic input. Start pins live in memory for one desktop session. The menu is a temporary layout. Editing pins while clients run, a persistent pinned grid and physical accessibility remain open.
 
 I moved both buttons around the center after the first compact 150% run caught overlap with the heading. With that change, the first wide 100% run stopped during Task View on the return to Pebble. The combined dialog, grab and shell focus assertion failed after the busy flag cleared. I kept the failed run locally and repeated just that display with identical emulator, kernel, guest image and arguments. The linked trace is the passing repeat. The first run did not record which condition failed. Task View focus remains an open investigation.
+
+## Check Task View focus after activation
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8292598720) · [Guest checks](check_pair.py) · [Editor focus query](guest_focus.py) · [Installed check](../README.md#review-the-installed-desktop)
+
+I followed up on the [wide Task View failure](#pin-apps-to-start-for-this-session) with separate observations. In the guest, reach Task View with Tab, open it with Enter, dismiss it with Escape, reopen with Space and choose the first app with Enter. The driver checks the shell as soon as its existing wait for the busy flag ends. It reads the X server separately when returning to Pebble. This query never moves focus.
+
+| Observation | What the driver requires |
+| --- | --- |
+| Shell | No dialog, grab, shell focus or visible hint. The status identifies the intended switch. |
+| Clients | Both original tasks remain. The target is shown and received one request. The other task received none. |
+| Pebble with an unsaved note | The unique mapped editor has X11 keyboard focus with no unsaved-note prompt. The [later typing check](#type-after-returning-to-the-note) still verifies the edit. |
+| Sprout | This step checks release by the shell. It makes no separate probe of the game's focus. |
+
+A failed assertion retains the observed flags, task phase, request counts and a short result category in the guest log. A failed send, a negative focus acknowledgement and focus retained by the shell have separate labels. I used synthetic inputs to check 29 failure cases in isolation.
+
+| Shell scale | 1280 × 720 | 1920 × 1080 |
+| --- | --- | --- |
+| 100% | [Compact trace](viewreturn-compact100.txt) | [Wide trace](viewreturn-wide100.txt) |
+| 150% | [Compact trace](viewreturn-compact150.txt) | [Wide trace](viewreturn-wide150.txt) |
+
+I used Codex with original MIT fixtures and read-only diagnostic advice from MotionParity. Only the guest driver changed among staged files. The two focus readings are sequential. The private Xvfb display uses a known fixture title, which cannot establish identity on a shared desktop. The earlier failure has no such readings and remains unexplained.

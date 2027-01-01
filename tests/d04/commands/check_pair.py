@@ -2596,6 +2596,37 @@ def check_run_browse(first, second):
           "keyboard", second.name, "confirmation and return")
 
 
+def check_view_return(first, second, a, b, counts, hint):
+    from guest_focus import focused_note
+
+    # Take the shell readings before querying the X server. Do not pump
+    # events, request focus or give a late transition another chance.
+    focus = root.focus_get()
+    status = desk.status.get()
+    switched = "Switched to " + first.name
+    outcome = {switched: "switched", first.name + " did not report focus.": "inactive",
+               "Focus stayed in the shell instead of " + first.name + ".": "retained",
+               "Cannot send task request.": "unsent"}.get(status, "other")
+    target, peer = a.requests - counts[0], b.requests - counts[1]
+    snapshot = dict(dialog=bool(desk.dialog), grab=bool(root.grab_current()),
+                    shell_focus=focus is not None, hint=bool(hint.winfo_ismapped()),
+                    result=outcome, requests=(target, peer), phase=a.phase,
+                    same_clients=desk.tasks.get(first) is a and desk.tasks.get(second) is b)
+    if first is PEBBLE:
+        snapshot["editor_focus"] = bool(focused_note(root))
+    assert not snapshot["dialog"], snapshot
+    assert not snapshot["grab"], snapshot
+    assert not snapshot["shell_focus"], snapshot
+    assert not snapshot["hint"], snapshot
+    assert status == switched, snapshot
+    assert (target, peer) == (1, 0), snapshot
+    assert snapshot["same_clients"] and a.phase == "shown", snapshot
+    if first is PEBBLE:
+        assert snapshot["editor_focus"], snapshot
+    print("PASS Task View return", first.name, "shown, requests 1/0, shell released",
+          "with editor focus" if first is PEBBLE else "without target probe")
+
+
 def check_view_button(first, second):
     a, b = desk.tasks[first], desk.tasks[second]
     button, hint = desk.view_button, desk.icon_hint
@@ -2640,9 +2671,7 @@ def check_view_button(first, second):
     assert desk.dialog.overview and desk.dialog.index == 0
     keys.press("Return")
     until(lambda: not desk.busy.get())
-    assert not desk.dialog and not root.grab_current() and root.focus_get() is None
-    assert desk.status.get() == "Switched to " + first.name and not hint.winfo_ismapped()
-    assert (a.requests, b.requests) == (counts[0] + 1, counts[1])
+    check_view_return(first, second, a, b, counts, hint)
     assert (app.channels(), desk.recent, desk.filter.get()) == before
     print("PASS Task View button hover, click, Escape, Tab, Enter and Space", first.name, button.winfo_width())
 

@@ -88,6 +88,9 @@ def start_switches(first, second):
         yield f"PASS Start {route} Restore and switch {first} beside {second}"
 
 
+EDITOR_RETURN = "PASS Task View return Pebble shown, requests 1/0, shell released with editor focus"
+
+
 def check_return(lines, refused):
     # The first pair also switches between these apps, before the edit.
     # Only the second pair can show a return to the unsaved note.
@@ -102,7 +105,7 @@ def check_return(lines, refused):
     events = ("PASS notifications ", "PASS blocked ", "PASS Start row ", "PASS Start direct ", "PASS Win+B ",
               "PASS simulated sound", *during_edit, "PASS Win+D ", "PASS Sound pointer",
               "PASS More icons pointer", "PASS Rain Garden",
-              "PASS client focus ", "PASS Alt+Tab ", "PASS Alt+Esc ", "PASS Task View Escape",
+              "PASS client focus ", "PASS Alt+Tab ", "PASS Alt+Esc ", "PASS Task View Escape", "PASS Task View return ",
               "PASS Search Restore ", "PASS Run Restore ")
     observed = [s for s in draft if s.startswith(events) or "--taskbar" in s]
     if observed != [
@@ -135,6 +138,7 @@ def check_return(lines, refused):
         "PASS Alt+Tab Escape, reverse release to Sprout sticky restore to Pebble",
         "PASS Alt+Esc direct switch and return Pebble Sprout",
         "PASS Task View Escape, pointer to Sprout stale refusal and keyboard restore to Pebble",
+        EDITOR_RETURN,
         "PASS Search Restore and switch Pebble same window, locks and history",
         "PASS Run Restore and switch Pebble same window, locks and history",
         *start_switches("Pebble", "Sprout"),
@@ -340,6 +344,7 @@ def check_record(text):
         "PASS Start pins separate from taskbar, changed selection refused, Sprout Pebble",
         "PASS list guarded Start KP_Enter Sprout",
         fresh, f"{browse} Sprout keyboard Pebble confirmation and return",
+        "PASS Task View return Sprout shown, requests 1/0, shell released without target probe",
         "PASS footer refused selection and visibility round trips Pebble",
         *start_switches("Sprout", "Pebble"),
         "PASS recent apps Pebble Sprout Escape, registration change, keyboard and pointer, no requests",
@@ -350,6 +355,7 @@ def check_record(text):
         fresh, "Pebble GTK edited", refused,
         "PASS Run select all, undo, redo, branch, 32 changes, long reset and clean reopen",
         f"{browse} Pebble keyboard Sprout confirmation and return",
+        EDITOR_RETURN,
         "PASS Win+I Settings, Ctrl+Shift+Esc Task Manager, unavailable, focus and modal text intact",
         "PASS Start Search Run unavailable tools, names and unknowns, focus and state 17",
         "PASS footer refused selection and visibility round trips Sprout",
@@ -430,6 +436,7 @@ def check_record(text):
                  "PASS footer ", "PASS list ", "PASS Start filter ", "PASS Start direct ", "PASS Start row Switch ",
                  "PASS Start row Restore ", "PASS Start row requested", "PASS Start row pointer",
                  "PASS Run history ", "PASS contrast ", "PASS recent apps ", "PASS Start pins ", "PASS pinned apps ",
+                 "PASS Task View return ",
                  "PASS exiting Pebble", "PASS task menu closes Orbit", "PASS explicit Sprout Start",
                  "PASS pin Sprout and Run", "PASS pin Pebble and Search",
                  "PASS Ctrl+Escape preserved removal", "PASS Run select all", "PASS Run unknown name",
@@ -465,7 +472,7 @@ def main():
             sys.exit("Cannot build the plan from regular checkout files")
         return
     if len(sys.argv) != 2 or not re.fullmatch(r"[a-z0-9-]+\.txt", sys.argv[1]):
-        sys.exit("Supply --plan or one trace name such as startpins-compact100.txt")
+        sys.exit("Supply --plan or one trace name such as viewreturn-compact100.txt")
     path = COMMANDS / sys.argv[1]
     try:
         if path.resolve(strict=True) != path or not path.is_file():
