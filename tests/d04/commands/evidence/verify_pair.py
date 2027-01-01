@@ -89,11 +89,26 @@ def check(text):
                    r"text and bar px \d+ \d+ both directions")
         if not re.fullmatch(pattern, line):
             raise ValueError(f"Unexpected layout for {pair}")
+    fresh = "Pebble fresh blank buffer"
+    closed = "Pebble with --taskbar <launch-id> exit 0"
     milestones = [
         geometry[0],
+        fresh, closed,
         "PASS pair Sprout then Pebble both locked, survivor responsive",
+        fresh, "Pebble GTK edited",
+        "Pebble GTK question 1, Keep editing focused",
+        "Pebble GTK kept",
+        "PASS Pebble close decision 1 dismiss one request, Sprout untouched",
+        "Pebble GTK question 2, Keep editing focused",
+        "Pebble GTK kept",
+        "PASS Pebble close decision 2 keep one request, Sprout untouched",
+        "Pebble GTK continued",
         "PASS unsaved note, same buffer, line 2 offset 10 to 11",
+        "Pebble GTK question 3, Keep editing focused",
+        closed,
+        "PASS Pebble close decision 3 discard one request, Sprout untouched",
         "PASS pair Pebble then Sprout both locked, survivor responsive",
+        fresh, closed, fresh, closed, fresh, closed,
         "PASS Orbit and Pebble, third Run refused, Win+T returns to Orbit alone",
         "Sprout uninstall exit 0",
         "Pebble uninstall exit 0",
@@ -102,7 +117,8 @@ def check(text):
         "D04 installed pair passed",
         "B01_EXIT=0",
     ]
-    if [s for s in lines if s in milestones or " uninstall exit " in s] != milestones:
+    decisions = ("Pebble GTK question", "Pebble GTK kept", "PASS Pebble close decision")
+    if [s for s in lines if s in milestones or s.startswith(decisions) or " uninstall exit " in s] != milestones:
         raise ValueError("Missing, duplicated or out-of-order lifecycle evidence")
     if (not text.endswith("B01_EXIT=0\n") or text.count("B01_EXIT=") != 1 or
             "Traceback (most recent call last)" in text):

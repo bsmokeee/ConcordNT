@@ -283,6 +283,39 @@ def edit(task, request, reply):
     ack.unlink()
 
 
+def decide_close(editor, peer, number, action):
+    before = app.channels(), desk.recent.copy(), editor.requests, peer.requests
+    ui.key(editor.stop, "space")
+    question = editor.channel / f"question-{number}"
+    until(lambda: question.exists() or desk.tasks.get(PEBBLE) is not editor)
+    assert desk.tasks == {PEBBLE: editor, SPROUT: peer} and question.is_file()
+    question.unlink()
+    assert editor.phase == "closing" and peer.phase == "shown"
+    assert editor.button.instate(["disabled"]) and editor.stop.instate(["disabled"])
+    assert locked(PEBBLE) and locked(SPROUT)
+    editor.stop.invoke()
+    desk.request(PEBBLE, editor, close=True)
+    assert editor.requests == before[2] + 1 and not list(editor.channel.iterdir())
+    if number == 2:
+        stale = editor.channel / "discard-1"
+        stale.touch(exist_ok=False)
+    (editor.channel / f"{action}-{number}").touch(exist_ok=False)
+    until(lambda: editor.phase != "closing" or desk.tasks.get(PEBBLE) is not editor)
+    assert desk.tasks.get(SPROUT) is peer and locked(SPROUT) and peer.phase == "shown"
+    assert not list(peer.channel.iterdir())
+    assert (app.channels(), desk.recent, editor.requests - 1, peer.requests) == before
+    if action == "discard":
+        assert PEBBLE not in desk.tasks and not locked(PEBBLE)
+    else:
+        assert desk.tasks[PEBBLE] is editor and editor.phase == "shown" and locked(PEBBLE)
+        assert editor.button.instate(["!disabled"]) and editor.stop.instate(["!disabled"])
+        if number == 2:
+            assert stale.is_file()
+            stale.unlink()
+        assert not list(editor.channel.iterdir())
+    print("PASS Pebble close decision", number, action, "one request, Sprout untouched")
+
+
 def toggle_note(task, phase):
     # As in ui.key, send the synthetic shortcut to the shell on bare Xvfb.
     desk.search.focus_force()
@@ -2742,6 +2775,8 @@ def overlap(first, second, retired=None):
         check_command_switch(first, second, run=True)
         check_start_switch(first, second)
     if editing:
+        decide_close(a, b, 1, "dismiss")
+        decide_close(a, b, 2, "keep")
         edit(a, "continue", "continued")
         assert desk.tasks[SPROUT] is b and b.phase == "shown"
         print("PASS unsaved note, same buffer, line 2 offset 10 to 11")
@@ -2813,6 +2848,8 @@ def overlap(first, second, retired=None):
         keys.press("c")
         assert (a.requests, b.requests) == (count[0] + 1, count[1])
         print("PASS Alt+Space Close sent to Sprout alone")
+    elif editing:
+        decide_close(a, b, 3, "discard")
     else:
         ui.key(a.stop, "space")
     until(lambda: first not in desk.tasks)

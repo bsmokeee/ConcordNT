@@ -163,7 +163,7 @@ def main():
     def read(name):
         return regular(here.parent / name).read_text(encoding="utf-8")
 
-    grid = "contrast" if args.installed else args.display_grid
+    grid = "draft" if args.installed else args.display_grid
     if grid:
         labels = ("compact100", "compact150", "wide100", "wide150")
         traces = {name: read(f"{grid}-{name}.txt") for name in labels}
@@ -177,9 +177,9 @@ def main():
                 except ValueError as error:
                     raise ValueError(f"{name}: {error}") from error
         measurements = compare_grid(*traces.values())
-        if grid in ("labels", "contrast"):
+        if grid in ("labels", "contrast", "draft"):
             compare_hints(traces)
-        if grid == "contrast":
+        if grid in ("contrast", "draft"):
             controls = [read(f"labels-{name}.txt") for name in labels]
             for before, after in zip(compare_grid(*controls), measurements):
                 require(before[:4] == after[:4], "taskbar dimensions changed")

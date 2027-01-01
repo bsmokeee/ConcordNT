@@ -8,15 +8,16 @@ From a trusted checkout, run this one offline check with Python 3 from the repos
 python3 -I -B tests/d04/commands/evidence/compare_bars.py --installed
 ```
 
-Expect a single `PASS installed desktop` line and four rows. The [checker](commands/evidence/compare_bars.py) reads each current trace once. It uses the [checkout verifier](commands/evidence/verify_pair.py) for 49 staged files, two input lists, launch and removal records and guest exit. Then it compares 1280 × 720 with 1920 × 1080 at 100% and 150%, including the [long labels](commands/README.md#keep-long-taskbar-hints-on-screen) and [focus measurements](commands/README.md#keyboard-focus-at-the-clock-and-desktop-edge) from #204 and #205. The earlier label runs serve as comparison data. Only the four current traces must match the checkout.
+Expect a single `PASS installed desktop` line and four rows. The [checker](commands/evidence/compare_bars.py) reads each current trace once. It uses the [checkout verifier](commands/evidence/verify_pair.py) for 49 staged files, two input lists, launch and removal records, unsaved note decisions and guest exit. Then it compares 1280 × 720 with 1920 × 1080 at 100% and 150%, including the [long labels](commands/README.md#keep-long-taskbar-hints-on-screen) and [focus measurements](commands/README.md#keyboard-focus-at-the-clock-and-desktop-edge) from #204 and #205. The earlier label runs serve as comparison data. Only the four current traces must match the checkout.
 
-The check reads recorded guest results without starting a desktop, installing packages or opening a network connection. A checkout mismatch can mean that a staged file changed. Check the named input against the [tested revision](https://github.com/bsmokeee/ConcordNT/tree/19aa1827f9b6f6b356be423ba4a04cff680b07cb) before relying on those results. Changed inputs need new guest evidence. For fresh runs follow the [installed guest setup](commands/README.md#wine-with-an-installed-app-running) and [display options](commands/README.md#compare-both-installed-desktop-sizes-and-scales).
+The check reads recorded guest results without starting a desktop, installing packages or opening a network connection. A checkout mismatch can mean that a staged file changed. Check the named input against the revision that recorded the [current traces](commands/README.md#keep-editing-after-a-taskbar-close) before relying on those results. Changed inputs need new guest evidence. For fresh runs follow the [installed guest setup](commands/README.md#wine-with-an-installed-app-running) and [display options](commands/README.md#compare-both-installed-desktop-sizes-and-scales).
 
 | What I want to review | Where to start |
 | --- | --- |
 | Installation from Explorer, consent, closing and removal | [Explorer and installed tasks](installed/README.md) |
 | Opening an installed app from Start, Run or desktop search | [Three routes](commands/README.md#three-routes) |
 | Switching between a Windows app and a native editor without losing edits | [Unsaved note](commands/README.md#return-to-an-unsaved-note) and [keyboard switcher](commands/README.md#keyboard-window-switcher) |
+| Cancelling Close on an unsaved note and returning to the editor | [Keep editing and Discard](commands/README.md#keep-editing-after-a-taskbar-close) |
 | Pinning, taskbar shortcuts and returning to the right window | [Pins](commands/README.md#returning-to-the-right-pin) and [numbered shortcuts](commands/README.md#numbered-taskbar-shortcuts) |
 | Keyboard access to the clock, Notifications and Show desktop | [Focus walkthrough](commands/README.md#keyboard-focus-at-the-clock-and-desktop-edge) |
 
