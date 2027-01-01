@@ -1540,6 +1540,62 @@ def check_search_button(pkg, *, pointer=False):
           "cancel and return", len(counts), button.winfo_width())
 
 
+def check_search_prefix():
+    before = app.channels(), desk.recent.copy(), desk.filter.get(), desk.selected()
+    panel = app.shortcut("s")
+
+    def error(entry, field, expected):
+        assert root.grab_current() == panel.modal and root.focus_get().cget("text") == "OK"
+        assert panel.modal.title() == ("Run" if panel.run else "Search")
+        keys.press("Return")
+        assert not panel.modal and root.focus_get() == entry and field.get() == expected
+
+    for text in ("", "e", "prou", "explor", '"Spr"', "Spr extra", "Spr"):
+        panel.query.set(text)
+        root.update()
+        if text == "e":
+            assert panel.results.size() > 1
+        if text == "Spr":
+            assert panel.results.get(0, "end") == (SPROUT.name,)
+            panel.results.selection_clear(0, "end")
+        if text == "explor":
+            assert panel.results.get(0, "end") == ("Concord Explorer",)
+        keys.press("Return")
+        error(panel.search, panel.query, text)
+
+    for change in ("cancel", "query", "row"):
+        text = "sPr"
+        panel.query.set(text)
+        root.update()
+        assert panel.results.curselection() == (0,) and root.focus_get() == panel.search
+        keys.press("Return")
+        assert panel.modal.title() == "Open program" and root.focus_get() == panel.decline
+        assert panel.label.get().splitlines()[:2] == ["Open Sprout?", catalog.target(SPROUT).name]
+        if change == "cancel":
+            keys.press("Escape")
+            assert root.focus_get() == panel.search and panel.query.get() == text
+            continue
+        if change == "query":
+            text = "Peb"
+            panel.query.set(text)
+        else:
+            panel.results.delete(0)
+            panel.results.insert(0, PEBBLE.name)
+            panel.results.selection_set(0)
+        ui.key(panel.accept, "space")
+        error(panel.search, panel.query, text)
+    keys.press("Escape")
+    panel = app.shortcut("r")
+    text = "Spr"
+    panel.value.set(text)
+    keys.press("Return")
+    error(panel.entry, panel.value, text)
+    keys.press("Escape")
+    assert not desk.dialog and not desk.tasks and not desk.pending and not root.grab_current()
+    assert (app.channels(), desk.recent, desk.filter.get(), desk.selected()) == before
+    print("PASS Search prefix cancel, changed text and row, ambiguous, substring, Home and Run refusals")
+
+
 def check_unavailable(first):
     opener = desk.tasks[first].button
     before = app.channels(), desk.recent.copy(), desk.filter.get(), desk.selected()
@@ -2250,7 +2306,10 @@ def check_command_switch(first, second, *, run):
             panel.query.set(pkg.name[:3])
             root.update()
             assert panel.results.get(0, "end") == (pkg.name,)
-            keys.press("Down")
+            if action == "Switch":
+                keys.press("Down")
+            else:
+                assert root.focus_get() == panel.search
         keys.press("Return")
         assert panel.modal.title() == "Switch to a running app"
         assert root.grab_current() == panel.modal and root.focus_get() == panel.decline
@@ -2320,6 +2379,8 @@ def check_command_switch(first, second, *, run):
         assert locked(first) and locked(second)
         assert (app.channels(), desk.recent, desk.notices.messages, desk.filter.get()) == before
         print("PASS", source, label, pkg.name, "same window, locks and history")
+        if not run and restoring:
+            print("PASS Search prefix Enter restored", pkg.name)
 
 
 def check_start_switch(first, second):
@@ -2588,7 +2649,10 @@ def confirm(pkg, route, value):
         panel.query.set(pkg.name[:3])
         root.update()
         assert panel.results.get(0, "end") == (pkg.name,)
-        ui.key(panel.search, "Down")
+        if desk.home_button:
+            assert root.focus_get() == panel.search
+        else:
+            ui.key(panel.search, "Down")
         keys.press("Return")
     assert panel.modal and root.focus_get() == panel.decline
     assert panel.label.get().splitlines()[1] == catalog.target(pkg).name
@@ -2685,6 +2749,8 @@ def routes(first, second, route):
     b = desk.tasks[second]
     assert opening[b] == history and b.history == value
     until(lambda: b.phase == "shown")
+    if desk.home_button and route == "Search":
+        print("PASS Search prefix Enter opened", second.name)
     expected = [value] + history if value else history
     assert desk.recent == expected and locked(first) and locked(second)
     assert app.channels() - before == {a.channel, b.channel}
@@ -2901,6 +2967,7 @@ if __name__ == "__main__":
         if "concordnt.paired-home=1" in args:
             check_start_controls()
             check_item_actions()
+            check_search_prefix()
         old_sprout = overlap(SPROUT, PEBBLE)
         overlap(PEBBLE, SPROUT, old_sprout)
         assert len(app.channels()) == 4 and not keys.errors
