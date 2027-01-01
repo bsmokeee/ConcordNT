@@ -860,11 +860,13 @@ def check_contrast():
         button.grab_set()
         button.invoke()
         button.grab_release()
+        check(False)
         desk.busy.set(True)
         try:
             button.invoke()
         finally:
             desk.busy.set(False)
+        check(False)
         keys.press("Return", 0x04)
         check(False)
         for key, undo in (("Return", "Escape"), ("space", "KP_Enter")):
@@ -906,6 +908,7 @@ def check_contrast():
             target.grab_set()
             keys.press("h", 0x0c)
             target.grab_release()
+            assert settings() == original and state() == before
             keys.press("h", 0x4c)
             assert settings() == original and state() == before
             keys.press("h", 0x0c)
@@ -935,7 +938,11 @@ def check_contrast():
 def check_start_controls():
     from home import NAME
 
+    assert not desk.recent_button.winfo_viewable()
     ui.key(desk.start, "space")
+    assert desk.recent_button.winfo_viewable() and desk.recent_button.instate(["disabled"])
+    desk.recent_button.invoke()
+    assert not desk.dialog and not desk.ready_names
     rows = tuple(catalog.applications())
     assert NAME not in rows and desk.items.get(0, "end") == (*rows, NAME)
     ui.choose(SPROUT.name)
@@ -3580,6 +3587,78 @@ def double_click_row(y):
     root.update()
 
 
+def check_recent(first, second):
+    ui.search(second)
+    button = desk.recent_button
+    visible(button)
+    assert desk.heading.winfo_rootx() + desk.heading.winfo_width() <= button.winfo_rootx()
+    assert button.winfo_rootx() + button.winfo_width() <= desk.contrast_button.winfo_rootx()
+    assert button.winfo_rooty() + button.winfo_height() <= desk.search.winfo_rooty()
+    expected = [second.name, first.name]
+
+    def custody():
+        return (app.channels(), desk.recent.copy(), desk.notices.messages.copy(),
+                [(p, t, t.phase, t.requests) for p, t in desk.tasks.items()])
+
+    def menu():
+        m = desk.dialog
+        assert isinstance(m, tk.Menu) and m == root.focus_get() == root.grab_current()
+        assert m.grab_status() == "local" and m.index("active") == 0
+        assert [m.entrycget(i, "label") for i in range(m.index("end") + 1)] == expected
+        assert button.winfo_rooty() + button.winfo_height() <= m.winfo_rooty()
+        assert m.winfo_rootx() + m.winfo_width() <= root.winfo_screenwidth()
+        assert m.winfo_rooty() + m.winfo_height() <= root.winfo_screenheight()
+        return m
+
+    before, query = custody(), desk.filter.get()
+    keys.press("Down")
+    for target in (desk.contrast_button, button):
+        keys.press("Tab", 1)
+        assert root.focus_get() == target
+    keys.press("Return", 0x04)
+    assert not desk.dialog
+    keys.press("Return")
+    menu()
+    keys.press("Escape")
+    assert not desk.dialog and not root.grab_current() and root.focus_get() == button
+    assert (desk.filter.get(), desk.selected()) == (query, second.name)
+
+    class Withdrawn:
+        def __getattr__(self, name):
+            return getattr(catalog, name)
+
+        def registered(self, pkg):
+            return pkg != first and catalog.registered(pkg)
+
+    keys.press("space")
+    menu()
+    desk.catalog = Withdrawn()
+    try:
+        keys.press("Down")
+        keys.press("Return")
+    finally:
+        desk.catalog = catalog
+    assert desk.status.get() == "Recent apps changed. Check the installation in Start."
+    assert (desk.filter.get(), desk.selected()) == (query, second.name) and custody() == before
+    keys.press("KP_Enter")
+    menu()
+    keys.press("Down")
+    keys.press("Return")
+    assert root.focus_get() == desk.items and desk.filter.get() == desk.selected() == first.name
+    assert desk.open_button.cget("text") == "Switch to" and custody() == before
+    for event in ("Enter", "Motion", "ButtonPress-1", "ButtonRelease-1"):
+        button.event_generate(f"<{event}>", x=8, y=8)
+    root.update()
+    m = menu()
+    m.event_generate("<ButtonRelease-1>", x=8, y=m.yposition(0) + 5)
+    root.update()
+    button.event_generate("<Leave>", x=-1, y=-1)
+    assert not desk.dialog and not root.grab_current() and root.focus_get() == desk.items
+    assert desk.filter.get() == desk.selected() == second.name and custody() == before
+    assert desk.ready_names == expected and all(locked(p) for p in (first, second))
+    print("PASS recent apps", *expected, "Escape, registration change, keyboard and pointer, no requests")
+
+
 def check_start_switch(first, second):
     a, b = desk.tasks[first], desk.tasks[second]
     before = app.channels(), desk.recent.copy(), desk.notices.messages.copy()
@@ -3701,6 +3780,7 @@ def check_start_switch(first, second):
     for route in ("menu", "keyboard", "pointer", "footer"):
         switch(second, b, a, route)
         switch(first, a, b, route)
+    check_recent(first, second)
     ui.search(second)
 
 
@@ -4349,6 +4429,7 @@ if __name__ == "__main__":
             check_search_prefix()
             check_local_folder()
             check_launch_consent()
+            assert not desk.ready_names
         old_sprout = overlap(SPROUT, PEBBLE)
         overlap(PEBBLE, SPROUT, old_sprout)
         assert len(app.channels()) == 4 and not keys.errors
@@ -4363,10 +4444,19 @@ if __name__ == "__main__":
             check_dismissal()
         assert len(app.channels()) == 11 and not keys.errors
         check_run_history(removed=False)
+        # msi_pair starts Pebble, then Orbit via Run, then Sprout.
+        remaining = [SPROUT.name, ORBIT.name, PEBBLE.name]
         for pkg in (SPROUT, PEBBLE, ORBIT):
             ui.search(pkg)
+            if desk.home_button:
+                assert desk.ready_names == remaining, desk.ready_names
             setup_change(pkg, install=False)
             assert not catalog.registered(pkg)
+            if desk.home_button:
+                remaining.remove(pkg.name)
+                assert desk.ready_names == remaining, desk.ready_names
+                assert desk.recent_button.instate(["!disabled" if remaining else "disabled"])
+                print("PASS recent apps removed", pkg.name, "remaining", len(remaining))
             if pkg == PEBBLE:
                 check_run_history(removed=True)
                 if desk.home_button:
