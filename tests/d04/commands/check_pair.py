@@ -80,10 +80,51 @@ def open_row(pkg):
     keys.press(key, 0x12 if desk.apps else 0)
 
 
+def start_filtered(pkg):
+    field = desk.search
+    ui.key(desk.start, "space")
+    assert root.focus_get() == field and not field.get()
+    prefix = pkg.name[:3].lower()
+    for letter in prefix + "x":
+        keys.press(letter)
+    assert not desk.items.size() and field.get() == prefix + "x"
+
+    def snapshot():
+        return (field.get(), field.index("insert"), desk.selected(), desk.status.get(),
+                desk.tasks.copy(), app.channels(), desk.recent.copy())
+
+    for key in ("Down", "Return", "KP_Enter"):
+        keys.press(key)
+        assert root.focus_get() == field and field.get() == prefix + "x"
+        assert not desk.items.size() and pkg not in desk.tasks and not desk.dialog
+        if key != "Down":
+            assert desk.status.get() == "Choose an installed app for this lab."
+    keys.press("BackSpace")
+    assert field.get() == prefix and desk.items.get(0, "end") == (pkg.name,)
+    assert desk.selected() == pkg.name and field.index("insert") == len(prefix)
+    before = snapshot()
+    for key in ("Down", "Return", "KP_Enter"):
+        for modifiers in (0x01, 0x04, 0x08, 0x40):
+            keys.press(key, modifiers)
+            assert root.focus_get() == field and snapshot() == before
+        field.grab_set()
+        keys.press(key)
+        assert root.grab_current() == field and root.focus_get() == field and snapshot() == before
+        field.grab_release()
+    assert not desk.dialog and not keys.errors
+    key = "KP_Enter" if pkg == PEBBLE else "Return"
+    print("PASS Start filter corrected, modifiers and grab refused", key, pkg.name)
+    keys.press(key, 0x12)
+
+
 def start(pkg, *, context=False, from_list=False):
     before = app.channels()
-    ui.search(pkg)
-    if context:
+    direct = desk.home_button and not context and not from_list
+    if not direct:
+        ui.search(pkg)
+    if direct:
+        start_filtered(pkg)
+    elif context:
         item_menu(pkg, ["Open"])
         keys.press("u")
         keys.press("p")
@@ -2188,9 +2229,10 @@ def check_unavailable(first):
         desk.filter.set(text)
         root.update()
         assert not desk.items.size()
-        keys.press("Return")
-        assert desk.status.get() == (message or "Choose an installed app for this lab.")
-        assert root.focus_get() == desk.search and desk.filter.get() == text
+        for enter in ("Return", "KP_Enter"):
+            keys.press(enter)
+            assert desk.status.get() == (message or "Choose an installed app for this lab.")
+            assert root.focus_get() == desk.search and desk.filter.get() == text
     keys.press("Escape")
     assert root.focus_get() == opener
     for key, title in (("s", "Search"), ("r", "Run")):

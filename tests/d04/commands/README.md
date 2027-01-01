@@ -1447,3 +1447,20 @@ For each case I cleared the selection in the driver and tried both keys. After s
 | 150% | [Compact trace](listenter-compact150.txt) | [Wide trace](listenter-wide150.txt) |
 
 I used Codex and original MIT fixtures in the [private guest](../README.md#plan-fresh-installed-desktop-runs). The driver supplies the double-click, Start filter and Tk keys. System-wide keyboard behavior, screen-reader feedback and physical input remain open.
+
+## Correct a typed Start filter
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8287365636) · [Shell](tasks.py) · [Guest checks](check_pair.py) · [Installed check](../README.md#review-the-installed-desktop)
+
+1. Open Start. Type `pebx`. Down keeps focus in the filter when the list is empty. Either Enter key asks you to choose an installed app and keeps the text available for editing.
+2. Press Backspace. Pebble becomes the only match. Keypad Enter opens it. A second request reports that the app is already open or starting. Only one new task channel appears.
+3. With Orbit still running, try `sprx`, Backspace and Enter. Sprout opens beside Orbit. To [choose from the list](#open-setup-files-and-start-results-with-the-keyboard) instead, press Down when there is a selection.
+
+In the paired Start filter, Down and both Enter keys ignore Shift, Ctrl, Alt or Super and a competing grab. I checked the text, caret, selected row, message, task list, channels and recent entries after each refused key. Caps Lock and Num Lock together allow a deliberate launch. I also checked both Enter keys in the existing [unavailable tool cases](#unavailable-tools-in-start-search-and-run). Run and the separate Search panel keep their own command handling.
+
+| Shell scale | 1280 × 720 | 1920 × 1080 |
+| --- | --- | --- |
+| 100% | [Compact trace](startfilter-compact100.txt) | [Wide trace](startfilter-wide100.txt) |
+| 150% | [Compact trace](startfilter-compact150.txt) | [Wide trace](startfilter-wide150.txt) |
+
+I used Codex and the original MIT fixtures. The [private guest](../README.md#plan-fresh-installed-desktop-runs) targets the Start button and sends synthetic Tk keys to the focused field. Physical layouts, input methods, desktop-wide shortcuts and screen readers remain unverified.

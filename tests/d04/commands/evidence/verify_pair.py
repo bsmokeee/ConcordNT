@@ -315,9 +315,11 @@ def check(text):
         "Orbit create exit 0", f"Orbit with msiexec /i {msi}",
         "Orbit product state 5", f"{probe} --installed exit 0",
         f"{installed} Orbit",
+        "PASS Start filter corrected, modifiers and grab refused KP_Enter Pebble",
         fresh, closed,
         "PASS exiting Pebble retired its menu and grab, Orbit untouched",
         "PASS Orbit and Pebble, third Run refused, Win+T returns to Orbit alone",
+        "PASS Start filter corrected, modifiers and grab refused Return Sprout",
         "Orbit window visible", task_exit("Orbit"),
         "PASS task menu closes Orbit alone beside Sprout",
         *sprout,
@@ -341,7 +343,8 @@ def check(text):
         "B01_EXIT=0",
     ]
     decisions = ("Sprout ", "Orbit ", "Pebble create ", "Pebble with ", "PASS Orbit ", "PASS setup ",
-                 "PASS list ", "PASS Start row requested", "PASS Start row pointer", "PASS Run history ",
+                 "PASS list ", "PASS Start filter ", "PASS Start row requested", "PASS Start row pointer",
+                 "PASS Run history ",
                  "PASS exiting Pebble", "PASS task menu closes Orbit", "PASS explicit Sprout Start",
                  "PASS pin Sprout and Run", "PASS pin Pebble and Search",
                  "PASS Ctrl+Escape preserved removal", "PASS Run select all", "PASS Run unknown name",
@@ -373,7 +376,7 @@ def main():
             sys.exit("Cannot build the plan from regular checkout files")
         return
     if len(sys.argv) != 2 or not re.fullmatch(r"[a-z0-9-]+\.txt", sys.argv[1]):
-        sys.exit("Supply --plan or one trace name such as listenter-compact100.txt")
+        sys.exit("Supply --plan or one trace name such as startfilter-compact100.txt")
     path = COMMANDS / sys.argv[1]
     try:
         if path.resolve(strict=True) != path or not path.is_file():
