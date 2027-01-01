@@ -143,7 +143,7 @@ def check_bar(*tasks, pin=None, tab=False):
         space = notice.winfo_rootx() - desk.bar.winfo_rootx() - desk.bar.winfo_width()
         fits = space >= clock.winfo_reqwidth() + 2
         assert bool(clock.winfo_viewable()) == fits, (space, clock.winfo_reqwidth())
-        if compact:
+        if display_mode:
             assert fits, (space, clock.winfo_reqwidth())
         if fits:
             visible(clock)
@@ -151,14 +151,14 @@ def check_bar(*tasks, pin=None, tab=False):
             assert clock.winfo_rootx() + clock.winfo_width() + 2 == notice.winfo_rootx()
         print("PASS clock layout", int(fits), clock.winfo_reqwidth(), space, int(tab))
 
-    if compact:
+    if display_mode:
         # Check the group against the display as well as its parent. Include
         # the MSI and restored-pin layouts outside the two launch orders.
-        assert (root.winfo_width(), root.winfo_height()) == (1280, 720)
+        assert f"{root.winfo_width()}x{root.winfo_height()}" == size
         left = desk.bar.winfo_rootx()
-        right = 1280 - left - desk.bar.winfo_width()
+        right = root.winfo_screenwidth() - left - desk.bar.winfo_width()
         assert min(left, right) >= 0 and abs(left - right) <= 1
-        print("PASS compact bar", len(buttons), "buttons, margins px", left, right)
+        print("PASS", display_mode, "bar", len(buttons), "buttons, margins px", left, right)
 
     if tab and desk.home_button:
         # Walk from outside the bar to the other side and back. Use the
@@ -1052,7 +1052,7 @@ def check_edge(first, second):
     assert edge.instate(["disabled"]) and desk.desktop_hidden == {a, b}
     until(lambda: a.phase == b.phase == "hidden")
     assert edge.instate(["!disabled"]) and edge.cget("text") == "Restore windows"
-    if compact:
+    if display_mode:
         visible(desk.clock.button)
     b.stop.focus_force()
     root.update()
@@ -2256,9 +2256,9 @@ def check_calendar(first, *, pointer):
             clock.event_generate("<" + event + ">", x=8, y=8)
         root.update()
     else:
-        if compact:
+        if display_mode:
             visible(clock)
-        if compact and first == SPROUT:
+        if display_mode and first == SPROUT:
             # Constrain the gap even though the normal two-app bar now fits.
             keys.press("b", 0x40)
             assert root.focus_get() == clock
@@ -2276,7 +2276,7 @@ def check_calendar(first, *, pointer):
             assert root.focus_get() == opener
             print("PASS Win+B skips hidden clock")
         keys.press("d", 0x48)
-        if compact and first == SPROUT:
+        if display_mode and first == SPROUT:
             assert desk.dialog and not clock.winfo_viewable()
             desk.desktop_button.place_configure(x=0)
             root.update()
@@ -3133,7 +3133,11 @@ if __name__ == "__main__":
         raise SystemExit(2)
     enlarged = "concordnt.pair-scale=1" in args
     compact = "concordnt.pair-compact=1" in args
-    size = "1920x1080" if enlarged else "1280x800"
+    wide = "concordnt.pair-wide=1" in args
+    if compact and wide:
+        raise SystemExit("Choose one paired display size")
+    display_mode = "compact" if compact else "wide" if wide else None
+    size = "1920x1080" if wide or enlarged else "1280x800"
     if compact:
         size = "1280x720"
     catalog = app.catalog = app.NativeCatalog("/lab/d03/app-state")

@@ -83,6 +83,13 @@ if grep -Fxq 'concordnt.pair=1' < <(tr ' ' '\n' </proc/cmdline); then
     if grep -Fxq 'concordnt.pair-compact=1' < <(tr ' ' '\n' </proc/cmdline); then
         size=1280x720
     fi
+    if grep -Fxq 'concordnt.pair-wide=1' < <(tr ' ' '\n' </proc/cmdline); then
+        if [[ $size == 1280x720 ]]; then
+            echo "Choose one paired display size" >&2
+            exit 2
+        fi
+        size=1920x1080
+    fi
     session "$size" /lab/tests/d04/commands/check_pair.py
     echo 'D04 installed pair passed'
     exit 0

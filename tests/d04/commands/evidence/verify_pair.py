@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Check a compact paired-desktop trace against the local source files."""
+"""Check a paired-desktop trace against the local source files."""
 from collections import Counter
 from hashlib import sha256
 from pathlib import Path
@@ -77,17 +77,18 @@ def check(text):
         raise ValueError("Unexpected taskbar launch records or unnormalized launch IDs")
 
     geometry = [s for s in lines if s.startswith("Geometry and scale ")]
-    if len(geometry) != 1 or not re.fullmatch(r"Geometry and scale 1280x720 1(?:\.5)?", geometry[0]):
-        raise ValueError("Expected one compact geometry at 100% or 150%")
-    scale = geometry[0].split()[-1]
+    if len(geometry) != 1 or not re.fullmatch(
+            r"Geometry and scale (1280x720|1920x1080) (1|1\.5)", geometry[0]):
+        raise ValueError("Expected one supported geometry at 100% or 150%")
+    size, scale = geometry[0].split()[-2:]
     layouts = [s for s in lines if s.startswith("PASS paired layout ")]
     if len(layouts) != 2:
-        raise ValueError("Expected two compact layout records")
+        raise ValueError("Expected two paired layout records")
     for pair, line in zip(("Sprout Pebble", "Pebble Sprout"), layouts):
-        pattern = (rf"PASS paired layout 1280x720 {re.escape(scale)} {pair} "
+        pattern = (rf"PASS paired layout {size} {re.escape(scale)} {pair} "
                    r"text and bar px \d+ \d+ both directions")
         if not re.fullmatch(pattern, line):
-            raise ValueError(f"Unexpected compact layout for {pair}")
+            raise ValueError(f"Unexpected layout for {pair}")
     milestones = [
         geometry[0],
         "PASS pair Sprout then Pebble both locked, survivor responsive",
@@ -121,7 +122,7 @@ def main():
         sys.exit("Could not read the trace or a checkout input")
     except ValueError as exc:
         sys.exit(str(exc))
-    print(f"PASS {checked} staged hashes, two input lists and compact desktop lifecycle records")
+    print(f"PASS {checked} staged hashes, two input lists and paired desktop lifecycle records")
 
 
 if __name__ == "__main__":
