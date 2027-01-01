@@ -329,7 +329,7 @@ def blocked_launch(editor):
     print("PASS blocked Sprout, no task or history, keyboard return to Pebble")
 
 
-def check_cues(steps):
+def check_cues(steps, *, status=False):
     """Compare only our own mapped buttons on the private 24-bit Xvfb."""
     app.guest()
     from ctypes import CDLL, c_char_p, c_int, c_uint, c_ulong, c_void_p
@@ -349,7 +349,12 @@ def check_cues(steps):
     close = function("XCloseDisplay", c_int, c_void_p)
 
     def sample(button):
-        assert isinstance(button, ttk.Button) and button.master is desk.bar
+        assert isinstance(button, ttk.Button)
+        if status:
+            assert button.master is desk.bar.master
+            assert button in (desk.clock.button, desk.notices.button, desk.desktop_button)
+        else:
+            assert button.master is desk.bar
         assert button.winfo_depth() == 24 and button.instate(["!disabled", "!active", "!pressed"]), (
             button.cget("text"), button.state(), button.winfo_depth())
         visible(button)
@@ -363,7 +368,9 @@ def check_cues(steps):
         try:
             edge = [pixel(image, i, j) for j in (0, 1, h - 2, h - 1) for i in range(4, w - 4)]
             edge.extend(pixel(image, i, j) for i in (0, 1, w - 2, w - 1) for j in range(4, h - 4))
-            center = [pixel(image, i, h // 2) for i in range(6, w - 6)]
+            # The clock can advance between the two samples.
+            center = [] if button is desk.clock.button else [
+                pixel(image, i, h // 2) for i in range(6, w - 6)]
             return (x, y, w, h, center), edge
         finally:
             destroy(image)
@@ -390,13 +397,15 @@ def check_cues(steps):
             assert root.focus_get() == button
             geometry, edge = sample(button)
             before, plain = idle[button]
-            assert geometry == before and set(edge) == {0x003366}, (button, set(edge))
+            assert geometry == before and set(edge) == {0x000000}, (button, set(edge))
             ratio = (.05 + min(map(luminance, set(plain)))) / (.05 + luminance(edge[0]))
-            assert ratio >= 3
+            assert ratio >= 7
             for other in idle:
                 if other != button:
                     assert sample(other) == idle[other]
-            print("PASS focus border", button.cget("text"), len(edge), "pixels, minimum", round(ratio, 2))
+            name = "Clock" if button is desk.clock.button else button.cget("text")
+            print("PASS status focus border" if status else "PASS focus border",
+                  name, len(edge), "pixels, minimum", round(ratio, 2))
         origin.focus_set()
         root.update()
         assert root.focus_get() == origin and all(sample(b) == idle[b] for b in idle)
@@ -1115,7 +1124,8 @@ def check_edge(first, second):
     edge, hint = desk.desktop_button, desk.desktop_hint
     desk.search.focus_force()
     root.update()
-    assert edge.instate(["!disabled"]) and not hint.winfo_viewable()
+    assert edge.instate(["!disabled"]) and not hint.winfo_viewable(), (
+        edge.state(), desk.edge_hover, root.focus_get() == desk.search, hint.winfo_viewable())
     x, y = edge.winfo_width() - 2, edge.winfo_height() - 2
     edge.event_generate("<Enter>", x=x, y=y)
     root.update()
@@ -2281,6 +2291,13 @@ def check_status_keys(first, second):
     root.update()
     keys.press("b", 0x44)
     assert root.focus_get() == opener and not desk.status_origin
+    if display_mode:
+        # Keep the keyboard route free of synthetic pointer crossings.
+        # A generated Leave can affect later hover events during flyout grabs.
+        check_cues([(clock, ("b", 0x40)), (notice, ("Right",)),
+                    (desk.desktop_button, ("Tab",))], status=True)
+        assert root.focus_get() == opener and desk.status_origin is None
+        assert not desk.edge_hover and not desk.desktop_hint.winfo_viewable()
     keys.press("b", 0x40)
     assert root.focus_get() == clock and desk.status_origin == opener
     keys.press("Left", 0x04)
