@@ -982,6 +982,24 @@ class PairDesktop(CommandDesktop):
         if not self.tasks:
             super().ask(pkg, install)
 
+    def dismiss(self):
+        dialog = self.dialog
+        accept = getattr(self, "accept", None)
+        focus = self.root.focus_get() if self.home_button and dialog else None
+        owned = (focus is not None and focus.winfo_toplevel() == dialog and
+                 self.root.grab_current() == dialog and accept is not None and
+                 accept.winfo_exists() and accept.winfo_toplevel() == dialog)
+        super().dismiss()
+        if owned:
+            # Bare Xvfb can lose focus while destroying the prompt. Let a
+            # pending install, another dialog or the user's next choice win.
+            def return_to_list():
+                if (self.switch_ready() and not self.tasks and self.items.winfo_viewable() and
+                        self.root.focus_get() is None):
+                    self.items.focus_force()
+
+            self.root.after_idle(return_to_list)
+
     def toggle(self):
         if not self.tasks:
             super().toggle()

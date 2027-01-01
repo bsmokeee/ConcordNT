@@ -587,6 +587,64 @@ def item_menu(pkg, labels, *, pointer=False):
     assert menu.winfo_rooty() + menu.winfo_height() <= root.winfo_screenheight()
 
 
+def setup_buttons(pkg, action):
+    dialog, accept, cancel = desk.dialog, desk.accept, root.focus_get()
+    assert dialog.title() == f"{action} {pkg.name}"
+    assert dialog.grab_status() == "local" and root.grab_current() == dialog
+    assert cancel is not None and cancel.master == accept.master and cancel.cget("text") == "Cancel", cancel
+    assert accept.winfo_toplevel() == dialog and accept.cget("text") == action
+    visible(cancel)
+    visible(accept)
+    keys.press("Tab")
+    assert root.focus_get() == accept and root.grab_current() == dialog
+    return cancel
+
+
+def setup_change(pkg, *, install):
+    action = "Install" if install else "Uninstall"
+    if not desk.home_button:
+        if install:
+            ui.double_click(pkg.installer)
+        else:
+            ui.key(desk.remove, "space")
+        ui.consent(f"{action}ed {pkg.name}")
+        return
+
+    def prompt():
+        if install:
+            ui.double_click(pkg.installer)
+        elif pkg == ORBIT:
+            item_menu(pkg, ["Open", "Pin to taskbar", "Uninstall"])
+            keys.press("u")
+        else:
+            ui.key(desk.remove, "space")
+        return setup_buttons(pkg, action)
+
+    def state():
+        return (tuple(catalog.applications()), desk.recent.copy(), app.channels(), desk.filter.get())
+
+    before = state()
+    assert catalog.registered(pkg) != install and not desk.tasks
+    cancel = prompt()
+    keys.press("Tab", 1)
+    assert root.focus_get() == cancel and root.grab_current() == desk.dialog
+    keys.press("Return")
+    assert not cancel.winfo_exists() and not desk.dialog and not root.grab_current()
+    assert not desk.busy.get() and root.focus_get() == desk.items, root.focus_get()
+    assert state() == before and catalog.registered(pkg) != install
+    print("PASS setup Cancel, Tab, Shift+Tab, Enter dismissed unchanged", action, pkg.name)
+
+    prompt()
+    assert root.focus_get() == desk.accept and state() == before
+    if not install and pkg == ORBIT:
+        print("PASS Start row requested Orbit removal consent")
+    keys.press("Return")
+    ui.wait(f"{action}ed {pkg.name}")
+    assert catalog.registered(pkg) == install and not desk.dialog and not root.grab_current()
+    assert desk.recent == before[1] and app.channels() == before[2] and not desk.tasks
+    print("PASS setup fresh Cancel, Tab, Enter completed", action, pkg.name)
+
+
 def check_item_actions():
     ui.key(desk.files, "Return")
     keys.press("F10", 1)
@@ -629,10 +687,7 @@ def check_item_actions():
         assert not catalog.pinned(pkg) and not desk.pins[pkg].winfo_manager()
         item_menu(pkg, labels)
         keys.press("u")
-        assert desk.dialog.title() == "Uninstall " + pkg.name and root.grab_current() == desk.dialog
-        assert desk.accept.cget("text") == "Uninstall"
-        desk.accept.focus_force()
-        root.update()
+        setup_buttons(pkg, "Uninstall")
         keys.press("Escape")
         assert not desk.dialog and not root.grab_current() and not desk.busy.get()
         assert catalog.registered(pkg) and catalog.registered(peer)
@@ -708,8 +763,7 @@ def check_start_controls():
     ui.choose(SPROUT.name)
     ui.key(desk.remove, "space")
     dialog = desk.dialog
-    desk.accept.focus_force()
-    root.update()
+    setup_buttons(SPROUT, "Uninstall")
     keys.press("Escape", 0x04)
     assert desk.dialog is dialog and root.grab_current() == dialog and root.focus_get() == desk.accept
     assert desk.selected() == SPROUT.name and not desk.busy.get()
@@ -3851,8 +3905,7 @@ def routes(first, second, route):
 
 def msi_pair():
     ui.key(desk.files, "space")
-    ui.double_click(ORBIT.installer)
-    ui.consent("Installed Orbit")
+    setup_change(ORBIT, install=True)
     assert catalog.registered(ORBIT)
     before = app.channels()
     history = desk.recent.copy()
@@ -3964,7 +4017,8 @@ if __name__ == "__main__":
             check_start()
         if "concordnt.paired-home=1" in args:
             desk.enable_home()
-        app.install()
+        for pkg in (SPROUT, PEBBLE):
+            setup_change(pkg, install=True)
         if "concordnt.paired-home=1" in args:
             check_start_controls()
             check_item_actions()
@@ -3987,14 +4041,7 @@ if __name__ == "__main__":
         check_run_history(removed=False)
         for pkg in (SPROUT, PEBBLE, ORBIT):
             ui.search(pkg)
-            if desk.home_button and pkg == ORBIT:
-                item_menu(pkg, ["Open", "Pin to taskbar", "Uninstall"])
-                keys.press("u")
-                assert desk.dialog.title() == "Uninstall Orbit"
-                print("PASS Start row requested Orbit removal consent")
-            else:
-                ui.key(desk.remove, "space")
-            ui.consent("Uninstalled " + pkg.name)
+            setup_change(pkg, install=False)
             assert not catalog.registered(pkg)
             if pkg == PEBBLE:
                 check_run_history(removed=True)

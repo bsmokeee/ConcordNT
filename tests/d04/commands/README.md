@@ -1388,3 +1388,21 @@ Run `python3 -I -B tests/d04/commands/evidence/compare_bars.py --installed` from
 At [#222](https://github.com/bsmokeee/ConcordNT/pull/222) I could remove Sprout’s copy record, change Pebble’s create result to failure, replace Orbit’s installed state with −1, remove its final product state or omit its Start removal request. Each separate edit passed on each display. I now reject all five. I also checked omissions, duplicates and swapped neighboring records across 48 selected lines per display.
 
 I used Codex and existing MIT fixtures. The [guest inputs](../README.md#plan-fresh-installed-desktop-runs) and all four trace files are unchanged. This check tests consistency of the recorded workflow. A process exit records completion. It cannot establish launch time, prove a physical pointer action or authenticate an archive.
+
+## Keyboard choices in setup and removal
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8285121635) · [Shell](tasks.py) · [Guest checks](check_pair.py) · [W04.05](https://github.com/bsmokeee/ConcordNT/issues/88)
+
+1. Double-click a sample installer. Check that **Cancel** has focus. Press Tab to reach **Install**, then Shift+Tab and Enter to cancel. Focus should return to the list.
+2. Open the prompt again. Press Tab and Enter to install. After using the app, close it and choose **Uninstall**. Repeat both keyboard choices on the removal prompt.
+
+I checked Sprout (EXE), Pebble (native) and Orbit (MSI). For Orbit I used the Start row menu to request removal. Before and after each cancellation I compared app registrations, recent commands, task channels and the filter. The second prompt opens on Cancel again. The [ordered check](#check-setup-and-removal-in-order) puts the recorded operation between dismissal and completion.
+
+The earlier driver moved focus directly to the action button. The paired check now sends synthetic keys to the focused control inside each prompt. I still use synthetic targeting outside the prompts, including opening a menu and selecting an installer. On my first compact 150% run, dismissing Pebble’s install prompt left no focused widget. The paired shell now checks for missing focus at idle after dismissing a setup prompt that held focus and the local grab. A busy shell, running task, hidden list, other dialog, grab or new focus prevents the fallback.
+
+| Shell scale | 1280 × 720 | 1920 × 1080 |
+| --- | --- | --- |
+| 100% | [Compact trace](setupkeys-compact100.txt) | [Wide trace](setupkeys-wide100.txt) |
+| 150% | [Compact trace](setupkeys-compact150.txt) | [Wide trace](setupkeys-wide150.txt) |
+
+I used Codex and original MIT fixtures in the [private guest](../README.md#plan-fresh-installed-desktop-runs). The existing installer, permissions and action callbacks stay in place. These checks cover synthetic input under Xvfb. Physical keyboard navigation, a window manager, screen readers and Windows reference comparison remain open.
