@@ -329,6 +329,8 @@ class PairDesktop(CommandDesktop):
             button.configure(style="Bar.TButton")
         for key in ("<Return>", "<KP_Enter>"):
             self.items.bind(key, self.open_row)
+            self.search.bind(key, self.filter_key)
+        self.search.bind("<Down>", self.filter_key)
         for key in ("<ButtonRelease-3>", "<Shift-F10>", "<Menu>"):
             self.items.bind(key, self.item_links)
             for pkg, button in self.pins.items():
@@ -639,6 +641,19 @@ class PairDesktop(CommandDesktop):
             unavailable("N", "ms-settings:"),
             ("D", "Desktop", self.show_desktop),
         ))
+
+    def filter_key(self, event):
+        if (event.state & ~(0x02 | 0x10) or not self.apps or self.dialog or self.busy.get() or
+                event.widget is not self.search or self.root.focus_get() is not self.search or
+                not self.search.winfo_viewable() or self.root.grab_current()):
+            return "break"
+        if event.keysym == "Down":
+            if self.items.curselection():
+                self.items.focus_set()
+        else:
+            # Open also explains unavailable tools and duplicate launches.
+            self.open(event)
+        return "break"
 
     def open_row(self, event):
         rows = self.items
