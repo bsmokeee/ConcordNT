@@ -2811,6 +2811,62 @@ def check_start_switch(first, second):
     ui.search(second)
 
 
+def play_garden(editor, player, target=None):
+    """Play one half of a fixed route in the same installed Sprout."""
+    from guest_focus import garden_key, geometry, handoff
+
+    before = app.channels(), desk.recent.copy(), editor.requests, player.requests
+    assert desk.tasks == {PEBBLE: editor, SPROUT: player}
+    assert locked(PEBBLE) and locked(SPROUT) and player.phase == "shown"
+    first = target is None
+    if first:
+        # Supply initial X focus on this bare display. The return later
+        # goes through the desktop's ordinary Switch to command.
+        player.button.focus_force()
+        root.update()
+        target, _ = geometry(root, SPROUT)
+        if not handoff(root, SPROUT):
+            raise AssertionError("Could not focus Sprout")
+        until(lambda: root.focus_get() is None)
+    assert root.focus_get() is None and not desk.dialog and not root.grab_current()
+
+    def step(key, tile, water, moves, won=0):
+        assert not list(player.channel.iterdir())
+        (player.channel / "garden-step").touch(exist_ok=False)
+        garden_key(target, key)
+        deadline = time.monotonic() + 15
+        until(lambda: any(player.channel.glob("garden-[0-9]*")) or
+              desk.tasks.get(SPROUT) is not player or time.monotonic() >= deadline)
+        receipt, = player.channel.iterdir()
+        assert receipt.name == f"garden-{tile}-{water}-{moves}-{won}", (key, receipt.name)
+        receipt.unlink()
+
+    if first:
+        step("left", 0, 0, 0)      # edge
+        step("right", 0, 0, 0)     # stone
+        step("down", 5, 0, 1)
+        step("right", 6, 1, 2)
+        print("PASS Rain Garden edge and stone blocked, first drop at move 2")
+    else:
+        assert desk.last_switch is player
+        step("down", 6, 1, 2)     # same board and blocked stone after return
+        step("right", 7, 1, 3)
+        step("down", 12, 1, 4)
+        step("down", 17, 1, 5)
+        step("right", 18, 3, 6)
+        step("right", 19, 3, 7)
+        step("up", 14, 3, 8)
+        step("up", 9, 3, 9)
+        step("up", 4, 3, 10, 1)
+        step("down", 4, 3, 10, 1)
+        step("restart", 0, 0, 0)
+        print("PASS Rain Garden resumed at move 2, second drop at 6, bloom at 10, restart")
+    assert root.focus_get() is None and locked(PEBBLE) and locked(SPROUT)
+    assert desk.tasks == {PEBBLE: editor, SPROUT: player} and not list(editor.channel.iterdir())
+    assert (app.channels(), desk.recent, editor.requests, player.requests) == before
+    return target
+
+
 def overlap(first, second, retired=None):
     a = start(first)
     editing = first is PEBBLE and "concordnt.note=1" in Path("/proc/cmdline").read_text().split()
@@ -2825,8 +2881,11 @@ def overlap(first, second, retired=None):
         toggle_note(a, "hidden")
         blocked_launch(a)
     b = start(second, context=bool(desk.home_button))
+    garden = None
     if desk.home_button:
         if editing:
+            if "concordnt.garden=1" in args:
+                garden = play_garden(a, b)
             check_sound(a, b)
         check_notices(first, second)
         check_calendar(first, pointer=False)
@@ -2846,6 +2905,8 @@ def overlap(first, second, retired=None):
         check_marks(first, second)
         check_running_menu(first, second)
         switch_to(second, first)
+        if garden is not None:
+            play_garden(a, b, garden)
         switch_to(first, second)
         number_switch(second, "3")
         number_switch(first, "2", hidden=True)

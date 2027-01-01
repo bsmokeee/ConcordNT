@@ -56,18 +56,20 @@ def check_return(lines, refused):
     banner = "PASS notifications Pebble banner and Win+A return"
     returned = "PASS blocked Sprout, no task or history, keyboard return to Pebble"
     events = ("PASS notifications ", "PASS blocked ", "PASS Start row ", "PASS Win+B ",
-              "PASS simulated sound",
+              "PASS simulated sound", "PASS Rain Garden",
               "PASS client focus ", "PASS Alt+Tab ", "PASS Alt+Esc ", "PASS Task View Escape",
               "PASS Search Restore ", "PASS Run Restore ")
     observed = [s for s in draft if s.startswith(events) or "--taskbar" in s]
     if observed != [
         banner, refused, returned,
         "PASS Start row Open only beside a running client Sprout",
+        "PASS Rain Garden edge and stone blocked, first drop at move 2",
         "PASS simulated sound, keyboard Headphones 55 and Escape to Pebble",
         "PASS simulated sound, pointer Speakers 0 to 100, Headphones 55, both tasks intact",
         "PASS notifications Pebble quiet and clear",
         "PASS Win+B arrows, both panels, Escape and Tab Pebble Sprout",
         "PASS client focus Sprout beside Pebble shell released, one request",
+        "PASS Rain Garden resumed at move 2, second drop at 6, bloom at 10, restart",
         "PASS client focus Pebble beside Sprout shell released, one request",
         "PASS Alt+Tab Escape, reverse release to Sprout sticky restore to Pebble",
         "PASS Alt+Esc direct switch and return Pebble Sprout",
