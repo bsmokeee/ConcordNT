@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 """Focus and window placement for trusted fixtures on bare private Xvfb."""
-from ctypes import (CDLL, POINTER, Structure, byref, c_char_p, c_int, c_uint8,
+from ctypes import (CDLL, POINTER, Structure, byref, c_char_p, c_int, c_uint, c_ulong, c_uint8,
                     c_int16, c_uint16, c_uint32, c_void_p, string_at)
 from pathlib import Path
 
@@ -50,11 +50,46 @@ def place(root, pkg, window, rect):
     return _window(root, pkg, transfer=False, change=(window, rect))
 
 
-def _window(root, pkg, *, transfer, change=None):
+def answer_note(root, number):
+    """Exercise three fixed decisions on the guest's mapped Pebble dialog."""
+    from native import PEBBLE
+
+    # Tab then Escape from Discard, Enter on Keep editing, Tab then Space.
+    keys = {1: (0xff09, 0xff1b), 2: (0xff0d,), 3: (0xff09, 0x20)}[number]
+    target = _window(root, PEBBLE, transfer=True, question=True)
+    if not target:
+        raise RuntimeError("Could not focus the Pebble question")
+    x, test = CDLL("libX11.so.6"), CDLL("libXtst.so.6")
+    x.XOpenDisplay.argtypes, x.XOpenDisplay.restype = [c_char_p], c_void_p
+    x.XCloseDisplay.argtypes = [c_void_p]
+    x.XGetInputFocus.argtypes = [c_void_p, POINTER(c_ulong), POINTER(c_int)]
+    x.XKeysymToKeycode.argtypes, x.XKeysymToKeycode.restype = [c_void_p, c_ulong], c_uint8
+    test.XTestFakeKeyEvent.argtypes = [c_void_p, c_uint, c_int, c_ulong]
+    x.XSync.argtypes = [c_void_p, c_int]
+    display = x.XOpenDisplay(b":77")
+    if not display:
+        raise RuntimeError("Private display unavailable")
+    try:
+        current, revert = c_ulong(), c_int()
+        for key in keys:
+            code = x.XKeysymToKeycode(display, key)
+            if not code or not x.XGetInputFocus(display, byref(current), byref(revert)) or current.value != target:
+                raise RuntimeError("Missing key or changed dialog focus")
+            for pressed in (1, 0):
+                if not test.XTestFakeKeyEvent(display, code, pressed, 0):
+                    raise RuntimeError("Guest keyboard event failed")
+            x.XSync(display, 0)
+    finally:
+        x.XCloseDisplay(display)
+
+
+def _window(root, pkg, *, transfer, change=None, question=False):
     from native import PEBBLE
 
     guest()
-    if ((pkg is not SPROUT and pkg is not ORBIT and (transfer or pkg is not PEBBLE)) or
+    if question and (pkg is not PEBBLE or not transfer or change is not None):
+        return False
+    if ((pkg is not SPROUT and pkg is not ORBIT and (pkg is not PEBBLE or (transfer and not question))) or
             root.focus_get() is None or
             "concordnt.paired-home=1" not in Path("/proc/cmdline").read_text().split()):
         return False
@@ -138,17 +173,32 @@ def _window(root, pkg, *, transfer, change=None):
         free(buf)
         # The known titles are unique in this isolated guest. A title
         # is not authentication on a general desktop.
-        matches = []
+        matches, dialogs = [], []
         name = root.winfo_atom("WM_NAME")
         for window in windows:
             buf = reply("get_property", prop(display, 0, window, name, 0, 0, 16))
             if buf:
-                if length(buf) == len(pkg.name) and string_at(value(buf), length(buf)) == pkg.name.encode():
+                title = string_at(value(buf), length(buf)) if length(buf) else b""
+                if title == pkg.name.encode():
                     matches.append(window)
+                elif question and title == b"Pebble - Unsaved note":
+                    dialogs.append(window)
                 free(buf)
         if len(matches) != 1 or focused() not in (shell, frame):
             return False
         target, above = matches[0], word(0)
+        if question:
+            if len(dialogs) != 1 or not bounds(target) or not bounds(dialogs[0]):
+                return False
+            # Require WM_TRANSIENT_FOR to identify the same mapped editor.
+            parent = root.winfo_atom("WM_TRANSIENT_FOR")
+            buf = reply("get_property", prop(display, 0, dialogs[0], parent, 33, 0, 1))
+            try:
+                if not buf or length(buf) != 4 or word.from_address(value(buf)).value != target:
+                    return False
+            finally:
+                free(buf)
+            target = dialogs[0]
         if not transfer:
             current = bounds(target)
             if not current:
@@ -167,7 +217,9 @@ def _window(root, pkg, *, transfer, change=None):
             values = (word * 5)(*rect, 0)
             return accepted(stack(display, target, 0x4f, values)) and bounds(target) == rect
         # RevertToParent, CurrentTime, then StackMode=Above.
-        return (accepted(send(display, 2, target, 0)) and
-                accepted(stack(display, target, 1 << 6, byref(above))) and focused() == target)
+        if not (accepted(send(display, 2, target, 0)) and
+                accepted(stack(display, target, 1 << 6, byref(above))) and focused() == target):
+            return False
+        return target if question else True
     finally:
         disconnect(display)

@@ -81,15 +81,39 @@ static void choose(GtkButton *button, gpointer data)
 {
     (void)data;
     if (GTK_WIDGET(button) == keep) {
+        if (draft && taskbar_close) g_print("Pebble GTK chose Keep editing\n");
         gtk_window_close(question);
         return;
     }
     if (GTK_WIDGET(button) == discard) {
+        if (draft && taskbar_close) g_print("Pebble GTK chose Discard\n");
         gtk_window_destroy(question);
         question = NULL;
         gtk_window_destroy(window);
         g_main_loop_quit(loop);
     }
+}
+
+static gboolean question_key(GtkEventControllerKey *controller, guint key, guint code,
+                             GdkModifierType state, gpointer data)
+{
+    (void)controller;
+    (void)code;
+    (void)data;
+    if (state & gtk_accelerator_get_default_mod_mask()) return FALSE;
+    if (draft && taskbar_close && announced) {
+        GtkWidget *focus = gtk_window_get_focus(question);
+        if (focus != keep && focus != discard) exit(6);
+        const char *name = NULL;
+        if (key == GDK_KEY_Escape) name = "Escape";
+        else if (key == GDK_KEY_Return) name = "Enter";
+        else if (key == GDK_KEY_space) name = "Space";
+        if (name) g_print("Pebble GTK %s on %s\n", name,
+                          focus == keep ? "Keep editing" : "Discard");
+    }
+    if (key != GDK_KEY_Escape) return FALSE;
+    gtk_window_close(question);
+    return TRUE;
 }
 
 static void confirm_close(void)
@@ -99,7 +123,7 @@ static void confirm_close(void)
         return;
     }
     question = GTK_WINDOW(gtk_window_new());
-    gtk_window_set_title(question, "Pebble");
+    gtk_window_set_title(question, "Pebble - Unsaved note");
     gtk_window_set_transient_for(question, window);
     gtk_window_set_modal(question, TRUE);
     GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 12);
@@ -118,6 +142,10 @@ static void confirm_close(void)
     g_signal_connect(keep, "clicked", G_CALLBACK(choose), NULL);
     g_signal_connect(discard, "clicked", G_CALLBACK(choose), NULL);
     g_signal_connect(question, "close-request", G_CALLBACK(keep_draft), NULL);
+    GtkEventController *keys = gtk_event_controller_key_new();
+    gtk_event_controller_set_propagation_phase(keys, GTK_PHASE_CAPTURE);
+    g_signal_connect(keys, "key-pressed", G_CALLBACK(question_key), NULL);
+    gtk_widget_add_controller(GTK_WIDGET(question), keys);
     gtk_window_set_default_widget(question, keep);
     gtk_window_set_focus(question, keep);
     announced = FALSE;
@@ -149,8 +177,7 @@ static gboolean requested(const char *file)
 }
 
 #ifdef D04_NOTE
-// Synthetic decisions for this guest's fixed edit only. Each mapped
-// question has its own filenames so an old click cannot answer a new one.
+// Announce each mapped question once for this guest's fixed edit.
 static void drive_question(void)
 {
     if (!draft || !taskbar_close || !gtk_widget_get_mapped(GTK_WIDGET(question))) return;
@@ -165,12 +192,15 @@ static void drive_question(void)
         g_print("Pebble GTK question %u, Keep editing focused\n", decision);
         return;
     }
+#ifndef D04_ACTIVATE
+    // Earlier note-only guests have no paired desktop focus driver.
     g_autofree char *dismiss = g_strdup_printf("dismiss-%u", decision);
     g_autofree char *stay = g_strdup_printf("keep-%u", decision);
     g_autofree char *drop = g_strdup_printf("discard-%u", decision);
     if (requested(dismiss)) gtk_window_close(question);
     else if (requested(stay)) g_signal_emit_by_name(keep, "clicked");
     else if (requested(drop)) g_signal_emit_by_name(discard, "clicked");
+#endif
 }
 #endif
 
