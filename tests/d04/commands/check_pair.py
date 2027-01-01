@@ -689,6 +689,7 @@ def check_start_controls():
 
     keys.press("Escape", 0x05)  # Ctrl+Shift+Escape is a different shortcut.
     assert not desk.apps and root.focus_get() == desk.home_button
+    assert desk.status.get() == "Task Manager is unavailable in this session."
     keys.press("Escape", 0x04)
     assert desk.apps and root.focus_get() == desk.search
     keys.press("s")
@@ -1987,15 +1988,39 @@ def check_unavailable(first):
     before = app.channels(), desk.recent.copy(), desk.filter.get(), desk.selected()
     counts = {task: task.requests for task in desk.tasks.values()}
     tools = {"devmgmt.msc": "Device Manager", "ncpa.cpl": "Network Connections",
-             "regedit": "Registry Editor", "control": "Control Panel", "taskmgr": "Task Manager"}
+             "regedit": "Registry Editor", "control": "Control Panel", "taskmgr": "Task Manager",
+             "ms-settings:": "Settings"}
     cases = [(text, title + " is unavailable in this session.") for alias, title in tools.items()
              for text in (alias, f'  "{title.swapcase()}" ')]
-    cases += [(text, None) for text in ("Unknown Local Program", '"control', "regedit extra", "tasKmgr")]
+    cases += [(text, None) for text in ("Unknown Local Program", '"control', "regedit extra", "tasKmgr",
+                                       "ms-settings:display")]
+
+    status, = (w for w in root.winfo_children() if isinstance(w, tk.Label)
+               and str(w.cget("textvariable")) == str(desk.status))
+
+    def shortcuts(target):
+        for key, state, title in (("i", 0x40, "Settings"), ("Escape", 0x05, "Task Manager"),
+                                  ("i", 0x52, "Settings"), ("Escape", 0x17, "Task Manager")):
+            keys.press(key, state)
+            assert root.focus_get() == target and not root.grab_current() and not desk.dialog
+            assert desk.status.get() == title + " is unavailable in this session."
+            visible(status)
+        for key, state in (("i", 0x41), ("Escape", 0x0D)):
+            desk.status.set("Unchanged")
+            keys.press(key, state)
+            assert desk.status.get() == "Unchanged" and root.focus_get() == target
 
     opener.focus_force()
     root.update()
+    shortcuts(opener)
+    assert (app.channels(), desk.recent, desk.filter.get(), desk.selected()) == before
     keys.press("Escape", 0x04)
     assert root.focus_get() == desk.search
+    desk.filter.set("Peb")
+    root.update()
+    selection = desk.selected()
+    shortcuts(desk.search)
+    assert desk.filter.get() == "Peb" and desk.selected() == selection
     for text, message in cases:
         desk.filter.set(text)
         root.update()
@@ -2010,6 +2035,13 @@ def check_unavailable(first):
         panel = desk.panel
         field, entry = (panel.query, panel.search) if key == "s" else (panel.value, panel.entry)
         assert panel.previous == opener and root.focus_get() == entry
+        field.set("draft")
+        root.update()
+        grab, previous = root.grab_current(), desk.status.get()
+        for symbol, state in (("i", 0x40), ("Escape", 0x05)):
+            keys.press(symbol, state)
+            assert grab and root.grab_current() == grab and root.focus_get() == entry
+            assert field.get() == "draft" and desk.status.get() == previous
         for text, message in cases:
             field.set(text)
             root.update()
@@ -2027,6 +2059,7 @@ def check_unavailable(first):
         assert not desk.dialog and not root.grab_current() and root.focus_get() == opener
     assert (app.channels(), desk.recent, desk.filter.get(), desk.selected()) == before
     assert counts == {task: task.requests for task in desk.tasks.values()}
+    print("PASS Win+I Settings, Ctrl+Shift+Esc Task Manager, unavailable, focus and modal text intact")
     print("PASS Start Search Run unavailable tools, names and unknowns, focus and state", len(cases))
 
 

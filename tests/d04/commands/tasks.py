@@ -22,6 +22,7 @@ NUMBER_KEYS = tuple(f"<Mod4-KeyPress-{digit}>" for digit in "1234567890")
 MINIMIZE_KEYS = ("<Mod4-m>", "<Mod4-M>")
 STATUS_KEYS = ("<Mod4-b>", "<Mod4-B>")
 VIEW_KEYS = ("<Mod4-Tab>", "<Mod4-ISO_Left_Tab>")
+TOOL_KEYS = ("<Mod4-i>", "<Mod4-I>", "<Control-Shift-Escape>")
 
 
 @dataclass(eq=False)
@@ -81,7 +82,7 @@ class PairDesktop(CommandDesktop):
                     field.bind("<Mod4-d>", "break")
                     field.bind("<Mod4-a>", "break")
                     field.bind(SHORTCUT, "break")
-                    for key in NUMBER_KEYS + MINIMIZE_KEYS + STATUS_KEYS + VIEW_KEYS:
+                    for key in NUMBER_KEYS + MINIMIZE_KEYS + STATUS_KEYS + VIEW_KEYS + TOOL_KEYS:
                         field.bind(key, "break")
 
             def open_run(self):
@@ -92,7 +93,7 @@ class PairDesktop(CommandDesktop):
                     self.entry.bind("<Mod4-d>", "break")
                     self.entry.bind("<Mod4-a>", "break")
                     self.entry.bind(SHORTCUT, "break")
-                    for key in NUMBER_KEYS + MINIMIZE_KEYS + STATUS_KEYS + VIEW_KEYS:
+                    for key in NUMBER_KEYS + MINIMIZE_KEYS + STATUS_KEYS + VIEW_KEYS + TOOL_KEYS:
                         self.entry.bind(key, "break")
 
             def search_selection(self):
@@ -382,12 +383,21 @@ class PairDesktop(CommandDesktop):
             for key in VIEW_KEYS:
                 target.bind(key, self.task_view)
         # A widget Escape binding runs before the shell's Ctrl+Escape.
-        self.desktop_button.bind("<Control-Escape>", start_key)
-        for button in self.icon_keys:
+        for button in (*self.icon_keys, self.desktop_button):
             button.bind("<Control-Escape>", start_key)
+        # Handle the more specific chord before widget Escape or Entry editing.
+        for target in (self.root, self.search, self.items, *self.icon_keys, self.desktop_button):
+            for key in TOOL_KEYS:
+                target.bind(key, self.tool_key)
         self.start.bind("<ButtonRelease-3>", self.quick_links)
         for button in (self.start, self.files, self.desktop_button, self.view_button, self.search_button):
             button.bind("<Return>", activate)
+
+    def tool_key(self, event):
+        alias, modifiers = ("taskmgr", 0x05) if event.keysym == "Escape" else ("ms-settings:", 0x40)
+        if event.state & ~(0x02 | 0x10) == modifiers and self.switch_ready():
+            self.status.set(unavailable_tool(alias))
+        return "break"
 
     def status_choices(self):
         return [w for w in self.status_buttons if w.winfo_viewable() and w.instate(["!disabled"])]

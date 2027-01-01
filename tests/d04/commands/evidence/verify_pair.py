@@ -243,6 +243,8 @@ def check(text):
         fresh, closed,
         "PASS pair Sprout then Pebble both locked, survivor responsive",
         fresh, "Pebble GTK edited",
+        "PASS Win+I Settings, Ctrl+Shift+Esc Task Manager, unavailable, focus and modal text intact",
+        "PASS Start Search Run unavailable tools, names and unknowns, focus and state 17",
         "PASS Pebble keyboard refused without question",
         "Pebble GTK question 1, Keep editing focused",
         "Pebble GTK Escape on Discard",
@@ -278,7 +280,8 @@ def check(text):
         "D04 installed pair passed",
         "B01_EXIT=0",
     ]
-    decisions = ("Pebble GTK question", "Pebble GTK kept", "PASS Pebble close decision",
+    decisions = ("PASS Win+I", "PASS Start Search Run unavailable",
+                 "Pebble GTK question", "Pebble GTK kept", "PASS Pebble close decision",
                  "PASS Pebble keyboard", "Pebble GTK Escape", "Pebble GTK Enter",
                  "Pebble GTK Space", "Pebble GTK chose", "Pebble GTK typ",
                  "Pebble GTK eras", "Pebble GTK continued", "PASS focused editor",
@@ -300,7 +303,7 @@ def main():
             sys.exit("Cannot build the plan from regular checkout files")
         return
     if len(sys.argv) != 2 or not re.fullmatch(r"[a-z0-9-]+\.txt", sys.argv[1]):
-        sys.exit("Supply --plan or one trace name such as hidden-compact100.txt")
+        sys.exit("Supply --plan or one trace name such as shortcuts-compact100.txt")
     path = COMMANDS / sys.argv[1]
     try:
         if path.resolve(strict=True) != path or not path.is_file():

@@ -12,6 +12,7 @@ from shell import Shell, UNAVAILABLE
 
 START_ICON = Path("/lab/prototypes/desktop/start.png")
 START_DIGEST = "0ecc797ec422e094b5fa69fcb67522dd7261fc33552f739943ae4ada66556518"
+INSTALLED_UNAVAILABLE = {**UNAVAILABLE, "ms-settings:": "Settings"}
 
 
 def installed_name(text):
@@ -27,7 +28,7 @@ def unavailable_tool(text):
         return None
     value = value.lower()
     # Explorer has its own Home route in the paired desktop.
-    for alias, title in UNAVAILABLE.items():
+    for alias, title in INSTALLED_UNAVAILABLE.items():
         if alias != "explorer" and value in (alias, title.lower()):
             return title + " is unavailable in this session."
     return None
