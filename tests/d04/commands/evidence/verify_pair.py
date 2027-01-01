@@ -249,11 +249,14 @@ def check(text):
             raise ValueError(f"Unexpected layout for {pair}")
     fresh = "Pebble fresh blank buffer"
     closed = "Pebble with --taskbar <launch-id> exit 0"
+    browse = "PASS Run unknown name, Browse cancel, stale and blank refusal, pointer"
     milestones = [
         geometry[0],
-        fresh, closed,
+        fresh, f"{browse} Sprout keyboard Pebble confirmation and return", closed,
         "PASS pair Sprout then Pebble both locked, survivor responsive",
         fresh, "Pebble GTK edited",
+        "PASS Run select all, undo, redo, branch, 32 changes, long reset and clean reopen",
+        f"{browse} Pebble keyboard Sprout confirmation and return",
         "PASS Win+I Settings, Ctrl+Shift+Esc Task Manager, unavailable, focus and modal text intact",
         "PASS Start Search Run unavailable tools, names and unknowns, focus and state 17",
         "PASS Pebble keyboard refused without question",
@@ -291,7 +294,8 @@ def check(text):
         "D04 installed pair passed",
         "B01_EXIT=0",
     ]
-    decisions = ("PASS Win+I", "PASS Start Search Run unavailable",
+    decisions = ("PASS Run select all", "PASS Run unknown name",
+                 "PASS Win+I", "PASS Start Search Run unavailable",
                  "Pebble GTK question", "Pebble GTK kept", "PASS Pebble close decision",
                  "PASS Pebble keyboard", "Pebble GTK Escape", "Pebble GTK Enter",
                  "Pebble GTK Space", "Pebble GTK chose", "Pebble GTK typ",
@@ -314,7 +318,7 @@ def main():
             sys.exit("Cannot build the plan from regular checkout files")
         return
     if len(sys.argv) != 2 or not re.fullmatch(r"[a-z0-9-]+\.txt", sys.argv[1]):
-        sys.exit("Supply --plan or one trace name such as quickdesk-compact100.txt")
+        sys.exit("Supply --plan or one trace name such as runedit-compact100.txt")
     path = COMMANDS / sys.argv[1]
     try:
         if path.resolve(strict=True) != path or not path.is_file():
