@@ -249,12 +249,18 @@ def check(text):
     setup = "Sprout with /home/a04/winelab/d03/Sprout Setup.exe"
     msi = r"Z:\home\a04\winelab\d03\Orbit Setup.msi /qn /norestart exit 0"
     probe = "Orbit with /home/a04/winelab/d03/Orbit.exe"
+    cancel = "PASS setup Cancel, Tab, Shift+Tab, Enter dismissed unchanged"
+    completed = "PASS setup fresh Cancel, Tab, Enter completed"
     recall = "PASS Run history F4 Escape, Down Enter, quoted Pebble"
     browse = "PASS Run unknown name, Browse cancel, stale and blank refusal, pointer"
     milestones = [
         geometry[0],
+        f"{cancel} Install Sprout",
         "Sprout create exit 0", "Sprout copied", f"{setup} --install exit 0",
+        f"{completed} Install Sprout",
+        f"{cancel} Install Pebble",
         "Pebble create exit 0",
+        f"{completed} Install Pebble",
         "PASS Ctrl+Escape preserved removal consent, Escape dismissed without removal",
         "PASS Start row pointer, Escape, Pin, Unpin and cancelled Uninstall Sprout",
         "PASS Start row pointer, Escape, Pin, Unpin and cancelled Uninstall Pebble",
@@ -296,8 +302,10 @@ def check(text):
         "PASS pin Sprout and Run Pebble history, return and survivor",
         fresh, closed, *sprout,
         "PASS pin Pebble and Search Sprout history, return and survivor",
+        f"{cancel} Install Orbit",
         "Orbit create exit 0", f"Orbit with msiexec /i {msi}",
         "Orbit product state 5", f"{probe} --installed exit 0",
+        f"{completed} Install Orbit",
         fresh, closed,
         "PASS exiting Pebble retired its menu and grab, Orbit untouched",
         "PASS Orbit and Pebble, third Run refused, Win+T returns to Orbit alone",
@@ -306,18 +314,24 @@ def check(text):
         *sprout,
         "PASS explicit Sprout Start beside Orbit, locks released, Run history unchanged",
         f"{recall} installed",
+        f"{cancel} Uninstall Sprout",
         "Sprout removed", f"{setup} --uninstall exit 0", "Sprout uninstall exit 0",
-        "Pebble uninstall exit 0", f"{recall} removed",
+        f"{completed} Uninstall Sprout",
+        f"{cancel} Uninstall Pebble",
+        "Pebble uninstall exit 0",
+        f"{completed} Uninstall Pebble", f"{recall} removed",
         "PASS Orbit Local AppData history installed",
+        f"{cancel} Uninstall Orbit",
         "PASS Start row requested Orbit removal consent",
         f"Orbit with msiexec /x {msi}", "Orbit product state -1", f"{probe} --removed exit 0",
         "Orbit uninstall exit 0",
+        f"{completed} Uninstall Orbit",
         "PASS Orbit Local AppData history removed",
         "PASS eleven launches, all three removals",
         "D04 installed pair passed",
         "B01_EXIT=0",
     ]
-    decisions = ("Sprout ", "Orbit ", "Pebble create ", "Pebble with ", "PASS Orbit ",
+    decisions = ("Sprout ", "Orbit ", "Pebble create ", "Pebble with ", "PASS Orbit ", "PASS setup ",
                  "PASS Start row requested", "PASS Start row pointer", "PASS Run history ",
                  "PASS exiting Pebble", "PASS task menu closes Orbit", "PASS explicit Sprout Start",
                  "PASS pin Sprout and Run", "PASS pin Pebble and Search",
@@ -350,7 +364,7 @@ def main():
             sys.exit("Cannot build the plan from regular checkout files")
         return
     if len(sys.argv) != 2 or not re.fullmatch(r"[a-z0-9-]+\.txt", sys.argv[1]):
-        sys.exit("Supply --plan or one trace name such as runedit-compact100.txt")
+        sys.exit("Supply --plan or one trace name such as setupkeys-compact100.txt")
     path = COMMANDS / sys.argv[1]
     try:
         if path.resolve(strict=True) != path or not path.is_file():
