@@ -317,6 +317,13 @@ class PairDesktop(CommandDesktop):
         self.home_title = NAME
         self.open_home = home_key
         self.home_button = self.button(NAME, lambda: home_key(None))
+        self.footer_choice = self.footer_press = None
+        self.open_button.configure(command=self.footer_open)
+        self.open_button.bind("<ButtonPress-1>", self.footer_down)
+        self.open_button.bind("<ButtonRelease-1>", self.footer_up)
+        for key in ("<Return>", "<KP_Enter>", "<space>"):
+            self.open_button.bind(key, self.footer_key)
+        self.update_footer()
         self.home_button.pack(before=self.files)
         # Tab follows sibling stacking order, independently of pack order.
         self.home_button.tkraise(self.start)
@@ -672,6 +679,45 @@ class PairDesktop(CommandDesktop):
                     return
         self.open()
 
+    def update_footer(self):
+        if not self.home_button:
+            return
+        name = self.selected()
+        task = self.tasks.get(self.choice) if self.apps else None
+        label = "Open"
+        if task:
+            label = "Restore and switch" if task.phase == "hidden" else "Switch to"
+        choice = None
+        if (name and not self.dialog and not self.busy.get() and
+                all(t.phase in ("shown", "hidden") for t in self.tasks.values())):
+            choice = (self.apps, name, task, task.requests if task else None)
+        # A selection round trip must invalidate a held press even if the
+        # button text and the current app are the same again at release.
+        if choice != self.footer_choice:
+            self.footer_choice = choice
+        self.open_button.configure(text=label, state="normal" if choice else "disabled")
+
+    def footer_down(self, event):
+        self.footer_press = self.footer_choice if self.switch_ready() else None
+
+    def footer_up(self, event):
+        choice, self.footer_press = self.footer_press, None
+        if choice is None or choice is not self.footer_choice:
+            self.open_button.state(["!pressed"])
+            return "break"
+
+    def footer_key(self, event):
+        if (not event.state & ~(0x02 | 0x10) and self.root.focus_get() is self.open_button and
+                self.open_button.instate(["!pressed"])):
+            self.open_button.invoke()
+        return "break"
+
+    def footer_open(self):
+        displayed = self.footer_choice
+        self.update_footer()
+        if displayed and displayed is self.footer_choice and self.switch_ready():
+            self.activate_row()
+
     def double_click(self, event):
         if not self.home_button or not self.apps:
             return super().double_click(event)
@@ -964,6 +1010,7 @@ class PairDesktop(CommandDesktop):
 
     def actions(self, *_):
         super().actions()
+        self.update_footer()
         if self.home_button:
             self.home_button.configure(state="disabled" if self.dialog or self.busy.get() else "normal")
         self.update_edge()
@@ -1296,6 +1343,8 @@ class PairDesktop(CommandDesktop):
         if activate:
             self.busy.set(True)
             self.actions()
+        else:
+            self.update_footer()
         task.button.state(["disabled"])
         task.stop.state(["disabled"])
         self.update_edge()
@@ -1436,6 +1485,7 @@ class PairDesktop(CommandDesktop):
                 self.status.set("Restored " + pkg.name + " but could not request focus.")
             else:
                 self.status.set(pkg.name + " is " + task.phase + ".")
+            self.update_footer()
         self.root.after(50, self.watch, pkg, task, future)
 
     def traverse(self, event):
