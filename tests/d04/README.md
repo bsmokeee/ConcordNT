@@ -1,4 +1,28 @@
-# D04 · Run and desktop search
+# D04 · Installed desktop, Run and search
+
+## Review the installed desktop
+
+From a trusted checkout, run this one offline check with Python 3 from the repository root.
+
+```sh
+python3 -I -B tests/d04/commands/evidence/compare_bars.py --installed
+```
+
+Expect a single `PASS installed desktop` line and four rows. The [checker](commands/evidence/compare_bars.py) reads each current trace once. It uses the [checkout verifier](commands/evidence/verify_pair.py) for 49 staged files, two input lists, launch and removal records and guest exit. Then it compares 1280 × 720 with 1920 × 1080 at 100% and 150%, including the [long labels](commands/README.md#keep-long-taskbar-hints-on-screen) and [focus measurements](commands/README.md#keyboard-focus-at-the-clock-and-desktop-edge) from #204 and #205. The earlier label runs serve as comparison data. Only the four current traces must match the checkout.
+
+The check reads recorded guest results without starting a desktop, installing packages or opening a network connection. A checkout mismatch can mean that a staged file changed. Check the named input against the [tested revision](https://github.com/bsmokeee/ConcordNT/tree/19aa1827f9b6f6b356be423ba4a04cff680b07cb) before relying on those results. Changed inputs need new guest evidence. For fresh runs follow the [installed guest setup](commands/README.md#wine-with-an-installed-app-running) and [display options](commands/README.md#compare-both-installed-desktop-sizes-and-scales).
+
+| What I want to review | Where to start |
+| --- | --- |
+| Installation from Explorer, consent, closing and removal | [Explorer and installed tasks](installed/README.md) |
+| Opening an installed app from Start, Run or desktop search | [Three routes](commands/README.md#three-routes) |
+| Switching between a Windows app and a native editor without losing edits | [Unsaved note](commands/README.md#return-to-an-unsaved-note) and [keyboard switcher](commands/README.md#keyboard-window-switcher) |
+| Pinning, taskbar shortcuts and returning to the right window | [Pins](commands/README.md#returning-to-the-right-pin) and [numbered shortcuts](commands/README.md#numbered-taskbar-shortcuts) |
+| Keyboard access to the clock, Notifications and Show desktop | [Focus walkthrough](commands/README.md#keyboard-focus-at-the-clock-and-desktop-edge) |
+
+These studies use original MIT fixtures. The command checks consistency of the recorded paired workflow. It cannot authenticate the original recordings, reproduce every linked study or establish Windows parity, hardware behavior, accessibility for real users or production readiness. [#27 remains open](https://github.com/bsmokeee/ConcordNT/issues/27).
+
+## Earlier console study
 
 [Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8245834847) · [Shell scope](https://github.com/bsmokeee/ConcordNT/issues/27) · [Reference study](../../prototypes/desktop/README.md)
 
@@ -41,4 +65,4 @@ The [guest record](observed.txt) covers a single offline display at 1280×720. T
 
 Both PE requests printed an `XDG_RUNTIME_DIR` diagnostic. The existing B01 launcher starts with a restricted environment that omits that variable. Both console runs exited successfully. I retained the diagnostic and made no change to launcher policy. The console evidence cannot qualify a graphical runtime session.
 
-#27 remains open for the integrated installer-to-window and uninstall experience, app identities, focus across running programs and the remaining desktop controls. No Windows reference capture, pixel parity, screen reader, high contrast, translation, physical input, human usability or production security result.
+This earlier console study did not cover installation, switching between running applications or removal. The [installed desktop review](#review-the-installed-desktop) links the later guest results and their limits.
