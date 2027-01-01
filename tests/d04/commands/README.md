@@ -1564,3 +1564,28 @@ The menu starts disabled and appears only in Start. A ready signal moves that ap
 | 150% | [Compact trace](startrecent-compact150.txt) | [Wide trace](startrecent-wide150.txt) |
 
 I used Codex and original MIT fixtures in the [offline guest](../README.md#plan-fresh-installed-desktop-runs). I checked the button and local menu fit and separated the grab, busy and modified-key checks for the [contrast preview](#find-the-contrast-button-from-either-list). The recent menu is a lab shortcut. The full Start layout, recent documents, physical input and assistive technology remain open.
+
+## Pin apps to Start for this session
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8291680159) · [Shell](tasks.py) · [Guest checks](check_pair.py) · [Installed check](../README.md#review-the-installed-desktop)
+
+With the lab apps closed, right-click an installed app in Start or select its row and press Shift+F10. Choose **Pin to Start** or press S. The same command changes to **Unpin from Start**. P controls the [taskbar pin](#menu-for-a-pinned-app) independently. Setup files and the Explorer shortcut stay outside this menu.
+
+Open **Pinned** beside [Recent apps](#choose-a-recent-app-in-start). From the list, Shift+Tab goes back through High contrast, Recent apps if available, then Pinned. Choose a name with the pointer or arrows and Enter. The result receives focus. Press Enter again to open it or switch to its window. Escape in the menu leaves the current search alone.
+
+| Check | What I observed |
+| --- | --- |
+| Pin and unpin while the taskbar pin is present | The taskbar pin stayed in place. A changed row blocked an old Start pin request. |
+| Pin Sprout, then Pebble, before any launch | Pinned kept this order through both launch orders. Recent apps followed the last launch. |
+| Withdraw a registration while the menu is open | The shell kept the search and selected result. No client received a request. |
+| Choose with both clients running | Both locks, channels, notification history and Run history survived. The draft remained editable. |
+| Remove Sprout, then Pebble, then Orbit | The first removal kept Pebble. The second emptied the menu. Orbit had no pin. |
+
+| Shell scale | 1280 × 720 | 1920 × 1080 |
+| --- | --- | --- |
+| 100% | [Compact trace](startpins-compact100.txt) | [Wide trace](startpins-wide100.txt) |
+| 150% | [Compact trace](startpins-compact150.txt) | [Wide trace](startpins-wide150.txt) |
+
+I used Codex and original MIT fixtures. The [offline guest](../README.md#plan-fresh-installed-desktop-runs) uses synthetic input. Start pins live in memory for one desktop session. The menu is a temporary layout. Editing pins while clients run, a persistent pinned grid and physical accessibility remain open.
+
+I moved both buttons around the center after the first compact 150% run caught overlap with the heading. With that change, the first wide 100% run stopped during Task View on the return to Pebble. The combined dialog, grab and shell focus assertion failed after the busy flag cleared. I kept the failed run locally and repeated just that display with identical emulator, kernel, guest image and arguments. The linked trace is the passing repeat. The first run did not record which condition failed. Task View focus remains an open investigation.

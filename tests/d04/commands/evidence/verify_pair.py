@@ -337,11 +337,13 @@ def check_record(text):
         "PASS Ctrl+Escape preserved removal consent, Escape dismissed without removal",
         "PASS Start row pointer, Escape, Pin, Unpin and cancelled Uninstall Sprout",
         "PASS Start row pointer, Escape, Pin, Unpin and cancelled Uninstall Pebble",
+        "PASS Start pins separate from taskbar, changed selection refused, Sprout Pebble",
         "PASS list guarded Start KP_Enter Sprout",
         fresh, f"{browse} Sprout keyboard Pebble confirmation and return",
         "PASS footer refused selection and visibility round trips Pebble",
         *start_switches("Sprout", "Pebble"),
         "PASS recent apps Pebble Sprout Escape, registration change, keyboard and pointer, no requests",
+        "PASS pinned apps Sprout Pebble Escape, registration change, keyboard and pointer, no requests",
         *sprout, closed,
         "PASS pair Sprout then Pebble both locked, survivor responsive",
         "PASS list guarded Start Return Pebble",
@@ -353,6 +355,7 @@ def check_record(text):
         "PASS footer refused selection and visibility round trips Sprout",
         *start_switches("Pebble", "Sprout"),
         "PASS recent apps Sprout Pebble Escape, registration change, keyboard and pointer, no requests",
+        "PASS pinned apps Sprout Pebble Escape, registration change, keyboard and pointer, no requests",
         "PASS Pebble keyboard refused without question",
         "Pebble GTK question 1, Keep editing focused",
         "Pebble GTK Escape on Discard",
@@ -404,10 +407,12 @@ def check_record(text):
         "Sprout removed", f"{setup} --uninstall exit 0", "Sprout uninstall exit 0",
         f"{removed} Sprout",
         "PASS recent apps removed Sprout remaining 2",
+        "PASS Start pins after removal Sprout 1",
         f"{skip_removal} Pebble",
         "Pebble uninstall exit 0",
         f"{removed} Pebble",
-        "PASS recent apps removed Pebble remaining 1", f"{recall} removed",
+        "PASS recent apps removed Pebble remaining 1",
+        "PASS Start pins after removal Pebble 0", f"{recall} removed",
         "PASS Orbit Local AppData history installed",
         f"{skip_removal} Orbit",
         "PASS Start row requested Orbit removal consent",
@@ -415,6 +420,7 @@ def check_record(text):
         "Orbit uninstall exit 0",
         f"{removed} Orbit",
         "PASS recent apps removed Orbit remaining 0",
+        "PASS Start pins after removal Orbit 0",
         "PASS Orbit Local AppData history removed",
         "PASS eleven launches, all three removals",
         "D04 installed pair passed",
@@ -423,7 +429,7 @@ def check_record(text):
     decisions = ("Sprout ", "Orbit ", "Pebble create ", "Pebble with ", "PASS Orbit ", "PASS setup ",
                  "PASS footer ", "PASS list ", "PASS Start filter ", "PASS Start direct ", "PASS Start row Switch ",
                  "PASS Start row Restore ", "PASS Start row requested", "PASS Start row pointer",
-                 "PASS Run history ", "PASS contrast ", "PASS recent apps ",
+                 "PASS Run history ", "PASS contrast ", "PASS recent apps ", "PASS Start pins ", "PASS pinned apps ",
                  "PASS exiting Pebble", "PASS task menu closes Orbit", "PASS explicit Sprout Start",
                  "PASS pin Sprout and Run", "PASS pin Pebble and Search",
                  "PASS Ctrl+Escape preserved removal", "PASS Run select all", "PASS Run unknown name",
@@ -459,7 +465,7 @@ def main():
             sys.exit("Cannot build the plan from regular checkout files")
         return
     if len(sys.argv) != 2 or not re.fullmatch(r"[a-z0-9-]+\.txt", sys.argv[1]):
-        sys.exit("Supply --plan or one trace name such as startrecent-compact100.txt")
+        sys.exit("Supply --plan or one trace name such as startpins-compact100.txt")
     path = COMMANDS / sys.argv[1]
     try:
         if path.resolve(strict=True) != path or not path.is_file():
