@@ -169,16 +169,18 @@ def check_installed(traces):
     # With Python -I the script directory is outside the import path.
     sibling = Path(__file__).resolve().with_name("verify_pair.py")
     check = runpy.run_path(str(regular(sibling)))["check_record"]
-    headings, archives = set(), set()
+    headings, archives, builds = set(), set(), set()
     for name, trace in traces.items():
         try:
-            _, heading, archive = check(trace)
+            _, heading, archive, build = check(trace)
         except ValueError as error:
             raise ValueError(f"{name}: {error}") from error
         require(archive not in archives, f"{name}: reused evidence archive reference")
         headings.add(heading)
         archives.add(archive)
+        builds.add(build)
     require(len(headings) == 1 and len(archives) == 4, "expected four runs of the same study")
+    require(len(builds) == 1, "fixture outputs or Orbit payload records differ across displays")
 
 
 def main():
