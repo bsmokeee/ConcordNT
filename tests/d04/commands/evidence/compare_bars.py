@@ -165,6 +165,22 @@ def regular(path):
     return path
 
 
+def check_installed(traces):
+    # With Python -I the script directory is outside the import path.
+    sibling = Path(__file__).resolve().with_name("verify_pair.py")
+    check = runpy.run_path(str(regular(sibling)))["check_record"]
+    headings, archives = set(), set()
+    for name, trace in traces.items():
+        try:
+            _, heading, archive = check(trace)
+        except ValueError as error:
+            raise ValueError(f"{name}: {error}") from error
+        require(archive not in archives, f"{name}: reused evidence archive reference")
+        headings.add(heading)
+        archives.add(archive)
+    require(len(headings) == 1 and len(archives) == 4, "expected four runs of the same study")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     choice = parser.add_mutually_exclusive_group()
@@ -184,14 +200,7 @@ def main():
         labels = ("compact100", "compact150", "wide100", "wide150")
         traces = {name: read(f"{grid}-{name}.txt") for name in labels}
         if args.installed:
-            # With Python -I the script directory is outside the import path.
-            # Load only the fixed sibling and pass the same text to both checks.
-            check = runpy.run_path(str(regular(here / "verify_pair.py")))["check"]
-            for name, trace in traces.items():
-                try:
-                    check(trace)
-                except ValueError as error:
-                    raise ValueError(f"{name}: {error}") from error
+            check_installed(traces)
         measurements = compare_grid(*traces.values())
         if args.installed or grid in ("labels", "contrast"):
             compare_hints(traces)

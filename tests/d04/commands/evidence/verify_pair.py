@@ -215,8 +215,32 @@ def task_exit(name, code=0):
     return f"{command} --taskbar <launch-id> exit {code}"
 
 
-def check(text):
+def guest_header(lines):
+    """Check the recorded recipe. No file named in the trace is opened."""
+    if len(lines) < 12 or not re.fullmatch(
+            r"D04 Installed [^/]+ / Ubuntu Base 26\.04\.1 amd64 / offline TCG / Xvfb / synthetic inputs",
+            lines[0]) or not lines[1].startswith("Geometry and scale "):
+        raise ValueError("Expected the installed offline guest heading")
+    labels = ("evidence archive", "qemu", "root", "kernel", "D09 inputs", "D13 inputs")
+    for line, label in zip(lines[2:8], labels):
+        if not re.fullmatch(r"SHA-256 of " + label + r" [a-f0-9]{64}", line):
+            raise ValueError(f"Expected one SHA-256 record for {label} in guest header order")
+    if lines[8:12] != [
+        "122 base packages, 233 supplemental hashes, 343 installed records matched",
+        "Both dpkg audits empty. WineHQ signature and archive checked by guest setup.",
+        "uid=1208(a04) gid=1208(a04) groups=1208(a04)",
+        "Staged files, fixture build and test trace",
+    ]:
+        raise ValueError("Unexpected package, audit or account record")
+    prefixes = ("D04 Installed ", "SHA-256 of ", "Both dpkg audits ", "uid=", "Staged files,")
+    if any(line.startswith(prefixes) or re.match(r"\d+ base packages,", line) for line in lines[12:]):
+        raise ValueError("Repeated guest header record")
+    return lines[0], lines[2]
+
+
+def check_record(text):
     lines = text.splitlines()
+    heading, archive = guest_header(lines)
     counts = Counter(lines)
     staged = dict(staged_hashes())
     rows = [line for line in lines if "  /lab/" in line]
@@ -378,7 +402,11 @@ def check(text):
     if (not text.endswith("B01_EXIT=0\n") or text.count("B01_EXIT=") != 1 or
             "Traceback (most recent call last)" in text):
         raise ValueError("Incomplete or conflicting guest result")
-    return len(staged)
+    return len(staged), heading, archive
+
+
+def check(text):
+    return check_record(text)[0]
 
 
 def main():
