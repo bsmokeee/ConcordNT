@@ -2458,6 +2458,66 @@ def check_calendar(first, *, pointer):
     print("PASS calendar", first.name, "pointer and dates" if pointer else "shortcut and focus")
 
 
+def check_sound(editor, peer):
+    notices = desk.notices
+    opener = editor.button
+    before = (app.channels(), desk.recent.copy(), desk.filter.get(), notices.messages.copy(),
+              editor.requests, peer.requests)
+    assert notices.quiet.get() and len(notices.messages) == 2
+    opener.focus_force()
+    root.update()
+    keys.press("a", 0x40)
+    panel = desk.dialog
+    sound = panel.sound
+    for widget in (panel, sound, sound.title, sound.outputs, sound.level, panel.close):
+        visible(widget)
+    assert panel.winfo_rooty() + panel.winfo_height() <= desk.bar.master.winfo_rooty()
+    assert root.focus_get() == panel.quiet and root.grab_current() == panel
+    for widget in (panel.dismiss, panel.clear, sound.outputs):
+        keys.press("Tab")
+        assert root.focus_get() == widget
+    assert sound.outputs.get(0, "end") == ("Speakers", "Headphones")
+    assert sound.outputs.curselection() == (0,) and sound.level.get() == 54
+    keys.press("Down")
+    assert sound.outputs.curselection() == (1,) and notices.output == 1
+    keys.press("Tab")
+    assert root.focus_get() == sound.level
+    keys.press("Right")
+    assert sound.level.get() == 55 and [v.get() for v in notices.levels] == [54, 55]
+    keys.press("Tab", 1)
+    assert root.focus_get() == sound.outputs
+    keys.press("Escape")
+    assert not desk.dialog and not root.grab_current() and root.focus_get() == opener
+    print("PASS simulated sound, keyboard Headphones 55 and Escape to Pebble")
+
+    keys.press("a", 0x40)
+    panel = desk.dialog
+    sound = panel.sound
+    rows = sound.outputs
+    assert rows.curselection() == (1,) and sound.level.get() == 55
+    for index, expected in ((0, 54), (1, 55)):
+        _, y, _, height = rows.bbox(index)
+        for event in ("ButtonPress-1", "ButtonRelease-1"):
+            rows.event_generate("<" + event + ">", x=10, y=y + height // 2)
+        root.update()
+        assert rows.curselection() == (index,) and notices.output == index
+        assert sound.level.get() == expected
+        if index == 0:
+            keys.press("Tab")
+            assert root.focus_get() == sound.level
+            for key, value in (("Home", 0), ("Left", 0), ("End", 100), ("Right", 100)):
+                keys.press(key)
+                assert sound.level.get() == value
+    assert [v.get() for v in notices.levels] == [100, 55]
+    keys.press("Escape")
+    assert not desk.dialog and not root.grab_current() and root.focus_get() == opener
+    assert notices.quiet.get() and not notices.banner.winfo_ismapped()
+    assert desk.tasks == {PEBBLE: editor, SPROUT: peer} and locked(PEBBLE) and locked(SPROUT)
+    assert (app.channels(), desk.recent, desk.filter.get(), notices.messages,
+            editor.requests, peer.requests) == before
+    print("PASS simulated sound, pointer Speakers 0 to 100, Headphones 55, both tasks intact")
+
+
 def check_notices(first, second=None):
     notices = desk.notices
     task = desk.tasks[first]
@@ -2740,6 +2800,8 @@ def overlap(first, second, retired=None):
         blocked_launch(a)
     b = start(second, context=bool(desk.home_button))
     if desk.home_button:
+        if editing:
+            check_sound(a, b)
         check_notices(first, second)
         check_calendar(first, pointer=False)
         if desk.clock.button.winfo_viewable():
