@@ -51,7 +51,36 @@ def locked(pkg):
         os.close(fd)
 
 
-def start(pkg, *, context=False):
+def open_row(pkg):
+    rows = desk.items
+    assert root.focus_get() == rows and not desk.tasks and not desk.dialog
+    name = pkg.name if desk.apps else pkg.installer
+    index = rows.get(0, "end").index(name)
+    history, channels = desk.recent.copy(), app.channels()
+    rows.selection_clear(0, "end")
+    for key in ("Return", "KP_Enter"):
+        keys.press(key)
+        assert not desk.selected() and not desk.tasks and not desk.dialog and not desk.busy.get()
+    keys.press("Home", 0x04)  # Ctrl+Home selects the first row.
+    for _ in range(index):
+        keys.press("Down")
+    assert desk.selected() == name and rows.index("active") == index
+    for key in ("Return", "KP_Enter"):
+        for modifiers in (0x01, 0x04, 0x08, 0x40):
+            keys.press(key, modifiers)
+            assert not desk.tasks and not desk.dialog and not desk.busy.get()
+        rows.grab_set()
+        keys.press(key)
+        assert root.grab_current() == rows and not desk.tasks and not desk.dialog
+        rows.grab_release()
+    assert root.focus_get() == rows and desk.selected() == name and not desk.busy.get()
+    assert desk.recent == history and app.channels() == channels and not keys.errors
+    key = "Return" if pkg == PEBBLE else "KP_Enter"
+    print("PASS list guarded", "Start" if desk.apps else "Setup", key, pkg.name)
+    keys.press(key, 0x12 if desk.apps else 0)
+
+
+def start(pkg, *, context=False, from_list=False):
     before = app.channels()
     ui.search(pkg)
     if context:
@@ -62,6 +91,10 @@ def start(pkg, *, context=False):
         keys.press("o")
         assert not desk.dialog and not root.grab_current()
         print("PASS Start row Open only beside a running client", pkg.name)
+    elif from_list:
+        assert root.focus_get() == desk.search
+        keys.press("Down")
+        open_row(pkg)
     else:
         ui.key(desk.search, "Return")
     task = desk.tasks[pkg]
@@ -649,7 +682,11 @@ def setup_change(pkg, *, install):
     assert state() == before and catalog.registered(pkg) != install
     print("PASS setup Cancel, Tab, Shift+Tab, guarded", dismiss, "dismissed unchanged", action, pkg.name)
 
-    prompt()
+    if install:
+        open_row(pkg)
+        setup_buttons(pkg, action)
+    else:
+        prompt()
     assert root.focus_get() == desk.accept and state() == before
     check_enter_guards(desk.accept)
     if not install and pkg == ORBIT:
@@ -3454,7 +3491,7 @@ def play_garden(editor, player, target=None):
 
 
 def overlap(first, second, retired=None):
-    a = start(first)
+    a = start(first, from_list=bool(desk.home_button))
     editing = first is PEBBLE and "concordnt.note=1" in Path("/proc/cmdline").read_text().split()
     if editing:
         edit(a, "edit", "edited")

@@ -327,6 +327,8 @@ class PairDesktop(CommandDesktop):
                                  focuscolor=[("focus", "!disabled", "#356e96")])
         for button in (self.start, self.home_button, self.files, *self.pins.values()):
             button.configure(style="Bar.TButton")
+        for key in ("<Return>", "<KP_Enter>"):
+            self.items.bind(key, self.open_row)
         for key in ("<ButtonRelease-3>", "<Shift-F10>", "<Menu>"):
             self.items.bind(key, self.item_links)
             for pkg, button in self.pins.items():
@@ -637,6 +639,14 @@ class PairDesktop(CommandDesktop):
             unavailable("N", "ms-settings:"),
             ("D", "Desktop", self.show_desktop),
         ))
+
+    def open_row(self, event):
+        rows = self.items
+        if (not event.state & ~(0x02 | 0x10) and self.switch_ready() and
+                event.widget is rows and self.root.focus_get() is rows and
+                rows.winfo_viewable() and len(rows.curselection()) == 1):
+            self.open(event)
+        return "break"
 
     def item_links(self, event):
         rows = self.items

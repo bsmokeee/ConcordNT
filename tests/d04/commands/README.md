@@ -1426,3 +1426,24 @@ I checked [both prompts](#keyboard-choices-in-setup-and-removal) for each of Spr
 | 150% | [Compact trace](setupexec-compact150.txt) | [Wide trace](setupexec-wide150.txt) |
 
 I used Codex and original MIT fixtures. The [offline guest](../README.md#plan-fresh-installed-desktop-runs) supplies synthetic Tk events under Xvfb. These checks leave physical keyboards, desktop-wide shortcuts and real installer behavior unverified.
+
+## Open setup files and Start results with the keyboard
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8286613063) · [Shell](tasks.py) · [Guest checks](check_pair.py) · [Installed check](../README.md#review-the-installed-desktop)
+
+1. Double-click a setup file and [cancel the prompt](#enter-and-keypad-enter-in-setup). With focus back in the file list, press Ctrl+Home and use Down to select the file. Press Enter or keypad Enter. The install prompt opens again with **Cancel** focused. Installing still requires a separate choice.
+2. In Start, filter for an installed app. Press Down to move from the search field into the list. Select the app and press either Enter key. Check that it opens once and that another launch request leaves that same task running.
+
+| List | Enter | Keypad Enter |
+| --- | --- | --- |
+| Setup files | Pebble (native) | Sprout (EXE) and Orbit (MSI) |
+| Start with Caps Lock and Num Lock on | Pebble | Sprout |
+
+For each case I cleared the selection in the driver and tried both keys. After selecting the row by keyboard I tried each key with Shift, Ctrl, Alt and Super separately, then while the list held a grab. These attempts left the dialog closed and the launch history and task channels unchanged. The focused list routes a plain press with one selection through the existing Open action. The search field and the list are separate controls.
+
+| Shell scale | 1280 × 720 | 1920 × 1080 |
+| --- | --- | --- |
+| 100% | [Compact trace](listenter-compact100.txt) | [Wide trace](listenter-wide100.txt) |
+| 150% | [Compact trace](listenter-compact150.txt) | [Wide trace](listenter-wide150.txt) |
+
+I used Codex and original MIT fixtures in the [private guest](../README.md#plan-fresh-installed-desktop-runs). The driver supplies the double-click, Start filter and Tk keys. System-wide keyboard behavior, screen-reader feedback and physical input remain open.
