@@ -285,6 +285,19 @@ def edit(task, request, reply):
 
 def decide_close(editor, peer, number, action):
     before = app.channels(), desk.recent.copy(), editor.requests, peer.requests
+    if desk.home_button:
+        from guest_focus import answer_note
+        if number == 1:
+            editor.button.focus_force()
+            root.update()
+            try:
+                answer_note(root, number)
+            except RuntimeError as error:
+                assert str(error) == "Could not focus the Pebble question"
+            else:
+                raise AssertionError("Accepted a missing question")
+            assert root.focus_get() == editor.button
+            print("PASS Pebble keyboard refused without question")
     ui.key(editor.stop, "space")
     question = editor.channel / f"question-{number}"
     until(lambda: question.exists() or desk.tasks.get(PEBBLE) is not editor)
@@ -299,8 +312,21 @@ def decide_close(editor, peer, number, action):
     if number == 2:
         stale = editor.channel / "discard-1"
         stale.touch(exist_ok=False)
-    (editor.channel / f"{action}-{number}").touch(exist_ok=False)
+    if desk.home_button:
+        # The bare guest has no window manager to focus transient dialogs.
+        root.focus_force()
+        root.update()
+        answer_note(root, number)
+    else:
+        (editor.channel / f"{action}-{number}").touch(exist_ok=False)
     until(lambda: editor.phase != "closing" or desk.tasks.get(PEBBLE) is not editor)
+    if desk.home_button:
+        # After exit, honor the shell's own focus_set destination. Bare
+        # Xvfb needs the application focus transfer a WM normally supplies.
+        target = root.focus_lastfor() if action == "discard" else editor.button
+        target.focus_force()
+        root.update()
+        assert root.focus_get() == target
     assert desk.tasks.get(SPROUT) is peer and locked(SPROUT) and peer.phase == "shown"
     assert not list(peer.channel.iterdir())
     assert (app.channels(), desk.recent, editor.requests - 1, peer.requests) == before

@@ -10,7 +10,7 @@ python3 -I -B tests/d04/commands/evidence/compare_bars.py --installed
 
 Expect a single `PASS installed desktop` line and four rows. The [checker](commands/evidence/compare_bars.py) reads each current trace once. It uses the [checkout verifier](commands/evidence/verify_pair.py) for 49 staged files, two input lists, launch and removal records, simulated sound choices, unsaved note decisions and guest exit. Then it compares 1280 × 720 with 1920 × 1080 at 100% and 150%, including the [long labels](commands/README.md#keep-long-taskbar-hints-on-screen) and [focus measurements](commands/README.md#keyboard-focus-at-the-clock-and-desktop-edge) from #204 and #205. The earlier label runs serve as comparison data. Only the four current traces must match the checkout.
 
-The check reads recorded guest results without starting a desktop, installing packages or opening a network connection. A checkout mismatch can mean that a staged file changed. Check the named input against the revision that recorded the [current traces](commands/README.md#change-a-simulated-output-while-editing) before relying on those results. Changed inputs need new guest evidence. For fresh runs follow the [installed guest setup](commands/README.md#wine-with-an-installed-app-running) and [display options](commands/README.md#compare-both-installed-desktop-sizes-and-scales).
+The check reads recorded guest results without starting a desktop, installing packages or opening a network connection. A checkout mismatch can mean that a staged file changed. Check the named input against the revision that recorded the [current traces](commands/README.md#keyboard-choices-for-an-unsaved-note) before relying on those results. Changed inputs need new guest evidence. For fresh runs follow the [installed guest setup](commands/README.md#wine-with-an-installed-app-running) and [display options](commands/README.md#compare-both-installed-desktop-sizes-and-scales).
 
 | What I want to review | Where to start |
 | --- | --- |
@@ -19,7 +19,7 @@ The check reads recorded guest results without starting a desktop, installing pa
 | Switching between a Windows app and a native editor without losing edits | [Unsaved note](commands/README.md#return-to-an-unsaved-note) and [keyboard switcher](commands/README.md#keyboard-window-switcher) |
 | Recovering from a failed launch while editing, then switching between apps | [Return to the draft](commands/README.md#review-the-interrupted-edit) |
 | Choosing a simulated sound output while a note is open | [Output and volume](commands/README.md#change-a-simulated-output-while-editing) |
-| Cancelling Close on an unsaved note and returning to the editor | [Keep editing and Discard](commands/README.md#keep-editing-after-a-taskbar-close) |
+| Cancelling Close on an unsaved note and returning to the editor | [Keep editing and Discard](commands/README.md#keep-editing-after-a-taskbar-close) and [keyboard choices](commands/README.md#keyboard-choices-for-an-unsaved-note) |
 | Pinning, taskbar shortcuts and returning to the right window | [Pins](commands/README.md#returning-to-the-right-pin) and [numbered shortcuts](commands/README.md#numbered-taskbar-shortcuts) |
 | Keyboard access to the clock, Notifications and Show desktop | [Focus walkthrough](commands/README.md#keyboard-focus-at-the-clock-and-desktop-edge) |
 

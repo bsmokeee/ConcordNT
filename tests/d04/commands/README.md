@@ -1082,7 +1082,7 @@ I used the [paired guest setup](#wine-with-an-installed-app-running) with `conco
 | 100% | [Compact trace](draft-compact100.txt) | [Wide trace](draft-wide100.txt) |
 | 150% | [Compact trace](draft-compact150.txt) | [Wide trace](draft-wide150.txt) |
 
-I used Codex and the original MIT samples. The private Xvfb test sends synthetic taskbar keystrokes. Pebble's own test driver closes the dialog or emits the chosen button's GTK signal after mapping. It uses numbered filenames in the trusted per-launch directory for the fixed edit. They distinguish these successive questions within a run and assume a trusted writer. The trace omits note text. No file save, crash recovery, hostile-writer protection, physical input or general application support is established. The guest still reports missing DRI3 acceleration under Cairo.
+I used Codex and the original MIT samples. In [#207](https://github.com/bsmokeee/ConcordNT/pull/207) I used synthetic taskbar keystrokes on private Xvfb. Pebble's own driver closed the dialog or emitted the chosen button's GTK signal after mapping. The [later paired runs](#keyboard-choices-for-an-unsaved-note) use keyboard events inside the question. The original driver uses numbered filenames in the trusted per-launch directory for the fixed edit. They distinguish these successive questions within a run and assume a trusted writer. The trace omits note text. No file save, crash recovery, hostile-writer protection, physical input or general application support is established. The guest still reports missing DRI3 acceleration under Cairo.
 
 ## Review the interrupted edit
 
@@ -1119,3 +1119,26 @@ I used the [paired guest setup](#wine-with-an-installed-app-running) and [four d
 | 150% | [Compact trace](sound-compact150.txt) | [Wide trace](sound-wide150.txt) |
 
 I used Codex and original MIT fixtures on private Xvfb. The keys and pointer clicks are synthetic. These controls neither query nor change an audio device. The [D02 signal test](../../d02/README.md) is separate. Real routing, playback, a game, physical input, assistive technology and visual parity remain open.
+
+## Keyboard choices for an unsaved note
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8275664975) · [Editor](../native/pebble.c) · [Guest focus and keys](guest_focus.py) · [Paired test](check_pair.py) · [Installed desktop check](../README.md#review-the-installed-desktop)
+
+I used the same [paired guest setup](#wine-with-an-installed-app-running) and [four display settings](#compare-both-installed-desktop-sizes-and-scales) as the [sound runs](#change-a-simulated-output-while-editing). In this workflow Pebble owns the close dialog. Keep editing is both focused and the default each time. Escape closes the question and keeps the note, even with focus on Discard. GTK handles tabbing and button activation.
+
+| From the taskbar's Close button | What happens in the editor |
+| --- | --- |
+| Space, Tab, Escape | Tab reaches Discard. Escape returns to the same editor without activating that button. |
+| Space, Enter | Enter activates Keep editing. The same buffer still contains the original unsaved edit. Typing moves the caret from 10 to 11 on the second line. |
+| Space, Tab, Space | Space activates Discard. Pebble exits and releases its lock. Sprout remains responsive. |
+
+The taskbar uses synthetic Tk events. For the question itself the paired guest now sends the three fixed key sequences through XTEST on its private Xvfb display. The test first checks that a missing question refuses input. After the editor reports a mapped modal, the driver checks for a unique mapped editor and dialog with matching transient parent. It supplies focus on the bare display, checks the target before each key and supplies the return to the shell. The GTK trace records the decision key and focused control. Earlier note-only runs without the paired focus driver still use the [button signals](#keep-editing-after-a-taskbar-close).
+
+On my first compact 150% run, all three decisions worked, but the driver then forced focus onto Sprout. That overrode the shell's return to Search. I changed the driver to use the shell’s remembered focus destination after exit and kept the existing Search assertion. After either decision to keep the note, the test driver returns to Pebble’s taskbar button.
+
+| Shell scale | 1280 × 720 | 1920 × 1080 |
+| --- | --- | --- |
+| 100% | [Compact trace](keys-compact100.txt) | [Wide trace](keys-wide100.txt) |
+| 150% | [Compact trace](keys-compact150.txt) | [Wide trace](keys-wide150.txt) |
+
+I used Codex, original MIT fixtures and the existing guest libraries. I staged no new dependencies. Run only in the disposable guest. Window titles and focus checks assume trusted clients on a private display. They do not authenticate a window or exclude a competing focus change. Physical input, window manager policy, assistive technology, visual parity, saving and crash recovery remain open.
