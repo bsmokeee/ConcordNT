@@ -1638,7 +1638,27 @@ def check_launch_consent():
         if route == "nested Run":
             keys.press("r", 0x40)
         if panel.run:
+            panel.value.set(" ")
+            keys.press("KP_Enter")
+            assert panel.ok.instate(["disabled"]) and not panel.modal
             panel.value.set(f'"{catalog.target(SPROUT).name}"')
+        field = panel.entry if panel.run else panel.search
+        parent = panel.run or panel.root
+        for key in ("Return", "KP_Enter"):
+            keys.press(key, 0x05)  # Ctrl+Shift is a separate chord.
+            assert not panel.modal and root.focus_get() == field and root.grab_current() == parent
+        parent.grab_release()
+        keys.press("KP_Enter")
+        assert not panel.modal and not root.grab_current()
+        parent.grab_set()
+        keys.press("KP_Enter", 0x12)  # Caps Lock and Num Lock
+        assert panel.modal.title() == "Open program" and root.focus_get() == panel.decline
+        assert panel.label.get().splitlines()[:2] == ["Open Sprout?", catalog.target(SPROUT).name]
+        keys.press("Escape")
+        assert root.focus_get() == field and root.grab_current() == parent
+        assert not panel.modal and not desk.tasks and not desk.pending
+        assert (app.channels(), desk.recent, desk.filter.get(), desk.selected()) == before
+        print("PASS keypad review, cancel and modified key refusal", route)
         keys.press("Return")
         modal = panel.modal
         assert modal.title() == "Open program" and root.focus_get() == panel.decline
@@ -1646,7 +1666,6 @@ def check_launch_consent():
 
         # Supply an interrupted grab without closing the original window.
         # Even an explicit button invocation must leave the new grab alone.
-        parent = panel.run or panel.root
         assert root.grab_current() == modal
         parent.grab_set()
         panel.accept.invoke()

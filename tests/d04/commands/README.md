@@ -888,3 +888,15 @@ I used the [Windows keyboard reference](https://support.microsoft.com/en-us/wind
 Use the [compact 150% recipe](#paired-desktop-at-1280-by-720) and run `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh`. In each launch order I checked Ctrl+Alt+Esc, hidden windows, duplicate key events before the reply and a return trip with both lock bits set. Each successful switch sent one request. I checked task identity, focus, chooser order, locks, empty request channels, history and the unsaved note. The trace normalizes line endings and random launch IDs.
 
 I used Codex with the original MIT fixtures. W03.06 remains open. The test uses synthetic input on private Xvfb. It does not cover larger window sets, system-wide key handling, physical input, assistive technology or Windows reference parity.
+
+## Use keypad Enter to review a launch
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8271503583) · [Fields](tasks.py) · [Checks](check_pair.py) · [Guest trace](keypad-review.txt)
+
+In the paired shell, open Search with Win+S and type `Spr` with Sprout as the single selected match. Press keypad Enter. The Open program dialog names Sprout and focuses Cancel. Escape returns to the field. Return opens the same review. For Run, use Win+R from the shell or from Search and enter the quoted installed filename.
+
+Both keys check the active field, keyboard focus and the local grab. Caps Lock and Num Lock are allowed. Other modifiers leave the review closed. Run invokes its existing OK button so a blank entry remains disabled. Search keeps its existing rules for completing one selected name. Neither key accepts the confirmation from the entry field.
+
+Use the [compact 150% recipe](#paired-desktop-at-1280-by-720) and run `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh`. I checked all three routes with Ctrl+Shift, a released grab, both lock bits, cancellation and a second review. The edited-entry and displaced-confirmation checks still run. I checked that dismissal preserved the task channels and history.
+
+I used Codex with the original MIT fixtures. The trace normalizes line endings and random launch IDs. These W03.04 and W03.05 checks use synthetic key events on private Xvfb. They cover the two text fields. Hardware key maps, assistive technology and reference Windows behavior remain unverified.

@@ -73,7 +73,7 @@ class PairDesktop(CommandDesktop):
         class InstalledHome(InstalledSearch, HomeShell):
             def __init__(self, owner, direct):
                 super().__init__(owner, direct)
-                self.search.bind("<Return>", self.enter_search)
+                self.bind_enter(self.search)
                 # Swallow shell shortcuts before Tk can type through a modal grab.
                 for field in (self.search, self.results):
                     field.bind("<Mod4-x>", "break")
@@ -86,6 +86,7 @@ class PairDesktop(CommandDesktop):
             def open_run(self):
                 super().open_run()
                 if self.run:
+                    self.bind_enter(self.entry)
                     self.entry.bind("<Mod4-x>", "break")
                     self.entry.bind("<Mod4-d>", "break")
                     self.entry.bind("<Mod4-a>", "break")
@@ -96,8 +97,19 @@ class PairDesktop(CommandDesktop):
             def search_selection(self):
                 return self.query.get(), self.results.get(0, "end"), self.results.curselection()
 
-            def enter_search(self, _):
-                if self.run or self.child or self.modal:
+            def bind_enter(self, field):
+                for key in ("<Return>", "<KP_Enter>"):
+                    field.bind(key, self.enter_command)
+
+            def enter_command(self, event):
+                field = self.entry if self.run else self.search
+                if (event.state & ~(0x02 | 0x10) or self.child or self.modal or
+                        self.owner.dialog is not self.root or event.widget is not field or
+                        self.root.focus_get() is not field or
+                        self.root.grab_current() is not (self.run or self.root)):
+                    return "break"
+                if self.run:
+                    self.ok.invoke()
                     return "break"
                 text, rows, selected = self.search_selection()
                 # Only complete a plain name prefix on one highlighted installed
