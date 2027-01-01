@@ -9,8 +9,8 @@ import subprocess
 import tkinter as tk
 from tkinter import ttk
 
-from catalog import Refused
-from commands import CommandDesktop, InstalledSearch, unavailable_tool
+from catalog import ORBIT, SPROUT, Refused
+from commands import CommandDesktop, InstalledSearch, installed_name, unavailable_tool
 from placement import Placement
 from switcher import WindowSwitcher
 
@@ -96,6 +96,18 @@ class PairDesktop(CommandDesktop):
 
             def search_selection(self):
                 return self.query.get(), self.results.get(0, "end"), self.results.curselection()
+
+            def resolve(self, text):
+                # Both installers use Local AppData. Match the entire alias
+                # without expanding environment variables or opening a path.
+                value = installed_name(text)
+                if value.isascii():
+                    for pkg in (SPROUT, ORBIT):
+                        name = pkg.name + ".exe"
+                        if (value.lower() == ("%localappdata%\\" + name.lower()) and
+                                self.by_name.get(pkg.name) == pkg and self.programs[pkg.name] == name):
+                            return super().resolve(name)
+                return super().resolve(text)
 
             def bind_enter(self, field):
                 for key in ("<Return>", "<KP_Enter>"):
