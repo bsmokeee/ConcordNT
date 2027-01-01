@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: MIT
-"""Check a paired-desktop trace against the local source files."""
+"""Check a paired-desktop trace or list the checkout inputs for fresh guests."""
 from collections import Counter
 from hashlib import sha256
+import json
 from pathlib import Path
 import re
 import sys
@@ -37,14 +38,48 @@ def digest(name):
     return sha256(path.read_bytes()).hexdigest()
 
 
-def staged_hashes():
+def staged_paths():
     for directory, names in STAGED.items():
         for name in names.split():
             guest = f"{directory}/{name}"
             source = guest
             if directory == "d03":
                 source = "tools/app-state" if name == "app-state" else f"tests/{guest}"
-            yield guest, digest(source)
+            yield guest, source
+
+
+def staged_hashes():
+    for guest, source in staged_paths():
+        yield guest, digest(source)
+
+
+def plan():
+    """Describe the current checkout. Do not read logs or stage any files."""
+    def entry(source, guest, mode="0644"):
+        return dict(source=source, destination=guest, mode=mode, sha256=digest(source))
+
+    traced = [entry(source, "/lab/" + guest, "0755" if guest == "d03/app-state" else "0644")
+              for guest, source in staged_paths()]
+    # These copies are present in the lab image but have no separate
+    # /lab/ hash line in the installed desktop trace.
+    support = [
+        entry("tools/launch-a05", "/lab/launch-a05", "0755"),
+        entry("tests/d13/dispatch.py", "/usr/libexec/concordnt/explorer-dispatch", "0755"),
+    ]
+    for name in ("document.c", "drive.h", "prepare.py", "run.sh"):
+        support.append(entry("tests/d13/" + name, "/lab/tests/d13/" + name))
+
+    common = "d13 d04 taskbar pins native commands pair note start-emblem paired-home garden".split()
+    cases = {}
+    for size, geometry in (("compact", "1280x720"), ("wide", "1920x1080")):
+        for scale in (100, 150):
+            flags = common + ["pair-" + size]
+            if scale == 150:
+                flags.append("pair-scale")
+            cases[f"{size}{scale}"] = dict(geometry=geometry, scale_percent=scale,
+                                           flags=[f"concordnt.{flag}=1" for flag in flags])
+    return dict(traced=traced, support=support, cases=cases,
+                input_lists={p: digest(p) for p in ("tests/d09/inputs.tsv", "tests/d13/inputs.tsv")})
 
 
 def check_return(lines, refused):
@@ -189,8 +224,14 @@ def check(text):
 
 
 def main():
+    if sys.argv[1:] == ["--plan"]:
+        try:
+            print(json.dumps(plan(), indent=2))
+        except (OSError, ValueError):
+            sys.exit("Cannot build the plan from regular checkout files")
+        return
     if len(sys.argv) != 2 or not re.fullmatch(r"[a-z0-9-]+\.txt", sys.argv[1]):
-        sys.exit("Supply one trace name such as local-folder.txt")
+        sys.exit("Supply --plan or one trace name such as kept-compact100.txt")
     path = COMMANDS / sys.argv[1]
     try:
         if path.resolve(strict=True) != path or not path.is_file():
