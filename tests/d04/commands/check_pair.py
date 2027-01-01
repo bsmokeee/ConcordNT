@@ -150,6 +150,15 @@ def check_bar(*tasks, pin=None, tab=False):
             assert previous <= clock.winfo_rootx()
             assert clock.winfo_rootx() + clock.winfo_width() + 2 == notice.winfo_rootx()
         print("PASS clock layout", int(fits), clock.winfo_reqwidth(), space, int(tab))
+        speaker = desk.sound
+        room = space - clock.winfo_width() - 2
+        width = round(24 * desk.scale)
+        assert bool(speaker.winfo_viewable()) == (fits and room >= width + 4)
+        if display_mode:
+            visible(speaker)
+            assert speaker.winfo_width() == width and previous <= speaker.winfo_rootx() - 2
+            assert speaker.winfo_rootx() + width + 2 == clock.winfo_rootx()
+            print("PASS Sound width and room", width, room)
 
     if display_mode:
         # Check the group against the display as well as its parent. Include
@@ -165,7 +174,7 @@ def check_bar(*tasks, pin=None, tab=False):
         # measured layout as the oracle, independent of Tk's focus order.
         origin = root.focus_get()
         assert origin and desk.files.instate(["disabled" if tasks else "!disabled"])
-        stops = [button for button in (*buttons, clock, notice, edge)
+        stops = [button for button in (*buttons, speaker, clock, notice, edge)
                  if button.winfo_viewable() and button.instate(["!disabled"])]
         desk.items.focus_set()
         root.update()
@@ -473,7 +482,7 @@ def check_cues(steps, *, status=False):
         assert isinstance(button, ttk.Button)
         if status:
             assert button.master is desk.bar.master
-            assert button in (desk.clock.button, desk.notices.button, desk.desktop_button)
+            assert button in (desk.clock.button, desk.sound, desk.notices.button, desk.desktop_button)
         else:
             assert button.master is desk.bar
         assert button.winfo_depth() == 24 and button.instate(["!disabled", "!active", "!pressed"]), (
@@ -767,6 +776,8 @@ def check_home(editor):
     keys.press("d", 0x48)
     assert desk.clock.button.instate(["disabled"])
     desk.clock.button.invoke()
+    assert desk.sound.instate(["disabled"])
+    desk.sound.invoke()
     keys.press("1", 0x40)
     keys.press("2", 0x40)
     assert desk.desktop_button.instate(["disabled"])
@@ -1278,6 +1289,9 @@ def check_edge(first, second):
     b.stop.focus_force()
     root.update()
     keys.press("Tab")
+    if desk.sound.winfo_viewable():
+        assert root.focus_get() == desk.sound
+        keys.press("Tab")
     if desk.clock.button.winfo_viewable():
         assert root.focus_get() == desk.clock.button
         keys.press("Tab")
@@ -1299,6 +1313,9 @@ def check_edge(first, second):
     b.stop.focus_force()
     root.update()
     keys.press("Tab")
+    if desk.sound.winfo_viewable():
+        assert root.focus_get() == desk.sound
+        keys.press("Tab")
     if desk.clock.button.winfo_viewable():
         assert root.focus_get() == desk.clock.button
         keys.press("Tab")
@@ -2420,6 +2437,7 @@ def check_snap(first, second):
 
 def check_status_keys(first, second):
     clock, notice = desk.clock.button, desk.notices.button
+    speaker = desk.sound
     opener = desk.tasks[first].button
     before = app.channels(), desk.filter.get(), desk.recent.copy(), desk.notices.messages.copy()
     counts = {task: task.requests for task in desk.tasks.values()}
@@ -2430,7 +2448,7 @@ def check_status_keys(first, second):
     if display_mode:
         # Keep the keyboard route free of synthetic pointer crossings.
         # A generated Leave can affect later hover events during flyout grabs.
-        check_cues([(clock, ("b", 0x40)), (notice, ("Right",)),
+        check_cues([(clock, ("b", 0x40)), (speaker, ("Left",)), (notice, ("Left",)),
                     (desk.desktop_button, ("Tab",))], status=True)
         assert root.focus_get() == opener and desk.status_origin is None
         assert not desk.edge_hover and not desk.desktop_hint.winfo_viewable()
@@ -2439,12 +2457,41 @@ def check_status_keys(first, second):
     keys.press("Left", 0x04)
     assert root.focus_get() == clock
     keys.press("Left")
+    if speaker.winfo_viewable():
+        assert root.focus_get() == speaker and desk.icon_hint.winfo_viewable()
+        assert desk.icon_hint.cget("text") == "Sound (Win+B, Left)"
+        visible(desk.icon_hint)
+        keys.press("Return")
+        panel = desk.dialog
+        preview = panel.sound
+        assert root.focus_get() == preview.level and root.grab_current() == panel
+        assert not desk.icon_hint.winfo_viewable() and not hasattr(panel, "history")
+        for widget in (panel, preview.title, preview.outputs, preview.level, preview.mute, panel.close):
+            visible(widget)
+        assert panel.winfo_rooty() + panel.winfo_height() <= desk.bar.master.winfo_rooty()
+        original = desk.notices.output
+        keys.press("Tab", 1)
+        assert root.focus_get() == preview.outputs
+        for index in (1 - original, original):
+            keys.press("Down" if index else "Up")
+            assert desk.notices.output == index and preview.outputs.curselection() == (index,)
+            assert preview.level.get() == desk.notices.levels[index].get()
+            check_volume_label(preview, desk.notices.muted[index].get())
+        for widget in (preview.level, preview.mute, panel.close):
+            keys.press("Tab")
+            assert root.focus_get() == widget
+        keys.press("Return")
+        assert not desk.dialog and root.focus_get() == speaker and not root.grab_current()
+        keys.press("Left")
     assert root.focus_get() == notice
     keys.press("Return")
     assert desk.dialog and root.focus_get() == desk.dialog.quiet
     keys.press("Escape")
     assert root.focus_get() == notice and not desk.dialog
     keys.press("Right")
+    if speaker.winfo_viewable():
+        assert root.focus_get() == speaker
+        keys.press("Right")
     assert root.focus_get() == clock
     keys.press("Return")
     assert desk.dialog and root.focus_get() == desk.dialog.active
@@ -2459,6 +2506,9 @@ def check_status_keys(first, second):
 
     clock.state(["disabled"])
     keys.press("b", 0x40)
+    if speaker.winfo_viewable():
+        keys.press("Right")
+        assert root.focus_get() == speaker
     keys.press("Right")
     assert root.focus_get() == notice
     clock.state(["!disabled"])
@@ -2466,7 +2516,8 @@ def check_status_keys(first, second):
     assert root.focus_get() == desk.desktop_button and desk.status_origin is None
     assert counts == {task: task.requests for task in desk.tasks.values()}
     assert before == (app.channels(), desk.filter.get(), desk.recent, desk.notices.messages)
-    print("PASS Win+B arrows, both panels, Escape and Tab", first.name, second.name)
+    print("PASS Win+B arrows, Sound, notifications, calendar, Escape and Tab" if speaker.winfo_viewable()
+          else "PASS Win+B arrows, both panels, Escape and Tab", first.name, second.name)
 
 
 def check_calendar(first, *, pointer):
@@ -2490,6 +2541,23 @@ def check_calendar(first, *, pointer):
             # Constrain the gap even though the normal two-app bar now fits.
             keys.press("b", 0x40)
             assert root.focus_get() == clock
+            keys.press("Left")
+            assert root.focus_get() == desk.sound
+            room = clock.winfo_x() - desk.bar.winfo_x() - desk.bar.winfo_width()
+            desk.desktop_button.place_configure(x=1 - room)
+            root.update()
+            assert not desk.sound.winfo_viewable() and root.focus_get() == clock
+            assert not desk.icon_hint.winfo_viewable() and desk.notices.button.winfo_viewable()
+            desk.sound.invoke()
+            assert not desk.dialog
+            keys.press("a", 0x40)
+            assert root.focus_get() == desk.dialog.quiet
+            keys.press("Escape")
+            assert root.focus_get() == clock
+            desk.desktop_button.place_configure(x=0)
+            root.update()
+            visible(desk.sound)
+            print("PASS Sound crowded, focus to Clock, Win+A fallback and restored icon")
             gap = desk.notices.button.winfo_x() - desk.bar.winfo_x() - desk.bar.winfo_width()
             desk.desktop_button.place_configure(x=1 - gap)
             root.update()
@@ -2568,6 +2636,54 @@ def check_volume_label(sound, muted):
     visible(level)
     width = int(root.tk.call("font", "measure", level["font"], label))
     assert width + 2 * level.winfo_pixels(level["highlightthickness"]) < level.winfo_width()
+
+
+def check_sound_pointer(opener):
+    speaker = desk.sound
+    visible(speaker)
+    speaker.focus_force()
+    root.update()
+    for event in ("ButtonPress-1", "ButtonRelease-1"):
+        speaker.event_generate("<" + event + ">", x=8, y=8)
+    root.update()
+    panel = desk.dialog
+    assert panel.title() == "Sound" and root.grab_current() == panel
+    preview = panel.sound
+    assert root.focus_get() == preview.level and preview.outputs.curselection() == (1,)
+    assert preview.level.get() == 55
+    check_volume_label(preview, True)
+    mark = speaker.mark
+    # Center of the cross is transparent between the two unmuted waves.
+    center = ((11 * mark.width() + 13) // 14, (mark.height() + 1) // 2)
+    assert not mark.transparency_get(*center)
+    keys.press("Left")
+    keys.press("Tab")
+    keys.press("space")
+    check_volume_label(preview, False)
+    assert preview.level.get() == 54
+    assert mark.transparency_get(*center)
+    keys.press("Escape")
+    assert not desk.dialog and not root.grab_current() and root.focus_get() == speaker
+
+    opener.focus_force()
+    root.update()
+    keys.press("a", 0x40)
+    panel = desk.dialog
+    preview = panel.sound
+    assert preview.outputs.curselection() == (1,) and preview.level.get() == 54
+    check_volume_label(preview, False)
+    for widget in (panel.dismiss, panel.clear, preview.outputs, preview.level):
+        keys.press("Tab")
+        assert root.focus_get() == widget
+    keys.press("Right")
+    keys.press("Tab")
+    keys.press("space")
+    assert preview.level.get() == 55
+    check_volume_label(preview, True)
+    assert not mark.transparency_get(*center)
+    keys.press("Escape")
+    assert not desk.dialog and not root.grab_current() and root.focus_get() == opener
+    print("PASS Sound pointer, Headphones muted 55 to 54, Win+A restored mute at 55")
 
 
 def check_sound(editor, peer):
@@ -2664,6 +2780,8 @@ def check_sound(editor, peer):
     print("PASS output mute, Space kept Headphones 55 muted, pointer restored Speakers 100")
     keys.press("Escape")
     assert not desk.dialog and not root.grab_current() and root.focus_get() == opener
+    if desk.sound.winfo_viewable():
+        check_sound_pointer(opener)
     assert notices.quiet.get() and not notices.banner.winfo_ismapped()
     assert desk.tasks == {PEBBLE: editor, SPROUT: peer} and locked(PEBBLE) and locked(SPROUT)
     assert (app.channels(), desk.recent, desk.filter.get(), notices.messages,
