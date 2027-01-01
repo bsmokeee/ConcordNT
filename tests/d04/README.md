@@ -10,7 +10,7 @@ python3 -I -B tests/d04/commands/evidence/compare_bars.py --installed
 
 Expect a single `PASS installed desktop` line and four rows. The [checker](commands/evidence/compare_bars.py) reads each current trace once. It uses the [checkout verifier](commands/evidence/verify_pair.py) for 49 staged files, two input lists, launch and removal records, game progress, simulated sound choices, unsaved note decisions, return to the focused editor, keyboard edits and guest exit. Then it compares 1280 × 720 with 1920 × 1080 at 100% and 150%, including the [long labels](commands/README.md#keep-long-taskbar-hints-on-screen) and [focus measurements](commands/README.md#keyboard-focus-at-the-clock-and-desktop-edge) from #204 and #205. The earlier label runs serve as comparison data. Only the four current traces must match the checkout.
 
-The check reads recorded guest results without starting a desktop, installing packages or opening a network connection. A checkout mismatch can mean that a staged file changed. Check the named input against the revision that recorded the [current traces](commands/README.md#open-sound-from-the-taskbar) before relying on those results. Changed inputs need new guest evidence. For fresh runs use the [installed guest plan](#plan-fresh-installed-desktop-runs).
+The check reads recorded guest results without starting a desktop, installing packages or opening a network connection. A checkout mismatch can mean that a staged file changed. Check the named input against the revision that recorded the [current traces](commands/README.md#inspect-network-power-and-removable-devices) before relying on those results. Changed inputs need new guest evidence. For fresh runs use the [installed guest plan](#plan-fresh-installed-desktop-runs).
 
 | What I want to review | Where to start |
 | --- | --- |
@@ -25,6 +25,7 @@ The check reads recorded guest results without starting a desktop, installing pa
 | Cancelling Close on an unsaved note and returning to the editor | [Keep editing and Discard](commands/README.md#keep-editing-after-a-taskbar-close) and [keyboard choices](commands/README.md#keyboard-choices-for-an-unsaved-note) |
 | Pinning, taskbar shortcuts and returning to the right window | [Pins](commands/README.md#returning-to-the-right-pin) and [numbered shortcuts](commands/README.md#numbered-taskbar-shortcuts) |
 | Keyboard access to Sound, the clock, Notifications and Show desktop | [Sound flyout](commands/README.md#open-sound-from-the-taskbar) and [focus walkthrough](commands/README.md#keyboard-focus-at-the-clock-and-desktop-edge) |
+| Inspecting simulated status without changing devices | [Network, power and removable devices](commands/README.md#inspect-network-power-and-removable-devices) |
 | Seeing keyboard focus against the button and taskbar | [Focus ring measurements](commands/README.md#focus-contrast-inside-and-outside-the-ring) |
 
 These studies use original MIT fixtures. The command checks consistency of the recorded paired workflow. It cannot authenticate the original recordings, reproduce every linked study or establish Windows parity, hardware behavior, accessibility for real users or production readiness. [#27 remains open](https://github.com/bsmokeee/ConcordNT/issues/27).

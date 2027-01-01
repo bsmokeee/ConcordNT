@@ -79,14 +79,17 @@ class Flyout(tk.Toplevel):
         owner.dialog = self
         owner.actions()
 
-    def show(self, initial):
+    def align(self):
         owner = self.owner
-        self.bind("<Escape>", self.finish)
-        self.bind("<ButtonPress-1>", self.outside)
         self.update_idletasks()
         x = owner.root.winfo_rootx() + owner.root.winfo_width() - self.winfo_reqwidth()
         y = owner.bar.master.winfo_rooty() - self.winfo_reqheight()
         self.geometry(f"+{max(0, x)}+{max(0, y)}")
+
+    def show(self, initial):
+        self.bind("<Escape>", self.finish)
+        self.bind("<ButtonPress-1>", self.outside)
+        self.align()
         self.deiconify()
         self.update_idletasks()
         self.grab_set()
@@ -115,21 +118,41 @@ class Flyout(tk.Toplevel):
         return "break"
 
 
-class SoundButton(ttk.Button):
-    """Use only the space left of the clock after the other controls fit."""
+class TrayButton(ttk.Button):
+    """Hide a lower-priority button if its right neighbor no longer fits."""
 
-    def __init__(self, owner):
+    def __init__(self, owner, label, neighbor, panel):
         self.owner = owner
+        self.neighbor = neighbor
+        self.panel = panel
         self.mark = tk.PhotoImage(width=round(14 * owner.scale), height=round(14 * owner.scale))
-        super().__init__(owner.bar.master, text="Sound", image=self.mark,
+        super().__init__(owner.bar.master, text=label, image=self.mark,
                          style="Notice.Bar.TButton", width=0, command=self.open)
-        self.indicate(False)
         self.bind("<Return>", self.open)
-        clock = owner.clock.button
-        self.lower(clock)
+        self.lower(neighbor)
         owner.bar.bind("<Configure>", self.layout, add=True)
         for key in ("<Map>", "<Unmap>", "<Configure>"):
-            clock.bind(key, self.layout, add=True)
+            neighbor.bind(key, self.layout, add=True)
+
+    def layout(self, *_):
+        group, neighbor = self.owner.bar, self.neighbor
+        width = round(24 * self.owner.scale)
+        gap = neighbor.winfo_x() - group.winfo_x() - group.winfo_width()
+        if neighbor.winfo_viewable() and gap >= width + 4:
+            self.place(in_=neighbor, anchor="ne", x=-2, width=width, relheight=1, bordermode="ignore")
+        else:
+            self.place_forget()
+
+    def open(self, event=None):
+        if self.instate(["!disabled"]) and self.winfo_viewable() and self.owner.switch_ready():
+            self.panel(self.owner)
+        return "break"
+
+
+class SoundButton(TrayButton):
+    def __init__(self, owner):
+        super().__init__(owner, "Sound", owner.clock.button, SoundFlyout)
+        self.indicate(False)
 
     def indicate(self, muted):
         # Original speaker cone with two waves or a cross.
@@ -147,18 +170,90 @@ class SoundButton(ttk.Button):
                 if cone or mark:
                     self.mark.put("#17324b", to=(x, y))
 
-    def layout(self, *_):
-        group, clock = self.owner.bar, self.owner.clock.button
-        width = round(24 * self.owner.scale)
-        gap = clock.winfo_x() - group.winfo_x() - group.winfo_width()
-        if clock.winfo_viewable() and gap >= width + 4:
-            self.place(in_=clock, anchor="ne", x=-2, width=width, relheight=1, bordermode="ignore")
-        else:
-            self.place_forget()
 
-    def open(self, event=None):
-        if self.instate(["!disabled"]) and self.winfo_viewable() and self.owner.switch_ready():
-            SoundFlyout(self.owner)
+class MoreButton(TrayButton):
+    def __init__(self, owner):
+        super().__init__(owner, "More icons", owner.sound, StatusFlyout)
+        size = self.mark.width()
+        for x in range(size):
+            y = size // 4 + abs(2 * x - size + 1) // 2
+            self.mark.put("#17324b", to=(x, y, x + 1, y + round(2 * owner.scale)))
+
+
+class StatusFlyout(Flyout):
+    """Read-only examples. No system queries, paths or device actions."""
+
+    views = (
+        ("Network", "Offline", "This preview has no network adapter.", "Connect"),
+        ("Power", "Plugged in", "Hardware controls are unavailable in this preview.", "Power Mode"),
+        ("Removable devices", "No drives attached", "This preview has no removable drive.", "Eject"),
+    )
+
+    def __init__(self, owner):
+        super().__init__(owner)
+        pad = round(12 * owner.scale)
+        self.configure(bg="#24272b", padx=pad, pady=pad)
+        self.heading = tk.Label(self, text="Status (simulated)", bg=self["bg"], fg="white", anchor="w",
+                                font=("DejaVu Sans", -round(16 * owner.scale)))
+        self.heading.pack(fill="x", pady=(0, pad))
+        self.menu = tk.Frame(self, bg=self["bg"])
+        self.menu.pack(fill="x")
+        self.choices = []
+        for index, (name, *_) in enumerate(self.views):
+            button = ttk.Button(self.menu, text=name, command=lambda i=index: self.details(i))
+            button.pack(fill="x", pady=3)
+            button.bind("<Return>", lambda event: event.widget.invoke())
+            self.choices.append(button)
+        self.page = tk.Frame(self, bg=self["bg"])
+        self.summary = tk.Label(self.page, bg=self["bg"], fg="white", justify="left", anchor="w",
+                                wraplength=round(254 * owner.scale),
+                                font=("DejaVu Sans", -round(14 * owner.scale)))
+        self.summary.pack(fill="x", pady=(0, pad))
+        self.action = ttk.Button(self.page, state="disabled", takefocus=False)
+        self.action.pack(fill="x")
+        self.back = ttk.Button(self.page, text="Back", command=self.overview)
+        self.back.pack(fill="x", pady=(pad, 0))
+        self.back.bind("<Return>", self.overview)
+        self.close = ttk.Button(self, text="Close", command=self.finish)
+        self.close.pack(fill="x", pady=(pad, 0))
+        self.close.bind("<Return>", self.finish)
+        self.selected = 0
+        self.show(self.choices[0])
+
+    def switch_page(self, current, target, heading, focus):
+        # Move focus to a persistent control before unmapping its old parent.
+        self.close.focus_set()
+        current.pack_forget()
+        self.heading.configure(text=heading)
+        target.pack(fill="x", before=self.close)
+        self.align()
+        self.update_idletasks()
+        focus.focus_force()
+
+        # X can deliver the old page's focus loss after a pointer release.
+        # Never redirect a later choice or a different panel.
+        def settle():
+            if (self.owner.dialog is self and self.grab_current() is self and
+                    focus.winfo_viewable() and self.focus_get() in (None, focus)):
+                focus.focus_force()
+
+        self.owner.root.after_idle(settle)
+
+    def finish(self, event=None):
+        if event and event.keysym == "Escape" and self.page.winfo_ismapped():
+            return self.overview()
+        return super().finish(event)
+
+    def overview(self, event=None):
+        self.switch_page(self.page, self.menu, "Status (simulated)", self.choices[self.selected])
+        return "break"
+
+    def details(self, index):
+        self.selected = index
+        name, state, reason, action = self.views[index]
+        self.summary.configure(text=state + "\n" + reason)
+        self.action.configure(text=action)
+        self.switch_page(self.menu, self.page, name + " (simulated)", self.back)
         return "break"
 
 

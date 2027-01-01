@@ -94,7 +94,7 @@ def check_return(lines, refused):
     returned = "PASS blocked Sprout, no task or history, keyboard return to Pebble"
     events = ("PASS notifications ", "PASS blocked ", "PASS Start row ", "PASS Win+B ",
               "PASS simulated sound", "PASS output mute", "PASS volume label", "PASS Sound pointer",
-              "PASS Rain Garden",
+              "PASS More icons pointer", "PASS Rain Garden",
               "PASS client focus ", "PASS Alt+Tab ", "PASS Alt+Esc ", "PASS Task View Escape",
               "PASS Search Restore ", "PASS Run Restore ")
     observed = [s for s in draft if s.startswith(events) or "--taskbar" in s]
@@ -109,6 +109,7 @@ def check_return(lines, refused):
         "PASS Sound pointer, Headphones muted 55 to 54, Win+A restored mute at 55",
         "PASS simulated sound, pointer Speakers 0 to 100, Headphones 55, both tasks intact",
         "PASS notifications Pebble quiet and clear",
+        "PASS More icons pointer Network, Power, Removable devices, actions unavailable, focus returned",
         "PASS Win+B arrows, Sound, notifications, calendar, Escape and Tab Pebble Sprout",
         "PASS client focus Sprout beside Pebble shell released, one request",
         "PASS Rain Garden resumed at move 2, second drop at 6, bloom at 10, restart",
@@ -132,31 +133,39 @@ def check_return(lines, refused):
         raise ValueError("Expected the hidden editor to return after the failed launch")
 
 
-def check_sound_panel(lines, scale):
+def check_status_panels(lines, scale):
     actions = ("PASS Sound crowded", "PASS Sound pointer", "PASS Win+B arrows",
+               "PASS More icons crowded", "PASS More icons keyboard", "PASS More icons pointer",
                "PASS Win+B skips hidden clock", "PASS notifications Sprout quiet", "Pebble GTK edited")
     if [s for s in lines if s.startswith(actions)] != [
         "PASS notifications Sprout quiet and clear",
+        "PASS More icons crowded, Clock and Sound retained, hidden button skipped",
         "PASS Sound crowded, focus to Clock, Win+A fallback and restored icon",
         "PASS Win+B skips hidden clock",
+        "PASS More icons keyboard Network, Power, Removable devices, actions unavailable, focus returned",
         "PASS Win+B arrows, Sound, notifications, calendar, Escape and Tab Sprout Pebble",
         "Pebble GTK edited",
         "PASS Sound pointer, Headphones muted 55 to 54, Win+A restored mute at 55",
+        "PASS More icons pointer Network, Power, Removable devices, actions unavailable, focus returned",
         "PASS Win+B arrows, Sound, notifications, calendar, Escape and Tab Pebble Sprout",
     ]:
-        raise ValueError("Unexpected Sound panel walkthrough")
+        raise ValueError("Unexpected notification area walkthrough")
 
     width = 24 if scale == "1" else 36
-    pairs = [s for s in lines if s.startswith(("PASS clock layout", "PASS Sound width"))]
-    if len(pairs) != 16:
-        raise ValueError("Expected eight clock and Sound placements")
-    for clock, sound in zip(pairs[::2], pairs[1::2]):
+    prefixes = ("PASS clock layout", "PASS Sound width", "PASS More icons width")
+    rows = [s for s in lines if s.startswith(prefixes)]
+    if len(rows) != 24:
+        raise ValueError("Expected eight clock, Sound and More icons placements")
+    for clock, sound, more in zip(rows[::3], rows[1::3], rows[2::3]):
         match = re.fullmatch(r"PASS clock layout 1 (\d+) (\d+) [01]", clock)
         if not match:
             raise ValueError("Missing clock beside Sound")
         room = int(match[2]) - int(match[1]) - 2
         if room < width + 4 or sound != f"PASS Sound width and room {width} {room}":
             raise ValueError("Unexpected Sound width or room")
+        room -= width + 2
+        if room < width + 4 or more != f"PASS More icons width and room {width} {room}":
+            raise ValueError("Unexpected More icons width or room")
 
 
 def check_neighbors(lines, scale):
@@ -164,7 +173,8 @@ def check_neighbors(lines, scale):
     # one-line inset. Keep each measurement with its own control and run.
     start, icon, label, clock, notice, edge = (
         (120, 80, 242, 172, 104, 110) if scale == "1" else (184, 124, 386, 262, 154, 158))
-    status = {"Clock": clock, "Sound": 112 if scale == "1" else 166,
+    icon_button = 112 if scale == "1" else 166
+    status = {"Clock": clock, "Sound": icon_button, "More icons": icon_button,
               "Notifications": notice, "Show desktop": edge}
     order = [
         ("Start", start), ("Search", icon), ("Concord Explorer", icon), ("Setup files", label),
@@ -216,7 +226,7 @@ def check(text):
             r"Geometry and scale (1280x720|1920x1080) (1|1\.5)", geometry[0]):
         raise ValueError("Expected one supported geometry at 100% or 150%")
     size, scale = geometry[0].split()[-2:]
-    check_sound_panel(lines, scale)
+    check_status_panels(lines, scale)
     check_neighbors(lines, scale)
     layouts = [s for s in lines if s.startswith("PASS paired layout ")]
     if len(layouts) != 2:
@@ -290,7 +300,7 @@ def main():
             sys.exit("Cannot build the plan from regular checkout files")
         return
     if len(sys.argv) != 2 or not re.fullmatch(r"[a-z0-9-]+\.txt", sys.argv[1]):
-        sys.exit("Supply --plan or one trace name such as flyout-compact100.txt")
+        sys.exit("Supply --plan or one trace name such as hidden-compact100.txt")
     path = COMMANDS / sys.argv[1]
     try:
         if path.resolve(strict=True) != path or not path.is_file():

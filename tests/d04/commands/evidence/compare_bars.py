@@ -42,8 +42,8 @@ def measure(trace, scale, *, wide=False):
     notices = numbers(r"notification width and gap (\d+) (\d+)")
     clocks = numbers(r"clock layout (\d+) (\d+) (\d+) (\d+)")
     require(len(edges) == len(notices) == len(clocks) == len(groups), "missing edge measurements")
-    speakers = numbers(r"Sound width and room (\d+) (\d+)")
-    require(not speakers or len(speakers) == len(groups), "missing Sound measurements")
+    tray = numbers(r"(?:Sound|More icons) width and room (\d+) (\d+)")
+    require(not tray or len(tray) == 2 * len(groups), "missing tray measurements")
     spare = []
     for i, (_, left, right) in enumerate(groups):
         require(min(left, right) >= 0 and abs(left - right) <= 1, "off-center group")
@@ -55,9 +55,8 @@ def measure(trace, scale, *, wide=False):
         require(min(edge, notice, clock) > 0 and gap == measured == right - edge, "edge gap")
         require(visible == 1 and room == gap - notice - 2 and room >= clock + 2, "clock fit")
         available = room - clock - 2
-        if speakers:
-            button, measured = speakers[i]
-            require(measured == available and measured >= button + 4, "Sound fit")
+        for button, measured in tray[2 * i:2 * i + 2]:
+            require(measured == available and measured >= button + 4, "tray fit")
             available -= button + 2
         spare.append(available)
 
@@ -132,7 +131,7 @@ def compare_hints(traces):
                 require(compact[key] == position, "hint moved or changed height at the same scale")
 
 
-def compare_focus(reference, current, *, sound=False):
+def compare_focus(reference, current, *, installed=False):
     # Compare the unchanged samples across boots. The status area has
     # no measured baseline, so check it against the target separately.
     previous = re.findall(r"^PASS focus border (.+?) (\d+) pixels, minimum ([\d.]+)$", reference, re.M)
@@ -144,12 +143,12 @@ def compare_focus(reference, current, *, sound=False):
     rows = [s for s in current.splitlines() if s.startswith(("PASS status focus", "PASS Win+B arrows"))]
     controls = ["Clock", "Notifications", "Show desktop"]
     panels = "both panels"
-    if sound:
-        controls.insert(1, "Sound")
+    if installed:
+        controls[1:1] = ["Sound", "More icons"]
         panels = "Sound, notifications, calendar"
         walk = re.compile(r"^PASS Tab and reverse, both exits, .+$", re.M)
-        expected = [s.replace(" / Clock /", " / Sound / Clock /") for s in walk.findall(reference)]
-        require(len(expected) == 5 and walk.findall(current) == expected, "unexpected Sound Tab order")
+        expected = [s.replace(" / Clock /", " / More icons / Sound / Clock /") for s in walk.findall(reference)]
+        require(len(expected) == 5 and walk.findall(current) == expected, "unexpected tray Tab order")
     n = len(controls)
     require(len(rows) == 2 * (n + 1) and rows[:n] == rows[n + 1:-1],
             "status focus records differ by launch order")
@@ -180,7 +179,7 @@ def main():
     def read(name):
         return regular(here.parent / name).read_text(encoding="utf-8")
 
-    grid = "flyout" if args.installed else args.display_grid
+    grid = "hidden" if args.installed else args.display_grid
     if grid:
         labels = ("compact100", "compact150", "wide100", "wide150")
         traces = {name: read(f"{grid}-{name}.txt") for name in labels}
@@ -198,12 +197,12 @@ def main():
             compare_hints(traces)
         if args.installed or grid == "contrast":
             controls = [read(f"labels-{name}.txt") for name in labels]
-            # Sound takes 24 scaled pixels and a fixed two-pixel gap before the clock.
-            added = (26, 38, 26, 38) if args.installed else (0, 0, 0, 0)
+            # Both tray buttons take 24 scaled pixels plus a fixed two-pixel gap each.
+            added = (52, 76, 52, 76) if args.installed else (0, 0, 0, 0)
             for before, after, used in zip(compare_grid(*controls), measurements, added):
                 require(before[:3] == after[:3] and before[3] - after[3] == used, "taskbar dimensions changed")
             for reference, current in zip(controls, traces.values()):
-                compare_focus(reference, current, sound=args.installed)
+                compare_focus(reference, current, installed=args.installed)
     else:
         labels = ("100%", "150%")
         small, large = (("local-folder-100.txt", "local-folder.txt") if args.local_folder

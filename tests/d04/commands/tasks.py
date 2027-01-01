@@ -67,7 +67,7 @@ class PairDesktop(CommandDesktop):
         from dispatch import guest
         from home import HOME_PROVIDER, NAME, HomeShell
         from calendar_panel import Clock, SHORTCUT
-        from notices import Notices, SoundButton
+        from notices import MoreButton, Notices, SoundButton
 
         # Keep installed-app resolution and consent. The Home layer adds
         # only its fixed aliases, search result and button before Shell.
@@ -327,11 +327,14 @@ class PairDesktop(CommandDesktop):
         self.desktop_button.bind("<Configure>", self.notices.layout, add=True)
         self.clock = Clock(self)
         self.sound = SoundButton(self)
+        self.more = MoreButton(self)
         self.icon_keys[self.sound] = "Win+B, Left"
-        for event in ("Enter", "Leave", "FocusIn", "FocusOut"):
-            self.sound.bind(f"<{event}>", self.icon_cue)
-        # Win+B keeps its clock entry. Right wraps from Notifications to Sound.
-        self.status_buttons = (self.clock.button, self.notices.button, self.sound)
+        self.icon_keys[self.more] = "Win+B, Left twice"
+        for button in (self.sound, self.more):
+            for event in ("Enter", "Leave", "FocusIn", "FocusOut"):
+                button.bind(f"<{event}>", self.icon_cue)
+        # Keep the Win+B clock entry, then cycle right in visible order.
+        self.status_buttons = (self.clock.button, self.notices.button, self.more, self.sound)
         self.root.bind("<FocusIn>", self.status_leave, add=True)
         for button in self.status_buttons:
             for key in ("<Left>", "<Right>"):

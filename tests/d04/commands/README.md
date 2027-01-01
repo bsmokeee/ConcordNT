@@ -1281,7 +1281,7 @@ Click the speaker just left of the clock, or press **Win+B**, **Left**, **Enter*
 
 Both panels use the same simulated outputs. During the [Rain Garden break](#play-rain-garden-and-return-to-the-draft), the pointer check opens Sound on muted Headphones at 55, reduces the level to 54 and unmutes. Win+A shows that change. Restoring mute at 55 there also restores the cross on the taskbar. Quiet hours and both notices survive the visit. The game and unsaved note continue.
 
-In the [four offline guests](../README.md#plan-fresh-installed-desktop-runs), Sound takes 24 pixels at 100% and 36 at 150%, plus a two-pixel gap before the clock. The installed check reports the space remaining between Sound and the centered group. In the crowded example, only one pixel remains before the clock. Sound hides first, keyboard focus returns to the clock and Win+A still works.
+In these [four offline guests](../README.md#plan-fresh-installed-desktop-runs), Sound takes 24 pixels at 100% and 36 at 150%, plus a two-pixel gap before the clock. In the crowded example, only one pixel remains before the clock. Sound hides, keyboard focus returns to the clock and Win+A still works. The later [More icons](#inspect-network-power-and-removable-devices) example uses some of the space before Sound.
 
 The first compact run stopped because the keyboard check still expected Right from Notifications to jump directly to the clock. I updated the check to require Sound first and then the clock, and ran all four displays again. The smallest remaining gap was 40 pixels at 1280 × 720 and 150%. The original buttons kept their sizes.
 
@@ -1291,3 +1291,26 @@ The first compact run stopped because the keyboard check still expected Right fr
 | 150% | [Compact trace](flyout-compact150.txt) | [Wide trace](flyout-wide150.txt) |
 
 I used Codex and original MIT fixtures, including the speaker artwork. The check covers focus against the button and an adjacent taskbar pixel in both launch orders. Actual audio routing, screen reader output, physical input and comparison with Windows remain open.
+
+## Inspect network, power and removable devices
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8281674913) · [Status panel](notices.py) · [Guest check](check_pair.py) · [Installed desktop check](../README.md#review-the-installed-desktop)
+
+Click the up arrow beside Sound, or press **Win+B**, **Left** twice, then **Enter**. This opens **Status (simulated)**. Use Tab and Enter to inspect an example. **Back** or **Escape** returns to the same item. Escape from the list closes the panel. After keyboard entry, Escape again returns to the task that had focus.
+
+| Example | Simulated state | Unavailable action |
+| --- | --- | --- |
+| Network | Offline, no network adapter | Connect |
+| Power | Plugged in, no hardware controls | Power Mode |
+| Removable devices | No drives attached | Eject |
+
+Each page explains why the action is unavailable. The disabled buttons have no command and Tab skips them. These fixed examples never inspect a device, change a connection, apply [Power Mode](https://github.com/bsmokeee/ConcordNT/issues/91) or determine whether a real drive is safe to unplug.
+
+Three early compact runs stopped on pointer navigation. In the last two, the list was hidden and the panel still held its local grab, but no widget had focus. I reproduced that loss with the panel alone on a private guest display. Moving focus before hiding the list was insufficient. The panel now checks focus again when Tk becomes idle, provided the same panel still owns the grab, the target is visible and the user has chosen no other control.
+
+| Shell scale | 1280 × 720 | 1920 × 1080 |
+| --- | --- | --- |
+| 100% | [Compact trace](hidden-compact100.txt) | [Wide trace](hidden-wide100.txt) |
+| 150% | [Compact trace](hidden-compact150.txt) | [Wide trace](hidden-wide150.txt) |
+
+I used Codex and original MIT fixtures, including the arrow. The [four offline guests](../README.md#plan-fresh-installed-desktop-runs) visit all three pages by keyboard and pointer. The check measures focus and spacing and follows the game and unsaved draft through the second visit. More icons hides before Sound when space runs out. Real device integration, assistive technology and visual comparison with Windows remain open.

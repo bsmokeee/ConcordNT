@@ -159,6 +159,13 @@ def check_bar(*tasks, pin=None, tab=False):
             assert speaker.winfo_width() == width and previous <= speaker.winfo_rootx() - 2
             assert speaker.winfo_rootx() + width + 2 == clock.winfo_rootx()
             print("PASS Sound width and room", width, room)
+        room -= width + 2
+        assert bool(desk.more.winfo_viewable()) == (speaker.winfo_viewable() and room >= width + 4)
+        if display_mode:
+            visible(desk.more)
+            assert desk.more.winfo_width() == width and previous <= desk.more.winfo_rootx() - 2
+            assert desk.more.winfo_rootx() + width + 2 == speaker.winfo_rootx()
+            print("PASS More icons width and room", width, room)
 
     if display_mode:
         # Check the group against the display as well as its parent. Include
@@ -174,7 +181,7 @@ def check_bar(*tasks, pin=None, tab=False):
         # measured layout as the oracle, independent of Tk's focus order.
         origin = root.focus_get()
         assert origin and desk.files.instate(["disabled" if tasks else "!disabled"])
-        stops = [button for button in (*buttons, speaker, clock, notice, edge)
+        stops = [button for button in (*buttons, desk.more, speaker, clock, notice, edge)
                  if button.winfo_viewable() and button.instate(["!disabled"])]
         desk.items.focus_set()
         root.update()
@@ -482,7 +489,7 @@ def check_cues(steps, *, status=False):
         assert isinstance(button, ttk.Button)
         if status:
             assert button.master is desk.bar.master
-            assert button in (desk.clock.button, desk.sound, desk.notices.button, desk.desktop_button)
+            assert button in (*desk.status_buttons, desk.desktop_button)
         else:
             assert button.master is desk.bar
         assert button.winfo_depth() == 24 and button.instate(["!disabled", "!active", "!pressed"]), (
@@ -778,6 +785,8 @@ def check_home(editor):
     desk.clock.button.invoke()
     assert desk.sound.instate(["disabled"])
     desk.sound.invoke()
+    assert desk.more.instate(["disabled"])
+    desk.more.invoke()
     keys.press("1", 0x40)
     keys.press("2", 0x40)
     assert desk.desktop_button.instate(["disabled"])
@@ -1289,6 +1298,9 @@ def check_edge(first, second):
     b.stop.focus_force()
     root.update()
     keys.press("Tab")
+    if desk.more.winfo_viewable():
+        assert root.focus_get() == desk.more
+        keys.press("Tab")
     if desk.sound.winfo_viewable():
         assert root.focus_get() == desk.sound
         keys.press("Tab")
@@ -1313,6 +1325,9 @@ def check_edge(first, second):
     b.stop.focus_force()
     root.update()
     keys.press("Tab")
+    if desk.more.winfo_viewable():
+        assert root.focus_get() == desk.more
+        keys.press("Tab")
     if desk.sound.winfo_viewable():
         assert root.focus_get() == desk.sound
         keys.press("Tab")
@@ -2435,6 +2450,73 @@ def check_snap(first, second):
     print("PASS Win+Down restored then minimized", first.name, "repeat and group undo ignored")
 
 
+def check_more(*, pointer):
+    def click(widget):
+        visible(widget)
+        # The flyout also checks screen coordinates for outside presses.
+        x, y = widget.winfo_width() // 2, widget.winfo_height() // 2
+        for event in ("Enter", "Motion", "ButtonPress-1", "ButtonRelease-1"):
+            widget.event_generate("<" + event + ">", x=x, y=y,
+                                  rootx=widget.winfo_rootx() + x, rooty=widget.winfo_rooty() + y)
+            if event == "ButtonPress-1":
+                assert widget.instate(["pressed"]), (widget, root.grab_current())
+        root.update()
+
+    assert root.focus_get() == desk.more
+    visible(desk.icon_hint)
+    assert desk.icon_hint.cget("text") == "More icons (Win+B, Left twice)"
+    if pointer:
+        click(desk.more)
+    else:
+        keys.press("Return")
+    panel = desk.dialog
+    assert not desk.icon_hint.winfo_viewable() and panel.grab_status() == "local"
+    assert root.focus_get() == panel.choices[0] and panel.heading.cget("text") == "Status (simulated)"
+    for widget in (panel, panel.heading, *panel.choices, panel.close):
+        visible(widget)
+    assert len(panel.choices) == 3
+    for button, name, state, action in zip(panel.choices,
+            ("Network", "Power", "Removable devices"),
+            ("Offline", "Plugged in", "No drives attached"), ("Connect", "Power Mode", "Eject")):
+        assert button.cget("text") == name
+        if pointer:
+            click(button)
+        else:
+            assert root.focus_get() == button
+            keys.press("Return")
+        assert root.focus_get() == panel.back and not panel.menu.winfo_ismapped(), (
+            name, root.focus_get(), panel.menu.winfo_ismapped(), root.grab_current())
+        assert panel.heading.cget("text") == name + " (simulated)"
+        value, reason = panel.summary.cget("text").split("\n")
+        assert value == state and "preview" in reason
+        for widget in (panel, panel.heading, panel.summary, panel.action, panel.back, panel.close):
+            visible(widget)
+        assert panel.winfo_rooty() + panel.winfo_height() <= desk.bar.master.winfo_rooty()
+        assert panel.action.cget("text") == action and panel.action.instate(["disabled"])
+        assert not panel.action.cget("command")
+        panel.action.invoke()
+        assert desk.dialog == panel and root.grab_current() == panel
+        if pointer:
+            click(panel.back)
+        else:
+            keys.press("Tab")
+            assert root.focus_get() == panel.close
+            keys.press("Tab", 1)
+            assert root.focus_get() == panel.back
+            keys.press("Escape")
+        assert root.focus_get() == button and not panel.page.winfo_ismapped()
+        if not pointer:
+            keys.press("Tab")
+    if pointer:
+        click(panel.close)
+    else:
+        assert root.focus_get() == panel.close
+        keys.press("Escape")
+    assert not desk.dialog and not root.grab_current() and root.focus_get() == desk.more
+    print("PASS More icons", "pointer" if pointer else "keyboard",
+          "Network, Power, Removable devices, actions unavailable, focus returned")
+
+
 def check_status_keys(first, second):
     clock, notice = desk.clock.button, desk.notices.button
     speaker = desk.sound
@@ -2448,7 +2530,7 @@ def check_status_keys(first, second):
     if display_mode:
         # Keep the keyboard route free of synthetic pointer crossings.
         # A generated Leave can affect later hover events during flyout grabs.
-        check_cues([(clock, ("b", 0x40)), (speaker, ("Left",)), (notice, ("Left",)),
+        check_cues([(clock, ("b", 0x40)), (speaker, ("Left",)), (desk.more, ("Left",)), (notice, ("Left",)),
                     (desk.desktop_button, ("Tab",))], status=True)
         assert root.focus_get() == opener and desk.status_origin is None
         assert not desk.edge_hover and not desk.desktop_hint.winfo_viewable()
@@ -2483,12 +2565,18 @@ def check_status_keys(first, second):
         keys.press("Return")
         assert not desk.dialog and root.focus_get() == speaker and not root.grab_current()
         keys.press("Left")
+    if desk.more.winfo_viewable():
+        check_more(pointer=first == PEBBLE)
+        keys.press("Left")
     assert root.focus_get() == notice
     keys.press("Return")
     assert desk.dialog and root.focus_get() == desk.dialog.quiet
     keys.press("Escape")
     assert root.focus_get() == notice and not desk.dialog
     keys.press("Right")
+    if desk.more.winfo_viewable():
+        assert root.focus_get() == desk.more
+        keys.press("Right")
     if speaker.winfo_viewable():
         assert root.focus_get() == speaker
         keys.press("Right")
@@ -2506,6 +2594,9 @@ def check_status_keys(first, second):
 
     clock.state(["disabled"])
     keys.press("b", 0x40)
+    if desk.more.winfo_viewable():
+        keys.press("Right")
+        assert root.focus_get() == desk.more
     if speaker.winfo_viewable():
         keys.press("Right")
         assert root.focus_get() == speaker
@@ -2543,6 +2634,25 @@ def check_calendar(first, *, pointer):
             assert root.focus_get() == clock
             keys.press("Left")
             assert root.focus_get() == desk.sound
+            keys.press("Left")
+            assert root.focus_get() == desk.more
+            left = desk.sound.winfo_x() - desk.bar.winfo_x() - desk.bar.winfo_width()
+            desk.desktop_button.place_configure(x=2 - left)
+            root.update()
+            assert not desk.more.winfo_viewable() and root.focus_get() == clock
+            visible(desk.sound)
+            desk.more.invoke()
+            assert not desk.dialog
+            keys.press("Left")
+            assert root.focus_get() == desk.sound
+            keys.press("Left")
+            assert root.focus_get() == desk.notices.button
+            keys.press("Right")
+            assert root.focus_get() == desk.sound
+            desk.desktop_button.place_configure(x=0)
+            root.update()
+            visible(desk.more)
+            print("PASS More icons crowded, Clock and Sound retained, hidden button skipped")
             room = clock.winfo_x() - desk.bar.winfo_x() - desk.bar.winfo_width()
             desk.desktop_button.place_configure(x=1 - room)
             root.update()
