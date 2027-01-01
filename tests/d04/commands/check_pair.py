@@ -623,26 +623,42 @@ def setup_change(pkg, *, install):
     def state():
         return (tuple(catalog.applications()), desk.recent.copy(), app.channels(), desk.filter.get())
 
+    def check_enter_guards(button):
+        dialog = desk.dialog
+        for key in ("Return", "KP_Enter"):
+            for modifiers in (0x01, 0x04, 0x08, 0x40):  # Shift, Ctrl, Alt, Super
+                keys.press(key, modifiers)
+                assert desk.dialog == dialog and root.focus_get() == button
+                assert root.grab_current() == dialog and not desk.busy.get()
+            dialog.grab_release()
+            keys.press(key)
+            assert desk.dialog == dialog and not root.grab_current() and not desk.busy.get()
+            dialog.grab_set()
+        assert root.focus_get() == button and state() == before
+
     before = state()
     assert catalog.registered(pkg) != install and not desk.tasks
     cancel = prompt()
     keys.press("Tab", 1)
     assert root.focus_get() == cancel and root.grab_current() == desk.dialog
-    keys.press("Return")
+    check_enter_guards(cancel)
+    dismiss, confirm = ("Return", "KP_Enter") if install else ("KP_Enter", "Return")
+    keys.press(dismiss)
     assert not cancel.winfo_exists() and not desk.dialog and not root.grab_current()
     assert not desk.busy.get() and root.focus_get() == desk.items, root.focus_get()
     assert state() == before and catalog.registered(pkg) != install
-    print("PASS setup Cancel, Tab, Shift+Tab, Enter dismissed unchanged", action, pkg.name)
+    print("PASS setup Cancel, Tab, Shift+Tab, guarded", dismiss, "dismissed unchanged", action, pkg.name)
 
     prompt()
     assert root.focus_get() == desk.accept and state() == before
+    check_enter_guards(desk.accept)
     if not install and pkg == ORBIT:
         print("PASS Start row requested Orbit removal consent")
-    keys.press("Return")
+    keys.press(confirm, 0x12)  # Caps Lock and Num Lock still permit an explicit choice.
     ui.wait(f"{action}ed {pkg.name}")
     assert catalog.registered(pkg) == install and not desk.dialog and not root.grab_current()
     assert desk.recent == before[1] and app.channels() == before[2] and not desk.tasks
-    print("PASS setup fresh Cancel, Tab, Enter completed", action, pkg.name)
+    print("PASS setup fresh Cancel, Tab, guarded", confirm, "with locks completed", action, pkg.name)
 
 
 def check_item_actions():

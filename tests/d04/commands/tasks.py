@@ -979,8 +979,27 @@ class PairDesktop(CommandDesktop):
                 self.heading.configure(text="Setup files    /    Samples")
 
     def ask(self, pkg, install):
-        if not self.tasks:
-            super().ask(pkg, install)
+        if self.tasks:
+            return
+        super().ask(pkg, install)
+        if not self.home_button:
+            return
+
+        # Override the inherited Return bindings on this prompt only.
+        dialog = self.dialog
+
+        def choose(event):
+            if (not event.state & ~(0x02 | 0x10) and self.dialog is dialog and
+                    not self.busy.get() and not self.tasks and
+                    self.root.focus_get() is event.widget and
+                    self.root.grab_current() is dialog and dialog.grab_status() == "local"):
+                event.widget.invoke()
+            return "break"
+
+        for button in self.accept.master.winfo_children():
+            if isinstance(button, ttk.Button):
+                button.bind("<Return>", choose)
+                button.bind("<KP_Enter>", choose)
 
     def dismiss(self):
         dialog = self.dialog
