@@ -1,5 +1,7 @@
 # D04 · Run and search for installed apps
 
+To review a recorded compact run, start with [the checkout comparison](#check-a-compact-run-against-a-checkout).
+
 [Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8248012661) · [Shell #27](https://github.com/bsmokeee/ConcordNT/issues/27) · [Mixed catalog](../native/README.md)
 
 At [344713f](https://github.com/bsmokeee/ConcordNT/tree/344713f5c46fa336b2ea0aefa15f113368f2ef6c/tests/d04) the Run dialog resolves two console programs. The installed apps live in a separate Start list. I want the same installed copy of a Linux and a Windows sample to open from each of Start, desktop search and Run. A closed app should return to its Start result. A removed app should stay unavailable through history.
@@ -912,3 +914,25 @@ The [Sprout installer](../../d03/fixture.c) and [Orbit installer](../../d03/orbi
 Run the [compact 150% recipe](#paired-desktop-at-1280-by-720) with `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh`. I checked six unsupported inputs and an edit from the alias to the same basename in each field. Nested Run restored the same Sprout window. Orbit launched beside Pebble and kept its quoted entry in Run history. An initial check mistook Pebble’s removal for Orbit’s. I separated their checks and verified Orbit’s registration at both steps. Its entry still reached confirmation after Pebble’s removal and reported no match after Orbit’s own removal.
 
 I used Codex with the existing MIT fixtures. The trace normalizes line endings and random launch IDs. This W03.04 and W03.05 evidence uses synthetic input on private Xvfb. It covers the local catalog only. Physical input, accessibility and Windows reference behavior remain open.
+
+## Check a compact run against a checkout
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8272039139) · [Read-only checker](evidence/verify_pair.py) · [Example trace](local-folder.txt)
+
+From the repository root, use Python 3 with a checkout containing the same staged bytes as the trace. For the [Local AppData revision](https://github.com/bsmokeee/ConcordNT/commit/73320b1e8cf05c577ac6f0dcf10032ec7e8dfc7a), the checker was added immediately afterward without changing those inputs.
+
+```sh
+python3 -I -B tests/d04/commands/evidence/verify_pair.py local-folder.txt
+```
+
+Pass a trace filename in this directory. The checker uses a fixed list of guest files and reads the corresponding repository files directly. It maps the guest’s `d03/app-state` to `tools/app-state` and the other `d03/` entries to `tests/d03/`. The D09 and D13 input list hashes are separate. Changed bytes, including line-ending conversions in staged source files, can cause a mismatch.
+
+| A pass checks | Still needs separate evidence |
+| --- | --- |
+| 49 staged file hashes and both input lists | Actual package downloads, guest archive, signatures and build provenance |
+| Both launch orders at 1280 × 720 and 150%, lock and survivor messages, unsaved note and third-window refusal | Per-feature checks, pixel comparisons, physical input and accessibility |
+| Eleven normalized successful process records, one refused Sprout record, three ordered removals and the terminal success records | Actual execution, complete privacy review and independent review of the exact change |
+
+I used Codex and the original MIT fixtures. With the Local AppData files, the example passed and [the preceding trace](keypad-review.txt) failed on changed source. In a separate comparison I supplied source bytes from its own revision via `git show` and that trace matched. I checked 23 rejection cases in memory including the stale trace, altered or missing hashes, repeated and unlisted paths, an exposed launch ID, a changed app count, removal failure and truncated output. A directory argument was also refused.
+
+This check compares selected records with local inputs. It cannot authenticate a trace. Use the [guest recipe](#paired-desktop-at-1280-by-720) to exercise changed runtime code. Keep the original trace with its own source revision.
