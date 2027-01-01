@@ -283,22 +283,27 @@ def edit(task, request, reply):
     ack.unlink()
 
 
-def type_in_note(editor, peer):
-    from guest_focus import focus_note, note_key
+def check_editor_focus(editor, target):
+    from guest_focus import focused_note
+
+    # After a modal grab Tk may remember the invoking Close button even
+    # though the server has already returned keyboard focus to the editor.
+    assert root.focus_get() in (None, editor.stop) and desk.switch_ready()
+    assert target and focused_note(root) == target, "Expected the original editor"
+
+
+def type_in_note(editor, peer, target):
+    from guest_focus import note_key
 
     assert desk.tasks == {PEBBLE: editor, SPROUT: peer}
-    assert root.focus_get() == editor.button and desk.switch_ready()
+    check_editor_focus(editor, target)
     before = app.channels(), desk.recent.copy(), editor.requests, peer.requests
-    # As for the dialog, supply the X focus transfer on bare Xvfb. GTK
-    # must independently confirm that the original text view is active.
-    target = focus_note(root)
-    if not target:
-        raise AssertionError("Could not focus Pebble")
-    until(lambda: root.focus_get() is None)
-    assert not desk.dialog and not root.grab_current()
     edit(editor, "continue", "typing")
+    stray = []
+    watch = editor.stop.bind("<KeyPress>", lambda _: stray.append(True), add=True)
     for step, reply in enumerate(("typed", "erased", "continued"), 1):
         assert not list(editor.channel.iterdir())
+        check_editor_focus(editor, target)
         note_key(target, step)
         ack = editor.channel / reply
         deadline = time.monotonic() + 15
@@ -306,8 +311,10 @@ def type_in_note(editor, peer):
               time.monotonic() >= deadline)
         assert desk.tasks == {PEBBLE: editor, SPROUT: peer} and ack.is_file(), reply
         ack.unlink()
-        assert root.focus_get() is None and not list(peer.channel.iterdir())
+        check_editor_focus(editor, target)
+        assert not stray and not list(peer.channel.iterdir())
         assert editor.phase == peer.phase == "shown" and locked(PEBBLE) and locked(SPROUT)
+    editor.stop.unbind("<KeyPress>", watch)
     assert (app.channels(), desk.recent, editor.requests, peer.requests) == before
     editor.button.focus_force()
     root.update()
@@ -317,8 +324,9 @@ def type_in_note(editor, peer):
 
 def decide_close(editor, peer, number, action):
     before = app.channels(), desk.recent.copy(), editor.requests, peer.requests
+    window = None
     if desk.home_button:
-        from guest_focus import answer_note, focus_note
+        from guest_focus import answer_note, focused_note, geometry
         if number == 1:
             editor.button.focus_force()
             root.update()
@@ -330,6 +338,10 @@ def decide_close(editor, peer, number, action):
                 raise AssertionError("Accepted a missing question")
             assert root.focus_get() == editor.button
             print("PASS Pebble keyboard refused without question")
+        # Take the same taskbar focus as ui.key before the question maps.
+        editor.stop.focus_force()
+        root.update()
+        window, _ = geometry(root, PEBBLE)
     ui.key(editor.stop, "space")
     question = editor.channel / f"question-{number}"
     until(lambda: question.exists() or desk.tasks.get(PEBBLE) is not editor)
@@ -345,18 +357,18 @@ def decide_close(editor, peer, number, action):
         stale = editor.channel / "discard-1"
         stale.touch(exist_ok=False)
     if desk.home_button:
-        # The bare guest has no window manager to focus transient dialogs.
-        root.focus_force()
-        root.update()
-        assert not focus_note(root), "Editor input allowed with an outstanding question"
+        assert not focused_note(root), "Editor input allowed with an outstanding question"
         answer_note(root, number)
     else:
         (editor.channel / f"{action}-{number}").touch(exist_ok=False)
     until(lambda: editor.phase != "closing" or desk.tasks.get(PEBBLE) is not editor)
-    if desk.home_button:
+    if desk.home_button and action != "discard":
+        check_editor_focus(editor, window)
+        print("PASS editor regained focus after", action)
+    elif desk.home_button:
         # After exit, honor the shell's own focus_set destination. Bare
         # Xvfb needs the application focus transfer a WM normally supplies.
-        target = root.focus_lastfor() if action == "discard" else editor.button
+        target = root.focus_lastfor()
         target.focus_force()
         root.update()
         assert root.focus_get() == target
@@ -373,6 +385,7 @@ def decide_close(editor, peer, number, action):
             stale.unlink()
         assert not list(editor.channel.iterdir())
     print("PASS Pebble close decision", number, action, "one request, Sprout untouched")
+    return window
 
 
 def toggle_note(task, phase):
@@ -2957,10 +2970,11 @@ def overlap(first, second, retired=None):
         check_command_switch(first, second, run=True)
         check_start_switch(first, second)
     if editing:
-        decide_close(a, b, 1, "dismiss")
-        decide_close(a, b, 2, "keep")
+        original = decide_close(a, b, 1, "dismiss")
+        kept = decide_close(a, b, 2, "keep")
         if desk.home_button:
-            type_in_note(a, b)
+            assert original == kept
+            type_in_note(a, b, kept)
         else:
             edit(a, "continue", "continued")
         assert desk.tasks[SPROUT] is b and b.phase == "shown"

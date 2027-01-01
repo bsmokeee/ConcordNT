@@ -97,13 +97,35 @@ static void check_typing(void)
 }
 #endif
 
+#ifdef D04_ACTIVATE
+static gboolean return_to_editor(gpointer data)
+{
+    (void)data;
+    if (question || g_strcmp0(waiting, "kept")) return G_SOURCE_REMOVE;
+    gtk_window_present(window);
+    gtk_widget_grab_focus(gtk_window_get_child(window));
+    GdkSurface *surface = gtk_native_get_surface(GTK_NATIVE(window));
+    if (!surface || !GDK_IS_TOPLEVEL(surface)) exit(6);
+    gdk_toplevel_focus(GDK_TOPLEVEL(surface), GDK_CURRENT_TIME);
+    return G_SOURCE_REMOVE;
+}
+#endif
+
 static gboolean keep_draft(GtkWindow *dialog, gpointer data)
 {
     (void)dialog;
     (void)data;
     question = NULL;
-    gtk_window_present(window);
-    gtk_widget_grab_focus(gtk_window_get_child(window));
+#ifdef D04_ACTIVATE
+    if (taskbar_close) {
+        // Let GTK destroy the modal before returning focus once.
+        g_idle_add(return_to_editor, NULL);
+    } else
+#endif
+    {
+        gtk_window_present(window);
+        gtk_widget_grab_focus(gtk_window_get_child(window));
+    }
     if (taskbar_close) waiting = "kept";
     taskbar_close = FALSE;
     return FALSE;
@@ -284,6 +306,19 @@ static gboolean tick(gpointer data)
         if (!strcmp(waiting, "kept")) {
             GtkWidget *child = gtk_window_get_child(window);
             if (!gtk_widget_get_mapped(child) || gtk_window_get_focus(window) != child) exit(6);
+#ifdef D04_ACTIVATE
+            static unsigned ticks;
+            if (!gtk_window_is_active(window) || !gtk_widget_has_focus(child)) {
+                if (++ticks >= 20) exit(6);
+                return G_SOURCE_CONTINUE;
+            }
+            ticks = 0;
+            if (draft && !changes) {
+                if (gtk_text_view_get_buffer(GTK_TEXT_VIEW(child)) != draft) exit(6);
+                check_note(initial_note, 10);
+                g_print("Pebble GTK returned to line 2 offset 10\n");
+            }
+#endif
         }
 #endif
         FILE *ack = fopen(waiting, "wx");
