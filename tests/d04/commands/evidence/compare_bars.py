@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MIT
 """Compare two saved compact guest traces. Never follow paths inside a trace."""
+import argparse
 from pathlib import Path
 import re
 
@@ -79,9 +80,15 @@ def compare(small, large):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--local-folder", action="store_true",
+                        help="Compare the installed Local AppData runs")
+    args = parser.parse_args()
     folder = Path(__file__).resolve().parent.parent
-    measurements = compare((folder / "bar-100.txt").read_text(encoding="utf-8"),
-                           (folder / "search-button.txt").read_text(encoding="utf-8"))
+    small, large = (("local-folder-100.txt", "local-folder.txt") if args.local_folder
+                    else ("bar-100.txt", "search-button.txt"))
+    measurements = compare((folder / small).read_text(encoding="utf-8"),
+                           (folder / large).read_text(encoding="utf-8"))
     print("Scale  Sprout-px  group-px  icon-button-px  spare-px  min-focus-ratio")
     for label, values in zip(("100%", "150%"), measurements):
         print(label, *values, sep="    ")

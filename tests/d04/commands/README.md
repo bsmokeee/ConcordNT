@@ -930,9 +930,32 @@ Pass a trace filename in this directory. The checker uses a fixed list of guest 
 | A pass checks | Still needs separate evidence |
 | --- | --- |
 | 49 staged file hashes and both input lists | Actual package downloads, guest archive, signatures and build provenance |
-| Both launch orders at 1280 × 720 and 150%, lock and survivor messages, unsaved note and third-window refusal | Per-feature checks, pixel comparisons, physical input and accessibility |
+| Both launch orders at 1280 × 720 at the declared 100% or 150% scale, lock and survivor messages, unsaved note and third-window refusal | Per-feature checks, pixel comparisons, physical input and accessibility |
 | Eleven normalized successful process records, one refused Sprout record, three ordered removals and the terminal success records | Actual execution, complete privacy review and independent review of the exact change |
 
 I used Codex and the original MIT fixtures. With the Local AppData files, the example passed and [the preceding trace](keypad-review.txt) failed on changed source. In a separate comparison I supplied source bytes from its own revision via `git show` and that trace matched. I checked 23 rejection cases in memory including the stale trace, altered or missing hashes, repeated and unlisted paths, an exposed launch ID, a changed app count, removal failure and truncated output. A directory argument was also refused.
 
 This check compares selected records with local inputs. It cannot authenticate a trace. Use the [guest recipe](#paired-desktop-at-1280-by-720) to exercise changed runtime code. Keep the original trace with its own source revision.
+
+## Compare Local AppData runs at two scales
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8272106130) · [100% trace](local-folder-100.txt) · [150% trace](local-folder.txt) · [Comparison](evidence/compare_bars.py)
+
+I reused the reviewed 150% run from [#200](https://github.com/bsmokeee/ConcordNT/pull/200). I booted one fresh offline guest with the same image at 100%, keeping the compact flag and omitting only `concordnt.pair-scale=1`. I ran `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh` per the [compact recipe](#paired-desktop-at-1280-by-720). All 49 staged file hashes, both input lists, QEMU, kernel and root image match across scales.
+
+From the repository root at this revision, check each trace against the checkout and then compare the recorded measurements.
+
+```sh
+python3 -I -B tests/d04/commands/evidence/verify_pair.py local-folder-100.txt
+python3 -I -B tests/d04/commands/evidence/verify_pair.py local-folder.txt
+python3 -I -B tests/d04/commands/evidence/compare_bars.py --local-folder
+```
+
+| Scale at 1280 × 720 | Sprout text | Two-app group | Search and Task View button width | Minimum spare space | Minimum sampled focus contrast |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 100% | 42 px | 564 px | 30 px | 257 px | 4.49 to 1 |
+| 150% | 67 px | 824 px | 42 px | 78 px | 4.49 to 1 |
+
+The group stayed centered within one pixel in all eight arrangements per scale. Spare space is the smallest remaining gap after allowing for the status controls and their spacing. The same ten focus samples and five keyboard walks matched by name and order. Both runs restored Sprout, kept the edited Pebble buffer and refused the Orbit history entry after its removal. Each ended with eleven successful launches and all three removals.
+
+Without the option the comparator still uses the [earlier Search pair](#compare-the-installed-taskbar-at-two-scales). I checked mixed or invalid scale records and incompatible pairs in memory. I used Codex and the original MIT fixtures. This measures synthetic interactions on private Xvfb. The comparison does not cover 1920 × 1080, translated labels, screen readers, physical input or Windows reference parity.

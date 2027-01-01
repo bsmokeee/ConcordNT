@@ -76,15 +76,20 @@ def check(text):
     if Counter(s for s in lines if "--taskbar" in s or "<launch-id>" in s) != launches:
         raise ValueError("Unexpected taskbar launch records or unnormalized launch IDs")
 
+    geometry = [s for s in lines if s.startswith("Geometry and scale ")]
+    if len(geometry) != 1 or not re.fullmatch(r"Geometry and scale 1280x720 1(?:\.5)?", geometry[0]):
+        raise ValueError("Expected one compact geometry at 100% or 150%")
+    scale = geometry[0].split()[-1]
     layouts = [s for s in lines if s.startswith("PASS paired layout ")]
     if len(layouts) != 2:
         raise ValueError("Expected two compact layout records")
     for pair, line in zip(("Sprout Pebble", "Pebble Sprout"), layouts):
-        pattern = rf"PASS paired layout 1280x720 1\.5 {pair} text and bar px \d+ \d+ both directions"
+        pattern = (rf"PASS paired layout 1280x720 {re.escape(scale)} {pair} "
+                   r"text and bar px \d+ \d+ both directions")
         if not re.fullmatch(pattern, line):
             raise ValueError(f"Unexpected compact layout for {pair}")
     milestones = [
-        "Geometry and scale 1280x720 1.5",
+        geometry[0],
         "PASS pair Sprout then Pebble both locked, survivor responsive",
         "PASS unsaved note, same buffer, line 2 offset 10 to 11",
         "PASS pair Pebble then Sprout both locked, survivor responsive",
@@ -96,8 +101,7 @@ def check(text):
         "D04 installed pair passed",
         "B01_EXIT=0",
     ]
-    if [s for s in lines if s in milestones or " uninstall exit " in s or
-            s.startswith("Geometry and scale ")] != milestones:
+    if [s for s in lines if s in milestones or " uninstall exit " in s] != milestones:
         raise ValueError("Missing, duplicated or out-of-order lifecycle evidence")
     if (not text.endswith("B01_EXIT=0\n") or text.count("B01_EXIT=") != 1 or
             "Traceback (most recent call last)" in text):
