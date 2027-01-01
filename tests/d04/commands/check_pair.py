@@ -524,8 +524,8 @@ def blocked_launch(editor):
     print("PASS blocked Sprout, no task or history, keyboard return to Pebble")
 
 
-def check_cues(steps, *, status=False):
-    """Sample our own mapped buttons and bar on the private 24-bit Xvfb."""
+def pixel_tools():
+    """Read our own mapped widgets on the private 24-bit Xvfb."""
     app.guest()
     from ctypes import CDLL, c_char_p, c_int, c_uint, c_ulong, c_void_p
 
@@ -542,6 +542,11 @@ def check_cues(steps, *, status=False):
     pixel = function("XGetPixel", c_ulong, c_void_p, c_int, c_int)
     destroy = function("XDestroyImage", c_int, c_void_p)
     close = function("XCloseDisplay", c_int, c_void_p)
+    return connect, get_image, pixel, destroy, close
+
+
+def check_cues(steps, *, status=False):
+    connect, get_image, pixel, destroy, close = pixel_tools()
 
     def outside(button):
         # The centered buttons have a gutter above them. The status
@@ -797,6 +802,83 @@ def check_item_actions():
         assert catalog.registered(pkg) and catalog.registered(peer)
         assert app.channels() == before and not desk.tasks and desk.recent == history
         print("PASS Start row pointer, Escape, Pin, Unpin and cancelled Uninstall", pkg.name)
+
+
+def check_contrast():
+    rows, field = desk.items, desk.search
+    connect, get_image, pixel, destroy, close = pixel_tools()
+
+    def color(widget, x, y):
+        assert widget.winfo_viewable() and widget.winfo_depth() == 24
+        assert 0 <= x < widget.winfo_width() and 0 <= y < widget.winfo_height()
+        image = get_image(display, widget.winfo_id(), x, y, 1, 1, 0xffffff, 2)
+        assert image
+        try:
+            return pixel(image, 0, 0)
+        finally:
+            destroy(image)
+
+    def palette():
+        _, y, _, height = rows.bbox(rows.curselection()[0])
+        x = rows.winfo_width() - 20
+        return (color(rows, x, rows.winfo_height() - 20), color(rows, x, y + height // 2),
+                color(field, field.winfo_width() - 20, field.winfo_height() // 2) if desk.apps else None)
+
+    def settings():
+        return tuple(str(w.cget(k)) for w, options in (
+            (rows.master, "background"), (desk.heading, "background foreground"), (field, "style"),
+            (rows, "background foreground selectbackground selectforeground highlightcolor highlightbackground")
+        ) for k in options.split())
+
+    def state():
+        return (root.focus_get(), desk.apps, desk.heading.cget("text"), desk.filter.get(),
+                field.index("insert"), rows.get(0, "end"), rows.curselection(), rows.index("active"),
+                rows.yview(), desk.choice, desk.status.get(), desk.open_button.cget("text"),
+                tuple(catalog.applications()), desk.recent.copy(), desk.tasks.copy(), app.channels())
+
+    display = connect(b":77")
+    assert display
+    try:
+        for start in (False, True):
+            if start:
+                ui.key(desk.start, "space")
+                for char in "peb":
+                    keys.press(char)
+                keys.press("Left")
+                assert field.index("insert") == 2 and desk.selected() == PEBBLE.name
+            else:
+                rows.focus_force()
+                ui.choose(SPROUT.installer)
+            target = field if start else rows
+            assert desk.apps == start and root.focus_get() == target
+            before, original, ordinary = state(), settings(), palette()
+            assert ordinary == (0xffffff, 0x1267ad, 0xffffff if start else None), ordinary
+            target.grab_set()
+            keys.press("h", 0x0c)
+            target.grab_release()
+            keys.press("h", 0x4c)
+            assert settings() == original and state() == before
+            keys.press("h", 0x0c)
+            assert state() == before and settings() != original
+            preview = palette()
+            assert preview == (0, 0xffff00, 0 if start else None), preview
+            assert rows.winfo_rgb(rows.cget("foreground")) == (65535,) * 3
+            assert rows.winfo_rgb(rows.cget("selectforeground")) == (0,) * 3
+            assert rows.winfo_rgb(desk.heading.cget("foreground")) == (65535,) * 3
+            if start:
+                style = ttk.Style(root)
+                assert style.lookup(field.cget("style"), "foreground", field.state()) == "#ffffff"
+                keys.press("Escape")
+            else:
+                keys.press("h", 0x0c)
+            assert not keys.errors and not desk.dialog and not root.grab_current()
+            assert state() == before and settings() == original and palette() == ordinary
+            print("PASS contrast", "Start filter Escape" if start else "Setup files toggle",
+                  "ffffff/1267ad to 000000/ffff00 and back")
+        keys.press("Escape")
+        assert not desk.apps and root.focus_get() == rows
+    finally:
+        close(display)
 
 
 def check_start_controls():
@@ -4207,6 +4289,7 @@ if __name__ == "__main__":
         for pkg in (SPROUT, PEBBLE):
             setup_change(pkg, install=True)
         if "concordnt.paired-home=1" in args:
+            check_contrast()
             check_start_controls()
             check_item_actions()
             check_search_prefix()

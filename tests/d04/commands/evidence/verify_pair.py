@@ -298,6 +298,8 @@ def check_record(text):
         "PASS list guarded Setup Return Pebble",
         "Pebble create exit 0",
         f"{installed} Pebble",
+        "PASS contrast Setup files toggle ffffff/1267ad to 000000/ffff00 and back",
+        "PASS contrast Start filter Escape ffffff/1267ad to 000000/ffff00 and back",
         "PASS Ctrl+Escape preserved removal consent, Escape dismissed without removal",
         "PASS Start row pointer, Escape, Pin, Unpin and cancelled Uninstall Sprout",
         "PASS Start row pointer, Escape, Pin, Unpin and cancelled Uninstall Pebble",
@@ -381,7 +383,7 @@ def check_record(text):
     decisions = ("Sprout ", "Orbit ", "Pebble create ", "Pebble with ", "PASS Orbit ", "PASS setup ",
                  "PASS footer ", "PASS list ", "PASS Start filter ", "PASS Start direct ", "PASS Start row Switch ",
                  "PASS Start row Restore ", "PASS Start row requested", "PASS Start row pointer",
-                 "PASS Run history ",
+                 "PASS Run history ", "PASS contrast ",
                  "PASS exiting Pebble", "PASS task menu closes Orbit", "PASS explicit Sprout Start",
                  "PASS pin Sprout and Run", "PASS pin Pebble and Search",
                  "PASS Ctrl+Escape preserved removal", "PASS Run select all", "PASS Run unknown name",
@@ -417,7 +419,7 @@ def main():
             sys.exit("Cannot build the plan from regular checkout files")
         return
     if len(sys.argv) != 2 or not re.fullmatch(r"[a-z0-9-]+\.txt", sys.argv[1]):
-        sys.exit("Supply --plan or one trace name such as startaction-compact100.txt")
+        sys.exit("Supply --plan or one trace name such as startcontrast-compact100.txt")
     path = COMMANDS / sys.argv[1]
     try:
         if path.resolve(strict=True) != path or not path.is_file():
