@@ -16,6 +16,7 @@ The check reads recorded guest results without starting a desktop, installing pa
 | --- | --- |
 | Installation from Explorer, consent, closing and removal | [Explorer and installed tasks](installed/README.md) and [setup and removal records](commands/README.md#check-setup-and-removal-in-order) |
 | Opening an installed app from Start, Run or desktop search | [Three routes](commands/README.md#three-routes) |
+| Choosing a recent app or changing contrast in Start | [Recent apps](commands/README.md#choose-a-recent-app-in-start) and [contrast button](commands/README.md#find-the-contrast-button-from-either-list) |
 | Switching between a Windows app and a native editor without losing edits | [Unsaved note](commands/README.md#return-to-an-unsaved-note) and [keyboard switcher](commands/README.md#keyboard-window-switcher) |
 | Recovering from a failed launch while editing, then switching between apps | [Return to the draft](commands/README.md#review-the-interrupted-edit) |
 | Switching from an unsaved note into a Win32 puzzle and back | [Rain Garden walkthrough](commands/README.md#play-rain-garden-and-return-to-the-draft) |
@@ -29,6 +30,18 @@ The check reads recorded guest results without starting a desktop, installing pa
 | Seeing keyboard focus against the button and taskbar | [Focus ring measurements](commands/README.md#focus-contrast-inside-and-outside-the-ring) |
 
 These studies use original MIT fixtures. The command checks consistency of the recorded paired workflow. It cannot authenticate the original recordings, reproduce every linked study or establish Windows parity, hardware behavior, accessibility for real users or production readiness. [#27 remains open](https://github.com/bsmokeee/ConcordNT/issues/27).
+
+## Compare the installed fixture builds
+
+The [installed check](#review-the-installed-desktop) follows the [guest script](commands/run.sh). It checks the shell input hashes, the `wine-11.0` version line and then the Home and Explorer inputs. Before the desktop checks begin, the guest records six build outputs and an Orbit file table row.
+
+| Recorded output | What the four displays must agree on |
+| --- | --- |
+| `open-home`, `concord-explorer`, `Pebble.elf`, `Orbit.exe` and `Sprout Setup.exe` | Each output must have the same recorded SHA-256 across runs. |
+| Orbit file table | The row identifies `Orbit.exe` and the same positive payload size in each run. |
+| `Orbit Setup.msi` | Each run needs a digest in the right position. The package digests differed across all four #234 runs even though the recorded payload digests matched. |
+
+For [this assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8291611757) I used Codex and the four unchanged [Recent apps recordings](commands/README.md#choose-a-recent-app-in-start). The earlier checker accepted 160 altered sets in memory, including omitted version lines, duplicated file table rows and a changed payload reference on one display. The revised checker refused all 160 and accepted a different well-formed MSI digest on each display. Matching references cannot authenticate the archives or establish reproducible builds.
 
 ## Check the four guest records
 

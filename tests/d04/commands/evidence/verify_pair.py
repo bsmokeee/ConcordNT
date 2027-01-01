@@ -238,17 +238,49 @@ def guest_header(lines):
     return lines[0], lines[2]
 
 
+def fixture_build(lines, staged):
+    # run.sh records the shell inputs, prints Wine's version, then calls
+    # home.sh to record the Home and Explorer inputs before building.
+    early, home = [], []
+    for name, value in staged.items():
+        later = (name.startswith("apps/explorer/") or
+                 name in ("tests/d04/home.sh", "tests/d04/home.c", "tests/d04/home.py", "tests/d04/drive.h"))
+        (home if later else early).append(f"{value}  /lab/{name}")
+    version = 12 + len(early)
+    start = version + 1 + len(home)
+    for expected, actual in ((early, lines[12:version]), (home, lines[version + 1:start])):
+        missing = Counter(expected) - Counter(actual)
+        if missing:
+            name = next(iter(missing)).split("  /lab/")[1]
+            raise ValueError(f"Missing, misplaced or changed staged input {name}")
+    if lines[version:version + 1] != ["wine-11.0"]:
+        raise ValueError("Expected staged inputs on either side of the Wine 11.0 record")
+
+    outputs = ("open-home", "concord-explorer", "Pebble.elf", None,
+               "Orbit.exe", "Sprout Setup.exe", "Orbit Setup.msi")
+    records = lines[start:start + len(outputs)]
+    if len(records) != len(outputs):
+        raise ValueError("Incomplete fixture build records")
+    for label, record in zip(outputs, records):
+        if label is None:
+            if not re.fullmatch(r"OrbitFile\tOrbitProgram\tOrbit\.exe\t[1-9][0-9]*\t\t\t512\t1", record):
+                raise ValueError("Unexpected Orbit MSI file table row")
+        elif not re.fullmatch(r"[0-9a-f]{64}  " + re.escape(label), record):
+            raise ValueError(f"Expected fixture build digest for {label}")
+    suffixes = tuple("  " + name for name in outputs if name)
+    for line in lines[start + len(outputs):]:
+        if (line.startswith(("wine-", "OrbitFile")) or "  /lab/" in line or
+                line.endswith(suffixes)):
+            raise ValueError("Repeated fixture build or staged input record")
+    # The MSI package itself can differ across builds of the same payload.
+    return tuple(records[:-1])
+
+
 def check_record(text):
     lines = text.splitlines()
     heading, archive = guest_header(lines)
-    counts = Counter(lines)
     staged = dict(staged_hashes())
-    rows = [line for line in lines if "  /lab/" in line]
-    if len(rows) != len(staged):
-        raise ValueError(f"Expected {len(staged)} staged records, found {len(rows)}")
-    for name, expected in staged.items():
-        if counts[f"{expected}  /lab/{name}"] != 1:
-            raise ValueError(f"Missing, duplicate or changed staged input {name}")
+    build = fixture_build(lines, staged)
     for label in ("D09", "D13"):
         prefix = f"SHA-256 of {label} inputs "
         expected = digest(f"tests/{label.lower()}/inputs.tsv")
@@ -412,7 +444,7 @@ def check_record(text):
     if (not text.endswith("B01_EXIT=0\n") or text.count("B01_EXIT=") != 1 or
             "Traceback (most recent call last)" in text):
         raise ValueError("Incomplete or conflicting guest result")
-    return len(staged), heading, archive
+    return len(staged), heading, archive, build
 
 
 def check(text):
