@@ -1406,3 +1406,23 @@ The earlier driver moved focus directly to the action button. The paired check n
 | 150% | [Compact trace](setupkeys-compact150.txt) | [Wide trace](setupkeys-wide150.txt) |
 
 I used Codex and original MIT fixtures in the [private guest](../README.md#plan-fresh-installed-desktop-runs). The existing installer, permissions and action callbacks stay in place. These checks cover synthetic input under Xvfb. Physical keyboard navigation, a window manager, screen readers and Windows reference comparison remain open.
+
+## Enter and keypad Enter in setup
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8285944910) · [Shell](tasks.py) · [Guest checks](check_pair.py) · [Ordered checks](evidence/verify_pair.py)
+
+In the paired desktop, either Enter key activates the focused button only while the current setup dialog has the local keyboard and pointer grab and the shell is idle. Both buttons ignore Enter with Shift, Ctrl, Alt or Super. Caps Lock and Num Lock still allow a deliberate choice.
+
+I checked [both prompts](#keyboard-choices-in-setup-and-removal) for each of Sprout, Pebble and Orbit. On **Cancel** and the action button I tried both keys with each modifier, then each key with the grab released. The prompt stayed open with focus on the same button. I restored the grab before choosing.
+
+| Prompt | Cancel after Tab and Shift+Tab | Reopen, Tab and confirm with both locks on |
+| --- | --- | --- |
+| Install | Enter | Keypad Enter |
+| Uninstall | Keypad Enter | Enter |
+
+| Shell scale | 1280 × 720 | 1920 × 1080 |
+| --- | --- | --- |
+| 100% | [Compact trace](setupexec-compact100.txt) | [Wide trace](setupexec-wide100.txt) |
+| 150% | [Compact trace](setupexec-compact150.txt) | [Wide trace](setupexec-wide150.txt) |
+
+I used Codex and original MIT fixtures. The [offline guest](../README.md#plan-fresh-installed-desktop-runs) supplies synthetic Tk events under Xvfb. These checks leave physical keyboards, desktop-wide shortcuts and real installer behavior unverified.
