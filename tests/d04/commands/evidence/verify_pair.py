@@ -83,7 +83,7 @@ def plan():
 
 
 def start_switches(first, second):
-    for route in ("row", "direct keyboard", "direct pointer"):
+    for route in ("row", "direct keyboard", "direct pointer", "direct footer"):
         yield f"PASS Start {route} Switch to {second} beside {first}"
         yield f"PASS Start {route} Restore and switch {first} beside {second}"
 
@@ -264,10 +264,12 @@ def check(text):
     browse = "PASS Run unknown name, Browse cancel, stale and blank refusal, pointer"
     milestones = [
         geometry[0],
+        "PASS footer Open cancelled Sprout",
         f"{skip_install} Sprout",
         "PASS list guarded Setup KP_Enter Sprout",
         "Sprout create exit 0", "Sprout copied", f"{setup} --install exit 0",
         f"{installed} Sprout",
+        "PASS footer Open cancelled Pebble",
         f"{skip_install} Pebble",
         "PASS list guarded Setup Return Pebble",
         "Pebble create exit 0",
@@ -277,6 +279,7 @@ def check(text):
         "PASS Start row pointer, Escape, Pin, Unpin and cancelled Uninstall Pebble",
         "PASS list guarded Start KP_Enter Sprout",
         fresh, f"{browse} Sprout keyboard Pebble confirmation and return",
+        "PASS footer refused selection and visibility round trips Pebble",
         *start_switches("Sprout", "Pebble"), *sprout, closed,
         "PASS pair Sprout then Pebble both locked, survivor responsive",
         "PASS list guarded Start Return Pebble",
@@ -285,6 +288,7 @@ def check(text):
         f"{browse} Pebble keyboard Sprout confirmation and return",
         "PASS Win+I Settings, Ctrl+Shift+Esc Task Manager, unavailable, focus and modal text intact",
         "PASS Start Search Run unavailable tools, names and unknowns, focus and state 17",
+        "PASS footer refused selection and visibility round trips Sprout",
         *start_switches("Pebble", "Sprout"),
         "PASS Pebble keyboard refused without question",
         "Pebble GTK question 1, Keep editing focused",
@@ -317,6 +321,7 @@ def check(text):
         "PASS pin Sprout and Run Pebble history, return and survivor",
         fresh, closed, *sprout,
         "PASS pin Pebble and Search Sprout history, return and survivor",
+        "PASS footer Open cancelled Orbit",
         f"{skip_install} Orbit",
         "PASS list guarded Setup KP_Enter Orbit",
         "Orbit create exit 0", f"Orbit with msiexec /i {msi}",
@@ -350,7 +355,7 @@ def check(text):
         "B01_EXIT=0",
     ]
     decisions = ("Sprout ", "Orbit ", "Pebble create ", "Pebble with ", "PASS Orbit ", "PASS setup ",
-                 "PASS list ", "PASS Start filter ", "PASS Start direct ", "PASS Start row Switch ",
+                 "PASS footer ", "PASS list ", "PASS Start filter ", "PASS Start direct ", "PASS Start row Switch ",
                  "PASS Start row Restore ", "PASS Start row requested", "PASS Start row pointer",
                  "PASS Run history ",
                  "PASS exiting Pebble", "PASS task menu closes Orbit", "PASS explicit Sprout Start",
@@ -384,7 +389,7 @@ def main():
             sys.exit("Cannot build the plan from regular checkout files")
         return
     if len(sys.argv) != 2 or not re.fullmatch(r"[a-z0-9-]+\.txt", sys.argv[1]):
-        sys.exit("Supply --plan or one trace name such as startactivate-compact100.txt")
+        sys.exit("Supply --plan or one trace name such as startaction-compact100.txt")
     path = COMMANDS / sys.argv[1]
     try:
         if path.resolve(strict=True) != path or not path.is_file():

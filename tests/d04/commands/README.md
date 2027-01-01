@@ -1485,3 +1485,25 @@ I tried Ctrl and a held list grab before keyboard activation. For the pointer ch
 | 150% | [Compact trace](startactivate-compact150.txt) | [Wide trace](startactivate-wide150.txt) |
 
 I used Codex and original MIT fixtures. The [private guest](../README.md#plan-fresh-installed-desktop-runs) supplies synthetic input and checks client acknowledgements under Xvfb. Physical clicks, compositor focus policy and screen-reader announcements remain open.
+
+## Use the action button in Start
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8288703183) · [Shell](tasks.py) · [Guest checks](check_pair.py) · [Installed check](../README.md#review-the-installed-desktop)
+
+The button below the list used to say **Open** even when an app was running. It now follows the [selected row](#switch-directly-from-start-results).
+
+| Selection | Button | Result |
+| --- | --- | --- |
+| Setup file | Open | Opens the installation question with Cancel focused. Escape leaves the app uninstalled. |
+| Installed app that is closed | Open | Uses the ordinary launcher. |
+| Running app with a visible window | Switch to | Requests focus once. |
+| Running app with a hidden window | Restore and switch | Waits for the app to report that it is visible before requesting focus. |
+
+The button is disabled during task transitions. I held a pointer press, changed the selection and changed it back, then released. I repeated the check while hiding and restoring the same app. Neither release sent a switch request. I checked both task orders and measured the button against its requested width. The driver targeted Sprout’s button with Enter and keypad Enter and clicked Pebble’s button. The other app received no requests.
+
+| Shell scale | 1280 × 720 | 1920 × 1080 |
+| --- | --- | --- |
+| 100% | [Compact trace](startaction-compact100.txt) | [Wide trace](startaction-wide100.txt) |
+| 150% | [Compact trace](startaction-compact150.txt) | [Wide trace](startaction-wide150.txt) |
+
+I used Codex and original MIT fixtures in the [offline guest](../README.md#plan-fresh-installed-desktop-runs). The driver supplies button focus and synthetic pointer events. System focus policy, physical input and assistive technology remain open.

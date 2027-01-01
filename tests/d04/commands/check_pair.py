@@ -712,6 +712,16 @@ def setup_change(pkg, *, install):
 
     before = state()
     assert catalog.registered(pkg) != install and not desk.tasks
+    if install:
+        ui.choose(pkg.installer)
+        assert desk.open_button.cget("text") == "Open"
+        ui.key(desk.open_button, "Return")
+        assert desk.dialog.title() == "Install " + pkg.name
+        assert root.focus_get().cget("text") == "Cancel" and desk.open_button.instate(["disabled"])
+        keys.press("Escape")
+        assert not desk.dialog and not desk.busy.get() and state() == before
+        assert not catalog.registered(pkg)
+        print("PASS footer Open cancelled", pkg.name)
     cancel = prompt()
     keys.press("Tab", 1)
     assert root.focus_get() == cancel and root.grab_current() == desk.dialog
@@ -3458,6 +3468,35 @@ def check_start_switch(first, second):
     assert (a.requests, b.requests) == (counts[0], counts[1] + 2)
     print("PASS Start switch refused changed row and repeated visibility", second.name)
 
+    button = desk.open_button
+
+    def press():
+        for event in ("Enter", "Motion", "ButtonPress-1"):
+            button.event_generate(f"<{event}>", x=5, y=5)
+        assert button.instate(["pressed"])
+
+    def release():
+        button.event_generate("<ButtonRelease-1>", x=5, y=5)
+        button.event_generate("<Leave>", x=-1, y=-1)
+        root.update()
+        assert button.instate(["!pressed"])
+
+    ui.choose(second.name)
+    count = b.requests
+    press()
+    ui.choose(first.name)
+    ui.choose(second.name)
+    release()
+    assert not desk.busy.get() and (a.requests, b.requests) == (counts[0], count)
+    press()
+    for phase in ("hidden", "shown"):
+        desk.request(second, b)
+        assert button.instate(["disabled"])
+        until(lambda: b.phase == phase)
+    release()
+    assert not desk.busy.get() and (a.requests, b.requests) == (counts[0], count + 2)
+    print("PASS footer refused selection and visibility round trips", second.name)
+
     def switch(pkg, target, peer, route):
         restoring = target is a
         if restoring:
@@ -3476,6 +3515,20 @@ def check_start_switch(first, second):
                 keys.press(key)
                 assert desk.dialog and target.requests == count
             keys.press("s" if restoring else "Return")
+        elif route == "footer":
+            visible(button)
+            assert button.cget("text") == label and button.instate(["!disabled"])
+            assert button.winfo_width() >= button.winfo_reqwidth()
+            if pkg == PEBBLE:
+                press()
+                release()
+            else:
+                button.focus_force()
+                root.update()
+                key = "KP_Enter" if restoring else "Return"
+                keys.press(key, 0x04)
+                assert not desk.busy.get() and (target.requests, peer.requests) == (count, untouched)
+                keys.press(key)
         elif route == "pointer":
             rows = desk.items
             double_click_row(rows.winfo_height() - 5)
@@ -3509,7 +3562,7 @@ def check_start_switch(first, second):
         source = "row" if route == "menu" else "direct " + route
         print("PASS Start", source, label, pkg.name, "beside", first.name if target is b else second.name)
 
-    for route in ("menu", "keyboard", "pointer"):
+    for route in ("menu", "keyboard", "pointer", "footer"):
         switch(second, b, a, route)
         switch(first, a, b, route)
     ui.search(second)
