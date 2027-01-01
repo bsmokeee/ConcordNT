@@ -67,7 +67,7 @@ class PairDesktop(CommandDesktop):
         from dispatch import guest
         from home import HOME_PROVIDER, NAME, HomeShell
         from calendar_panel import Clock, SHORTCUT
-        from notices import Notices
+        from notices import Notices, SoundButton
 
         # Keep installed-app resolution and consent. The Home layer adds
         # only its fixed aliases, search result and button before Shell.
@@ -326,7 +326,12 @@ class PairDesktop(CommandDesktop):
         self.bar.bind("<Configure>", self.notices.layout, add=True)
         self.desktop_button.bind("<Configure>", self.notices.layout, add=True)
         self.clock = Clock(self)
-        self.status_buttons = (self.clock.button, self.notices.button)
+        self.sound = SoundButton(self)
+        self.icon_keys[self.sound] = "Win+B, Left"
+        for event in ("Enter", "Leave", "FocusIn", "FocusOut"):
+            self.sound.bind(f"<{event}>", self.icon_cue)
+        # Win+B keeps its clock entry. Right wraps from Notifications to Sound.
+        self.status_buttons = (self.clock.button, self.notices.button, self.sound)
         self.root.bind("<FocusIn>", self.status_leave, add=True)
         for button in self.status_buttons:
             for key in ("<Left>", "<Right>"):
@@ -821,8 +826,8 @@ class PairDesktop(CommandDesktop):
         self.update_edge()
         if self.notices:
             state = "disabled" if self.dialog or self.busy.get() else "normal"
-            self.notices.button.configure(state=state)
-            self.clock.button.configure(state=state)
+            for button in self.status_buttons:
+                button.configure(state=state)
             if self.dialog:
                 self.notices.hide()
         if self.home_button:

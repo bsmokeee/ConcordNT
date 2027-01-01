@@ -1100,7 +1100,7 @@ Previously I could move the failed launch before the edit or remove the keyboard
 
 [Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8275026275) · [Action center](notices.py) · [Guest check](check_pair.py) · [Installed desktop check](../README.md#review-the-installed-desktop)
 
-While Pebble has an unsaved note and Sprout is running, open **Win+A**. The **Sound output (simulated)** section holds two example outputs in memory. Each starts at 54. Closing the panel retains both levels for the current desktop session. This lab shortcut to the controls in Action center leaves a separate taskbar sound flyout and reference measurements open.
+While Pebble has an unsaved note and Sprout is running, open **Win+A**. The **Sound output (simulated)** section holds two example outputs in memory. Each starts at 54. Closing the panel retains both levels for the current desktop session. The later [taskbar Sound flyout](#open-sound-from-the-taskbar) shares those settings.
 
 | With two notices and Quiet hours on | Result |
 | --- | --- |
@@ -1272,3 +1272,22 @@ The simulated slider reads **Volume (muted)** as soon as you reopen Win+A with a
 | 150% | [Compact trace](volume-compact150.txt) | [Wide trace](volume-wide150.txt) |
 
 The [four offline guests](../README.md#plan-fresh-installed-desktop-runs) check the slider label and checkbox together. They compare the font width plus the two focus margins with the mapped slider width. Pixel rendering, screen reader announcements and actual audio remain unverified. I used Codex and original MIT fixtures. Kiro suggested showing mute near the slider.
+
+## Open Sound from the taskbar
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8280965253) · [Sound controls](notices.py) · [Guest check](check_pair.py) · [Installed desktop check](../README.md#review-the-installed-desktop)
+
+Click the speaker just left of the clock, or press **Win+B**, **Left**, **Enter**. The panel opens on **Volume**. Use **Shift+Tab** for the output list, **Tab** from Volume for **Mute output**, and **Escape** to close. With keyboard entry, press Escape again to leave the notification area. The speaker shows a cross when muted. The [volume label](#check-mute-at-the-volume-slider) also states when the output is muted.
+
+Both panels use the same simulated outputs. During the [Rain Garden break](#play-rain-garden-and-return-to-the-draft), the pointer check opens Sound on muted Headphones at 55, reduces the level to 54 and unmutes. Win+A shows that change. Restoring mute at 55 there also restores the cross on the taskbar. Quiet hours and both notices survive the visit. The game and unsaved note continue.
+
+In the [four offline guests](../README.md#plan-fresh-installed-desktop-runs), Sound takes 24 pixels at 100% and 36 at 150%, plus a two-pixel gap before the clock. The installed check reports the space remaining between Sound and the centered group. In the crowded example, only one pixel remains before the clock. Sound hides first, keyboard focus returns to the clock and Win+A still works.
+
+The first compact run stopped because the keyboard check still expected Right from Notifications to jump directly to the clock. I updated the check to require Sound first and then the clock, and ran all four displays again. The smallest remaining gap was 40 pixels at 1280 × 720 and 150%. The original buttons kept their sizes.
+
+| Shell scale | 1280 × 720 | 1920 × 1080 |
+| --- | --- | --- |
+| 100% | [Compact trace](flyout-compact100.txt) | [Wide trace](flyout-wide100.txt) |
+| 150% | [Compact trace](flyout-compact150.txt) | [Wide trace](flyout-wide150.txt) |
+
+I used Codex and original MIT fixtures, including the speaker artwork. The check covers focus against the button and an adjacent taskbar pixel in both launch orders. Actual audio routing, screen reader output, physical input and comparison with Windows remain open.

@@ -115,6 +115,67 @@ class Flyout(tk.Toplevel):
         return "break"
 
 
+class SoundButton(ttk.Button):
+    """Use only the space left of the clock after the other controls fit."""
+
+    def __init__(self, owner):
+        self.owner = owner
+        self.mark = tk.PhotoImage(width=round(14 * owner.scale), height=round(14 * owner.scale))
+        super().__init__(owner.bar.master, text="Sound", image=self.mark,
+                         style="Notice.Bar.TButton", width=0, command=self.open)
+        self.indicate(False)
+        self.bind("<Return>", self.open)
+        clock = owner.clock.button
+        self.lower(clock)
+        owner.bar.bind("<Configure>", self.layout, add=True)
+        for key in ("<Map>", "<Unmap>", "<Configure>"):
+            clock.bind(key, self.layout, add=True)
+
+    def indicate(self, muted):
+        # Original speaker cone with two waves or a cross.
+        self.mark.blank()
+        size = self.mark.width()
+        for y in range(size):
+            for x in range(size):
+                u, v = 14 * x // size, 14 * y // size
+                d = abs(v - 7)
+                cone = (u < 3 and d <= 2) or (3 <= u <= 6 and d < u)
+                if muted:
+                    mark = 9 <= u <= 13 and d == abs(u - 11)
+                else:
+                    mark = (u == 9 and d <= 2) or (u == 12 and d <= 4)
+                if cone or mark:
+                    self.mark.put("#17324b", to=(x, y))
+
+    def layout(self, *_):
+        group, clock = self.owner.bar, self.owner.clock.button
+        width = round(24 * self.owner.scale)
+        gap = clock.winfo_x() - group.winfo_x() - group.winfo_width()
+        if clock.winfo_viewable() and gap >= width + 4:
+            self.place(in_=clock, anchor="ne", x=-2, width=width, relheight=1, bordermode="ignore")
+        else:
+            self.place_forget()
+
+    def open(self, event=None):
+        if self.instate(["!disabled"]) and self.winfo_viewable() and self.owner.switch_ready():
+            SoundFlyout(self.owner)
+        return "break"
+
+
+class SoundFlyout(Flyout):
+    def __init__(self, owner):
+        super().__init__(owner)
+        self.title("Sound")
+        pad = round(12 * owner.scale)
+        self.configure(bg="#24272b", padx=pad, pady=pad)
+        self.sound = SoundPreview(self, owner.notices)
+        self.sound.pack(fill="x")
+        self.close = ttk.Button(self, text="Close", command=self.finish)
+        self.close.pack(fill="x", pady=(pad, 0))
+        self.close.bind("<Return>", self.finish)
+        self.show(self.sound.level)
+
+
 class SoundPreview(tk.Frame):
     """Choose a simulated output without opening any audio endpoint."""
 
@@ -152,6 +213,7 @@ class SoundPreview(tk.Frame):
     def label_volume(self):
         muted = self.notices.muted[self.notices.output].get()
         self.level.configure(label="Volume (muted)" if muted else "Volume")
+        self.notices.owner.sound.indicate(muted)
 
     def select_output(self, event):
         selection = self.outputs.curselection()
