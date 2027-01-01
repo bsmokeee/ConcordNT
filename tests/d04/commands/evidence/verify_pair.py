@@ -299,7 +299,9 @@ def check_record(text):
         "Pebble create exit 0",
         f"{installed} Pebble",
         "PASS contrast Setup files toggle ffffff/1267ad to 000000/ffff00 and back",
+        "PASS contrast button Setup files Tab, keyboard, pointer, focus 000000/00ffff",
         "PASS contrast Start filter Escape ffffff/1267ad to 000000/ffff00 and back",
+        "PASS contrast button Start Tab, keyboard, pointer, focus 000000/00ffff",
         "PASS Ctrl+Escape preserved removal consent, Escape dismissed without removal",
         "PASS Start row pointer, Escape, Pin, Unpin and cancelled Uninstall Sprout",
         "PASS Start row pointer, Escape, Pin, Unpin and cancelled Uninstall Pebble",
@@ -419,7 +421,7 @@ def main():
             sys.exit("Cannot build the plan from regular checkout files")
         return
     if len(sys.argv) != 2 or not re.fullmatch(r"[a-z0-9-]+\.txt", sys.argv[1]):
-        sys.exit("Supply --plan or one trace name such as startcontrast-compact100.txt")
+        sys.exit("Supply --plan or one trace name such as contrastbutton-compact100.txt")
     path = COMMANDS / sys.argv[1]
     try:
         if path.resolve(strict=True) != path or not path.is_file():

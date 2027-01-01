@@ -1527,3 +1527,18 @@ I selected Sprout's installer and toggled the preview twice. In Start I typed `p
 | 150% | [Compact trace](startcontrast-compact150.txt) | [Wide trace](startcontrast-wide150.txt) |
 
 I used Codex and original MIT fixtures. The [offline guest](../README.md#plan-fresh-installed-desktop-runs) samples its own 24-bit Xvfb widgets with synthetic input and checks text colors through Tk. All 20 ordinary taskbar focus comparisons per display run after restoration. The preview is local to this lab. System-wide themes, physical keyboard access and screen-reader feedback remain open.
+
+## Find the contrast button from either list
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8290144336) · [Shell](tasks.py) · [Guest checks](check_pair.py) · [Installed check](../README.md#review-the-installed-desktop)
+
+Click **High contrast** beside the heading in Start or Setup files. The button changes to **Restore colors** and shows the [keyboard shortcut](#preview-high-contrast-in-start-and-setup-files). To reach it from the selected row, press Shift+Tab. Enter or Space toggles the preview. Escape cancels it. Tab takes you back to the list. In the Start filter, press Down first to reach the selected row.
+
+I checked both labels against the pane edges, heading and next control. I sampled the top center of the focused button on the guest display. Its black border changed to cyan on the dark preview and returned to black on dismissal. Pressing the pointer button alone left the palette unchanged. Releasing it inside the control switched the palette. A local grab, a busy shell or removal consent blocked activation. The filter, selected result, app list and launch history survived each round trip.
+
+| Shell scale | 1280 × 720 | 1920 × 1080 |
+| --- | --- | --- |
+| 100% | [Compact trace](contrastbutton-compact100.txt) | [Wide trace](contrastbutton-wide100.txt) |
+| 150% | [Compact trace](contrastbutton-compact150.txt) | [Wide trace](contrastbutton-wide150.txt) |
+
+I used Codex and original MIT fixtures with synthetic input in the [offline guest](../README.md#plan-fresh-installed-desktop-runs). This lab control makes the local preview visible. Its placement departs from the reference shell. Physical input, assistive technology and system-wide preferences remain open.
