@@ -302,7 +302,10 @@ class PairDesktop(CommandDesktop):
         self.folder_mark.put("#17324b", to=(rim, 2 * tab, side - rim, 2 * tab + rim))
         self.home_button.configure(image=self.folder_mark, width=0)
 
-        self.icon_hint = ttk.Label(self.root, padding=5, relief="solid", borderwidth=1, takefocus=False)
+        # Wrap long action names above the icon without widening the button
+        # or adding a Tab stop. Scale the line length with the shell font.
+        self.icon_hint = ttk.Label(self.root, padding=5, relief="solid", borderwidth=1,
+                                   wraplength=round(260 * self.scale), takefocus=False)
         self.icon_target = None
         self.icon_keys = {self.search_button: "Win+S", self.view_button: "Win+Tab", self.home_button: "Win+E"}
         for button in self.icon_keys:

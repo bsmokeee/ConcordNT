@@ -1,6 +1,6 @@
 # D04 · Run and search for installed apps
 
-Start with [the four guest runs](#compare-both-installed-desktop-sizes-and-scales) for display measurements and [the checkout comparison](#check-a-compact-run-against-a-checkout) to check recorded inputs.
+Start with [the long taskbar hints](#keep-long-taskbar-hints-on-screen) for keyboard and display measurements and [the checkout comparison](#check-a-compact-run-against-a-checkout) to check recorded inputs.
 
 [Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8248012661) · [Shell #27](https://github.com/bsmokeee/ConcordNT/issues/27) · [Mixed catalog](../native/README.md)
 
@@ -975,7 +975,7 @@ I used one guest image and four fresh offline boots. Follow the [paired Home set
 
 At each scale the wider display added 320 px of minimum spare room on the right. The group stayed centered within one pixel across eight arrangements per boot. Each trace recorded the same ten named focus samples with minimum contrast 4.49 to 1 and the same five forward and reverse Tab walks. Both launch orders, the unsaved Pebble edit, the Orbit history check after removal and all three removals passed each time.
 
-From the repository root at this revision, compare the recorded layouts and use the [checkout checker](#check-a-compact-run-against-a-checkout) on each trace.
+From the repository root at [dd22856](https://github.com/bsmokeee/ConcordNT/tree/dd228563b98ac6849fba9771cfc97787da6010f2), compare the recorded layouts and use the [checkout checker](#check-a-compact-run-against-a-checkout) on each trace.
 
 ```sh
 python3 -I -B tests/d04/commands/evidence/compare_bars.py --display-grid
@@ -988,3 +988,40 @@ done
 I checked the 49 staged inputs, both input lists, guest binaries and root image across all four runs. I exercised all eight size and scale flag combinations in isolated shell and Python selection checks. The two conflicting combinations stopped. I also checked 50 mismatched comparisons and trace inputs in memory. The earlier comparator modes remain available.
 
 I used Codex and the original MIT fixtures. The guest used synthetic input and private Xvfb. These measurements cover shell scale and the named focus samples. They leave physical monitors, per-monitor scaling, screen readers, long translated labels, high contrast, reduced motion and Windows reference comparisons open.
+
+## Keep long taskbar hints on screen
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8272912725) · [Shell](tasks.py) · [Keyboard and pointer checks](check_pair.py) · [Design brief](https://github.com/bsmokeee/ConcordNT/issues/83) · [W03.03 and W03.05](https://github.com/bsmokeee/ConcordNT/issues/88)
+
+At 1280 × 720 and 150%, the beginning of each single-line German hint fell outside the desktop. Search lost 189 px at the left edge. I set the line wrap target to 260 px at 100% and 390 px at 150%, plus the label's padding and border. Keeping the original font and wrapping the text preserves both the shortcut and the size of each icon button.
+
+To measure the effect I used the same label twice per keyboard stop. I disabled wrapping to measure the previous layout, then restored it and checked the full label inside every parent and the screen. The table shows the left edge in pixels before and after wrapping. Negative positions extend past the left edge.
+
+| Trace | Scale | Search (Win+S) | Task View (Win+Tab) | Explorer (Win+E) |
+| --- | ---: | ---: | ---: | ---: |
+| [1280 × 720](labels-compact100.txt) | 100% | 95 → 287 | 131 → 324 | 189 → 364 |
+| [1280 × 720](labels-compact150.txt) | 150% | −189 → 129 | −139 → 168 | −59 → 211 |
+| [1920 × 1080](labels-wide100.txt) | 100% | 415 → 607 | 451 → 644 | 509 → 684 |
+| [1920 × 1080](labels-wide150.txt) | 150% | 130 → 449 | 180 → 487 | 260 → 531 |
+
+At 150% the unwrapped widths differed by 1–3 px between displays. The wrapped Task View label measured 389 px and 391 px. The [comparison](evidence/compare_bars.py) checks that the center follows the icon by exactly 320 px on the larger screen and that the height stays the same at each scale. Both launch orders gave identical results on each display.
+
+### Walk the three icons
+
+1. With both Sprout and Pebble open, focus Start. Press Tab to reach Search, Task View and Explorer. At each stop check the complete German action and shortcut above the button. Escape hides the hint and leaves focus on the button.
+2. Tab once more to the first running app. Use Shift+Tab to revisit the three hints and return to Start. Hover over each icon and leave it. Focus stays on Start.
+3. Tab to Search. Enter opens the search field. Escape returns to the same button. The check restores the original captions and focus. It compares the button positions and widths, selection, filter, history, launch directories and task requests with their initial values.
+
+I used the [same four boot options](#compare-both-installed-desktop-sizes-and-scales) with one rebuilt image. Both launch orders must produce the same readings. To compare the new traces and check their inputs at this revision, run the following from the repository root.
+
+```sh
+python3 -I -B tests/d04/commands/evidence/compare_bars.py --display-grid labels
+for name in compact100 compact150 wide100 wide150
+do
+    python3 -I -B tests/d04/commands/evidence/verify_pair.py "labels-$name.txt" || exit 1
+done
+```
+
+The earlier `--display-grid` option still compares [the original traces](https://github.com/bsmokeee/ConcordNT/tree/dd228563b98ac6849fba9771cfc97787da6010f2/tests/d04/commands). Use their own checkout for input verification.
+
+I used Codex, original MIT samples and synthetic input under private Xvfb. The test supplies three German descriptions to the existing buttons. It leaves the default interface in English. Locale selection, other writing systems, screen readers, high contrast, reduced motion and comparisons against Windows remain open.
