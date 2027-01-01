@@ -876,3 +876,15 @@ Use Win+T and the arrow keys to focus a running app in the paired taskbar. Press
 I kept the existing single-window hide request separate from group undo. A delayed menu Restore with no saved bounds still does nothing. The check supplies that call directly, tries Ctrl and Shift with Win+Down, then sends two plain Win+Down events before the hide completes. It requires exactly one hide. Another Win+Down and Win+Shift+M leave the app hidden. The other window keeps its bounds.
 
 Use the [compact 150% recipe](#paired-desktop-at-1280-by-720) and run `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh`. I checked both launch orders with Sprout and Pebble, including task identity, locks, empty request channels after restore, unchanged history and the unsaved note. The trace normalizes line endings and random launch IDs. I used Codex with the original MIT fixtures. This W03.06 check uses synthetic input on private Xvfb. Physical keys, compositor shortcuts, assistive technology and Windows reference parity remain open.
+
+## Switch directly with Alt+Esc
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8271287996) · [Keys](tasks.py) · [Checks](check_pair.py) · [Guest trace](alt-escape.txt)
+
+With Sprout and Pebble both visible, use Win+T and the arrow keys to focus one running task button. Press Alt+Esc. The other app receives focus directly. Refocus its task button and repeat to return. Alt+Tab still opens the chooser. If either app is hidden, Alt+Esc from either button leaves it hidden.
+
+I used the [Windows keyboard reference](https://support.microsoft.com/en-us/windows/keyboard-shortcuts-in-windows-dcc61a57-8ff0-cffe-9796-cb9706c75eec) for cycling in opening order. With two open windows, the next one is always the other app. The shell uses the existing activation request. It listens on the running buttons only, so a client holding focus keeps its own keyboard input.
+
+Use the [compact 150% recipe](#paired-desktop-at-1280-by-720) and run `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh`. In each launch order I checked Ctrl+Alt+Esc, hidden windows, duplicate key events before the reply and a return trip with both lock bits set. Each successful switch sent one request. I checked task identity, focus, chooser order, locks, empty request channels, history and the unsaved note. The trace normalizes line endings and random launch IDs.
+
+I used Codex with the original MIT fixtures. W03.06 remains open. The test uses synthetic input on private Xvfb. It does not cover larger window sets, system-wide key handling, physical input, assistive technology or Windows reference parity.
