@@ -95,17 +95,50 @@ def compare_grid(compact100, compact150, wide100, wide150):
     return values
 
 
+def compare_hints(traces):
+    """Compare the unwrapped control and the same centered, wrapped hint."""
+    compact = {}
+    for name, trace in traces.items():
+        screen = 1280 if name.startswith("compact") else 1920
+        rows = [s for s in trace.splitlines() if s.startswith(("PASS German", "PASS paired layout"))]
+        require(len(rows) == 10 and rows[:4] == rows[5:9], "hint records differ by launch order")
+        require(rows[3] == "PASS German icon labels, Tab and reverse, Escape, hover and Search return"
+                and all(rows[i].startswith("PASS paired layout ") for i in (4, 9)), "hint walkthrough")
+        for shortcut, row in zip(("S", "Tab", "E"), rows):
+            match = re.fullmatch(rf"PASS German hint Win\+{shortcut} single x/w (-?\d+) (\d+) "
+                                 r"wrapped x/w/h (\d+) (\d+) (\d+)", row)
+            require(match, "hint or shortcut missing")
+            old, width, left, wrapped, height = map(int, match.groups())
+            require(0 < wrapped < width and left + wrapped <= screen and height > 0, "hint fit")
+            center = left + wrapped // 2
+            require(center == old + width // 2, "hint center")
+            if name == "compact150" and shortcut == "S":
+                require(old < 0, "missing clipped Search control")
+            key = name[-3:], shortcut
+            # Glyph widths can differ across displays. The center must
+            # still follow the icon and the wrapped height must agree.
+            position = center - screen // 2, height
+            if screen == 1280:
+                compact[key] = position
+            else:
+                require(compact[key] == position, "hint moved or changed height at the same scale")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     choice = parser.add_mutually_exclusive_group()
     choice.add_argument("--local-folder", action="store_true", help="Compare the installed Local AppData runs")
-    choice.add_argument("--display-grid", action="store_true", help="Compare both sizes at both scales")
+    choice.add_argument("--display-grid", nargs="?", choices=("display", "labels"), const="display",
+                        help="Compare both sizes at both scales, optionally with long icon labels")
     args = parser.parse_args()
     folder = Path(__file__).resolve().parent.parent
     if args.display_grid:
         labels = ("compact100", "compact150", "wide100", "wide150")
-        measurements = compare_grid(*[(folder / f"display-{name}.txt").read_text(encoding="utf-8")
-                                      for name in labels])
+        traces = {name: (folder / f"{args.display_grid}-{name}.txt").read_text(encoding="utf-8")
+                  for name in labels}
+        measurements = compare_grid(*traces.values())
+        if args.display_grid == "labels":
+            compare_hints(traces)
     else:
         labels = ("100%", "150%")
         small, large = (("local-folder-100.txt", "local-folder.txt") if args.local_folder

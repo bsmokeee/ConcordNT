@@ -187,6 +187,81 @@ def check_bar(*tasks, pin=None, tab=False):
         print("PASS Tab and reverse, both exits,", " / ".join(labels))
 
 
+def check_long_hints():
+    # German display strings only. Keep the installed actions and keys.
+    labels = (
+        (desk.search_button, "Auf diesem Computer nach installierten Anwendungen, Dateien und Einstellungen suchen", "Win+S"),
+        (desk.view_button, "Alle geöffneten Fenster anzeigen und zwischen den laufenden Anwendungen wechseln", "Win+Tab"),
+        (desk.home_button, "Den persönlichen Ordner mit Dateien und Unterordnern in Concord Explorer öffnen", "Win+E"),
+    )
+    origin, hint = root.focus_get(), desk.icon_hint
+    originals = {button: button.cget("text") for button, _, _ in labels}
+
+    def snapshot():
+        return (app.channels(), desk.recent.copy(), desk.filter.get(), desk.selected(),
+                [(task, task.requests, task.phase) for task in desk.tasks.values()],
+                [(w, w.winfo_rootx(), w.winfo_width()) for w in desk.bar.pack_slaves()])
+
+    before = snapshot()
+    desk.start.focus_set()
+    root.update()
+    for button, label, shortcut in labels:
+        button.configure(text=label)
+    root.update()
+    assert snapshot() == before
+
+    def check(button, label, shortcut):
+        visible(hint)
+        assert desk.icon_target == button and hint.cget("text") == f"{label} ({shortcut})"
+        assert hint.winfo_rooty() + hint.winfo_height() < button.winfo_rooty()
+
+    for button, label, shortcut in labels:
+        keys.press("Tab")
+        assert root.focus_get() == button
+        # Reproduce the previous single line with the same font and anchor.
+        wrap = hint.cget("wraplength")
+        hint.configure(wraplength=0)
+        root.update_idletasks()
+        left, width, height = hint.winfo_rootx(), hint.winfo_width(), hint.winfo_height()
+        hint.configure(wraplength=wrap)
+        root.update_idletasks()
+        check(button, label, shortcut)
+        assert hint.winfo_height() > height and hint.winfo_width() < width
+        if display_mode == "compact" and enlarged and button == desk.search_button:
+            assert left < 0
+        print("PASS German hint", shortcut, "single x/w", left, width,
+              "wrapped x/w/h", hint.winfo_rootx(), hint.winfo_width(), hint.winfo_height())
+        keys.press("Escape")
+        assert root.focus_get() == button and not hint.winfo_ismapped()
+    keys.press("Tab")
+    assert root.focus_get() == origin
+    for row in reversed(labels):
+        keys.press("Tab", 1)
+        assert root.focus_get() == row[0]
+        check(*row)
+    keys.press("Tab", 1)
+    assert root.focus_get() == desk.start and not hint.winfo_ismapped()
+    for row in labels:
+        row[0].event_generate("<Enter>", x=8, y=8)
+        root.update()
+        check(*row)
+        row[0].event_generate("<Leave>", x=-1, y=-1)
+        root.update()
+        assert root.focus_get() == desk.start and not hint.winfo_ismapped()
+    keys.press("Tab")
+    keys.press("Return")
+    assert root.grab_current() == desk.panel.root and root.focus_get() == desk.panel.search
+    keys.press("Escape")
+    assert root.focus_get() == desk.search_button and not desk.dialog and not root.grab_current()
+    assert snapshot() == before
+    for button, original in originals.items():
+        button.configure(text=original)
+    origin.focus_set()
+    root.update()
+    assert root.focus_get() == origin and not hint.winfo_ismapped() and snapshot() == before
+    print("PASS German icon labels, Tab and reverse, Escape, hover and Search return")
+
+
 def cycle(task):
     for phase in ("hidden", "shown"):
         assert root.focus_get() == task.button
@@ -2678,6 +2753,8 @@ def overlap(first, second, retired=None):
     keys.press("t", 0x40)
     check_bar(a, b, tab=True)
     assert root.focus_get() == a.button
+    if desk.home_button and display_mode:
+        check_long_hints()
     ring = [a.button, b.button]
     if desk.home_button:
         ring.append(desk.home_button)
