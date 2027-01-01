@@ -342,8 +342,8 @@ I added Win+X and a right-click on Start to the opt-in paired Home shell. The me
 
 Use the [compact 150% guest recipe](#paired-desktop-at-1280-by-720) and run `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh` on the private display.
 
-1. With an unsaved Pebble note, focus its task button. Press Win+X. Concord Explorer should be selected. Up wraps to Run and Down returns to Explorer. Escape returns to the task button.
-2. Right-click Start and click Search. Close it with Escape. Use Win+X, Up, Enter for Run. Check its last entry and dismiss it. Neither route should launch a program on its own.
+1. With an unsaved Pebble note, focus its task button. Press Win+X. Concord Explorer should be selected. Up wraps to the last item and Down returns to Explorer. In the original three-item trace the last item was Run. It is now [Desktop](#desktop-and-administration-in-quick-links). Escape returns to the task button.
+2. Right-click Start and click Search. Close it with Escape. Use Win+X, Down, Down, Enter for Run. Check its last entry and dismiss it. Neither route should launch a program on its own.
 3. Select Explorer with Enter, first with another folder handler selected, then with Concord Explorer selected. Expect a refusal followed by a Home window, one fixed provider call per attempt and no launch of the other handler. Check that the menu cannot replace Run or interrupt a busy Home request.
 
 My first check caught Win+X typing into Run while its dialog held the grab. I blocked the shortcut at the Run and Search fields and checked that both retain typed text. The guest kept the task lock, search text, history and draft. Nine Home windows, eleven installed launches, one expected lock refusal and three removals passed. I checked 44 staged hashes, package inventories, audits, the Wine signature and archive digest.
@@ -1337,3 +1337,23 @@ I kept Settings distinct from [Control Panel](https://github.com/bsmokeee/Concor
 I used Codex and original MIT fixtures. The [offline guest check](../README.md#plan-fresh-installed-desktop-runs) exercises six aliases, six quoted names and five unknown inputs per surface while Pebble has unsaved text and Sprout stays open. It checks focus, lock modifiers, extra modifiers, history, app channels and request counts. The editor then resumes in the same buffer.
 
 [W06.02 and W11.01](https://github.com/bsmokeee/ConcordNT/issues/88) remain open. The shortcuts are local to this shell. Launching Settings or [the separate process view](../../d20/README.md), global keyboard handling, physical keys, screen readers and a Windows reference comparison remain unverified.
+
+## Desktop and administration in Quick Links
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8283596679) · [Menu and desktop group](tasks.py) · [Checks](check_pair.py) · [W03.05](https://github.com/bsmokeee/ConcordNT/issues/88)
+
+Open **Win+X** and press **D**, or right-click Start and choose **Desktop**. The menu shares the set of hidden windows with Win+D and the taskbar edge. A window you hid separately stays hidden.
+
+| Starting state | First action | Next action | Result |
+| --- | --- | --- | --- |
+| Pebble already hidden, Sprout visible | Win+X then D | Win+D | Only Sprout returns |
+| Both visible | Win+D | Right-click Start and choose Desktop | Both return |
+
+I kept Explorer, Search and Run first, with the same E, S and R keys. The four marked unavailable rows explain the missing tool in the status line. Press M for Device Manager, W for Network Connections, T for Task Manager or N for Settings. The menu releases its local grab and returns focus to the opener. These entries send no command to an application or device.
+
+| Shell scale | 1280 × 720 | 1920 × 1080 |
+| --- | --- | --- |
+| 100% | [Compact trace](quickdesk-compact100.txt) | [Wide trace](quickdesk-wide100.txt) |
+| 150% | [Compact trace](quickdesk-compact150.txt) | [Wide trace](quickdesk-wide150.txt) |
+
+I used Codex and the existing MIT fixtures. The [offline guest checks](../README.md#plan-fresh-installed-desktop-runs) cover the eight labels and underlines, wrap, dismissal, local focus, modified keys, window requests, unchanged history and the return to the game and unsaved note. The menu remains a subset. The complete Windows menu order, administration tools, power actions, global input, physical devices, screen readers and reference parity remain open.

@@ -10,7 +10,7 @@ import tkinter as tk
 from tkinter import ttk
 
 from catalog import ORBIT, SPROUT, Refused
-from commands import CommandDesktop, InstalledSearch, installed_name, unavailable_tool
+from commands import INSTALLED_UNAVAILABLE, CommandDesktop, InstalledSearch, installed_name, unavailable_tool
 from native import PEBBLE
 from placement import Placement
 from switcher import WindowSwitcher
@@ -552,10 +552,19 @@ class PairDesktop(CommandDesktop):
         return "break"
 
     def quick_links(self, event):
+        def unavailable(letter, alias):
+            label = INSTALLED_UNAVAILABLE[alias] + " (unavailable)"
+            return letter, label, lambda: self.status.set(unavailable_tool(alias))
+
         return self.bar_menu(self.start, (
             ("E", self.home_title, self.home_button.invoke),
             ("S", "Search", self.commands),
             ("R", "Run…", lambda: self.commands(True)),
+            unavailable("M", "devmgmt.msc"),
+            unavailable("W", "ncpa.cpl"),
+            unavailable("T", "taskmgr"),
+            unavailable("N", "ms-settings:"),
+            ("D", "Desktop", self.show_desktop),
         ))
 
     def item_links(self, event):
