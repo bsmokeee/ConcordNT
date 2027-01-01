@@ -1372,3 +1372,19 @@ I kept these edits separate from [recent successful commands](#choose-a-remember
 | 150% | [Compact trace](runedit-compact150.txt) | [Wide trace](runedit-wide150.txt) |
 
 I used Codex and original MIT fixtures. The [private guest check](../README.md#plan-fresh-installed-desktop-runs) tests selected text replacement, blank input, the 32-change limit, an oversized entry and closing before the last edit settles. It reopens Run, checks both Browse choices, keeps the confirmation intact and verifies unchanged task requests and successful command history. The game and unsaved note stay open. Physical typing, input methods, screen readers and Windows reference behavior remain open.
+
+## Check setup and removal in order
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8285019606) · [Verifier](evidence/verify_pair.py) · [Guest workflow](check_pair.py) · [Four recorded displays](#undo-a-change-in-run)
+
+Run `python3 -I -B tests/d04/commands/evidence/compare_bars.py --installed` from the repository root. The check follows the recorded setup, process exits and removal in order. It reads the normalized trace without invoking an installer.
+
+| Sample | Setup evidence | Later evidence |
+| --- | --- | --- |
+| Sprout, EXE | Create, copy and successful setup | Five successful taskbar exits, one expected refusal while locked, removal and successful uninstall |
+| Pebble, native | Successful create | Five successful taskbar exits, uninstall and the remembered Run entry reporting the app missing |
+| Orbit, MSI | Install, product state 5 and the installed check | One successful taskbar exit, Start removal request, uninstall, product state −1, the removed check and missing Run target |
+
+At [#222](https://github.com/bsmokeee/ConcordNT/pull/222) I could remove Sprout’s copy record, change Pebble’s create result to failure, replace Orbit’s installed state with −1, remove its final product state or omit its Start removal request. Each separate edit passed on each display. I now reject all five. I also checked omissions, duplicates and swapped neighboring records across 48 selected lines per display.
+
+I used Codex and existing MIT fixtures. The [guest inputs](../README.md#plan-fresh-installed-desktop-runs) and all four trace files are unchanged. This check tests consistency of the recorded workflow. A process exit records completion. It cannot establish launch time, prove a physical pointer action or authenticate an archive.

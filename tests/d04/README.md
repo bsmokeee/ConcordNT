@@ -14,7 +14,7 @@ The check reads recorded guest results without starting a desktop, installing pa
 
 | What I want to review | Where to start |
 | --- | --- |
-| Installation from Explorer, consent, closing and removal | [Explorer and installed tasks](installed/README.md) |
+| Installation from Explorer, consent, closing and removal | [Explorer and installed tasks](installed/README.md) and [setup and removal records](commands/README.md#check-setup-and-removal-in-order) |
 | Opening an installed app from Start, Run or desktop search | [Three routes](commands/README.md#three-routes) |
 | Switching between a Windows app and a native editor without losing edits | [Unsaved note](commands/README.md#return-to-an-unsaved-note) and [keyboard switcher](commands/README.md#keyboard-window-switcher) |
 | Recovering from a failed launch while editing, then switching between apps | [Return to the draft](commands/README.md#review-the-interrupted-edit) |

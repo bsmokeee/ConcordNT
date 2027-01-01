@@ -202,6 +202,14 @@ def check_neighbors(lines, scale):
         raise ValueError("Unexpected focus border or adjacent contrast evidence")
 
 
+def task_exit(name, code=0):
+    command = f"{name} with"
+    if name != "Pebble":
+        command += (f" /home/a04/winelab/.concordnt-apps/{name.lower()}/active/prefix"
+                    f"/drive_c/users/a04/AppData/Local/{name}.exe")
+    return f"{command} --taskbar <launch-id> exit {code}"
+
+
 def check(text):
     lines = text.splitlines()
     counts = Counter(lines)
@@ -218,20 +226,6 @@ def check(text):
         if [s for s in lines if s.startswith(prefix)] != [prefix + expected]:
             raise ValueError(f"Missing or changed {label} input list")
 
-    # Check the complete normalized process records, including the one refused launch.
-    launches = Counter()
-    for app, successes in (("Sprout", 5), ("Pebble", 5), ("Orbit", 1)):
-        command = f"{app} with"
-        if app != "Pebble":
-            command += (f" /home/a04/winelab/.concordnt-apps/{app.lower()}/active/prefix"
-                        f"/drive_c/users/a04/AppData/Local/{app}.exe")
-        launches[f"{command} --taskbar <launch-id> exit 0"] = successes
-        if app == "Sprout":
-            refused = f"{command} --taskbar <launch-id> exit 1"
-            launches[refused] = 1
-    if Counter(s for s in lines if "--taskbar" in s or "<launch-id>" in s) != launches:
-        raise ValueError("Unexpected taskbar launch records or unnormalized launch IDs")
-
     geometry = [s for s in lines if s.startswith("Geometry and scale ")]
     if len(geometry) != 1 or not re.fullmatch(
             r"Geometry and scale (1280x720|1920x1080) (1|1\.5)", geometry[0]):
@@ -247,14 +241,26 @@ def check(text):
                    r"text and bar px \d+ \d+ both directions")
         if not re.fullmatch(pattern, line):
             raise ValueError(f"Unexpected layout for {pair}")
-    fresh = "Pebble fresh blank buffer"
-    closed = "Pebble with --taskbar <launch-id> exit 0"
+    # Each normalized taskbar line is a process exit, including the expected
+    # locked Sprout refusal. Keep it between the matching setup and removal.
+    fresh, closed = "Pebble fresh blank buffer", task_exit("Pebble")
+    sprout = ("Sprout window visible", task_exit("Sprout"))
+    refused = task_exit("Sprout", 1)
+    setup = "Sprout with /home/a04/winelab/d03/Sprout Setup.exe"
+    msi = r"Z:\home\a04\winelab\d03\Orbit Setup.msi /qn /norestart exit 0"
+    probe = "Orbit with /home/a04/winelab/d03/Orbit.exe"
+    recall = "PASS Run history F4 Escape, Down Enter, quoted Pebble"
     browse = "PASS Run unknown name, Browse cancel, stale and blank refusal, pointer"
     milestones = [
         geometry[0],
-        fresh, f"{browse} Sprout keyboard Pebble confirmation and return", closed,
+        "Sprout create exit 0", "Sprout copied", f"{setup} --install exit 0",
+        "Pebble create exit 0",
+        "PASS Ctrl+Escape preserved removal consent, Escape dismissed without removal",
+        "PASS Start row pointer, Escape, Pin, Unpin and cancelled Uninstall Sprout",
+        "PASS Start row pointer, Escape, Pin, Unpin and cancelled Uninstall Pebble",
+        fresh, f"{browse} Sprout keyboard Pebble confirmation and return", *sprout, closed,
         "PASS pair Sprout then Pebble both locked, survivor responsive",
-        fresh, "Pebble GTK edited",
+        fresh, "Pebble GTK edited", refused,
         "PASS Run select all, undo, redo, branch, 32 changes, long reset and clean reopen",
         f"{browse} Pebble keyboard Sprout confirmation and return",
         "PASS Win+I Settings, Ctrl+Shift+Esc Task Manager, unavailable, focus and modal text intact",
@@ -284,24 +290,50 @@ def check(text):
         "Pebble GTK chose Discard",
         closed,
         "PASS Pebble close decision 3 discard one request, Sprout untouched",
+        *sprout,
         "PASS pair Pebble then Sprout both locked, survivor responsive",
-        fresh, closed, fresh, closed, fresh, closed,
+        fresh, *sprout, closed,
+        "PASS pin Sprout and Run Pebble history, return and survivor",
+        fresh, closed, *sprout,
+        "PASS pin Pebble and Search Sprout history, return and survivor",
+        "Orbit create exit 0", f"Orbit with msiexec /i {msi}",
+        "Orbit product state 5", f"{probe} --installed exit 0",
+        fresh, closed,
+        "PASS exiting Pebble retired its menu and grab, Orbit untouched",
         "PASS Orbit and Pebble, third Run refused, Win+T returns to Orbit alone",
-        "Sprout uninstall exit 0",
-        "Pebble uninstall exit 0",
+        "Orbit window visible", task_exit("Orbit"),
+        "PASS task menu closes Orbit alone beside Sprout",
+        *sprout,
+        "PASS explicit Sprout Start beside Orbit, locks released, Run history unchanged",
+        f"{recall} installed",
+        "Sprout removed", f"{setup} --uninstall exit 0", "Sprout uninstall exit 0",
+        "Pebble uninstall exit 0", f"{recall} removed",
+        "PASS Orbit Local AppData history installed",
+        "PASS Start row requested Orbit removal consent",
+        f"Orbit with msiexec /x {msi}", "Orbit product state -1", f"{probe} --removed exit 0",
         "Orbit uninstall exit 0",
+        "PASS Orbit Local AppData history removed",
         "PASS eleven launches, all three removals",
         "D04 installed pair passed",
         "B01_EXIT=0",
     ]
-    decisions = ("PASS Run select all", "PASS Run unknown name",
+    decisions = ("Sprout ", "Orbit ", "Pebble create ", "Pebble with ", "PASS Orbit ",
+                 "PASS Start row requested", "PASS Start row pointer", "PASS Run history ",
+                 "PASS exiting Pebble", "PASS task menu closes Orbit", "PASS explicit Sprout Start",
+                 "PASS pin Sprout and Run", "PASS pin Pebble and Search",
+                 "PASS Ctrl+Escape preserved removal", "PASS Run select all", "PASS Run unknown name",
                  "PASS Win+I", "PASS Start Search Run unavailable",
                  "Pebble GTK question", "Pebble GTK kept", "PASS Pebble close decision",
                  "PASS Pebble keyboard", "Pebble GTK Escape", "Pebble GTK Enter",
                  "Pebble GTK Space", "Pebble GTK chose", "Pebble GTK typ",
                  "Pebble GTK eras", "Pebble GTK continued", "PASS focused editor",
                  "Pebble GTK returned", "PASS editor regained focus")
-    if [s for s in lines if s in milestones or s.startswith(decisions) or " uninstall exit " in s] != milestones:
+    process = ("--taskbar", "<launch-id>", " create exit ", " uninstall exit ", " with msiexec ",
+               " product state ", " --install", " --removed", " --uninstall")
+    expected = set(milestones)
+    observed = [s for s in lines if s in expected or s.startswith(decisions)
+                or any(key in s for key in process)]
+    if observed != milestones:
         raise ValueError("Missing, duplicated or out-of-order lifecycle evidence")
     check_return(lines, refused)
     if (not text.endswith("B01_EXIT=0\n") or text.count("B01_EXIT=") != 1 or
