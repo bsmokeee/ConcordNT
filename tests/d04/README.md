@@ -30,6 +30,26 @@ The check reads recorded guest results without starting a desktop, installing pa
 
 These studies use original MIT fixtures. The command checks consistency of the recorded paired workflow. It cannot authenticate the original recordings, reproduce every linked study or establish Windows parity, hardware behavior, accessibility for real users or production readiness. [#27 remains open](https://github.com/bsmokeee/ConcordNT/issues/27).
 
+## Where the installed workflow still stops
+
+[Desktop task #27](https://github.com/bsmokeee/ConcordNT/issues/27) · [Design brief #83](https://github.com/bsmokeee/ConcordNT/issues/83) · [Coverage #88](https://github.com/bsmokeee/ConcordNT/issues/88) · [Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8287293049)
+
+I reviewed the [four installed runs](commands/README.md#open-setup-files-and-start-results-with-the-keyboard) with Codex. They use a private Linux guest, synthetic input and original MIT samples. The drivers supply the initial edit, application events and focus transfers. Sound outputs and notifications are simulated.
+
+| Try this | What I observed or corrected | Still missing |
+| --- | --- | --- |
+| Double-click an installer, cancel, then reopen it by keyboard | Cancelling Pebble once left no focus. The shell now [returns to the list](commands/README.md#keyboard-choices-in-setup-and-removal) if focus is still missing and the shell is free. Sprout, Pebble and Orbit each require a new choice on reopening. | The setup list contains guest samples. Test the same path from the native file manager with physical input. |
+| Keep an unsaved note open and launch Sprout | With the app profile locked, [Run explains the failure](commands/README.md#review-the-interrupted-edit). Win+T leads back to the note. The failed launch leaves no new task or history entry. | Other installer and runtime failures need their own recovery checks. |
+| Play Rain Garden, change sound and silence notifications | The [game resumes at move 2](commands/README.md#play-rain-garden-and-return-to-the-draft) after the interruption. The two output settings survive the switch back to Pebble. | Test actual audio routing and notification delivery. The guest measures no gaming performance. |
+| Return to the note, cancel Close and keep typing | Both Escape and Keep editing [return to line 2, character offset 10](commands/README.md#keep-editing-without-a-second-switch). Typing, Backspace and retyping move the caret to 11, 10 and 11. | Verify focus under a compositor with a physical keyboard and a screen reader. |
+| Open another app while Orbit and Pebble are running | The [third request is refused](commands/README.md#installed-msi-in-the-two-task-desktop). Win+T can return to Orbit once Pebble exits. | This fixture exercises at most two simultaneous tasks. |
+| Use Win+I or Ctrl+Shift+Esc | Both [report an unavailable tool](commands/README.md#settings-and-task-manager-shortcuts) and preserve the current input. | Win+I needs the classic [Control Panel #41](https://github.com/bsmokeee/ConcordNT/issues/41). Task Manager also needs a working destination. |
+| Remove each app | A cancelled removal leaves registration intact. A fresh choice completes the [three removals in order](commands/README.md#check-setup-and-removal-in-order). | Coverage is limited to the supplied EXE, native and MSI fixtures. |
+
+The tightest layout was **1280 × 720 at 150%**. The installed check reported 2 px spare. With wrapping disabled the German Search hint started 189 px off the left edge. [Wrapping](commands/README.md#keep-long-taskbar-hints-on-screen) moved it to 129 px inside the screen. These measurements cover shell scaling. High contrast, reduced motion and child app scaling still need separate checks.
+
+For visual acceptance, compare the same steps at matching resolution, scale, theme, language and input mode. Record the reference build and edition. Use Windows 11 for Start and the taskbar, Windows 10 for the rest of the shell, including flyouts. The guest runs alone cannot establish a visual match.
+
 ## Plan fresh installed desktop runs
 
 [Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8278976299) · [Runner](commands/run.sh) · [Walkthrough](commands/README.md#keep-editing-without-a-second-switch)
