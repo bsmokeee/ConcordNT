@@ -3,6 +3,7 @@
 import argparse
 from pathlib import Path
 import re
+import runpy
 
 
 def require(condition, detail):
@@ -142,23 +143,44 @@ def compare_focus(reference, current):
         require(match and int(match[1]) > 0 and 7 <= float(match[2]) <= 21, "status focus contrast")
 
 
-if __name__ == "__main__":
+def regular(path):
+    if path.resolve(strict=True) != path or not path.is_file():
+        raise ValueError(f"Expected a regular file for {path.name}")
+    return path
+
+
+def main():
     parser = argparse.ArgumentParser(description=__doc__)
     choice = parser.add_mutually_exclusive_group()
+    choice.add_argument("--installed", action="store_true",
+                        help="Check the current installed desktop traces against this checkout and each other")
     choice.add_argument("--local-folder", action="store_true", help="Compare the installed Local AppData runs")
     choice.add_argument("--display-grid", nargs="?", choices=("display", "labels", "contrast"),
                         const="display", help="Compare a recorded four-display workflow")
     args = parser.parse_args()
-    folder = Path(__file__).resolve().parent.parent
-    if args.display_grid:
+    here = Path(__file__).resolve().parent
+
+    def read(name):
+        return regular(here.parent / name).read_text(encoding="utf-8")
+
+    grid = "contrast" if args.installed else args.display_grid
+    if grid:
         labels = ("compact100", "compact150", "wide100", "wide150")
-        traces = {name: (folder / f"{args.display_grid}-{name}.txt").read_text(encoding="utf-8")
-                  for name in labels}
+        traces = {name: read(f"{grid}-{name}.txt") for name in labels}
+        if args.installed:
+            # With Python -I the script directory is outside the import path.
+            # Load only the fixed sibling and pass the same text to both checks.
+            check = runpy.run_path(str(regular(here / "verify_pair.py")))["check"]
+            for name, trace in traces.items():
+                try:
+                    check(trace)
+                except ValueError as error:
+                    raise ValueError(f"{name}: {error}") from error
         measurements = compare_grid(*traces.values())
-        if args.display_grid in ("labels", "contrast"):
+        if grid in ("labels", "contrast"):
             compare_hints(traces)
-        if args.display_grid == "contrast":
-            controls = [(folder / f"labels-{name}.txt").read_text(encoding="utf-8") for name in labels]
+        if grid == "contrast":
+            controls = [read(f"labels-{name}.txt") for name in labels]
             for before, after in zip(compare_grid(*controls), measurements):
                 require(before[:4] == after[:4], "taskbar dimensions changed")
             for reference, current in zip(controls, traces.values()):
@@ -167,8 +189,16 @@ if __name__ == "__main__":
         labels = ("100%", "150%")
         small, large = (("local-folder-100.txt", "local-folder.txt") if args.local_folder
                         else ("bar-100.txt", "search-button.txt"))
-        measurements = compare((folder / small).read_text(encoding="utf-8"),
-                               (folder / large).read_text(encoding="utf-8"))
+        measurements = compare(read(small), read(large))
+    if args.installed:
+        print("PASS installed desktop, four traces match this checkout and the display checks")
     print("Scale  Sprout-px  group-px  icon-button-px  spare-px  min-focus-ratio")
     for label, values in zip(labels, measurements):
         print(label, *values, sep="    ")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, ValueError) as error:
+        raise SystemExit(str(error)) from None
