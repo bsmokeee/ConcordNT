@@ -88,18 +88,25 @@ def check_return(lines, refused):
     start = lines.index("Pebble GTK edited") + 1
     stop = lines.index("Pebble GTK question 1, Keep editing focused")
     draft = lines[start:stop]
-    if any(s.startswith(("PASS output mute", "PASS volume label")) for s in lines[:start] + lines[stop:]):
-        raise ValueError("Unexpected sound control record outside the unsaved note")
+    during_edit = ("PASS output mute", "PASS volume label", "PASS Win+X ")
+    if any(s.startswith(during_edit) for s in lines[:start] + lines[stop:]):
+        raise ValueError("Unexpected sound or quick links record outside the unsaved note")
     banner = "PASS notifications Pebble banner and Win+A return"
     returned = "PASS blocked Sprout, no task or history, keyboard return to Pebble"
     events = ("PASS notifications ", "PASS blocked ", "PASS Start row ", "PASS Win+B ",
-              "PASS simulated sound", "PASS output mute", "PASS volume label", "PASS Sound pointer",
+              "PASS simulated sound", *during_edit, "PASS Win+D ", "PASS Sound pointer",
               "PASS More icons pointer", "PASS Rain Garden",
               "PASS client focus ", "PASS Alt+Tab ", "PASS Alt+Esc ", "PASS Task View Escape",
               "PASS Search Restore ", "PASS Run Restore ")
     observed = [s for s in draft if s.startswith(events) or "--taskbar" in s]
     if observed != [
-        banner, refused, returned,
+        banner,
+        "PASS Win+X wraps and restores focus, Start right-click Search, keyboard Run, local grabs",
+        "PASS Win+X underlined keys, modified and unknown keys ignored, Search typing and Run recall",
+        "PASS Win+X M W T N unavailable, no requests, focus and editor intact",
+        "PASS Win+X Explorer refusal and success, one call each, Run and worker guards, editor intact",
+        "PASS Win+X E opens Explorer once with Search highlighted, same editor and history",
+        refused, returned,
         "PASS Start row Open only beside a running client Sprout",
         "PASS Rain Garden edge and stone blocked, first drop at move 2",
         "PASS simulated sound, keyboard Headphones 55 and Escape to Pebble",
@@ -111,6 +118,10 @@ def check_return(lines, refused):
         "PASS notifications Pebble quiet and clear",
         "PASS More icons pointer Network, Power, Removable devices, actions unavailable, focus returned",
         "PASS Win+B arrows, Sound, notifications, calendar, Escape and Tab Pebble Sprout",
+        "PASS Win+D Pebble Sprout preserved prior hide",
+        "PASS Win+X Desktop D hides Sprout, Win+D keeps prior hide",
+        "PASS Win+D Pebble Sprout preserved both windows",
+        "PASS Win+X Desktop Win+D hides both, Start right-click restores both",
         "PASS client focus Sprout beside Pebble shell released, one request",
         "PASS Rain Garden resumed at move 2, second drop at 6, bloom at 10, restart",
         "PASS client focus Pebble beside Sprout shell released, one request",
@@ -303,7 +314,7 @@ def main():
             sys.exit("Cannot build the plan from regular checkout files")
         return
     if len(sys.argv) != 2 or not re.fullmatch(r"[a-z0-9-]+\.txt", sys.argv[1]):
-        sys.exit("Supply --plan or one trace name such as shortcuts-compact100.txt")
+        sys.exit("Supply --plan or one trace name such as quickdesk-compact100.txt")
     path = COMMANDS / sys.argv[1]
     try:
         if path.resolve(strict=True) != path or not path.is_file():

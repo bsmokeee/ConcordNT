@@ -1006,10 +1006,13 @@ def check_home(editor):
             keys.press("x", 0x40)
         menu = desk.dialog
         assert isinstance(menu, tk.Menu) and root.focus_get() == root.grab_current() == menu
-        assert menu.grab_status() == "local" and menu.index("active") == 0 and menu.index("end") == 2
-        labels = [menu.entrycget(i, "label") for i in range(3)]
-        assert labels == [NAME, "Search", "Run…"]
-        assert [int(menu.entrycget(i, "underline")) for i in range(3)] == [NAME.index("E"), 0, 0]
+        assert menu.grab_status() == "local" and menu.index("active") == 0 and menu.index("end") == 7
+        labels = [menu.entrycget(i, "label") for i in range(8)]
+        assert labels == [NAME, "Search", "Run…", "Device Manager (unavailable)",
+                          "Network Connections (unavailable)", "Task Manager (unavailable)",
+                          "Settings (unavailable)", "Desktop"]
+        for i, letter in enumerate("ESRMWTND"):
+            assert int(menu.entrycget(i, "underline")) == labels[i].upper().index(letter)
         assert 0 <= menu.winfo_rootx() == desk.start.winfo_rootx()
         assert menu.winfo_rootx() + menu.winfo_width() <= root.winfo_screenwidth()
         assert 0 <= menu.winfo_rooty() < menu.winfo_rooty() + menu.winfo_height() <= desk.start.winfo_rooty()
@@ -1018,7 +1021,7 @@ def check_home(editor):
     count = len(calls)
     menu = links()
     keys.press("Up")
-    assert menu.index("active") == 2
+    assert menu.index("active") == 7
     keys.press("Down")
     assert menu.index("active") == 0
     keys.press("Escape")
@@ -1036,7 +1039,9 @@ def check_home(editor):
     keys.press("Escape")
     assert not desk.dialog and root.focus_get() == editor.button
     menu = links()
-    keys.press("Up")
+    keys.press("Down")
+    keys.press("Down")
+    assert menu.index("active") == 2
     keys.press("Return")
     assert not menu.winfo_exists() and desk.dialog is desk.panel.root
     assert root.grab_current() == desk.panel.run and root.focus_get() == desk.panel.entry
@@ -1046,7 +1051,8 @@ def check_home(editor):
     print("PASS Win+X wraps and restores focus, Start right-click Search, keyboard Run, local grabs")
 
     menu = links()
-    for letter, state in (("z", 0), ("e", 0x40), ("s", 0x04), ("r", 0x08), ("e", 0x01)):
+    for letter, state in (("z", 0), ("e", 0x40), ("s", 0x04), ("r", 0x08), ("e", 0x01),
+                          ("d", 0x40), ("t", 0x04)):
         keys.press(letter, state)
         assert desk.dialog is menu and root.grab_current() == root.focus_get() == menu
         assert menu.index("active") == 0 and len(calls) == count
@@ -1064,6 +1070,18 @@ def check_home(editor):
     keys.press("Escape")
     assert not desk.dialog and root.focus_get() == editor.button and len(calls) == count
     print("PASS Win+X underlined keys, modified and unknown keys ignored, Search typing and Run recall")
+
+    requests = editor.requests
+    for key, title in (("m", "Device Manager"), ("w", "Network Connections"),
+                       ("t", "Task Manager"), ("n", "Settings")):
+        menu = links()
+        keys.press(key)
+        assert not menu.winfo_exists() and not desk.dialog and not root.grab_current()
+        assert root.focus_get() == editor.button and desk.filter.get() == "peb"
+        assert desk.status.get() == title + " is unavailable in this session."
+        assert editor.requests == requests and editor.phase == "shown" and locked(PEBBLE)
+        assert app.channels() == channels and desk.recent == ["explorer"] + history and len(calls) == count
+    print("PASS Win+X M W T N unavailable, no requests, focus and editor intact")
 
     def explorer_link(handler, expected, key):
         select(handler)
@@ -1273,6 +1291,44 @@ def check_show_desktop(first, second, *, partial=False):
     assert app.channels() == channels and desk.recent == history and desk.filter.get() == query
     print("PASS Win+D", first.name, second.name, "preserved",
           "prior hide" if partial else "manual hide" if manual else "both windows")
+
+
+def check_quick_desktop(first, second, *, partial):
+    a, b = desk.tasks[first], desk.tasks[second]
+    before = app.channels(), desk.recent.copy(), desk.filter.get(), desk.selected()
+    counts = a.requests, b.requests
+    assert not desk.desktop_hidden and not desk.minimized
+    assert a.phase == ("hidden" if partial else "shown") and b.phase == "shown"
+    # Use the menu on a different half of each hide/restore cycle.
+    routes = ("keyboard", "Win+D") if partial else ("Win+D", "pointer")
+    for hide, route in zip((True, False), routes):
+        b.button.focus_force()
+        root.update()
+        if route == "keyboard":
+            keys.press("x", 0x40)
+            keys.press("d")
+        elif route == "pointer":
+            for event in ("ButtonPress-3", "ButtonRelease-3"):
+                desk.start.event_generate("<" + event + ">", x=5, y=5)
+            root.update()
+            menu = desk.dialog
+            last = menu.index("end")
+            assert menu.entrycget(last, "label") == "Desktop"
+            for event in ("Motion", "ButtonPress-1", "ButtonRelease-1"):
+                menu.event_generate("<" + event + ">", x=10, y=menu.yposition(last) + 5)
+            root.update()
+        else:
+            keys.press("d", 0x40)
+        assert not desk.dialog and not root.grab_current()
+        until(lambda: b.phase == ("hidden" if hide else "shown") and
+              a.phase == ("hidden" if partial or hide else "shown"))
+        expected = {b} if partial else {a, b}
+        assert desk.desktop_hidden == (expected if hide else set()) and not desk.minimized
+    assert (a.requests, b.requests) == (counts[0] + (0 if partial else 2), counts[1] + 2)
+    assert desk.tasks == {first: a, second: b} and locked(first) and locked(second)
+    assert (app.channels(), desk.recent, desk.filter.get(), desk.selected()) == before
+    print("PASS Win+X Desktop", "D hides Sprout, Win+D keeps prior hide" if partial else
+          "Win+D hides both, Start right-click restores both")
 
 
 def check_edge(first, second):
@@ -3283,10 +3339,13 @@ def overlap(first, second, retired=None):
         assert a.phase == "hidden" and locked(first) and locked(second)
         if desk.home_button:
             check_show_desktop(first, second, partial=True)
+            check_quick_desktop(first, second, partial=True)
             check_minimize(first, second, partial=True)
         toggle_note(a, "shown")
     if desk.home_button:
         check_show_desktop(first, second)
+        if editing:
+            check_quick_desktop(first, second, partial=False)
         check_minimize(first, second)
         check_minimize_others(first, second)
         check_edge(first, second)
