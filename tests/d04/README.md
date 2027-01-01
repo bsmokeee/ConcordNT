@@ -10,7 +10,7 @@ python3 -I -B tests/d04/commands/evidence/compare_bars.py --installed
 
 Expect a single `PASS installed desktop` line and four rows. The [checker](commands/evidence/compare_bars.py) reads each current trace once. It uses the [checkout verifier](commands/evidence/verify_pair.py) for 49 staged files, two input lists, launch and removal records, game progress, simulated sound choices, unsaved note decisions, return to the focused editor, keyboard edits and guest exit. Then it compares 1280 × 720 with 1920 × 1080 at 100% and 150%, including the [long labels](commands/README.md#keep-long-taskbar-hints-on-screen) and [focus measurements](commands/README.md#keyboard-focus-at-the-clock-and-desktop-edge) from #204 and #205. The earlier label runs serve as comparison data. Only the four current traces must match the checkout.
 
-The check reads recorded guest results without starting a desktop, installing packages or opening a network connection. A checkout mismatch can mean that a staged file changed. Check the named input against the revision that recorded the [current traces](commands/README.md#keep-editing-without-a-second-switch) before relying on those results. Changed inputs need new guest evidence. For fresh runs follow the [installed guest setup](commands/README.md#wine-with-an-installed-app-running) and [display options](commands/README.md#compare-both-installed-desktop-sizes-and-scales) with `concordnt.garden=1`.
+The check reads recorded guest results without starting a desktop, installing packages or opening a network connection. A checkout mismatch can mean that a staged file changed. Check the named input against the revision that recorded the [current traces](commands/README.md#keep-editing-without-a-second-switch) before relying on those results. Changed inputs need new guest evidence. For fresh runs use the [installed guest plan](#plan-fresh-installed-desktop-runs).
 
 | What I want to review | Where to start |
 | --- | --- |
@@ -27,6 +27,25 @@ The check reads recorded guest results without starting a desktop, installing pa
 | Keyboard access to the clock, Notifications and Show desktop | [Focus walkthrough](commands/README.md#keyboard-focus-at-the-clock-and-desktop-edge) |
 
 These studies use original MIT fixtures. The command checks consistency of the recorded paired workflow. It cannot authenticate the original recordings, reproduce every linked study or establish Windows parity, hardware behavior, accessibility for real users or production readiness. [#27 remains open](https://github.com/bsmokeee/ConcordNT/issues/27).
+
+## Plan fresh installed desktop runs
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8278976299) · [Runner](commands/run.sh) · [Walkthrough](commands/README.md#keep-editing-without-a-second-switch)
+
+From the repository root, print the current file mapping and all four sets of guest options.
+
+```sh
+python3 -I -B tests/d04/commands/evidence/verify_pair.py --plan
+```
+
+The JSON describes this checkout. The command only reads files. Use the [installed desktop check](#review-the-installed-desktop) above to compare recorded evidence.
+
+1. Prepare the [disposable native lab](native/README.md#reproduce) with verified Ubuntu Base 26.04.1 amd64, Wine 11.0 and the pinned [D09](../d09/inputs.tsv) and [D13](../d13/inputs.tsv) dependencies, including libXtst. Compare the two `input_lists` hashes. Use one TCG CPU, 12 GiB of RAM, an 8 GiB temporary home, only loopback and no host display, input, shares or device passthrough.
+2. Stage the checkout files at the listed guest destinations as root, with the indicated modes. Preserve LF and the PNG bytes. The `traced` entries are the 49 files hashed by the guest. The six `support` entries include the executable dispatcher copy, launcher and four additional D13 files. Check those bytes separately when assembling the image. The plan omits the base system, package archives, boot harness and tools supplied by the lab.
+3. Use a fresh boot of the same image for each `cases` entry. Append only that entry’s `flags` to the lab’s base kernel command line, replacing any earlier `concordnt.*` options. Each case includes Rain Garden, paired Home, the Start emblem and the note. Compact selects 1280 × 720 and wide selects 1920 × 1080. Only the two 150% cases include `concordnt.pair-scale=1`.
+4. Inside each guest run `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh` once as UID and GID 1208 without supplementary groups or new privileges. Use the runner’s private Xvfb display. Require the geometry and scale for that case, all 49 trace hashes, both package audits, Wine signature and archive checks, eleven successful launches, one expected launch refusal, three removals, `D04 installed pair passed` and guest exit zero. Retain the evidence and discard the guest.
+
+I used Codex and existing MIT fixtures. I compared the plan with the archived [#213](https://github.com/bsmokeee/ConcordNT/pull/213) image and four boot records. The plan cannot authenticate a lab or prove that a new run passed.
 
 ## Earlier console study
 
