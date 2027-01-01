@@ -260,16 +260,20 @@ def check(text):
     milestones = [
         geometry[0],
         f"{skip_install} Sprout",
+        "PASS list guarded Setup KP_Enter Sprout",
         "Sprout create exit 0", "Sprout copied", f"{setup} --install exit 0",
         f"{installed} Sprout",
         f"{skip_install} Pebble",
+        "PASS list guarded Setup Return Pebble",
         "Pebble create exit 0",
         f"{installed} Pebble",
         "PASS Ctrl+Escape preserved removal consent, Escape dismissed without removal",
         "PASS Start row pointer, Escape, Pin, Unpin and cancelled Uninstall Sprout",
         "PASS Start row pointer, Escape, Pin, Unpin and cancelled Uninstall Pebble",
+        "PASS list guarded Start KP_Enter Sprout",
         fresh, f"{browse} Sprout keyboard Pebble confirmation and return", *sprout, closed,
         "PASS pair Sprout then Pebble both locked, survivor responsive",
+        "PASS list guarded Start Return Pebble",
         fresh, "Pebble GTK edited", refused,
         "PASS Run select all, undo, redo, branch, 32 changes, long reset and clean reopen",
         f"{browse} Pebble keyboard Sprout confirmation and return",
@@ -307,6 +311,7 @@ def check(text):
         fresh, closed, *sprout,
         "PASS pin Pebble and Search Sprout history, return and survivor",
         f"{skip_install} Orbit",
+        "PASS list guarded Setup KP_Enter Orbit",
         "Orbit create exit 0", f"Orbit with msiexec /i {msi}",
         "Orbit product state 5", f"{probe} --installed exit 0",
         f"{installed} Orbit",
@@ -336,7 +341,7 @@ def check(text):
         "B01_EXIT=0",
     ]
     decisions = ("Sprout ", "Orbit ", "Pebble create ", "Pebble with ", "PASS Orbit ", "PASS setup ",
-                 "PASS Start row requested", "PASS Start row pointer", "PASS Run history ",
+                 "PASS list ", "PASS Start row requested", "PASS Start row pointer", "PASS Run history ",
                  "PASS exiting Pebble", "PASS task menu closes Orbit", "PASS explicit Sprout Start",
                  "PASS pin Sprout and Run", "PASS pin Pebble and Search",
                  "PASS Ctrl+Escape preserved removal", "PASS Run select all", "PASS Run unknown name",
@@ -368,7 +373,7 @@ def main():
             sys.exit("Cannot build the plan from regular checkout files")
         return
     if len(sys.argv) != 2 or not re.fullmatch(r"[a-z0-9-]+\.txt", sys.argv[1]):
-        sys.exit("Supply --plan or one trace name such as setupexec-compact100.txt")
+        sys.exit("Supply --plan or one trace name such as listenter-compact100.txt")
     path = COMMANDS / sys.argv[1]
     try:
         if path.resolve(strict=True) != path or not path.is_file():
