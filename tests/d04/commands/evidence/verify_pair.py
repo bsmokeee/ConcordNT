@@ -47,6 +47,43 @@ def staged_hashes():
             yield guest, digest(source)
 
 
+def check_return(lines, refused):
+    # The first pair also switches between these apps, before the edit.
+    # Only the second pair can show a return to the unsaved note.
+    start = lines.index("Pebble GTK edited") + 1
+    stop = lines.index("Pebble GTK question 1, Keep editing focused")
+    draft = lines[start:stop]
+    banner = "PASS notifications Pebble banner and Win+A return"
+    returned = "PASS blocked Sprout, no task or history, keyboard return to Pebble"
+    events = ("PASS notifications ", "PASS blocked ", "PASS Start row ", "PASS Win+B ",
+              "PASS client focus ", "PASS Alt+Tab ", "PASS Alt+Esc ", "PASS Task View Escape",
+              "PASS Search Restore ", "PASS Run Restore ")
+    observed = [s for s in draft if s.startswith(events) or "--taskbar" in s]
+    if observed != [
+        banner, refused, returned,
+        "PASS Start row Open only beside a running client Sprout",
+        "PASS notifications Pebble quiet and clear",
+        "PASS Win+B arrows, both panels, Escape and Tab Pebble Sprout",
+        "PASS client focus Sprout beside Pebble shell released, one request",
+        "PASS client focus Pebble beside Sprout shell released, one request",
+        "PASS Alt+Tab Escape, reverse release to Sprout sticky restore to Pebble",
+        "PASS Alt+Esc direct switch and return Pebble Sprout",
+        "PASS Task View Escape, pointer to Sprout stale refusal and keyboard restore to Pebble",
+        "PASS Search Restore and switch Pebble same window, locks and history",
+        "PASS Run Restore and switch Pebble same window, locks and history",
+        "PASS Start row Switch to Sprout beside Pebble",
+        "PASS Start row Restore and switch Pebble beside Sprout",
+    ]:
+        raise ValueError("Unexpected interruption or task switch during the unsaved note")
+    # Win+T restores the hidden editor after the failed launch. The
+    # fixture hides it again before starting the successful second app.
+    recovery = draft[:draft.index(returned)]
+    if [s for s in recovery if s.startswith("Pebble GTK ") or s in (banner, refused)] != [
+        banner, "Pebble GTK hidden", refused, "Pebble GTK visible", "Pebble GTK hidden",
+    ]:
+        raise ValueError("Expected the hidden editor to return after the failed launch")
+
+
 def check(text):
     lines = text.splitlines()
     counts = Counter(lines)
@@ -72,7 +109,8 @@ def check(text):
                         f"/drive_c/users/a04/AppData/Local/{app}.exe")
         launches[f"{command} --taskbar <launch-id> exit 0"] = successes
         if app == "Sprout":
-            launches[f"{command} --taskbar <launch-id> exit 1"] = 1
+            refused = f"{command} --taskbar <launch-id> exit 1"
+            launches[refused] = 1
     if Counter(s for s in lines if "--taskbar" in s or "<launch-id>" in s) != launches:
         raise ValueError("Unexpected taskbar launch records or unnormalized launch IDs")
 
@@ -120,6 +158,7 @@ def check(text):
     decisions = ("Pebble GTK question", "Pebble GTK kept", "PASS Pebble close decision")
     if [s for s in lines if s in milestones or s.startswith(decisions) or " uninstall exit " in s] != milestones:
         raise ValueError("Missing, duplicated or out-of-order lifecycle evidence")
+    check_return(lines, refused)
     if (not text.endswith("B01_EXIT=0\n") or text.count("B01_EXIT=") != 1 or
             "Traceback (most recent call last)" in text):
         raise ValueError("Incomplete or conflicting guest result")

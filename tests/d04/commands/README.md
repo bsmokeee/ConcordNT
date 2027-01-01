@@ -1083,3 +1083,15 @@ I used the [paired guest setup](#wine-with-an-installed-app-running) with `conco
 | 150% | [Compact trace](draft-compact150.txt) | [Wide trace](draft-wide150.txt) |
 
 I used Codex and the original MIT samples. The private Xvfb test sends synthetic taskbar keystrokes. Pebble's own test driver closes the dialog or emits the chosen button's GTK signal after mapping. It uses numbered filenames in the trusted per-launch directory for the fixed edit. They distinguish these successive questions within a run and assume a trusted writer. The trace omits note text. No file save, crash recovery, hostile-writer protection, physical input or general application support is established. The guest still reports missing DRI3 acceleration under Cairo.
+
+## Review the interrupted edit
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8274963164) · [Four recordings from #207](#keep-editing-after-a-taskbar-close) · [Installed desktop check](../README.md#review-the-installed-desktop)
+
+Both launch orders include keyboard switching. Only the second has an unsaved note. I used Codex to check the following sequence between the edit and the first close question in each recording.
+
+1. Pebble shows a banner and returns from Win+A. The editor hides before the one refused Sprout launch. Win+T and Enter restore the editor. The fixture hides it again and checks that the failure left no task or history entry.
+2. Sprout opens beside Pebble. The guest checks Quiet hours, clearing notifications and returning from the status area with the keyboard.
+3. Focus moves to Sprout and back to Pebble. Alt+Tab, Alt+Esc and Task View return to Pebble. Search, Run and Start restore the same editor before the [close decisions](#keep-editing-after-a-taskbar-close).
+
+Previously I could move the failed launch before the edit or remove the keyboard return from a copy of any recording and still pass the check. Both changes now fail. I reused the four matching guest runs because the checker lives outside the staged image. It checks consistency of trusted logs. The exercise uses sample apps and synthetic input. It leaves audio switching, a real game and physical input open.
