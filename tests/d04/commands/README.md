@@ -842,3 +842,15 @@ I reused the Search confirmation and bound it to the Run window and the exact en
 Use the [compact 150% recipe](#paired-desktop-at-1280-by-720) and run `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh`. The paired checks exercise both launch orders, quoted selections, an uppercase name, direct Win+R and Run opened from Search. Each route checks changed input, withdrawn registration, a copied task and a hide/restore cycle during review. The registration and task substitutions are test doubles. The checks compare request counts, channels, locks, history and the editor’s unsaved buffer.
 
 Both launch orders passed. I verified 49 staged hashes, eleven Home views, eleven launches, one expected lock refusal, three removals, package inventories, audits and Wine inputs. I replaced random launch IDs with `<launch-id>` in the trace. This check used the original MIT fixtures and synthetic input on a private Xvfb display. Compositor focus, assistive technology, physical input and reference parity remain open.
+
+## Review an app with Enter in Search
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8269797549) · [Search](tasks.py) · [Checks](check_pair.py) · [Guest trace](search-prefix.txt)
+
+In the paired guest press Win+S, type `spr` and press Enter. When Sprout is the only result and is highlighted, Search shows its name and installed file with Cancel focused. Escape returns to the typed text. Choose Open for a new instance, Switch for an open window or Restore and switch for a hidden window. Previously a partial name required Down before Enter.
+
+I limited completion to letters and digits in an ASCII prefix of the displayed app name. A match in the middle of a name, a partial Explorer alias or multiple results still require an explicit choice. Run keeps exact lookup. Before launch the shell checks that the text, result list and selection still match the review and that the app has no running task. It also rechecks the installed registration. A switch still requires the same task, visibility and request count.
+
+Use the [compact 150% recipe](#paired-desktop-at-1280-by-720) and run `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh`. The changed-row case replaces the displayed item under an open confirmation while keeping the same selected index. The guest also exercises cancellation, an edited query, a cleared selection, a new launch and restoration in both launch orders.
+
+Enter from the search field opened Sprout once and restored each hidden client in its respective run. The editor continued in the same unsaved buffer. I verified the 49 staged files, eleven launches, the expected lock refusal, three removals, package inventories, audits and Wine inputs. I normalized line endings and replaced random launch IDs with `<launch-id>`. I used Codex and the original MIT fixtures. This W03.05 check covers synthetic keyboard input on private Xvfb. Physical input, compositor focus, screen readers and Windows reference parity remain open.

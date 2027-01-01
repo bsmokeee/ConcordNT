@@ -73,6 +73,7 @@ class PairDesktop(CommandDesktop):
         class InstalledHome(InstalledSearch, HomeShell):
             def __init__(self, owner, direct):
                 super().__init__(owner, direct)
+                self.search.bind("<Return>", self.enter_search)
                 # Swallow shell shortcuts before Tk can type through a modal grab.
                 for field in (self.search, self.results):
                     field.bind("<Mod4-x>", "break")
@@ -92,12 +93,40 @@ class PairDesktop(CommandDesktop):
                     for key in NUMBER_KEYS + MINIMIZE_KEYS + STATUS_KEYS + VIEW_KEYS:
                         self.entry.bind(key, "break")
 
+            def search_selection(self):
+                return self.query.get(), self.results.get(0, "end"), self.results.curselection()
+
+            def enter_search(self, _):
+                if self.run or self.child or self.modal:
+                    return "break"
+                text, rows, selected = self.search_selection()
+                # Only complete a plain name prefix on one highlighted installed
+                # result. Keep file names, arguments and Home on the exact path.
+                prefix = text.strip(" ")
+                if (prefix.isascii() and prefix.isalnum() and len(rows) == 1 and
+                        selected == (0,) and rows[0] in self.by_name and
+                        rows[0].lower().startswith(prefix.lower())):
+                    text = rows[0]
+                self.review(text)
+                return "break"
+
+            def start(self, title, value):
+                if not self.run and self.modal and self.owner.dialog is self.root:
+                    if (self.search_selection() != self.launch_selection or
+                            self.by_name[title] in self.owner.tasks):
+                        self.dismiss()
+                        self.error("The window or selection changed. Check Search again.")
+                        return
+                super().start(title, value)
+
             def review(self, value):
                 owner = self.owner
-                if not owner.tasks:
-                    return super().review(value)
                 if self.modal or self.child or owner.dialog is not self.root:
                     return
+                if not self.run:
+                    self.launch_selection = self.search_selection()
+                if not owner.tasks:
+                    return super().review(value)
                 try:
                     title = self.resolve(value)
                 except ValueError:
@@ -117,7 +146,7 @@ class PairDesktop(CommandDesktop):
                 def selection():
                     if run:
                         return self.value.get()
-                    return self.query.get(), self.results.curselection()
+                    return self.search_selection()
 
                 original = value if run else selection()
                 action = "Restore and switch" if phase == "hidden" else "Switch"
