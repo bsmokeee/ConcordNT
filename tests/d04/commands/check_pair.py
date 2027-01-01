@@ -3424,6 +3424,16 @@ def check_command_switch(first, second, *, run):
             print("PASS Search prefix Enter restored", pkg.name)
 
 
+def double_click_row(y):
+    ui.stamp += 1000
+    for _ in range(2):
+        ui.stamp += 80
+        for kind in ("Press", "Release"):
+            desk.items.event_generate("<Button" + kind + "-1>", x=6, y=y, time=ui.stamp,
+                                      rootx=100, rooty=100)
+    root.update()
+
+
 def check_start_switch(first, second):
     a, b = desk.tasks[first], desk.tasks[second]
     before = app.channels(), desk.recent.copy(), desk.notices.messages.copy()
@@ -3448,20 +3458,44 @@ def check_start_switch(first, second):
     assert (a.requests, b.requests) == (counts[0], counts[1] + 2)
     print("PASS Start switch refused changed row and repeated visibility", second.name)
 
-    for pkg, target, peer in ((second, b, a), (first, a, b)):
+    def switch(pkg, target, peer, route):
         restoring = target is a
-        ui.search(pkg)
         if restoring:
             desk.request(pkg, target)
             until(lambda: target.phase == "hidden")
+        if route == "pointer":
+            ui.key(desk.start, "space")
+        else:
+            ui.search(pkg)
         query = desk.filter.get()
         count, untouched = target.requests, peer.requests
         label = "Restore and switch" if restoring else "Switch to"
-        item_menu(pkg, [label], pointer=not restoring)
-        for key in ("p", "u", "o"):
+        if route == "menu":
+            item_menu(pkg, [label], pointer=not restoring)
+            for key in ("p", "u", "o"):
+                keys.press(key)
+                assert desk.dialog and target.requests == count
+            keys.press("s" if restoring else "Return")
+        elif route == "pointer":
+            rows = desk.items
+            double_click_row(rows.winfo_height() - 5)
+            assert not desk.busy.get() and (target.requests, peer.requests) == (count, untouched)
+            ui.choose(second.name if restoring else first.name)
+            index = rows.get(0, "end").index(pkg.name)
+            rows.see(index)
+            root.update()
+            _, y, _, height = rows.bbox(index)
+            double_click_row(y + height // 2)
+        else:
+            keys.press("Down")
+            assert root.focus_get() == desk.items and desk.selected() == pkg.name
+            key = "KP_Enter" if restoring else "Return"
+            keys.press(key, 0x04)
+            desk.items.grab_set()
             keys.press(key)
-            assert desk.dialog and target.requests == count
-        keys.press("s" if restoring else "Return")
+            desk.items.grab_release()
+            assert not desk.busy.get() and (target.requests, peer.requests) == (count, untouched)
+            keys.press(key)
         assert not desk.dialog and not root.grab_current()
         until(lambda: not desk.busy.get())
         assert desk.status.get() == "Switched to " + pkg.name and root.focus_get() is None
@@ -3472,7 +3506,12 @@ def check_start_switch(first, second):
         assert not list(a.channel.iterdir()) and not list(b.channel.iterdir())
         assert locked(first) and locked(second)
         assert (app.channels(), desk.recent, desk.notices.messages) == before
-        print("PASS Start row", label, pkg.name, "beside", first.name if target is b else second.name)
+        source = "row" if route == "menu" else "direct " + route
+        print("PASS Start", source, label, pkg.name, "beside", first.name if target is b else second.name)
+
+    for route in ("menu", "keyboard", "pointer"):
+        switch(second, b, a, route)
+        switch(first, a, b, route)
     ui.search(second)
 
 

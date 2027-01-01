@@ -660,8 +660,39 @@ class PairDesktop(CommandDesktop):
         if (not event.state & ~(0x02 | 0x10) and self.switch_ready() and
                 event.widget is rows and self.root.focus_get() is rows and
                 rows.winfo_viewable() and len(rows.curselection()) == 1):
-            self.open(event)
+            self.activate_row()
         return "break"
+
+    def activate_row(self):
+        if self.apps:
+            for pkg, task in self.tasks.items():
+                if pkg.name == self.selected():
+                    if self.choice == pkg:
+                        self.request(pkg, task, activate=True, allow_restore=True)
+                    return
+        self.open()
+
+    def double_click(self, event):
+        if not self.home_button or not self.apps:
+            return super().double_click(event)
+        if (not event.state & ~(0x02 | 0x10) and self.switch_ready() and
+                self.select_pointer_row(event) is not None):
+            self.activate_row()
+        return "break"
+
+    def select_pointer_row(self, event):
+        rows = self.items
+        index = rows.nearest(event.y)
+        box = rows.bbox(index) if index >= 0 else None
+        if (not box or not 0 <= event.x < rows.winfo_width() or
+                not 0 <= event.y < rows.winfo_height() or
+                not box[1] <= event.y < box[1] + box[3]):
+            return None
+        rows.selection_clear(0, "end")
+        rows.selection_set(index)
+        rows.activate(index)
+        self.actions()
+        return index
 
     def item_links(self, event):
         rows = self.items
@@ -669,15 +700,9 @@ class PairDesktop(CommandDesktop):
             return "break"
         pointer = event.type == tk.EventType.ButtonRelease
         if pointer:
-            index = rows.nearest(event.y)
-            box = rows.bbox(index) if index >= 0 else None
-            if (not box or not 0 <= event.x < rows.winfo_width() or
-                    not box[1] <= event.y < box[1] + box[3]):
+            index = self.select_pointer_row(event)
+            if index is None:
                 return "break"
-            rows.selection_clear(0, "end")
-            rows.selection_set(index)
-            rows.activate(index)
-            self.actions()
         elif rows.curselection() and self.root.focus_get() is rows:
             index = rows.curselection()[0]
             rows.see(index)

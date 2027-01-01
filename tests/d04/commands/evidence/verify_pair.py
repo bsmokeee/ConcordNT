@@ -82,6 +82,12 @@ def plan():
                 input_lists={p: digest(p) for p in ("tests/d09/inputs.tsv", "tests/d13/inputs.tsv")})
 
 
+def start_switches(first, second):
+    for route in ("row", "direct keyboard", "direct pointer"):
+        yield f"PASS Start {route} Switch to {second} beside {first}"
+        yield f"PASS Start {route} Restore and switch {first} beside {second}"
+
+
 def check_return(lines, refused):
     # The first pair also switches between these apps, before the edit.
     # Only the second pair can show a return to the unsaved note.
@@ -93,7 +99,7 @@ def check_return(lines, refused):
         raise ValueError("Unexpected sound or quick links record outside the unsaved note")
     banner = "PASS notifications Pebble banner and Win+A return"
     returned = "PASS blocked Sprout, no task or history, keyboard return to Pebble"
-    events = ("PASS notifications ", "PASS blocked ", "PASS Start row ", "PASS Win+B ",
+    events = ("PASS notifications ", "PASS blocked ", "PASS Start row ", "PASS Start direct ", "PASS Win+B ",
               "PASS simulated sound", *during_edit, "PASS Win+D ", "PASS Sound pointer",
               "PASS More icons pointer", "PASS Rain Garden",
               "PASS client focus ", "PASS Alt+Tab ", "PASS Alt+Esc ", "PASS Task View Escape",
@@ -131,8 +137,7 @@ def check_return(lines, refused):
         "PASS Task View Escape, pointer to Sprout stale refusal and keyboard restore to Pebble",
         "PASS Search Restore and switch Pebble same window, locks and history",
         "PASS Run Restore and switch Pebble same window, locks and history",
-        "PASS Start row Switch to Sprout beside Pebble",
-        "PASS Start row Restore and switch Pebble beside Sprout",
+        *start_switches("Pebble", "Sprout"),
     ]:
         raise ValueError("Unexpected interruption or task switch during the unsaved note")
     # Win+T restores the hidden editor after the failed launch. The
@@ -271,7 +276,8 @@ def check(text):
         "PASS Start row pointer, Escape, Pin, Unpin and cancelled Uninstall Sprout",
         "PASS Start row pointer, Escape, Pin, Unpin and cancelled Uninstall Pebble",
         "PASS list guarded Start KP_Enter Sprout",
-        fresh, f"{browse} Sprout keyboard Pebble confirmation and return", *sprout, closed,
+        fresh, f"{browse} Sprout keyboard Pebble confirmation and return",
+        *start_switches("Sprout", "Pebble"), *sprout, closed,
         "PASS pair Sprout then Pebble both locked, survivor responsive",
         "PASS list guarded Start Return Pebble",
         fresh, "Pebble GTK edited", refused,
@@ -279,6 +285,7 @@ def check(text):
         f"{browse} Pebble keyboard Sprout confirmation and return",
         "PASS Win+I Settings, Ctrl+Shift+Esc Task Manager, unavailable, focus and modal text intact",
         "PASS Start Search Run unavailable tools, names and unknowns, focus and state 17",
+        *start_switches("Pebble", "Sprout"),
         "PASS Pebble keyboard refused without question",
         "Pebble GTK question 1, Keep editing focused",
         "Pebble GTK Escape on Discard",
@@ -343,7 +350,8 @@ def check(text):
         "B01_EXIT=0",
     ]
     decisions = ("Sprout ", "Orbit ", "Pebble create ", "Pebble with ", "PASS Orbit ", "PASS setup ",
-                 "PASS list ", "PASS Start filter ", "PASS Start row requested", "PASS Start row pointer",
+                 "PASS list ", "PASS Start filter ", "PASS Start direct ", "PASS Start row Switch ",
+                 "PASS Start row Restore ", "PASS Start row requested", "PASS Start row pointer",
                  "PASS Run history ",
                  "PASS exiting Pebble", "PASS task menu closes Orbit", "PASS explicit Sprout Start",
                  "PASS pin Sprout and Run", "PASS pin Pebble and Search",
@@ -376,7 +384,7 @@ def main():
             sys.exit("Cannot build the plan from regular checkout files")
         return
     if len(sys.argv) != 2 or not re.fullmatch(r"[a-z0-9-]+\.txt", sys.argv[1]):
-        sys.exit("Supply --plan or one trace name such as startfilter-compact100.txt")
+        sys.exit("Supply --plan or one trace name such as startactivate-compact100.txt")
     path = COMMANDS / sys.argv[1]
     try:
         if path.resolve(strict=True) != path or not path.is_file():

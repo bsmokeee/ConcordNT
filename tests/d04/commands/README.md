@@ -1464,3 +1464,24 @@ In the paired Start filter, Down and both Enter keys ignore Shift, Ctrl, Alt or 
 | 150% | [Compact trace](startfilter-compact150.txt) | [Wide trace](startfilter-wide150.txt) |
 
 I used Codex and the original MIT fixtures. The [private guest](../README.md#plan-fresh-installed-desktop-runs) targets the Start button and sends synthetic Tk keys to the focused field. Physical layouts, input methods, desktop-wide shortcuts and screen readers remain unverified.
+
+## Switch directly from Start results
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8288035100) · [Shell](tasks.py) · [Guest checks](check_pair.py) · [Ordered checks](evidence/verify_pair.py)
+
+With Sprout and Pebble open, filter Start for one of them. Press Down to focus the result and press Enter. To bring back a hidden app, select its row and press keypad Enter. You can also double-click the row in the full list. The [context menu](#switch-to-running-apps-from-start) still offers the same actions. Pressing Enter while still in the filter keeps the existing duplicate-launch message.
+
+| Selected window | What the driver checked in both launch orders |
+| --- | --- |
+| Visible | One activation request to the existing task. |
+| Hidden | One restore request followed by activation after the client acknowledged restoration. |
+| Other window | No requests. The same two tasks kept their locks, channels, history and notification messages. |
+
+I tried Ctrl and a held list grab before keyboard activation. For the pointer check I double-clicked below the rows, then selected the other app before double-clicking the target. Only the intended row sent requests. The draft survived the switches. The [work and game checks](#play-rain-garden-and-return-to-the-draft) still returned to the same line and caret.
+
+| Shell scale | 1280 × 720 | 1920 × 1080 |
+| --- | --- | --- |
+| 100% | [Compact trace](startactivate-compact100.txt) | [Wide trace](startactivate-wide100.txt) |
+| 150% | [Compact trace](startactivate-compact150.txt) | [Wide trace](startactivate-wide150.txt) |
+
+I used Codex and original MIT fixtures. The [private guest](../README.md#plan-fresh-installed-desktop-runs) supplies synthetic input and checks client acknowledgements under Xvfb. Physical clicks, compositor focus policy and screen-reader announcements remain open.
