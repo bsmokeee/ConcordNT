@@ -127,6 +127,7 @@ class PairDesktop(CommandDesktop):
         self.home_origin = None
         self.start_return = None
         self.ready_names = []
+        self.start_pins = []
         self.recent_button = None
         self.contrast_restore = None
         self.home_title = None
@@ -346,12 +347,15 @@ class PairDesktop(CommandDesktop):
             command=self.preview_contrast)
         button.place(relx=1, anchor="ne")
         button.lower(self.items)  # Shift+Tab from either list, without changing the bar exits.
-        recent = self.recent_button = ttk.Button(self.items.master, text="Recent apps",
-                                                command=self.show_recent, style="Bar.TButton")
+        recent = self.recent_button = ttk.Button(self.items.master, text="Recent apps", width=0, style="Bar.TButton")
+        pinned = self.pinned_button = ttk.Button(self.items.master, text="Pinned", width=0, style="Bar.TButton")
         recent.lower(button)
-        for key in ("<Return>", "<KP_Enter>", "<space>"):
-            recent.bind(key, self.show_recent)
-        self.update_recent()
+        pinned.lower(recent)
+        for control in (recent, pinned):
+            control.configure(command=lambda w=control: self.show_names(w))
+            for key in ("<Return>", "<KP_Enter>", "<space>"):
+                control.bind(key, lambda e: self.show_names(e.widget, e))
+        self.update_names()
         for key in ("<Return>", "<KP_Enter>", "<space>"):
             button.bind(key, self.preview_contrast)
         for target in (self.search, self.items, button):
@@ -667,20 +671,22 @@ class PairDesktop(CommandDesktop):
             ("D", "Desktop", self.show_desktop),
         ))
 
-    def update_recent(self):
+    def update_names(self):
         button = self.recent_button
         if button is None:
             return
         if not self.apps:
+            self.pinned_button.place_forget()
             button.place_forget()
             return
         if not button.winfo_manager():
-            button.place(relx=.5, anchor="n")
-        enabled = self.ready_names and not self.dialog and not self.busy.get()
-        button.configure(state="normal" if enabled else "disabled")
+            button.place(relx=.5, x=4, anchor="nw")
+            self.pinned_button.place(relx=.5, x=-4, anchor="ne")
+        for widget, names in ((button, self.ready_names), (self.pinned_button, self.start_pins)):
+            enabled = names and not self.dialog and not self.busy.get()
+            widget.configure(state="normal" if enabled else "disabled")
 
-    def show_recent(self, event=None):
-        button = self.recent_button
+    def show_names(self, button, event=None):
         if (not self.apps or not self.switch_ready() or not button.winfo_viewable() or
                 button.instate(["disabled"]) or (event is not None and
                 (event.state & ~(0x02 | 0x10) or self.root.focus_get() is not button))):
@@ -688,17 +694,21 @@ class PairDesktop(CommandDesktop):
 
         # The three installed fixtures have unique initials. Keep command
         # history, document names and client-supplied text out of this menu.
+        pinned = button is self.pinned_button
+        kind = "Pinned" if pinned else "Recent"
+
         def registered():
             apps = {p.name: p for p in self.packages}
+            source = self.start_pins if pinned else self.ready_names
             try:
-                return [name for name in self.ready_names if name in apps and
+                return [name for name in source if name in apps and
                         self.catalog.registered(apps[name])]
             except (OSError, ValueError, Refused):
                 return []
 
         names = registered()
         if not names:
-            self.status.set("No recent apps are available. Check the installation in Start.")
+            self.status.set(f"No {kind.lower()} apps are available. Check the installation in Start.")
             return "break"
         original = self.filter.get(), self.selected()
 
@@ -707,7 +717,7 @@ class PairDesktop(CommandDesktop):
                     (self.filter.get(), self.selected()) != original):
                 return
             if registered() != names:
-                self.status.set("Recent apps changed. Check the installation in Start.")
+                self.status.set(f"{kind} apps changed. Check the installation in Start.")
                 return
             self.filter.set(name)
             self.search.icursor("end")
@@ -746,6 +756,7 @@ class PairDesktop(CommandDesktop):
         changes = {
             button: dict(style="Preview.TButton", text="Restore colors   Ctrl+Alt+H"),
             self.recent_button: dict(style="Preview.TButton"),
+            self.pinned_button: dict(style="Preview.TButton"),
             self.items.master: dict(background=paper),
             self.heading: dict(background=paper, foreground=ink),
             self.search: dict(style="Preview.TEntry"),
@@ -907,8 +918,21 @@ class PairDesktop(CommandDesktop):
 
         links = [("O", "Open", lambda: choose(self.open))]
         if not self.tasks:
+            pinned = pkg.name in self.start_pins
+
+            def pin_start():
+                if pinned != (pkg.name in self.start_pins):
+                    return
+                if pinned:
+                    self.start_pins.remove(pkg.name)
+                else:
+                    self.start_pins.append(pkg.name)
+                self.update_names()
+                self.status.set(("Unpinned from Start" if pinned else "Pinned to Start") + " · " + pkg.name)
+
             label = "Pin to taskbar" if adding else "Unpin from taskbar"
-            links.extend([("P", label, lambda: choose(self.toggle)),
+            links.extend([("S", "Unpin from Start" if pinned else "Pin to Start", lambda: choose(pin_start)),
+                          ("P", label, lambda: choose(self.toggle)),
                           ("U", "Uninstall", lambda: choose(self.uninstall))])
         return self.bar_menu(rows, links, require_focus=True, position=position)
 
@@ -1091,13 +1115,14 @@ class PairDesktop(CommandDesktop):
         restore = self.return_home and self.selected() == self.home_title
         self.return_home = False
         super().refresh()
-        if self.apps and self.ready_names:
+        if self.apps and (self.ready_names or self.start_pins):
             # A filtered-out name says nothing about registration. Retire
             # only missing entries that this search would otherwise show.
             query = self.filter.get().casefold()
             rows = self.items.get(0, "end")
-            self.ready_names = [n for n in self.ready_names if query not in n.casefold() or n in rows]
-            self.update_recent()
+            for names in (self.ready_names, self.start_pins):
+                names[:] = [n for n in names if query not in n.casefold() or n in rows]
+            self.update_names()
         # A shell shortcut belongs in Start only. Leave the package catalog
         # untouched so it cannot become an installer, pin or removal target.
         if self.apps and self.home_title and self.filter.get().casefold() in self.home_title.casefold():
@@ -1130,7 +1155,7 @@ class PairDesktop(CommandDesktop):
 
     def actions(self, *_):
         super().actions()
-        self.update_recent()
+        self.update_names()
         self.update_footer()
         if self.home_button:
             self.home_button.configure(state="disabled" if self.dialog or self.busy.get() else "normal")
@@ -1560,7 +1585,7 @@ class PairDesktop(CommandDesktop):
             if signal == "ready":
                 if self.home_button:
                     self.ready_names = [pkg.name] + [n for n in self.ready_names if n != pkg.name]
-                    self.update_recent()
+                    self.update_names()
                     self.switch_order.insert(0, (pkg, task))
                     self.notices.ready(pkg)
                 task.button = self.button(pkg.name, lambda: self.request(pkg, task))

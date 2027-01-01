@@ -693,7 +693,7 @@ def setup_change(pkg, *, install):
         if install:
             ui.double_click(pkg.installer)
         elif pkg == ORBIT:
-            item_menu(pkg, ["Open", "Pin to taskbar", "Uninstall"])
+            item_menu(pkg, ["Open", "Pin to Start", "Pin to taskbar", "Uninstall"])
             keys.press("u")
         else:
             ui.key(desk.remove, "space")
@@ -756,6 +756,7 @@ def setup_change(pkg, *, install):
 
 def check_item_actions():
     ui.key(desk.files, "Return")
+    assert not desk.pinned_button.winfo_viewable()
     keys.press("F10", 1)
     assert not desk.apps and not desk.dialog
     ui.key(desk.start, "Return")
@@ -768,7 +769,12 @@ def check_item_actions():
     rows.event_generate("<ButtonRelease-3>", x=20, y=rows.winfo_height() - 6)
     root.update()
     assert not desk.dialog and desk.selected() == desk.home_title
-    labels = ["Open", "Pin to taskbar", "Uninstall"]
+    labels = ["Open", "Pin to Start", "Pin to taskbar", "Uninstall"]
+    assert desk.pinned_button.instate(["disabled"])
+    item_menu(SPROUT, labels, pointer=True)
+    ui.choose(PEBBLE.name)
+    keys.press("s")
+    assert not desk.dialog and not desk.start_pins
     item_menu(SPROUT, labels, pointer=True)
     ui.choose(PEBBLE.name)
     keys.press("o")
@@ -791,7 +797,13 @@ def check_item_actions():
         item_menu(pkg, labels)
         keys.press("p")
         assert catalog.pinned(pkg) and not catalog.pinned(peer) and desk.pins[pkg].winfo_viewable()
-        item_menu(pkg, ["Open", "Unpin from taskbar", "Uninstall"])
+        item_menu(pkg, ["Open", "Pin to Start", "Unpin from taskbar", "Uninstall"])
+        keys.press("s")
+        assert catalog.pinned(pkg) and pkg.name in desk.start_pins
+        item_menu(pkg, ["Open", "Unpin from Start", "Unpin from taskbar", "Uninstall"])
+        keys.press("s")
+        assert catalog.pinned(pkg) and pkg.name not in desk.start_pins
+        item_menu(pkg, ["Open", "Pin to Start", "Unpin from taskbar", "Uninstall"])
         keys.press("p")
         assert not catalog.pinned(pkg) and not desk.pins[pkg].winfo_manager()
         item_menu(pkg, labels)
@@ -802,6 +814,14 @@ def check_item_actions():
         assert catalog.registered(pkg) and catalog.registered(peer)
         assert app.channels() == before and not desk.tasks and desk.recent == history
         print("PASS Start row pointer, Escape, Pin, Unpin and cancelled Uninstall", pkg.name)
+        item_menu(pkg, labels, pointer=True)
+        m = desk.dialog
+        m.event_generate("<ButtonRelease-1>", x=8, y=m.yposition(1) + 5)
+        root.update()
+        assert not catalog.pinned(pkg) and pkg.name in desk.start_pins
+    assert desk.start_pins == [SPROUT.name, PEBBLE.name] and not desk.ready_names
+    assert app.channels() == before and not desk.tasks and desk.recent == history
+    print("PASS Start pins separate from taskbar, changed selection refused, Sprout Pebble")
 
 
 def check_contrast():
@@ -3587,14 +3607,16 @@ def double_click_row(y):
     root.update()
 
 
-def check_recent(first, second):
+def check_recent(first, second, *, pinned=False):
     ui.search(second)
-    button = desk.recent_button
+    button = desk.pinned_button if pinned else desk.recent_button
     visible(button)
     assert desk.heading.winfo_rootx() + desk.heading.winfo_width() <= button.winfo_rootx()
-    assert button.winfo_rootx() + button.winfo_width() <= desk.contrast_button.winfo_rootx()
+    neighbor = desk.recent_button if pinned else desk.contrast_button
+    assert button.winfo_rootx() + button.winfo_width() <= neighbor.winfo_rootx()
     assert button.winfo_rooty() + button.winfo_height() <= desk.search.winfo_rooty()
-    expected = [second.name, first.name]
+    expected = [SPROUT.name, PEBBLE.name] if pinned else [second.name, first.name]
+    kind = "Pinned" if pinned else "Recent"
 
     def custody():
         return (app.channels(), desk.recent.copy(), desk.notices.messages.copy(),
@@ -3612,9 +3634,18 @@ def check_recent(first, second):
 
     before, query = custody(), desk.filter.get()
     keys.press("Down")
-    for target in (desk.contrast_button, button):
+    stops = [desk.contrast_button, desk.recent_button]
+    if pinned:
+        stops.append(button)
+    for target in stops:
         keys.press("Tab", 1)
         assert root.focus_get() == target
+    desk.busy.set(True)
+    try:
+        button.invoke()
+        assert not desk.dialog
+    finally:
+        desk.busy.set(False)
     keys.press("Return", 0x04)
     assert not desk.dialog
     keys.press("Return")
@@ -3638,13 +3669,13 @@ def check_recent(first, second):
         keys.press("Return")
     finally:
         desk.catalog = catalog
-    assert desk.status.get() == "Recent apps changed. Check the installation in Start."
+    assert desk.status.get() == f"{kind} apps changed. Check the installation in Start."
     assert (desk.filter.get(), desk.selected()) == (query, second.name) and custody() == before
     keys.press("KP_Enter")
     menu()
     keys.press("Down")
     keys.press("Return")
-    assert root.focus_get() == desk.items and desk.filter.get() == desk.selected() == first.name
+    assert root.focus_get() == desk.items and desk.filter.get() == desk.selected() == expected[1]
     assert desk.open_button.cget("text") == "Switch to" and custody() == before
     for event in ("Enter", "Motion", "ButtonPress-1", "ButtonRelease-1"):
         button.event_generate(f"<{event}>", x=8, y=8)
@@ -3654,9 +3685,11 @@ def check_recent(first, second):
     root.update()
     button.event_generate("<Leave>", x=-1, y=-1)
     assert not desk.dialog and not root.grab_current() and root.focus_get() == desk.items
-    assert desk.filter.get() == desk.selected() == second.name and custody() == before
-    assert desk.ready_names == expected and all(locked(p) for p in (first, second))
-    print("PASS recent apps", *expected, "Escape, registration change, keyboard and pointer, no requests")
+    assert desk.filter.get() == desk.selected() == expected[0] and custody() == before
+    assert desk.ready_names == [second.name, first.name] and all(locked(p) for p in (first, second))
+    assert desk.start_pins == [SPROUT.name, PEBBLE.name]
+    print("PASS pinned apps" if pinned else "PASS recent apps", *expected,
+          "Escape, registration change, keyboard and pointer, no requests")
 
 
 def check_start_switch(first, second):
@@ -3781,6 +3814,7 @@ def check_start_switch(first, second):
         switch(second, b, a, route)
         switch(first, a, b, route)
     check_recent(first, second)
+    check_recent(first, second, pinned=True)
     ui.search(second)
 
 
@@ -4456,7 +4490,10 @@ if __name__ == "__main__":
                 remaining.remove(pkg.name)
                 assert desk.ready_names == remaining, desk.ready_names
                 assert desk.recent_button.instate(["!disabled" if remaining else "disabled"])
+                pins = [PEBBLE.name] if pkg == SPROUT else []
+                assert desk.start_pins == pins and desk.pinned_button.instate(["!disabled" if pins else "disabled"])
                 print("PASS recent apps removed", pkg.name, "remaining", len(remaining))
+                print("PASS Start pins after removal", pkg.name, len(pins))
             if pkg == PEBBLE:
                 check_run_history(removed=True)
                 if desk.home_button:
