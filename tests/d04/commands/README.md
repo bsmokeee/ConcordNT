@@ -854,3 +854,15 @@ I limited completion to letters and digits in an ASCII prefix of the displayed a
 Use the [compact 150% recipe](#paired-desktop-at-1280-by-720) and run `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh`. The changed-row case replaces the displayed item under an open confirmation while keeping the same selected index. The guest also exercises cancellation, an edited query, a cleared selection, a new launch and restoration in both launch orders.
 
 Enter from the search field opened Sprout once and restored each hidden client in its respective run. The editor continued in the same unsaved buffer. I verified the 49 staged files, eleven launches, the expected lock refusal, three removals, package inventories, audits and Wine inputs. I normalized line endings and replaced random launch IDs with `<launch-id>`. I used Codex and the original MIT fixtures. This W03.05 check covers synthetic keyboard input on private Xvfb. Physical input, compositor focus, screen readers and Windows reference parity remain open.
+
+## Keep Run launch confirmation tied to the displayed entry
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8270339538) · [Confirmation](tasks.py) · [Checks](check_pair.py) · [Guest trace](run-consent.txt)
+
+In the paired guest, open Run with Win+R directly or from Search. Choose an installed app and press Enter. Cancel has focus. If the entry changes during review, Open now reports the change and returns to the edited field after OK. Press Enter again to review the current choice. This also applies when the new spelling resolves to the same app. Previously the launch path rechecked the original string alone.
+
+The paired shell checks that the Open button belongs to the current confirmation and that the confirmation still holds the local input grab. Run compares the exact text. Search keeps its query, rows and selection checks. Both refuse a new launch if the app now has a task. The existing registration and file checks still apply.
+
+Use the [compact 150% recipe](#paired-desktop-at-1280-by-720) and run `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh`. I moved the grab to the parent and invoked Open in direct Run, nested Run and Search. Each left the parent in control. After restoring the grab, I replaced the quoted Sprout file with Pebble in direct Run and with the uppercase Sprout title in nested Run. Both required a new confirmation. Escape preserved the outer Search query. The fixture changes the controls programmatically on private Xvfb. I did not observe a user typing through a modal prompt.
+
+I checked unchanged task channels and history on refusal, fresh launches in both orders, the same unsaved editor buffer and three removals. The trace normalizes line endings and random launch IDs. I used Codex with existing original MIT fixtures. W03.04 and W03.05 remain open for physical input, compositor focus, assistive technology and Windows reference comparison.

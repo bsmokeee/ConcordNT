@@ -111,12 +111,18 @@ class PairDesktop(CommandDesktop):
                 return "break"
 
             def start(self, title, value):
-                if not self.run and self.modal and self.owner.dialog is self.root:
-                    if (self.search_selection() != self.launch_selection or
-                            self.by_name[title] in self.owner.tasks):
-                        self.dismiss()
-                        self.error("The window or selection changed. Check Search again.")
-                        return
+                if (not self.modal or self.child or self.owner.busy.get() or
+                        self.owner.dialog is not self.root or self.accept.master is not self.modal or
+                        self.root.grab_current() is not self.modal or
+                        self.modal.master is not (self.run or self.root)):
+                    return
+                changed = (self.value.get() != value if self.run else
+                           self.search_selection() != self.launch_selection)
+                if changed or self.by_name[title] in self.owner.tasks:
+                    source = "Run" if self.run else "Search"
+                    self.dismiss()
+                    self.error(f"The window or selection changed. Check {source} again.")
+                    return
                 super().start(title, value)
 
             def review(self, value):
