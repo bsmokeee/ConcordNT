@@ -88,12 +88,12 @@ def check_return(lines, refused):
     start = lines.index("Pebble GTK edited") + 1
     stop = lines.index("Pebble GTK question 1, Keep editing focused")
     draft = lines[start:stop]
-    if any(s.startswith("PASS output mute") for s in lines[:start] + lines[stop:]):
-        raise ValueError("Unexpected output mute record outside the unsaved note")
+    if any(s.startswith(("PASS output mute", "PASS volume label")) for s in lines[:start] + lines[stop:]):
+        raise ValueError("Unexpected sound control record outside the unsaved note")
     banner = "PASS notifications Pebble banner and Win+A return"
     returned = "PASS blocked Sprout, no task or history, keyboard return to Pebble"
     events = ("PASS notifications ", "PASS blocked ", "PASS Start row ", "PASS Win+B ",
-              "PASS simulated sound", "PASS output mute", "PASS Rain Garden",
+              "PASS simulated sound", "PASS output mute", "PASS volume label", "PASS Rain Garden",
               "PASS client focus ", "PASS Alt+Tab ", "PASS Alt+Esc ", "PASS Task View Escape",
               "PASS Search Restore ", "PASS Run Restore ")
     observed = [s for s in draft if s.startswith(events) or "--taskbar" in s]
@@ -102,6 +102,8 @@ def check_return(lines, refused):
         "PASS Start row Open only beside a running client Sprout",
         "PASS Rain Garden edge and stone blocked, first drop at move 2",
         "PASS simulated sound, keyboard Headphones 55 and Escape to Pebble",
+        "PASS volume label, reopened muted at 55, adjusted muted to 56, Enter unmuted at 56",
+        "PASS volume label, Speakers clear at zero, pointer toggled at 100, Headphones muted",
         "PASS output mute, Space kept Headphones 55 muted, pointer restored Speakers 100",
         "PASS simulated sound, pointer Speakers 0 to 100, Headphones 55, both tasks intact",
         "PASS notifications Pebble quiet and clear",
@@ -257,7 +259,7 @@ def main():
             sys.exit("Cannot build the plan from regular checkout files")
         return
     if len(sys.argv) != 2 or not re.fullmatch(r"[a-z0-9-]+\.txt", sys.argv[1]):
-        sys.exit("Supply --plan or one trace name such as mute-compact100.txt")
+        sys.exit("Supply --plan or one trace name such as volume-compact100.txt")
     path = COMMANDS / sys.argv[1]
     try:
         if path.resolve(strict=True) != path or not path.is_file():
