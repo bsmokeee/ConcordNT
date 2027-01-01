@@ -16,7 +16,7 @@ At [344713f](https://github.com/bsmokeee/ConcordNT/tree/344713f5c46fa336b2ea0aef
 
 ## Handoff
 
-I reused the [existing dialogs](../shell.py) through their program list and resolver. Their defaults still describe the [console lab](../README.md). The [installed extension](commands.py) supplies a list of registered identities at panel opening. Installed commands accept only exact ASCII app names and installed basenames, ignoring case and allowing a single pair of surrounding quotes. Browse returns a quoted basename. The panel keeps the internal installation path out of the command field and confirmation. A command line, installer, unmatched quote or arbitrary path has no route. Neither the text box nor the history supplies process arguments.
+I reused the [existing dialogs](../shell.py) through their program list and resolver. Their defaults still describe the [console lab](../README.md). The [installed extension](commands.py) supplies a list of registered identities at panel opening. The base installed panel accepts exact ASCII app names and installed basenames, ignoring case and allowing a single pair of surrounding quotes. The paired Home panel also accepts [two fixed Local AppData aliases](#local-appdata-in-run-and-search). Browse returns a quoted basename. The panel keeps the internal installation path out of the command field and confirmation. A command line, installer, unmatched quote or arbitrary path has no route. Neither the text box nor the history supplies process arguments.
 
 Review and acceptance both recheck the catalog. Approval selects one matching Start row and uses its existing launcher, profile lock and cooperative readiness check. The search and Run buttons disable while the single worker is occupied. Successful Run values stay in memory for up to eight distinct choices, most recent first. A stale value can remain in the list after uninstall. It must pass the current resolver before it can run.
 
@@ -900,3 +900,15 @@ Both keys check the active field, keyboard focus and the local grab. Caps Lock a
 Use the [compact 150% recipe](#paired-desktop-at-1280-by-720) and run `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh`. I checked all three routes with Ctrl+Shift, a released grab, both lock bits, cancellation and a second review. The edited-entry and displaced-confirmation checks still run. I checked that dismissal preserved the task channels and history.
 
 I used Codex with the original MIT fixtures. The trace normalizes line endings and random launch IDs. These W03.04 and W03.05 checks use synthetic key events on private Xvfb. They cover the two text fields. Hardware key maps, assistive technology and reference Windows behavior remain unverified.
+
+## Local AppData in Run and Search
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8271717156) · [Resolver](tasks.py) · [Checks](check_pair.py) · [Guest trace](local-folder.txt)
+
+In the paired shell, use Win+R or Win+S after installation. Type `%LOCALAPPDATA%\Sprout.exe` or `"%LOCALAPPDATA%\Orbit.exe"` and press Enter. Both accept ASCII case changes and one pair of quotes. Review the app name and installed filename. Cancel has focus. An open app offers Switch or Restore and switch. Changing the entry while reviewing it requires a new confirmation.
+
+The [Sprout installer](../../d03/fixture.c) and [Orbit installer](../../d03/orbit.wxs) both target [Local AppData](https://learn.microsoft.com/en-us/windows/win32/shell/knownfolderid#folderid_localappdata). I matched those two complete spellings to their registered filenames. The usual catalog check runs again at confirmation. The resolver reads no host environment values and never opens the typed path. General variable expansion, subfolders, other locations, arguments and installer names remain unsupported. The native Pebble fixture keeps its existing name.
+
+Run the [compact 150% recipe](#paired-desktop-at-1280-by-720) with `timeout -k 10 860 /bin/bash /lab/tests/d04/commands/run.sh`. I checked six unsupported inputs and an edit from the alias to the same basename in each field. Nested Run restored the same Sprout window. Orbit launched beside Pebble and kept its quoted entry in Run history. An initial check mistook Pebble’s removal for Orbit’s. I separated their checks and verified Orbit’s registration at both steps. Its entry still reached confirmation after Pebble’s removal and reported no match after Orbit’s own removal.
+
+I used Codex with the existing MIT fixtures. The trace normalizes line endings and random launch IDs. This W03.04 and W03.05 evidence uses synthetic input on private Xvfb. It covers the local catalog only. Physical input, accessibility and Windows reference behavior remain open.

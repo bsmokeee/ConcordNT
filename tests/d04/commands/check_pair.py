@@ -15,6 +15,8 @@ from native import PEBBLE
 from tasks import PairDesktop
 
 ui, keys = app.ui, app.task
+SPROUT_ALIAS = r'%localappdata%\sPrOuT.ExE'
+ORBIT_ALIAS = r'"%LOCALAPPDATA%\Orbit.exe"'
 
 
 class ObservedPair(PairDesktop):
@@ -1628,6 +1630,36 @@ def check_search_prefix():
     print("PASS Search prefix cancel, changed text and row, ambiguous, substring, Home and Run refusals")
 
 
+def check_local_folder():
+    before = app.channels(), desk.recent.copy(), desk.filter.get(), desk.selected()
+    for run in (False, True):
+        panel = app.shortcut("r" if run else "s")
+        field, value = (panel.entry, panel.value) if run else (panel.search, panel.query)
+        for text in (r'%APPDATA%\Sprout.exe', r'%LOCALAPPDATA%\Pebble',
+                     r'%LOCALAPPDATA%\sub\Sprout.exe', r'%LOCALAPPDATA%\Sprout Setup.exe',
+                     SPROUT_ALIAS + " extra", '"' + SPROUT_ALIAS):
+            value.set(text)
+            keys.press("Return")
+            assert panel.modal.title() == ("Run" if run else "Search")
+            assert root.focus_get().cget("text") == "OK"
+            keys.press("Escape")
+            assert root.focus_get() == field and value.get() == text
+        value.set(SPROUT_ALIAS)
+        keys.press("Return")
+        assert panel.modal.title() == "Open program" and root.focus_get() == panel.decline
+        assert panel.label.get().splitlines()[:2] == ["Open Sprout?", "Sprout.exe"]
+        value.set("Sprout.exe")
+        panel.accept.invoke()
+        root.update()
+        assert panel.modal.title() == ("Run" if run else "Search")
+        keys.press("Escape")
+        assert root.focus_get() == field and value.get() == "Sprout.exe"
+        keys.press("Escape")
+        assert not desk.dialog and not desk.tasks and not desk.pending
+        assert (app.channels(), desk.recent, desk.filter.get(), desk.selected()) == before
+    print("PASS Local AppData exact alias, edited selection and six refusals in Search and Run")
+
+
 def check_launch_consent():
     before = app.channels(), desk.recent.copy(), desk.filter.get(), desk.selected()
     for route in ("Run", "nested Run", "Search"):
@@ -2431,7 +2463,7 @@ def check_command_switch(first, second, *, run):
             if nested:
                 keys.press("r", 0x40)
             assert root.focus_get() == panel.entry and root.grab_current() == panel.run
-            panel.value.set(f'"{catalog.target(pkg).name}"')
+            panel.value.set(SPROUT_ALIAS if nested and pkg == SPROUT else f'"{catalog.target(pkg).name}"')
         else:
             panel.query.set(pkg.name[:3])
             root.update()
@@ -2509,6 +2541,9 @@ def check_command_switch(first, second, *, run):
         assert locked(first) and locked(second)
         assert (app.channels(), desk.recent, desk.notices.messages, desk.filter.get()) == before
         print("PASS", source, label, pkg.name, "same window, locks and history")
+        if run and restoring and pkg == SPROUT:
+            assert panel.value.get() == SPROUT_ALIAS
+            print("PASS nested Run Local AppData restored existing Sprout")
         if not run and restoring:
             print("PASS Search prefix Enter restored", pkg.name)
 
@@ -2727,13 +2762,34 @@ def overlap(first, second, retired=None):
     return a
 
 
+def check_orbit_history(*, removed):
+    before = app.channels(), desk.recent.copy(), desk.filter.get(), desk.selected()
+    assert catalog.registered(ORBIT) == (not removed)
+    panel = app.shortcut("r")
+    assert root.focus_get() == panel.entry and panel.value.get() == ORBIT_ALIAS
+    keys.press("Return")
+    if removed:
+        assert panel.modal.title() == "Run" and root.focus_get().cget("text") == "OK"
+        assert any(isinstance(w, tk.Label) and w.cget("text").startswith("No installed match.")
+                   for w in panel.modal.winfo_children())
+    else:
+        assert panel.modal.title() == "Open program" and root.focus_get() == panel.decline
+        assert panel.label.get().splitlines()[:2] == ["Open Orbit?", "Orbit.exe"]
+    keys.press("Escape")
+    assert root.focus_get() == panel.entry and panel.value.get() == ORBIT_ALIAS
+    keys.press("Escape")
+    assert not desk.dialog and not desk.tasks and not desk.pending and not root.grab_current()
+    assert (app.channels(), desk.recent, desk.filter.get(), desk.selected()) == before
+    print("PASS Orbit Local AppData history", "removed" if removed else "installed")
+
+
 def check_run_history(*, removed):
     before = app.channels(), desk.recent.copy(), desk.filter.get(), desk.selected()
     panel = app.shortcut("r")
     entry = panel.entry
     names = tuple(desk.recent)
     pebble = f'"{catalog.target(PEBBLE).name}"'
-    assert names[:2] == ('"Orbit.exe"', pebble)
+    assert names[:2] == (ORBIT_ALIAS if desk.home_button else '"Orbit.exe"', pebble)
     assert panel.value.get() == names[0] and root.focus_get() == entry
     assert catalog.registered(PEBBLE) == (not removed)
 
@@ -2991,7 +3047,7 @@ def msi_pair():
     before = app.channels()
     history = desk.recent.copy()
     editor = start(PEBBLE)
-    value = '"Orbit.exe"'
+    value = ORBIT_ALIAS if desk.home_button else '"Orbit.exe"'
     confirm(ORBIT, "Run", value)
     orbit = desk.tasks[ORBIT]
     assert opening[orbit] == history and orbit.history == value
@@ -3099,6 +3155,7 @@ if __name__ == "__main__":
             check_start_controls()
             check_item_actions()
             check_search_prefix()
+            check_local_folder()
             check_launch_consent()
         old_sprout = overlap(SPROUT, PEBBLE)
         overlap(PEBBLE, SPROUT, old_sprout)
@@ -3127,6 +3184,10 @@ if __name__ == "__main__":
             assert not catalog.registered(pkg)
             if pkg == PEBBLE:
                 check_run_history(removed=True)
+                if desk.home_button:
+                    check_orbit_history(removed=False)
+            if pkg == ORBIT and desk.home_button:
+                check_orbit_history(removed=True)
         assert not keys.errors
         print("PASS eleven launches, all three removals")
     finally:
