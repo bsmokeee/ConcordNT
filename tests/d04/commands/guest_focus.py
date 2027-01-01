@@ -70,11 +70,11 @@ def garden_key(target, move):
     _send_keys(target, (code[move],))
 
 
-def focus_note(root):
-    """Supply focus for the fixed editor input test after Keep editing."""
+def focused_note(root):
+    """Read the focused editor on the guest display without moving focus."""
     from native import PEBBLE
 
-    return _window(root, PEBBLE, transfer=True, editor=True)
+    return _window(root, PEBBLE, transfer=False, editor=True)
 
 
 def note_key(target, step):
@@ -114,13 +114,12 @@ def _window(root, pkg, *, transfer, change=None, question=False, editor=False):
     from native import PEBBLE
 
     guest()
-    if question and editor:
+    if editor and (pkg is not PEBBLE or transfer or change is not None):
         return False
-    if (question or editor) and (pkg is not PEBBLE or not transfer or change is not None):
+    if question and (pkg is not PEBBLE or not transfer or change is not None):
         return False
-    if ((pkg is not SPROUT and pkg is not ORBIT and
-         (pkg is not PEBBLE or (transfer and not (question or editor)))) or
-            root.focus_get() is None or
+    if ((pkg is not SPROUT and pkg is not ORBIT and (pkg is not PEBBLE or (transfer and not question))) or
+            (not editor and not question and root.focus_get() is None) or
             "concordnt.paired-home=1" not in Path("/proc/cmdline").read_text().split()):
         return False
 
@@ -214,11 +213,11 @@ def _window(root, pkg, *, transfer, change=None, question=False, editor=False):
                 elif (question or editor) and title == b"Pebble - Unsaved note":
                     dialogs.append(window)
                 free(buf)
-        if len(matches) != 1 or focused() not in (shell, frame):
+        if len(matches) != 1:
             return False
         target, above = matches[0], word(0)
-        if editor and (dialogs or not bounds(target)):
-            return False
+        if editor:
+            return target if not dialogs and bounds(target) and focused() == target else False
         if question:
             if len(dialogs) != 1 or not bounds(target) or not bounds(dialogs[0]):
                 return False
@@ -231,6 +230,12 @@ def _window(root, pkg, *, transfer, change=None, question=False, editor=False):
             finally:
                 free(buf)
             target = dialogs[0]
+            # Leave a focused modal alone. Only supply a transfer from
+            # the shell when the private display still needs one.
+            if focused() == target:
+                return target
+        if root.focus_get() is None or focused() not in (shell, frame):
+            return False
         if not transfer:
             current = bounds(target)
             if not current:
@@ -252,6 +257,6 @@ def _window(root, pkg, *, transfer, change=None, question=False, editor=False):
         if not (accepted(send(display, 2, target, 0)) and
                 accepted(stack(display, target, 1 << 6, byref(above))) and focused() == target):
             return False
-        return target if question or editor else True
+        return target if question else True
     finally:
         disconnect(display)

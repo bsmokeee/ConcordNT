@@ -1198,3 +1198,20 @@ Pebble creates the initial three-line sample in memory and places the caret at o
 On compact 150% my first activation request after Keep editing failed the desktop switch check. The second attempt stopped at the existing Win32-only focus helper. Both stopped before typing. I kept the [ordinary switch policy](tasks.py) and added a test-only focus transfer to one mapped Pebble window on bare Xvfb. It refuses while a close question exists. After typing, the driver returns to Pebble’s taskbar button. Automatic focus return after the dialog remains open.
 
 I used Codex and the existing MIT fixtures. Earlier note-only runs without paired activation still insert `!` directly into the buffer. Run this check only on the disposable guest’s private Xvfb display with trusted fixtures. Physical keyboards, input methods, assistive technology, saving and crash recovery remain open.
+
+## Keep editing without a second switch
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8277893977) · [Pebble](../native/pebble.c) · [Focus checks](guest_focus.py) · [Installed desktop review](../README.md#review-the-installed-desktop)
+
+Use the [Rain Garden guest options](#play-rain-garden-and-return-to-the-draft). Try to close Pebble from the taskbar after playing. On the first question, Tab to Discard and press Escape. On the second, press Enter on Keep editing. Both actions should put the caret back on line two at offset 10. Type **s**, press **Backspace**, then type **s** again. There is no intervening click or task switch. The third question still checks deliberate Discard.
+
+In this paired fixture, Pebble requests focus once after dismissing the modal. It checks the mapped, active GTK view, original buffer, text and caret before acknowledging the return. The driver remembers the editor’s X window before each question and requires the same window twice. It checks the X server’s keyboard target after each dismissal and before and after every [edit](#type-after-returning-to-the-note). The editor check cannot set focus. It refuses with an outstanding question. The driver can still focus the taskbar for the next action and the matching dialog when necessary on the private display.
+
+My first four compact 150% attempts stopped at the focus check. In the diagnostic runs GTK and the X server agreed on Pebble while Tk still reported its root or the invoking Close button, even after a wait. I removed the extra transfer to the shell during the question. The check now permits only the old Close button or no local Tk focus, with no shell dialog or grab. The Close button must receive zero key presses during the three edits. Each key must produce its exact change in Pebble.
+
+| Shell scale | 1280 × 720 | 1920 × 1080 |
+| --- | --- | --- |
+| 100% | [Compact trace](kept-compact100.txt) | [Wide trace](kept-wide100.txt) |
+| 150% | [Compact trace](kept-compact150.txt) | [Wide trace](kept-wide150.txt) |
+
+I used Codex with the existing MIT fixtures. The result covers the trusted private guest with synthetic input. Competing clients, hardware input, compositor behavior, assistive technology, saving and crash recovery remain open.

@@ -142,12 +142,16 @@ def check(text):
         "PASS Pebble keyboard refused without question",
         "Pebble GTK question 1, Keep editing focused",
         "Pebble GTK Escape on Discard",
+        "Pebble GTK returned to line 2 offset 10",
         "Pebble GTK kept",
+        "PASS editor regained focus after dismiss",
         "PASS Pebble close decision 1 dismiss one request, Sprout untouched",
         "Pebble GTK question 2, Keep editing focused",
         "Pebble GTK Enter on Keep editing",
         "Pebble GTK chose Keep editing",
+        "Pebble GTK returned to line 2 offset 10",
         "Pebble GTK kept",
+        "PASS editor regained focus after keep",
         "PASS Pebble close decision 2 keep one request, Sprout untouched",
         "Pebble GTK typing",
         "Pebble GTK typed",
@@ -173,7 +177,8 @@ def check(text):
     decisions = ("Pebble GTK question", "Pebble GTK kept", "PASS Pebble close decision",
                  "PASS Pebble keyboard", "Pebble GTK Escape", "Pebble GTK Enter",
                  "Pebble GTK Space", "Pebble GTK chose", "Pebble GTK typ",
-                 "Pebble GTK eras", "Pebble GTK continued", "PASS focused editor")
+                 "Pebble GTK eras", "Pebble GTK continued", "PASS focused editor",
+                 "Pebble GTK returned", "PASS editor regained focus")
     if [s for s in lines if s in milestones or s.startswith(decisions) or " uninstall exit " in s] != milestones:
         raise ValueError("Missing, duplicated or out-of-order lifecycle evidence")
     check_return(lines, refused)
