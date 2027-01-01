@@ -1,6 +1,6 @@
 # D04 · Run and search for installed apps
 
-Start with [the long taskbar hints](#keep-long-taskbar-hints-on-screen) for keyboard and display measurements and [the checkout comparison](#check-a-compact-run-against-a-checkout) to check recorded inputs.
+Start with [taskbar keyboard focus](#keyboard-focus-at-the-clock-and-desktop-edge) for the current display checks, [long hints](#keep-long-taskbar-hints-on-screen) for the label comparison and [the checkout comparison](#check-a-compact-run-against-a-checkout) for the recorded inputs.
 
 [Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8248012661) · [Shell #27](https://github.com/bsmokeee/ConcordNT/issues/27) · [Mixed catalog](../native/README.md)
 
@@ -1012,7 +1012,7 @@ At 150% the unwrapped widths differed by 1–3 px between displays. The wrapped 
 2. Tab once more to the first running app. Use Shift+Tab to revisit the three hints and return to Start. Hover over each icon and leave it. Focus stays on Start.
 3. Tab to Search. Enter opens the search field. Escape returns to the same button. The check restores the original captions and focus. It compares the button positions and widths, selection, filter, history, launch directories and task requests with their initial values.
 
-I used the [same four boot options](#compare-both-installed-desktop-sizes-and-scales) with one rebuilt image. Both launch orders must produce the same readings. To compare the new traces and check their inputs at this revision, run the following from the repository root.
+I used the [same four boot options](#compare-both-installed-desktop-sizes-and-scales) with one rebuilt image. Both launch orders must produce the same readings. To compare these traces and check their inputs at [fa7cabe](https://github.com/bsmokeee/ConcordNT/tree/fa7cabeb2beaf3d9c7b2d462ff489aba5f106394), run the following from the repository root.
 
 ```sh
 python3 -I -B tests/d04/commands/evidence/compare_bars.py --display-grid labels
@@ -1025,3 +1025,34 @@ done
 The earlier `--display-grid` option still compares [the original traces](https://github.com/bsmokeee/ConcordNT/tree/dd228563b98ac6849fba9771cfc97787da6010f2/tests/d04/commands). Use their own checkout for input verification.
 
 I used Codex, original MIT samples and synthetic input under private Xvfb. The test supplies three German descriptions to the existing buttons. It leaves the default interface in English. Locale selection, other writing systems, screen readers, high contrast, reduced motion and comparisons against Windows remain open.
+
+## Keyboard focus at the clock and desktop edge
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8273468653) · [Button style](tasks.py) · [Pixel checks](check_pair.py) · [Comparison](evidence/compare_bars.py) · [W03.03 and W03.07](https://github.com/bsmokeee/ConcordNT/issues/88)
+
+With Sprout and Pebble running, focus the first task. Press Win+B to reach the clock, Right to reach Notifications and Tab to reach Show desktop. The test returns focus to the first task when the measurement finishes. The existing checks also exercise both flyouts, Escape, arrow navigation and skipping a disabled clock.
+
+I changed the focused border from dark blue to black on enabled taskbar buttons. The minimum focus contrast for the ten samples from the [previous guest](https://github.com/bsmokeee/ConcordNT/tree/fa7cabeb2beaf3d9c7b2d462ff489aba5f106394/tests/d04/commands) rose from 4.49:1 to 7.48:1. The new status samples also measured 7.48:1 in each launch order. There was no earlier pixel measurement for the status controls.
+
+| Guest trace | Scale | Clock pixels | Notifications pixels | Show desktop pixels |
+| --- | ---: | ---: | ---: | ---: |
+| [1280 × 720](contrast-compact100.txt) | 100% | 344 | 208 | 220 |
+| [1280 × 720](contrast-compact150.txt) | 150% | 524 | 308 | 316 |
+| [1920 × 1080](contrast-wide100.txt) | 100% | 344 | 208 | 220 |
+| [1920 × 1080](contrast-wide150.txt) | 150% | 524 | 308 | 316 |
+
+Each number counts sampled border pixels on one button. The guest compares two rows or columns at each edge, omitting the corners, against those same pixels without keyboard focus. It checks the unrounded ratio against a 7:1 target, button position and size, movement of the border between controls, and restoration of the idle appearance. The center scan skips the changing clock text. The test saves no screen images.
+
+An initial keyboard test also sent pointer Leave events. Two 1280 × 720 runs at 100% stopped at the later Show desktop check. A diagnostic run recorded an enabled button, a hover and a visible hint while Search had focus. I removed the synthetic pointer events from the keyboard sample, checked the absence of a hover and hint after focus returned, and retained the later edge assertion and separate pointer test. I rebuilt the image and reran all four settings.
+
+Use the [same four boot options](#compare-both-installed-desktop-sizes-and-scales) with the current checkout. Then run these checks from the repository root.
+
+```sh
+python3 -I -B tests/d04/commands/evidence/compare_bars.py --display-grid contrast
+for name in compact100 compact150 wide100 wide150
+do
+    python3 -I -B tests/d04/commands/evidence/verify_pair.py "contrast-$name.txt" || exit 1
+done
+```
+
+I used Codex, original MIT samples and a private 24-bit Xvfb display. The measurement covers the change at the sampled pixels. Contrast against surrounding surfaces, a full high contrast theme, assistive technology, physical input and comparisons with Windows remain open.

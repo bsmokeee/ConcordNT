@@ -249,7 +249,7 @@ class PairDesktop(CommandDesktop):
         self.home_button.tkraise(self.start)
         # Recolor the existing two Clam border lines. Keep the button size,
         # label, transparent emblem and interior focus mark unchanged.
-        edge = [("focus", "!disabled", "#003366")]
+        edge = [("focus", "!disabled", "#000000")]
         ttk.Style(self.root).map("Bar.TButton", bordercolor=edge, lightcolor=edge, darkcolor=edge)
         for button in (self.start, self.home_button, self.files, *self.pins.values()):
             button.configure(style="Bar.TButton")

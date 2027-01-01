@@ -124,12 +124,30 @@ def compare_hints(traces):
                 require(compact[key] == position, "hint moved or changed height at the same scale")
 
 
+def compare_focus(reference, current):
+    # Compare the unchanged samples across boots. The status area has
+    # no measured baseline, so check it against the target separately.
+    previous = re.findall(r"^PASS focus border (.+?) (\d+) pixels, minimum ([\d.]+)$", reference, re.M)
+    measured = re.findall(r"^PASS focus border (.+?) (\d+) pixels, minimum ([\d.]+)$", current, re.M)
+    require(len(previous) == len(measured) == 10, "missing focus control")
+    for old, new in zip(previous, measured):
+        require(old[:2] == new[:2] and float(old[2]) == 4.49 and 7 <= float(new[2]) <= 21,
+                "focus control or contrast changed")
+    rows = [s for s in current.splitlines() if s.startswith(("PASS status focus", "PASS Win+B arrows"))]
+    require(len(rows) == 8 and rows[:3] == rows[4:7], "status focus records differ by launch order")
+    for end, pair in ((3, "Sprout Pebble"), (7, "Pebble Sprout")):
+        require(rows[end] == f"PASS Win+B arrows, both panels, Escape and Tab {pair}", "status order")
+    for control, row in zip(("Clock", "Notifications", "Show desktop"), rows):
+        match = re.fullmatch(rf"PASS status focus border {control} (\d+) pixels, minimum ([\d.]+)", row)
+        require(match and int(match[1]) > 0 and 7 <= float(match[2]) <= 21, "status focus contrast")
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     choice = parser.add_mutually_exclusive_group()
     choice.add_argument("--local-folder", action="store_true", help="Compare the installed Local AppData runs")
-    choice.add_argument("--display-grid", nargs="?", choices=("display", "labels"), const="display",
-                        help="Compare both sizes at both scales, optionally with long icon labels")
+    choice.add_argument("--display-grid", nargs="?", choices=("display", "labels", "contrast"),
+                        const="display", help="Compare a recorded four-display workflow")
     args = parser.parse_args()
     folder = Path(__file__).resolve().parent.parent
     if args.display_grid:
@@ -137,8 +155,14 @@ if __name__ == "__main__":
         traces = {name: (folder / f"{args.display_grid}-{name}.txt").read_text(encoding="utf-8")
                   for name in labels}
         measurements = compare_grid(*traces.values())
-        if args.display_grid == "labels":
+        if args.display_grid in ("labels", "contrast"):
             compare_hints(traces)
+        if args.display_grid == "contrast":
+            controls = [(folder / f"labels-{name}.txt").read_text(encoding="utf-8") for name in labels]
+            for before, after in zip(compare_grid(*controls), measurements):
+                require(before[:4] == after[:4], "taskbar dimensions changed")
+            for reference, current in zip(controls, traces.values()):
+                compare_focus(reference, current)
     else:
         labels = ("100%", "150%")
         small, large = (("local-folder-100.txt", "local-folder.txt") if args.local_folder
