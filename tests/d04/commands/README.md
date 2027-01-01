@@ -1542,3 +1542,25 @@ I checked both labels against the pane edges, heading and next control. I sample
 | 150% | [Compact trace](contrastbutton-compact150.txt) | [Wide trace](contrastbutton-wide150.txt) |
 
 I used Codex and original MIT fixtures with synthetic input in the [offline guest](../README.md#plan-fresh-installed-desktop-runs). This lab control makes the local preview visible. Its placement departs from the reference shell. Physical input, assistive technology and system-wide preferences remain open.
+
+## Choose a recent app in Start
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8290794184) · [Shell](tasks.py) · [Guest checks](check_pair.py) · [Installed check](../README.md#review-the-installed-desktop)
+
+Open Start and click **Recent apps**. From a selected row, press Shift+Tab twice to reach the same button. Open the menu with Enter. Use the arrows and Enter, press an underlined initial or click a name. Escape returns to the button without changing the search. A choice puts the name in the filter and focuses the result. Press Enter on that row to [open or switch](#switch-directly-from-start-results).
+
+The menu starts disabled and appears only in Start. A ready signal moves that app to the front once. Switching windows leaves the order alone. The menu uses the lab's three installed app names in memory for this session. It keeps Run commands, paths and document titles out of the menu. The shell checks registration both when opening the menu and when applying the choice.
+
+| Guest action | Observation |
+| --- | --- |
+| Open Sprout then Pebble, then repeat in reverse | The newest launch came first in each menu. The second pair kept the unsaved draft. |
+| Withdraw a registration between opening and choosing | The shell explained the change and kept the filter and selected row. |
+| Choose each running app by keyboard or pointer | Focus moved to the result. Neither client received a request. Both locks, channels, notices and Run history stayed intact. |
+| Remove Sprout, Pebble and Orbit | The session list shrank from three to zero. The button became unavailable again. |
+
+| Shell scale | 1280 × 720 | 1920 × 1080 |
+| --- | --- | --- |
+| 100% | [Compact trace](startrecent-compact100.txt) | [Wide trace](startrecent-wide100.txt) |
+| 150% | [Compact trace](startrecent-compact150.txt) | [Wide trace](startrecent-wide150.txt) |
+
+I used Codex and original MIT fixtures in the [offline guest](../README.md#plan-fresh-installed-desktop-runs). I checked the button and local menu fit and separated the grab, busy and modified-key checks for the [contrast preview](#find-the-contrast-button-from-either-list). The recent menu is a lab shortcut. The full Start layout, recent documents, physical input and assistive technology remain open.
