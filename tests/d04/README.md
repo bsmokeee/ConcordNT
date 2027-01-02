@@ -17,6 +17,7 @@ The check reads recorded guest results without starting a desktop, installing pa
 | Installation from Explorer, consent, closing and removal | [Explorer and installed tasks](installed/README.md) and [setup and removal records](commands/README.md#check-setup-and-removal-in-order) |
 | Opening an installed app from Start, Run or desktop search | [Three routes](commands/README.md#three-routes) |
 | Choosing a recent app or changing contrast in Start | [Recent apps](commands/README.md#choose-a-recent-app-in-start) and [contrast button](commands/README.md#find-the-contrast-button-from-either-list) |
+| Checking what stays visible when the editor opens | [Start, the editor and the ready notification](commands/README.md#what-the-editor-covers-in-start) |
 | Switching between a Windows app and a native editor without losing edits | [Unsaved note](commands/README.md#return-to-an-unsaved-note) and [keyboard switcher](commands/README.md#keyboard-window-switcher) |
 | Recovering from a failed launch while editing, then switching between apps | [Return to the draft](commands/README.md#review-the-interrupted-edit) |
 | Switching from an unsaved note into a Win32 puzzle and back | [Rain Garden walkthrough](commands/README.md#play-rain-garden-and-return-to-the-draft) |

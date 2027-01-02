@@ -1690,3 +1690,29 @@ I used the same offline guest and MIT fixtures with Codex. The [runner](run.sh) 
 The [trace check](evidence/verify_pair.py) requires the client session in order at the end of each run, plus a GTK ready record for each of the six Pebble launches. All four displays emitted the same two Mesa warnings about missing DRI3 acceleration before the last blank buffer. The check accepts that pair together in that position or no warnings there. I checked all three entry options and 46 argument, flag and environment refusals separately.
 
 These are synthetic inputs. The driver selects the installer and invokes the removal control directly. It sets focus on the opening list, Start, the taskbar close button and the final list. It checks the other focus changes before continuing. A missing window probe alone would be ambiguous, so I also check process completion and lock release. Human navigation across windows, a visible display connection and physical accessibility remain open.
+
+## What the editor covers in Start
+
+I found two overlaps on every display in the [private client exercise](#close-the-editor-before-exiting-the-desktop). The process, lock and keyboard checks all passed. They couldn't tell me whether another window or a notification covered the controls.
+
+- **Start and window placement** · After **peb** selected Pebble, I could see the filter, result and **Open**. After launch the GTK window started at (0, 0) on bare Xvfb. Its 320 × 160 rectangle was entirely white, covering the start of the heading, the query and the selected name. At 150% only “apps” remained of the heading. The [blank editor](../native/pebble.c) had no visible frame to separate it from the white list. Start itself used the full shell instead of the centered panel in [#83](https://github.com/bsmokeee/ConcordNT/issues/83).
+- **Notification placement** · “Pebble is ready.” covered part of **High contrast** and its shortcut. The [notification](notices.py) anchors to the top right of the same header. The button was readable before launch. I didn't test clicking through the banner or infer that the shortcut failed.
+- **Return path** · The focused close button, **Close Pebble** hint, clock and “Close the running apps first.” stayed visible. The full-width taskbar showed the ConcordNT mark and a centered group. **Setup files** and **Hide Pebble** were still text buttons. Space closed the editor once, then the removal prompt and idle exit worked.
+
+| Guest | Taskbar top / height | Focused close button x, y / size | Pixels changed inside editor bounds | Notice x, y / size |
+| --- | --- | --- | ---: | --- |
+| 1280 × 720 at 100% | 672 / 48 | 814, 683 / 30 × 26 | 9,188 | 1140, 12 / 122 × 21 |
+| 1280 × 720 at 150% | 657 / 63 | 895, 670 / 42 × 36 | 12,017 | 1085, 12 / 177 × 28 |
+| 1920 × 1080 at 100% | 1032 / 48 | 1134, 1043 / 30 × 26 | 9,189 | 1780, 12 / 122 × 21 |
+| 1920 × 1080 at 150% | 1017 / 63 | 1215, 1030 / 42 × 36 | 11,997 | 1725, 12 / 177 × 28 |
+
+### Recheck the two views
+
+For [this assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8295832460) I used Codex and the existing MIT fixtures at [#240](https://github.com/bsmokeee/ConcordNT/pull/240). I kept the frames and archives private. The [installed check](../README.md#review-the-installed-desktop) reads the original journey traces. It doesn't run this additional visual check.
+
+1. In four fresh offline guests follow the [installed plan](../README.md#plan-fresh-installed-desktop-runs) through the third display's retirement. I checked all 55 staged destinations and matched all 20 focus samples per display to the original run.
+2. In the same disposable account repeat the client exercise on a fourth private Xvfb display. I used two separate lab files for this step, a runner and an observer. I kept the original flags, environment, guest and consent checks, added `-fbdir` pointing to a new mode-0700 guest directory and wrapped [`client_keys`](check_pair.py) in the test process. Use only the synthetic guest with no host display, shared files or networking.
+3. Pause before Return in the **peb** filter and before Space on the taskbar close button, after Alt+F4 refused to exit. At each pause allow eight 20 ms turns. Record focus, taskbar geometry and, at the second pause, the mapped editor bounds and lock. Read the guest's `Xvfb_screen0` twice one turn apart. The two reads matched at each pause. Finish the exercise and retire the display.
+4. Compare the two states in RGB at native resolution, counting a pixel once if any component differs. Use the second state's editor bounds for both. I measured the blue banner by the outermost `#005a9e` pixels within the top-right 240 × 60 area. Coordinates start at the upper left.
+
+The next checks should keep the banner clear of controls and give the editor a recognizable window boundary. These observations cover synthetic input with supplied focus and no window manager. Human navigation, production window placement, mixed-DPI behavior and Windows reference measurements remain open.
