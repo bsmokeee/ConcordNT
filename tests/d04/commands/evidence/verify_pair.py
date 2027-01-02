@@ -355,6 +355,7 @@ def check_record(text):
         "PASS client loop Cancel first, Tab and Return Install",
         "Pebble restore exit 0",
         "PASS client loop Install returned to list, Ctrl+Escape opened Start",
+        "PASS client loop guest Enter on pebx refused, Backspace restored selection and focus",
         "PASS client loop Start selected Pebble",
         *ready,
         "PASS client loop editor below sole Start result, original size, focused editor",

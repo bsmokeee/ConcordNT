@@ -102,6 +102,7 @@ def start_filtered(pkg):
     keys.press("BackSpace")
     assert field.get() == prefix and desk.items.get(0, "end") == (pkg.name,)
     assert desk.selected() == pkg.name and field.index("insert") == len(prefix)
+    assert desk.status.get() == "Search installed apps."
     before = snapshot()
     for key in ("Down", "Return", "KP_Enter"):
         for modifiers in (0x01, 0x04, 0x08, 0x40):
@@ -4594,6 +4595,28 @@ def desktop_keys(shell):
     print("PASS desktop loop Quick Links dismissed, modified close refused, idle")
 
 
+def start_step(shell, original, key):
+    """Wait for the guest to release the last key before checking the new state."""
+    from guest_focus import focused_shell, start_key
+
+    opening = key == "Escape"
+    sequence = "<KeyRelease-Control_L>" if opening else f"<KeyRelease-{key}>"
+    released = []
+    token = shell.root.bind(sequence, released.append, add="+")
+    try:
+        start_key(shell, original, key)
+        for _ in range(100):
+            yield None, 0
+            if released:
+                break
+        event, = released
+        assert event.keycode > 0 and not event.send_event
+        assert event.widget == shell.search or (opening and event.widget == shell.items)
+        assert focused_shell(shell.root) == original
+    finally:
+        shell.root.unbind(sequence, token)
+
+
 def taskbar_step(shell, task, original, *, close):
     """Observe the key on the two controls without synthesizing a Tk binding."""
     from guest_focus import taskbar_key
@@ -4720,13 +4743,22 @@ def client_keys(shell):
     assert not removed.exists() and catalog.registered(PEBBLE)
     yield from focused(rows)
     assert not shell.apps and rows.get(0, "end") == files
-    yield "Escape", 0x04
+    yield from start_step(shell, original, "Escape")
     yield from focused(shell.search)
     assert shell.apps and not shell.filter.get()
     print("PASS client loop Install returned to list, Ctrl+Escape opened Start")
-    for key in "peb":
-        yield key, 0
-    assert shell.filter.get() == "peb" and shell.selected() == PEBBLE.name
+    for key in "pebx":
+        yield from start_step(shell, original, key)
+    assert not rows.size() and shell.open_button.instate(["disabled"])
+    yield from start_step(shell, original, "Return")
+    assert shell.status.get() == "Choose an installed app for this lab."
+    assert not shell.tasks and not shell.recent and shell.switch_ready() and not locked(PEBBLE)
+    yield from start_step(shell, original, "BackSpace")
+    assert shell.status.get() == "Search installed apps." and root.focus_get() == shell.search
+    assert shell.filter.get() == "peb" and shell.search.index("insert") == 3
+    assert rows.get(0, "end") == (PEBBLE.name,) and shell.selected() == PEBBLE.name
+    assert shell.open_button.instate(["!disabled"]) and not shell.tasks
+    print("PASS client loop guest Enter on pebx refused, Backspace restored selection and focus")
     print("PASS client loop Start selected Pebble")
     yield "Return", 0
     task = shell.tasks[PEBBLE]

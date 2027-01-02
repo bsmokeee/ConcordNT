@@ -102,8 +102,10 @@ def answer_focused_note(root, editor, *, discard):
     return True
 
 
-def _send_keys(target, keys, *, super_t=False):
+def _send_keys(target, keys, *, super_t=False, start=False):
     guest()
+    if start and (super_t or keys != (0xff1b,)):
+        raise ValueError("Expected only Ctrl+Escape")
     if "concordnt.paired-home=1" not in Path("/proc/cmdline").read_text().split() or target <= 1:
         raise RuntimeError("Missing paired guest or target")
     x, test = CDLL("libX11.so.6"), CDLL("libXtst.so.6")
@@ -129,6 +131,8 @@ def _send_keys(target, keys, *, super_t=False):
                 raise RuntimeError("Guest keyboard event failed")
 
         modifier = checked_code(0xffeb) if super_t else None  # Super_L
+        if start:
+            modifier = checked_code(0xffe3)  # Control_L
         if modifier:
             send(modifier, 1)
             x.XSync(display, 0)
@@ -159,6 +163,34 @@ def focused_shell(root):
     """Return the exact focused shell ID, never a screen or a client ID."""
     current = _window(root, _DESKTOP, transfer=False)
     return current if type(current) is int and current > 1 else None
+
+
+def start_key(shell, original, key):
+    """Open Start from Setup files and correct one fixed miss in a quiet guest."""
+    from native import PEBBLE
+
+    root = shell.root
+    opening = key == "Escape"
+    target = shell.items if opening else shell.search
+    if (type(original) is not int or original <= 1 or not shell.home_button or
+            shell.tasks or not shell.switch_ready() or root.grab_current() or
+            root.focus_get() != target or not target.winfo_viewable() or
+            shell.apps == opening or focused_shell(root) != original):
+        raise RuntimeError("Expected the focused guest Start route")
+    if opening:
+        if (PEBBLE.installer not in target.get(0, "end") or str(target.cget("state")) != "normal" or
+                not shell.start.instate(["!disabled"])):
+            raise RuntimeError("Expected the setup list and Start button")
+        _send_keys(original, (0xff1b,), start=True)
+        return
+    prefix, code = {"p": ("", 0x70), "e": ("p", 0x65), "b": ("pe", 0x62),
+                    "x": ("peb", 0x78), "Return": ("pebx", 0xff0d),
+                    "BackSpace": ("pebx", 0xff08)}[key]
+    if (not target.instate(["!disabled", "!readonly"]) or target.get() != prefix or
+            target.index("insert") != len(prefix) or target.selection_present() or
+            (prefix == "pebx" and (shell.items.size() or shell.selected() is not None))):
+        raise RuntimeError("Expected the fixed Start query")
+    _send_keys(original, (code,))
 
 
 def taskbar_key(shell, task, original, *, close):

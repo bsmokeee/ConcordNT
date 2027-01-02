@@ -18,6 +18,7 @@ from switcher import WindowSwitcher
 
 
 TASK_LIMIT = 2
+NO_SELECTION = "Choose an installed app for this lab."
 SWITCHING = ("revealing", "activating")
 NUMBER_KEYS = tuple(f"<Mod4-KeyPress-{digit}>" for digit in "1234567890")
 MINIMIZE_KEYS = ("<Mod4-m>", "<Mod4-M>")
@@ -1210,6 +1211,10 @@ class PairDesktop(CommandDesktop):
                 self.items.activate("end")
                 self.items.see("end")
                 self.actions()
+        # Retire only the missing-selection hint once editing restores a result.
+        if (self.apps and self.status.get() == NO_SELECTION and self.selected() and
+                self.root.focus_get() == self.search):
+            self.status.set("Search installed apps.")
 
     def activity(self, *_):
         super().activity()
@@ -1373,7 +1378,7 @@ class PairDesktop(CommandDesktop):
         if self.home_title and self.selected() == self.home_title:
             return self.open_home(event)
         if pkg is None:
-            self.status.set(unavailable_tool(self.filter.get()) or "Choose an installed app for this lab.")
+            self.status.set(unavailable_tool(self.filter.get()) or NO_SELECTION)
             return
         if pkg in self.tasks:
             self.status.set(pkg.name + " is already open or starting.")
