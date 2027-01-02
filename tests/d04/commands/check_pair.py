@@ -4619,19 +4619,24 @@ def client_keys(shell):
 
     yield from focused(rows)
     assert removed.is_dir() and not catalog.registered(PEBBLE) and not locked(PEBBLE)
-    index = rows.get(0, "end").index(PEBBLE.installer)
-    rows.selection_clear(0, "end")
-    rows.selection_set(index)
-    rows.activate(index)
-    shell.actions()
+    files = rows.get(0, "end")
+    index = files.index(PEBBLE.installer)
+    assert not shell.apps and rows.curselection() == (0,) and index > 0
+    for target in range(1, index + 1):
+        yield "Down", 0
+        assert rows.curselection() == (target,) and rows.index("active") == target
+        assert root.focus_get() == rows and not shell.dialog and not shell.busy.get()
+    assert shell.selected() == PEBBLE.installer
+    print("PASS client loop Down selected Pebble installer in Setup files")
     yield "Return", 0
     yield from consent("Install")
     assert not removed.exists() and catalog.registered(PEBBLE)
-    # Supply the two window crossings on bare Xvfb. No global shortcuts.
-    shell.start.focus_force()
-    yield from focused(shell.start)
-    yield "Return", 0
+    yield from focused(rows)
+    assert not shell.apps and rows.get(0, "end") == files
+    yield "Escape", 0x04
     yield from focused(shell.search)
+    assert shell.apps and not shell.filter.get()
+    print("PASS client loop Install returned to list, Ctrl+Escape opened Start")
     for key in "peb":
         yield key, 0
     assert shell.filter.get() == "peb" and shell.selected() == PEBBLE.name
@@ -4665,6 +4670,7 @@ def client_keys(shell):
     assert observed == note and root.focus_get() is None, (note, observed, root.focus_get())
     assert shell.tasks.get(PEBBLE) is task and shell.status.get() == "Pebble is shown."
     print("PASS client loop editor below sole Start result, original size, focused editor")
+    # Bare Xvfb still needs one supplied crossing from GTK to the taskbar.
     task.stop.focus_force()
     yield from focused(task.stop)
     assert geometry(root, PEBBLE) == (window, bounds) and locked(PEBBLE)
@@ -4699,12 +4705,27 @@ def client_keys(shell):
     yield from focused(shell.search)
     assert not geometry(root, PEBBLE) and shell.selected() == PEBBLE.name
     print("PASS client loop taskbar close once, editor gone, lock released")
-    shell.remove.invoke()
+    yield "Down", 0
+    yield from focused(rows)
+    assert shell.choice == PEBBLE and shell.selected() == PEBBLE.name
+    yield "F10", 1
+    menu = shell.dialog
+    assert isinstance(menu, tk.Menu) and root.grab_current() == menu
+    yield from focused(menu)
+    assert menu.grab_status() == "local" and menu.index("active") == 0
+    assert menu.entrycget("end", "label") == "Uninstall" and catalog.registered(PEBBLE)
+    yield "u", 0
+    assert not menu.winfo_exists() and catalog.registered(PEBBLE) and not shell.busy.get()
+    print("PASS client loop Shift+F10, U requested removal without changing registration")
     yield from consent("Uninstall")
     assert removed.is_dir() and not catalog.registered(PEBBLE) and not locked(PEBBLE)
     assert not shell.tasks and not shell.ready_names and not shell.recent and shell.switch_ready()
-    rows.focus_force()
     yield from focused(rows)
+    assert shell.apps and not rows.size()
+    yield "Escape", 0
+    yield from focused(rows)
+    assert not shell.apps and rows.get(0, "end") == files
+    print("PASS client loop Uninstall returned to empty filter results, Escape to files")
     print("PASS client loop Pebble removed, idle")
 
 

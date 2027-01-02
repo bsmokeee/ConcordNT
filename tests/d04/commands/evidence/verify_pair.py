@@ -351,8 +351,10 @@ def check_record(text):
     browse = "PASS Run unknown name, Browse cancel, stale and blank refusal, pointer"
     client = [
         "PASS eleven launches, all three removals",
+        "PASS client loop Down selected Pebble installer in Setup files",
         "PASS client loop Cancel first, Tab and Return Install",
         "Pebble restore exit 0",
+        "PASS client loop Install returned to list, Ctrl+Escape opened Start",
         "PASS client loop Start selected Pebble",
         *ready,
         "PASS client loop editor below sole Start result, original size, focused editor",
@@ -360,8 +362,10 @@ def check_record(text):
         "PASS client loop banner clear of controls, crowded fallback, original timer",
         closed,
         "PASS client loop taskbar close once, editor gone, lock released",
+        "PASS client loop Shift+F10, U requested removal without changing registration",
         "PASS client loop Cancel first, Tab and Return Uninstall",
         "Pebble uninstall exit 0",
+        "PASS client loop Uninstall returned to empty filter results, Escape to files",
         "PASS client loop Pebble removed, idle",
         "PASS client loop Alt+F4 destroyed the idle shell",
         "PASS client loop private display retired",
@@ -373,7 +377,8 @@ def check_record(text):
         "MESA-EGL: warning: DRI3 error: Could not get DRI3 device",
         "MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering",
     ]
-    with_warnings = client[:4] + warnings + client[4:]
+    launch = client.index(ready[0])
+    with_warnings = client[:launch] + warnings + client[launch:]
     if lines[-len(client):] != client and lines[-len(with_warnings):] != with_warnings:
         raise ValueError("Expected the separate GTK client session after the paired journey")
     milestones = [
@@ -526,7 +531,7 @@ def main():
             sys.exit("Cannot build the plan from regular checkout files")
         return
     if len(sys.argv) != 2 or not re.fullmatch(r"[a-z0-9-]+\.txt", sys.argv[1]):
-        sys.exit("Supply --plan or one trace name such as editorframe-compact100.txt")
+        sys.exit("Supply --plan or one trace name such as clientkeys-compact100.txt")
     path = COMMANDS / sys.argv[1]
     try:
         if path.resolve(strict=True) != path or not path.is_file():
