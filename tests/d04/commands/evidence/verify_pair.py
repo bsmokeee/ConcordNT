@@ -82,9 +82,16 @@ def plan():
                 input_lists={p: digest(p) for p in ("tests/d09/inputs.tsv", "tests/d13/inputs.tsv")})
 
 
+RUNNING_PIN = "PASS running Start pin Pebble {} keyboard and pointer, stale refused, no requests"
+
+
 def start_switches(first, second):
     for route in ("row", "direct keyboard", "direct pointer", "direct footer"):
+        if route == "row" and second == "Pebble":
+            yield RUNNING_PIN.format("shown")
         yield f"PASS Start {route} Switch to {second} beside {first}"
+        if route == "row" and first == "Pebble":
+            yield RUNNING_PIN.format("hidden")
         yield f"PASS Start {route} Restore and switch {first} beside {second}"
 
 
@@ -103,7 +110,7 @@ def check_return(lines, refused):
     banner = "PASS notifications Pebble banner and Win+A return"
     returned = "PASS blocked Sprout, no task or history, keyboard return to Pebble"
     events = ("PASS notifications ", "PASS blocked ", "PASS Start row ", "PASS Start direct ", "PASS Win+B ",
-              "PASS simulated sound", *during_edit, "PASS Win+D ", "PASS Sound pointer",
+              "PASS running Start pin ", "PASS simulated sound", *during_edit, "PASS Win+D ", "PASS Sound pointer",
               "PASS More icons pointer", "PASS Rain Garden",
               "PASS client focus ", "PASS Alt+Tab ", "PASS Alt+Esc ", "PASS Task View Escape", "PASS Task View return ",
               "PASS Search Restore ", "PASS Run Restore ")
@@ -144,6 +151,13 @@ def check_return(lines, refused):
         *start_switches("Pebble", "Sprout"),
     ]:
         raise ValueError("Unexpected interruption or task switch during the unsaved note")
+    # Check the editor's own visibility reports around the shell's pin action.
+    start = draft.index("PASS Start row Switch to Sprout beside Pebble") + 1
+    stop = draft.index("PASS Start row Restore and switch Pebble beside Sprout")
+    if [s for s in draft[start:stop] if s.startswith(("Pebble GTK ", "PASS running Start pin "))] != [
+        "Pebble GTK hidden", RUNNING_PIN.format("hidden"), "Pebble GTK visible",
+    ]:
+        raise ValueError("Expected Pebble to stay hidden while editing the Start pin")
     # Win+T restores the hidden editor after the failed launch. The
     # fixture hides it again before starting the successful second app.
     recovery = draft[:draft.index(returned)]
@@ -436,7 +450,7 @@ def check_record(text):
                  "PASS footer ", "PASS list ", "PASS Start filter ", "PASS Start direct ", "PASS Start row Switch ",
                  "PASS Start row Restore ", "PASS Start row requested", "PASS Start row pointer",
                  "PASS Run history ", "PASS contrast ", "PASS recent apps ", "PASS Start pins ", "PASS pinned apps ",
-                 "PASS Task View return ",
+                 "PASS Task View return ", "PASS running Start pin ",
                  "PASS exiting Pebble", "PASS task menu closes Orbit", "PASS explicit Sprout Start",
                  "PASS pin Sprout and Run", "PASS pin Pebble and Search",
                  "PASS Ctrl+Escape preserved removal", "PASS Run select all", "PASS Run unknown name",
@@ -472,7 +486,7 @@ def main():
             sys.exit("Cannot build the plan from regular checkout files")
         return
     if len(sys.argv) != 2 or not re.fullmatch(r"[a-z0-9-]+\.txt", sys.argv[1]):
-        sys.exit("Supply --plan or one trace name such as viewreturn-compact100.txt")
+        sys.exit("Supply --plan or one trace name such as runningpins-compact100.txt")
     path = COMMANDS / sys.argv[1]
     try:
         if path.resolve(strict=True) != path or not path.is_file():

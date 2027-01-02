@@ -3721,19 +3721,86 @@ def check_recent(first, second, *, pinned=False):
           "Escape, registration change, keyboard and pointer, no requests")
 
 
+def check_running_pins(target, label):
+    from copy import copy
+
+    def state():
+        return (desk.filter.get(), desk.selected(), desk.ready_names.copy(), desk.last_switch,
+                [(pkg, task, task.phase, task.requests, catalog.pinned(pkg), locked(pkg))
+                 for pkg, task in desk.tasks.items()])
+
+    class Withdrawn:
+        def __getattr__(self, name):
+            return getattr(catalog, name)
+
+        def registered(self, pkg):
+            return pkg != PEBBLE and catalog.registered(pkg)
+
+    before = state()
+    pins = [SPROUT.name, PEBBLE.name]
+    labels = [label, "Unpin from Start"]
+    assert desk.start_pins == pins and all(locked(pkg) for pkg in desk.tasks)
+    item_menu(PEBBLE, labels)
+    keys.press("t", 0x04)
+    assert desk.dialog and desk.start_pins == pins
+    keys.press("Escape")
+    assert not desk.dialog and desk.start_pins == pins and root.focus_get() == desk.items
+    # Capture the stale identity synchronously. The live client's watcher
+    # must see its original task on every trip through the event loop.
+    desk.tasks[PEBBLE] = copy(target)
+    try:
+        desk.items.event_generate("<KeyPress-F10>", state=1, when="now")
+        assert desk.dialog
+    finally:
+        desk.tasks[PEBBLE] = target
+    root.update()
+    assert root.focus_get() == root.grab_current() == desk.dialog
+    keys.press("t")
+    assert not desk.dialog and desk.start_pins == pins and state() == before
+    for change in ("registration", "order"):
+        item_menu(PEBBLE, labels)
+        if change == "registration":
+            desk.catalog = Withdrawn()
+        else:
+            desk.start_pins.reverse()
+        try:
+            keys.press("t")
+            assert not desk.dialog and desk.start_pins == (pins[::-1] if change == "order" else pins)
+            if change == "registration":
+                assert desk.status.get() == "Check the app in Start again."
+        finally:
+            desk.catalog = catalog
+            desk.start_pins[:] = pins
+    assert state() == before
+    item_menu(PEBBLE, labels)
+    keys.press("t")
+    assert desk.start_pins == [SPROUT.name] and desk.status.get() == "Unpinned from Start · Pebble"
+    assert root.focus_get() == desk.items and not root.grab_current() and state() == before
+    item_menu(PEBBLE, [label, "Pin to Start"], pointer=True)
+    menu = desk.dialog
+    menu.event_generate("<ButtonRelease-1>", x=8, y=menu.yposition(1) + 5)
+    root.update()
+    assert desk.start_pins == pins and desk.status.get() == "Pinned to Start · Pebble"
+    assert root.focus_get() == desk.items and not root.grab_current() and state() == before
+    print("PASS running Start pin Pebble", target.phase, "keyboard and pointer, stale refused, no requests")
+
+
 def check_start_switch(first, second):
     a, b = desk.tasks[first], desk.tasks[second]
     before = app.channels(), desk.recent.copy(), desk.notices.messages.copy()
     counts = a.requests, b.requests
     ui.key(desk.start, "Return")
     ui.choose(first.name)
-    item_menu(second, ["Switch to"], pointer=True)
-    ui.choose(first.name)
-    keys.press("s")
-    assert not desk.dialog and not desk.busy.get() and counts == (a.requests, b.requests)
+    links = ["Switch to", "Unpin from Start"]
+    for key in ("s", "t"):
+        item_menu(second, links, pointer=True)
+        ui.choose(first.name)
+        keys.press(key)
+        assert not desk.dialog and not desk.busy.get() and counts == (a.requests, b.requests)
+        assert desk.start_pins == [SPROUT.name, PEBBLE.name]
 
     # Returning to the same visibility does not revive the old choice.
-    item_menu(second, ["Switch to"], pointer=True)
+    item_menu(second, links, pointer=True)
     menu = desk.dialog
     for phase in ("hidden", "shown"):
         desk.request(second, b)
@@ -3787,7 +3854,9 @@ def check_start_switch(first, second):
         count, untouched = target.requests, peer.requests
         label = "Restore and switch" if restoring else "Switch to"
         if route == "menu":
-            item_menu(pkg, [label], pointer=not restoring)
+            if pkg == PEBBLE:
+                check_running_pins(target, label)
+            item_menu(pkg, [label, "Unpin from Start"], pointer=not restoring)
             for key in ("p", "u", "o"):
                 keys.press(key)
                 assert desk.dialog and target.requests == count
