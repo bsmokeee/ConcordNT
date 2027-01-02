@@ -1640,7 +1640,7 @@ In my first compact 100% run the switch stalled after the visible pin check. Bot
 
 ## Follow the private keyboard journey
 
-Use the [offline check](../README.md#review-the-installed-desktop) to review the [four current traces](#follow-taskbar-keys-through-the-guest-display). The keys below describe synthetic input inside the disposable guest. Leave the host keyboard and display alone.
+Use the [offline check](../README.md#review-the-installed-desktop) to review the [four current traces](#correct-a-missing-start-result). The keys below describe synthetic input inside the disposable guest. Leave the host keyboard and display alone.
 
 For each display size and scale, the [paired Rain Garden runner](run.sh) starts [the desktop](check_pair.py) three times. Each process gets a fresh private Xvfb display. The guest account and app profiles persist between processes.
 
@@ -1660,7 +1660,9 @@ The shell gives the opening list focus. At each prompt, check which button has f
 | --- | --- |
 | Down to **Pebble.elf**, Enter | **Cancel** has focus in the Install prompt. |
 | Tab to **Install**, Enter | The installer restores Pebble. Focus returns to Setup files. |
-| Ctrl+Esc, type **peb**, Enter | The blank GTK editor opens below the one Start result and takes focus. Leave the note blank. |
+| Ctrl+Esc, type **pebx**, Enter | No result opens. The filter keeps focus and the query stays editable. |
+| Backspace | **peb** selects Pebble. Open is available again. |
+| Enter | The blank GTK editor opens below the one Start result and takes focus. Leave the note blank. |
 | Win+T, then Tab | The running button gets focus first, then **Close Pebble**. The editor stays open. |
 | Alt+F4 on **Close Pebble** | The shell says “Close the running apps first.” The editor still holds its profile lock. |
 | Space | The editor closes once, releases its lock and returns focus to the Start filter. |
@@ -1861,6 +1863,16 @@ Win+T takes focus from Pebble to its running button. Tab moves to **Close Pebble
 
 The [driver](check_pair.py) now sends the taskbar Tab and Space keys through the private X server on all three returns. The [input helper](guest_focus.py) checks the original focused shell window, the same visible task, the expected mapped and enabled button, Tk focus and the absence of a grab. It sends only the fixed key for that step. The driver waits for one press on the source and one release with the same keycode. Tab can finish on Close after focus moves. A missing release fails the check. The [verifier](evidence/verify_pair.py) requires the combined result after both questions and before removal.
 
-The four current runs are [compact 100%](taskbarevents-compact100.txt), [compact 150%](taskbarevents-compact150.txt), [wide 100%](taskbarevents-wide100.txt) and [wide 150%](taskbarevents-wide150.txt). Compare them with the [earlier note checks](#keep-or-discard-a-typed-note). Each retains the setup decisions and returns to idle before the final exit.
+The four taskbar runs are [compact 100%](taskbarevents-compact100.txt), [compact 150%](taskbarevents-compact150.txt), [wide 100%](taskbarevents-wide100.txt) and [wide 150%](taskbarevents-wide150.txt). Compare them with the [earlier note checks](#keep-or-discard-a-typed-note). Each retains the setup decisions and returns to idle before the final exit.
 
 For [this assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8309411465) I used Codex and the existing MIT fixtures. These are synthetic XTest events on a disposable Xvfb display. Focus checks and delivery are separate. Other shell steps still use direct Tk events. No host input, global shortcuts, physical keyboard or window manager were tested.
+
+## Correct a missing Start result
+
+In the [last desktop session](#pebble-from-setup-to-exit), type **pebx** after opening Start. There is no match. Open is disabled. Pressing Enter leaves the editor closed and shows “Choose an installed app for this lab.” Press Backspace once. The caret stays after **peb**, Pebble becomes the only selected result and Open is enabled. Press Enter separately to open the editor.
+
+The [desktop](tasks.py) used to keep that hint after a correction. It now replaces it with “Search installed apps.” when a refresh restores a selection while the filter has focus. Other status messages stay intact. The paired tests check the change for each app exercised by the existing filter correction.
+
+The [guest helper](guest_focus.py) sends Ctrl+Esc from Setup files, then the fixed query, the unsuccessful Enter and Backspace through XTest. It checks the original window, focused widget, expected text and caret, and requires an empty result for the unsuccessful Enter. The [driver](check_pair.py) waits for the final key release at each step. The successful Enter still uses a Tk event. The [taskbar checks](#follow-taskbar-keys-through-the-guest-display) and both confirmation prompts remain in the journey.
+
+For [this assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8310097919) I used Codex with the existing MIT fixtures. The current runs are [compact 100%](startfix-compact100.txt), [compact 150%](startfix-compact150.txt), [wide 100%](startfix-wide100.txt) and [wide 150%](startfix-wide150.txt). They use synthetic input in disposable Xvfb sessions. Focus can change between checking and delivery. Physical input, system-wide shortcuts, a window manager and assistive technology remain open.
