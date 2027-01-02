@@ -103,6 +103,8 @@ if grep -Fxq 'concordnt.pair=1' < <(tr ' ' '\n' </proc/cmdline); then
     if (( ${#garden[@]} )); then
         session "$size" /lab/tests/d04/commands/check_pair.py --check-client
         echo 'PASS client loop private display retired'
+        session "$size" /lab/tests/d04/commands/check_pair.py --check-pointer
+        echo 'PASS pointer loop private display retired'
     fi
     echo 'D04 installed pair passed'
     exit 0
