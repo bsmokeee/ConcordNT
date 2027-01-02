@@ -42,12 +42,12 @@ def handoff(root, pkg):
     return _window(root, pkg, transfer=True)
 
 
-def geometry(root, pkg):
-    return _window(root, pkg, transfer=False)
+def geometry(root, pkg, *, opening=False):
+    return _window(root, pkg, transfer=False, opening=opening)
 
 
-def place(root, pkg, window, rect):
-    return _window(root, pkg, transfer=False, change=(window, rect))
+def place(root, pkg, window, rect, *, opening=False):
+    return _window(root, pkg, transfer=False, change=(window, rect), opening=opening)
 
 
 def answer_note(root, number):
@@ -110,16 +110,18 @@ def _send_keys(target, keys):
         x.XCloseDisplay(display)
 
 
-def _window(root, pkg, *, transfer, change=None, question=False, editor=False):
+def _window(root, pkg, *, transfer, change=None, question=False, editor=False, opening=False):
     from native import PEBBLE
 
     guest()
+    if opening and (pkg is not PEBBLE or transfer or question or editor):
+        return False
     if editor and (pkg is not PEBBLE or transfer or change is not None):
         return False
     if question and (pkg is not PEBBLE or not transfer or change is not None):
         return False
     if ((pkg is not SPROUT and pkg is not ORBIT and (pkg is not PEBBLE or (transfer and not question))) or
-            (not editor and not question and root.focus_get() is None) or
+            (not editor and not question and not opening and root.focus_get() is None) or
             "concordnt.paired-home=1" not in Path("/proc/cmdline").read_text().split()):
         return False
 
@@ -210,7 +212,7 @@ def _window(root, pkg, *, transfer, change=None, question=False, editor=False):
                 title = string_at(value(buf), length(buf)) if length(buf) else b""
                 if title == pkg.name.encode():
                     matches.append(window)
-                elif (question or editor) and title == b"Pebble - Unsaved note":
+                elif (question or editor or opening) and title == b"Pebble - Unsaved note":
                     dialogs.append(window)
                 free(buf)
         if len(matches) != 1:
@@ -234,7 +236,12 @@ def _window(root, pkg, *, transfer, change=None, question=False, editor=False):
             # the shell when the private display still needs one.
             if focused() == target:
                 return target
-        if root.focus_get() is None or focused() not in (shell, frame):
+        if opening:
+            # GTK can own focus before the shell sees the ready signal.
+            # Only the newly focused, unaccompanied editor may move here.
+            if dialogs or focused() != target:
+                return False
+        elif root.focus_get() is None or focused() not in (shell, frame):
             return False
         if not transfer:
             current = bounds(target)
@@ -249,6 +256,14 @@ def _window(root, pkg, *, transfer, change=None, question=False, editor=False):
             if not (-32768 <= left <= 32767 and -32768 <= top <= 32767 and
                     0 < width <= 65535 and 0 < height <= 65535):
                 return False
+            if opening:
+                if (current != (0, 0, width, height) or left < 0 or top < 0 or
+                        left + width > root.winfo_screenwidth() or top + height > root.winfo_screenheight()):
+                    return False
+                # Change only X and Y. Keep the original size, stacking and focus.
+                xy = (word * 2)(left, top)
+                return (accepted(stack(display, target, 3, xy)) and
+                        bounds(target) == rect and focused() == target)
             # X, Y, Width, Height, StackMode=Above. Do not set focus.
             # A client may itself take focus in response to the raise.
             values = (word * 5)(*rect, 0)

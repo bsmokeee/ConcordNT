@@ -4596,7 +4596,7 @@ def desktop_keys(shell):
 
 def client_keys(shell):
     """Return a previously removed guest fixture to its removed state."""
-    from guest_focus import geometry
+    from guest_focus import focused_note, geometry, place
 
     root, rows, catalog = shell.root, shell.items, shell.catalog
     removed = catalog.profile(PEBBLE, "removed")
@@ -4643,10 +4643,32 @@ def client_keys(shell):
         yield None, 0
     assert task.phase == "shown" and shell.tasks == {PEBBLE: task}
     assert shell.ready_names == [PEBBLE.name] and not shell.recent
+    assert shell.filter.get() == "peb", shell.filter.get()
+    assert rows.get(0, "end") == (PEBBLE.name,) and shell.selected() == PEBBLE.name
+    note = focused_note(root)
+    assert note and root.focus_get() is None, (note, root.focus_get(), shell.status.get())
+    assert not geometry(root, PEBBLE) and not geometry(root, SPROUT, opening=True)
+    window, bounds = geometry(root, PEBBLE, opening=True)
+    x, y, width, height = bounds
+    assert window == note and (width, height) == (320, 160) and task.unsnapped is None
+    assert task.requests == 0 and locked(PEBBLE)
+    _, row_y, _, row_height = rows.bbox(0)
+    left, top = rows.winfo_rootx(), rows.winfo_rooty() + row_y + row_height
+    right, bottom = left + rows.winfo_width(), rows.winfo_rooty() + rows.winfo_height()
+    assert (x - left, y - top) == (16, 16)
+    assert right - x - width >= 16 and bottom - y - height >= 16
+    # Check the rejected second move on a separate trip around the loop.
+    # No focus request, retry or key during the interval.
+    yield None, 0
+    assert not place(root, PEBBLE, window, (x + 1, y, width, height), opening=True)
+    observed = focused_note(root)
+    assert observed == note and root.focus_get() is None, (note, observed, root.focus_get())
+    assert shell.tasks.get(PEBBLE) is task and shell.status.get() == "Pebble is shown."
+    print("PASS client loop editor below sole Start result, original size, focused editor")
     task.stop.focus_force()
     yield from focused(task.stop)
-    window, bounds = geometry(root, PEBBLE)
-    assert window and min(bounds[2:]) > 0 and locked(PEBBLE)
+    assert geometry(root, PEBBLE) == (window, bounds) and locked(PEBBLE)
+    assert not geometry(root, PEBBLE, opening=True)
     yield "F4", 0x08
     assert shell.status.get() == "Close the running apps first."
     assert shell.tasks.get(PEBBLE) is task and task.requests == 0 and locked(PEBBLE)

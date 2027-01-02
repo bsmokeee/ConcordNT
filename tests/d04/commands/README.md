@@ -1732,4 +1732,25 @@ The [client check](check_pair.py) leaves keyboard focus on **Close Pebble**. Whi
 
 For [this assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8296465335) I used Codex and the existing MIT fixtures. I repeated the [private view check](#recheck-the-two-views) in four fresh offline guests. I measured the blue banner in the right half of the header and the button edges on row 21, in pixels. From the left edge of **High contrast** to the right screen edge, the top 36 rows at 100% and 54 rows at 150% matched the prelaunch view exactly. In the earlier editor views the same regions differed by 2,562 and 4,956 pixels respectively. These measurements come from private frames. The linked traces cover the layout checks.
 
-The taskbar focus, close hint and shell status stayed below the banner. The separate problem with the unframed editor covering Start on bare Xvfb remains open. The lab uses synthetic inputs and supplied focus.
+The taskbar focus, close hint and shell status stayed below the banner. The unframed editor still covered Start on bare Xvfb in these runs. The lab uses synthetic inputs and supplied focus.
+
+## Open Pebble below its Start result
+
+With **peb** in the filter, Pebble used to cover the [Start heading, query and selected name](#what-the-editor-covers-in-start). When the new editor is the only running app and the only result, [Start](tasks.py) tries once to place it 16 pixels below that row and 16 pixels from the left edge of the list. It leaves at least 16 pixels free on the right and below. If the editor won't fit, it stays in place.
+
+The [guest helper](guest_focus.py) looks for one mapped, focused Pebble window at the origin and no unsaved-note dialog. It checks the window ID and size again before changing only X and Y, then checks the new bounds and focus. It sends no focus or stacking request. The title lookup assumes the trusted fixtures on the private display. It cannot identify an app on a general desktop.
+
+The [client exercise](check_pair.py) checks the profile lock, selected result, gaps, editor focus and refusal of a second move. It then supplies focus to **Close Pebble** on bare Xvfb. Alt+F4 must leave the same editor in place. Space closes it once. The [verifier](evidence/verify_pair.py) requires the placement record before the close checks.
+
+My first check expected the Start filter to keep focus after launch. GTK took focus instead. A centered placement then failed the later focus check twice at 1920 × 1080 and 100%, even with a turn of the event loop between checks. In a separate diagnostic I saw the same window at (800, 442), but the X server reported `PointerRoot` before the second move request. I changed the position and retained both focus checks. I couldn't establish what changed the focus.
+
+| Guest trace | Editor origin in pixels | Editor size in pixels |
+| --- | --- | --- |
+| [1280 × 720 at 100%](editorplace-compact100.txt) | 34, 113 | 320 × 160 |
+| [1280 × 720 at 150%](editorplace-compact150.txt) | 34, 137 | 320 × 160 |
+| [1920 × 1080 at 100%](editorplace-wide100.txt) | 34, 113 | 320 × 160 |
+| [1920 × 1080 at 150%](editorplace-wide150.txt) | 34, 138 | 320 × 160 |
+
+For [this assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8303478511) I used Codex and existing MIT fixtures. The positions come from the [private guest views](#recheck-the-two-views). On all four displays the heading, query text and selected name matched the prelaunch pixels and differed from the [earlier editor views](#keep-the-ready-notice-clear-of-high-contrast). I compared the first 320 pixels of the heading, the query without the caret and the first 300 pixels of the selection from x = 20. The High contrast region still matched its prelaunch view. All 20 focus measurements per display matched the prior traces.
+
+This covers synthetic keyboard input and guest windows. A blank editor on a white list still needs a visible frame. The exercise uses no window manager or physical input.
