@@ -43,3 +43,17 @@ Expect four passing tests. The [fixture](check_lost_reply.py) reads both a simul
 Only verified ownership and matching prior and current records allow a conditional return. The provider rechecks authority, safety and identity in the same modeled step. A separate reading must confirm restoration. With unchanged evidence, a second reconciliation only reads. A competing edit, a replaced device or service, missing history or a changed prior policy leaves the outcome unresolved.
 
 For [this assignment](https://github.com/bsmokeee/ConcordNT/issues/91#issuecomment-8310331487), Google Antigravity proposed the interruption cases and same-value control. I used Codex to integrate and check the model. Original MIT test code. No upstream code imported. The interruption is simulated in memory. The model assumes a trusted provider and independent operation history. Real crash persistence, fallback and device behavior remain open.
+
+## Keep another edit when AC disconnects
+
+The [fourth scenario](../../docs/POWER-MODE.md#failure-checks-before-hardware-work) starts on AC in Balanced. An authorized plan selects Power. A second authorized writer selects Efficiency. Unplugging retires the AC plan before the first battery reading.
+
+```sh
+python3 -I -B tests/e14/check_power_source.py -v
+```
+
+Expect four passing tests. The [fixture](check_power_source.py) keeps Power visible as the request. It reports the battery's own Custom policy, then the other writer's Efficiency setting on reconnect. The conflict remains visible and a new selection is required. Neither restoring Balanced nor applying Power again is automatic.
+
+An absent or superseded reading leaves the current value unknown. Even with no competing writer and identical AC settings, a round trip to battery retires the old receipt. The uninterrupted control can return to Balanced once.
+
+For [this assignment](https://github.com/bsmokeee/ConcordNT/issues/91#issuecomment-8310988961), Google Antigravity proposed the source transition and stale-receipt checks. I used Codex for integration and verification. Original MIT test code. No upstream code imported. This is a serialized model with supplied transitions and authorized edits. It assumes a single provider and tests no real battery, source detection, power management service or device.
