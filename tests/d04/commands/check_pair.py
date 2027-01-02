@@ -4595,6 +4595,33 @@ def desktop_keys(shell):
     print("PASS desktop loop Quick Links dismissed, modified close refused, idle")
 
 
+def setup_step(shell, original, files, position):
+    """Enter opens the question. Its answer always takes a separate step."""
+    from guest_focus import focused_shell, setup_key
+
+    rows = shell.items
+    key = "Escape" if position is None else (
+        "Return" if position == files.index(PEBBLE.installer) else "Down")
+    sequence = f"<KeyRelease-{key}>"
+    released = []
+    token = rows.bind(sequence, released.append, add="+")
+    try:
+        setup_key(shell, original, files, position)
+        for _ in range(100):
+            yield None, 0
+            if released:
+                break
+        event, = released
+        assert event.widget == rows and event.keycode > 0 and not event.send_event
+        if key == "Return":
+            assert shell.dialog and shell.root.grab_current() == shell.dialog
+            assert not shell.catalog.registered(PEBBLE) and not shell.busy.get()
+        else:
+            assert focused_shell(shell.root) == original and not shell.root.grab_current()
+    finally:
+        rows.unbind(sequence, token)
+
+
 def start_step(shell, original, key, *, result=False):
     """Wait for the guest to release the last key before checking the new state."""
     from guest_focus import focused_shell, start_key
@@ -4738,12 +4765,13 @@ def client_keys(shell):
     index = files.index(PEBBLE.installer)
     assert not shell.apps and rows.curselection() == (0,) and index > 0
     for target in range(1, index + 1):
-        yield "Down", 0
+        yield from setup_step(shell, original, files, target - 1)
         assert rows.curselection() == (target,) and rows.index("active") == target
         assert root.focus_get() == rows and not shell.dialog and not shell.busy.get()
     assert shell.selected() == PEBBLE.installer
     print("PASS client loop Down selected Pebble installer in Setup files")
-    yield "Return", 0
+    yield from setup_step(shell, original, files, index)
+    print("PASS client loop guest Enter released, Install question still pending")
     yield from consent("Install")
     assert not removed.exists() and catalog.registered(PEBBLE)
     yield from focused(rows)
@@ -4863,10 +4891,10 @@ def client_keys(shell):
     assert not shell.tasks and not shell.ready_names and not shell.recent and shell.switch_ready()
     yield from focused(rows)
     assert shell.apps and not rows.size()
-    yield "Escape", 0
+    yield from setup_step(shell, original, files, None)
     yield from focused(rows)
     assert not shell.apps and rows.get(0, "end") == files
-    print("PASS client loop Uninstall returned to empty filter results, Escape to files")
+    print("PASS client loop Uninstall returned to empty filter results, guest Escape to files")
     print("PASS client loop Pebble removed, idle")
 
 
