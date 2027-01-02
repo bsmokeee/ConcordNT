@@ -4524,11 +4524,131 @@ def msi_pair():
     print("PASS explicit Sprout Start beside Orbit, locks released, Run history unchanged")
 
 
+def desktop_mode(options, args):
+    if not options:
+        return None
+    required = ("d04", "taskbar", "pins", "native", "commands", "pair", "note",
+                "start-emblem", "paired-home", "garden")
+    if (options not in (["--desktop"], ["--check-desktop"]) or
+            any("concordnt." + name + "=1" not in args for name in required) or
+            os.getenv("D04_NATIVE") != "isolated" or os.getenv("D03_GUEST") != "isolated" or
+            Path.cwd() != Path.home() / "d03"):
+        raise SystemExit("Expected the paired desktop in the private guest")
+    return options[0]
+
+
+def desktop_keys(shell):
+    """Yield one input per turn. Let Tk dispatch it before checking the result."""
+    def focused(widget):
+        # Mapping and X focus events can span multiple turns. Do not send
+        # another key or redirect focus while the server delivers them.
+        for _ in range(100):
+            if widget.winfo_viewable() and shell.root.focus_get() == widget:
+                return
+            yield None, 0
+        raise AssertionError(("focus", widget, widget.winfo_viewable(), shell.root.focus_get()))
+
+    rows = shell.items
+    yield from focused(rows)
+    assert not shell.apps
+    files = rows.get(0, "end")
+    assert PEBBLE.installer in files
+    yield "Escape", 0x04
+    assert shell.apps, "Start did not open"
+    yield from focused(shell.search)
+    yield "c", 0
+    assert shell.filter.get() == "c" and shell.selected() == shell.home_title
+    yield "Down", 0
+    yield from focused(rows)
+    assert shell.selected() == shell.home_title
+    yield "Escape", 0
+    yield from focused(rows)
+    assert not shell.apps and rows.get(0, "end") == files
+    print("PASS desktop loop Setup files, Start filter, selected Explorer, Escape to files")
+    yield "x", 0x40
+    menu = shell.dialog
+    assert isinstance(menu, tk.Menu) and shell.root.grab_current() == menu
+    yield from focused(menu)
+    yield "F4", 0x08
+    assert shell.dialog == menu and shell.root.grab_current() == menu
+    yield "Escape", 0
+    yield from focused(rows)
+    assert not shell.dialog and not shell.root.grab_current()
+    yield "F4", 0x0c
+    assert shell.switch_ready() and not shell.tasks and not shell.recent
+    assert not any(shell.catalog.registered(pkg) for pkg in shell.packages)
+    assert shell.root.focus_get() == rows
+    print("PASS desktop loop Quick Links dismissed, modified close refused, idle")
+
+
+def run_desktop(root, catalog, scale, *, check):
+    """Run the ordinary desktop loop on the private guest display."""
+    shell = PairDesktop(root, catalog, scale=scale)
+    shell.enable_home()
+    failed = []
+    destroyed = exiting = False
+
+    def fail(kind, value, tb):
+        failed.append(value)
+        root.quit()
+
+    def closed(event):
+        nonlocal destroyed
+        if event.widget == root:
+            destroyed = True
+
+    def close_key(event):
+        if (not event.state & ~(0x02 | 0x08 | 0x10) and root.focus_get() == event.widget
+                and shell.switch_ready()):
+            shell.close()
+        return "break"
+
+    def exercise():
+        nonlocal exiting
+        step = next(inputs, None)
+        if step is None:
+            exiting = True
+            step = "F4", 0x08
+        key, mask = step
+        if key is None:
+            root.after(20, exercise)
+            return
+        root.focus_get().event_generate("<KeyPress>", keysym=key, state=mask)
+        if not exiting:
+            # A timer may run ahead of an unmapped Entry's layout and focus.
+            # Queue the next turn only after the binding has run and Tk is idle.
+            root.after_idle(root.after, 1, exercise)
+
+    def ready():
+        if not shell.items.winfo_viewable():
+            root.after(20, ready)
+            return
+        shell.items.focus_force()
+        if check:
+            root.after_idle(root.after, 1, exercise)
+
+    root.report_callback_exception = fail
+    root.bind("<Destroy>", closed, add="+")
+    root.bind("<Mod1-F4>", close_key)
+    if check:
+        inputs = desktop_keys(shell)
+        root.after(15000, root.quit)
+    root.after_idle(ready)
+    root.mainloop()
+    if failed:
+        raise failed[0]
+    if not destroyed or (check and not exiting):
+        raise RuntimeError("Desktop did not close normally")
+    if check:
+        print("PASS desktop loop Alt+F4 destroyed the idle shell")
+
+
 if __name__ == "__main__":
     app.guest()
     args = Path("/proc/cmdline").read_text().split()
     if not __debug__ or "concordnt.pair=1" not in args:
         raise SystemExit(2)
+    mode = desktop_mode(sys.argv[1:], args)
     enlarged = "concordnt.pair-scale=1" in args
     compact = "concordnt.pair-compact=1" in args
     wide = "concordnt.pair-wide=1" in args
@@ -4539,6 +4659,12 @@ if __name__ == "__main__":
     if compact:
         size = "1280x720"
     catalog = app.catalog = app.NativeCatalog("/lab/d03/app-state")
+    if mode:
+        root = tk.Tk()
+        if size != f"{root.winfo_screenwidth()}x{root.winfo_screenheight()}":
+            raise SystemExit("Unexpected paired display size")
+        run_desktop(root, catalog, 1.5 if enlarged else 1, check=mode == "--check-desktop")
+        raise SystemExit(0)
     root = app.root = keys.root = ui.root = tk.Tk()
     keys.errors = []
     root.report_callback_exception = lambda kind, value, tb: keys.errors.append(value)
@@ -4605,3 +4731,4 @@ if __name__ == "__main__":
         for task in desk.tasks.values():
             (task.channel / "close").touch()
         desk.close()
+    assert not keys.errors, keys.errors

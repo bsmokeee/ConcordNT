@@ -95,6 +95,10 @@ if grep -Fxq 'concordnt.pair=1' < <(tr ' ' '\n' </proc/cmdline); then
         fi
         size=1920x1080
     fi
+    if (( ${#garden[@]} )); then
+        session "$size" /lab/tests/d04/commands/check_pair.py --check-desktop
+        echo 'PASS desktop loop private display retired'
+    fi
     session "$size" /lab/tests/d04/commands/check_pair.py
     echo 'D04 installed pair passed'
     exit 0

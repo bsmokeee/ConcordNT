@@ -136,6 +136,9 @@ class TrayButton(ttk.Button):
 
     def layout(self, *_):
         group, neighbor = self.owner.bar, self.neighbor
+        # Closing the shell can unmap the neighbor after the group is gone.
+        if not group.winfo_exists():
+            return
         width = round(24 * self.owner.scale)
         gap = neighbor.winfo_x() - group.winfo_x() - group.winfo_width()
         if neighbor.winfo_viewable() and gap >= width + 4:
