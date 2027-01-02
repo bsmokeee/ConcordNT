@@ -40,6 +40,6 @@ python3 -I -B tests/e14/check_lost_reply.py -v
 
 Expect four passing tests. The [fixture](check_lost_reply.py) reads both a simulated provider record and the current setting. Even the original Efficiency value cannot establish a refusal while the operation is pending. A matching Power value alone cannot establish ownership either.
 
-Only verified ownership and matching prior and current records allow a conditional return. The provider rechecks authority, safety and identity in the same modeled step. A separate reading must confirm restoration. A second reconciliation only reads. A competing edit, a replaced device or service, missing history or a changed prior policy leaves the outcome unresolved.
+Only verified ownership and matching prior and current records allow a conditional return. The provider rechecks authority, safety and identity in the same modeled step. A separate reading must confirm restoration. With unchanged evidence, a second reconciliation only reads. A competing edit, a replaced device or service, missing history or a changed prior policy leaves the outcome unresolved.
 
 For [this assignment](https://github.com/bsmokeee/ConcordNT/issues/91#issuecomment-8310331487), Google Antigravity proposed the interruption cases and same-value control. I used Codex to integrate and check the model. Original MIT test code. No upstream code imported. The interruption is simulated in memory. The model assumes a trusted provider and independent operation history. Real crash persistence, fallback and device behavior remain open.
