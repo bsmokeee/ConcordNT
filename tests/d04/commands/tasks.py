@@ -651,6 +651,20 @@ class PairDesktop(CommandDesktop):
         if (choices and choices[0].winfo_viewable() and focused_note(self.root) == task.editor_window):
             choices[0].focus_force()
 
+    def editor_close_press(self, event, task):
+        # Bare Xvfb has no window manager to move focus on a taskbar click.
+        # Leave the actual Close decision to the button's normal release.
+        if (event.widget is not task.stop or event.send_event or event.state & ~(0x02 | 0x10) or
+                self.tasks.get(PEBBLE) is not task or task.phase != "shown" or
+                not self.switch_ready() or not task.editor_window or self.root.focus_get() is not None or
+                not task.stop.instate(["!disabled"]) or not task.stop.winfo_viewable() or
+                self.root.winfo_containing(event.x_root, event.y_root) is not task.stop):
+            return
+        from guest_focus import focused_note
+
+        if focused_note(self.root) == task.editor_window:
+            task.stop.focus_force()
+
     def position(self, pkg, task, direction, *, preview=None, minimize_if_restored=False):
         from guest_focus import geometry, place
 
@@ -1340,10 +1354,10 @@ class PairDesktop(CommandDesktop):
                  accept.winfo_exists() and accept.winfo_toplevel() == dialog)
         super().dismiss()
         if owned:
-            # Restore the main window while this prompt still owns the
-            # transition. After acceptance the worker can leave Tk with a
-            # remembered list selection but no X focus on the shell.
-            if (focus is accept and self.switch_ready() and not self.tasks and
+            # A mouse click can leave focus on Cancel even when the other
+            # button was clicked. Restore the list for either owned choice
+            # before a worker starts or Tk remembers focus without X focus.
+            if (focus.master is accept.master and self.switch_ready() and not self.tasks and
                     self.items.winfo_viewable() and self.root.focus_get() in (None, self.items)):
                 self.items.focus_force()
                 return
@@ -1700,6 +1714,8 @@ class PairDesktop(CommandDesktop):
                 if self.home_button:
                     task.button.configure(style="Bar.TButton")
                     task.stop.configure(style="Bar.TButton", image=self.close_mark, width=0)
+                    if pkg is PEBBLE:
+                        task.stop.bind("<ButtonPress-1>", lambda e: self.editor_close_press(e, task))
                     task.mark = tk.Frame(self.bar.master, takefocus=False)
                     for event in ("Enter", "Leave", "FocusIn", "FocusOut"):
                         for control in (task.button, task.stop):

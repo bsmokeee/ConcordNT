@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-"""Synthetic keyboard and lock checks on the guest's private display."""
+"""Synthetic keyboard, pointer and lock checks on the guest's private display."""
 import fcntl
 import os
 import sys
@@ -4542,7 +4542,7 @@ def desktop_mode(options, args):
         return None
     required = ("d04", "taskbar", "pins", "native", "commands", "pair", "note",
                 "start-emblem", "paired-home", "garden")
-    if (options not in (["--desktop"], ["--check-desktop"], ["--check-client"]) or
+    if (options not in (["--desktop"], ["--check-desktop"], ["--check-client"], ["--check-pointer"]) or
             any("concordnt." + name + "=1" not in args for name in required) or
             os.getenv("D04_NATIVE") != "isolated" or os.getenv("D03_GUEST") != "isolated" or
             Path.cwd() != Path.home() / "d03"):
@@ -4950,6 +4950,90 @@ def client_keys(shell):
     shell_exit_key(shell, original)
 
 
+def pointer_client(shell):
+    """A second, independent trip from the removed profile back to Setup files."""
+    from guest_focus import _click_guest, focused_note, focused_shell, shell_exit_key
+
+    root, rows, catalog = shell.root, shell.items, shell.catalog
+    removed = catalog.profile(PEBBLE, "removed")
+    yield from focused(rows)
+    original = focused_shell(root)
+    files = rows.get(0, "end")
+    assert original and not shell.apps and files.count(PEBBLE.installer) == 1
+    assert removed.is_dir() and not catalog.registered(PEBBLE) and not locked(PEBBLE)
+
+    def wait_for(test):
+        for _ in range(250):
+            yield None, 0
+            if test():
+                return
+        raise AssertionError(("pointer transition", shell.status.get()))
+
+    def click(control, *, row=None):
+        assert not shell.tasks and shell.switch_ready() and not root.grab_current()
+        assert focused_shell(root) == original and control.winfo_toplevel() is root
+        _click_guest(control, original, row=row)
+
+    def question(action, *, cancel=False):
+        yield from wait_for(lambda: shell.dialog)
+        dialog, accept = shell.dialog, shell.accept
+        back, = (w for w in accept.master.winfo_children() if w.cget("text") == "Cancel")
+        yield from focused(back)
+        window = focused_shell(dialog)
+        removing = action == "Uninstall"
+        assert window and window != original and dialog.master is root
+        assert shell.dialog is root.grab_current() is dialog and dialog.grab_status() == "local"
+        assert dialog.title() == action + " Pebble" and shell.accept is accept
+        assert accept.winfo_toplevel() is dialog and accept.cget("text") == action
+        assert shell.apps == removing and not shell.tasks and not shell.busy.get()
+        assert shell.selected() == (PEBBLE.name if removing else PEBBLE.installer)
+        assert catalog.registered(PEBBLE) is removing and not locked(PEBBLE)
+        _click_guest(back if cancel else accept, window)
+        yield from wait_for(lambda: not dialog.winfo_exists() and not shell.busy.get())
+        assert not shell.dialog and not root.grab_current()
+        yield from wait_for(lambda: root.focus_get() is rows and focused_shell(root) == original)
+        if cancel:
+            assert catalog.registered(PEBBLE) is removing
+        else:
+            assert shell.status.get() == action + "ed Pebble" and catalog.registered(PEBBLE) is not removing
+
+    for cancel in (True, False):
+        assert not shell.apps and rows.get(0, "end") == files and removed.is_dir()
+        click(rows, row=PEBBLE.installer)
+        yield from question("Install", cancel=cancel)
+        if cancel:
+            print("PASS pointer loop double-click installer, Cancel kept removed profile")
+    assert not removed.exists()
+    click(shell.start)
+    yield from wait_for(lambda: shell.apps and rows.winfo_viewable() and root.focus_get() is shell.search)
+    assert not shell.filter.get() and catalog.registered(PEBBLE)
+    print("PASS pointer loop confirmed Install, Start shows Pebble")
+    click(rows, row=PEBBLE.name)
+    yield from wait_for(lambda: PEBBLE in shell.tasks and shell.tasks[PEBBLE].phase == "shown")
+    task = shell.tasks[PEBBLE]
+    yield from wait_for(lambda: task.stop.winfo_viewable() and focused_note(root) == task.editor_window)
+    assert task.editor_window and shell.tasks == {PEBBLE: task} and shell.switch_ready()
+    assert shell.selected() == PEBBLE.name and not task.requests and locked(PEBBLE)
+    assert root.focus_get() is None and task.stop.cget("text") == "Close Pebble"
+    print("PASS pointer loop double-click Pebble, editor focused and locked")
+    _click_guest(task.stop, task.editor_window)
+    yield from wait_for(lambda: not shell.tasks)
+    assert task.editor_close and task.requests == 1 and not list(task.channel.iterdir())
+    assert not locked(PEBBLE) and not task.stop.winfo_exists() and shell.status.get() == "Closed Pebble"
+    yield from focused(shell.search)
+    assert shell.selected() == PEBBLE.name and focused_shell(root) == original
+    print("PASS pointer loop taskbar Close once, lock released, Search focused")
+    assert shell.remove.cget("text") == "Uninstall"
+    click(shell.remove)
+    yield from question("Uninstall")
+    assert removed.is_dir() and not locked(PEBBLE) and PEBBLE.name not in rows.get(0, "end")
+    click(shell.files)
+    yield from wait_for(lambda: not shell.apps and root.focus_get() is rows)
+    assert rows.get(0, "end") == files and not shell.ready_names
+    print("PASS pointer loop confirmed Uninstall, returned to Setup files")
+    shell_exit_key(shell, original)
+
+
 def run_desktop(root, catalog, scale, *, driver=None):
     """Run the ordinary desktop loop on the private guest display."""
     shell = PairDesktop(root, catalog, scale=scale)
@@ -4957,6 +5041,7 @@ def run_desktop(root, catalog, scale, *, driver=None):
     failed = []
     destroyed = exiting = False
     client_exits = []
+    guest_input = driver in (client_keys, pointer_client)
 
     def fail(kind, value, tb):
         failed.append(value)
@@ -4970,7 +5055,7 @@ def run_desktop(root, catalog, scale, *, driver=None):
     def close_key(event):
         if (not event.state & ~(0x02 | 0x08 | 0x10) and root.focus_get() == event.widget
                 and shell.switch_ready()):
-            if driver is client_keys:
+            if guest_input:
                 assert event.keycode > 0 and not event.send_event and event.state & 0x08
                 assert event.widget is (shell.items if exiting else shell.tasks[PEBBLE].stop)
                 client_exits.append(exiting)
@@ -4982,7 +5067,7 @@ def run_desktop(root, catalog, scale, *, driver=None):
         step = next(inputs, None)
         if step is None:
             exiting = True
-            if driver is client_keys:
+            if guest_input:
                 # The guest Alt+F4 is already queued. Never supply a fallback.
                 return
             step = "F4", 0x08
@@ -4990,7 +5075,7 @@ def run_desktop(root, catalog, scale, *, driver=None):
         if key is None:
             root.after(20, exercise)
             return
-        if driver is client_keys:
+        if guest_input:
             raise RuntimeError("Unexpected direct key in the guest client journey")
         root.focus_get().event_generate("<KeyPress>", keysym=key, state=mask)
         if not exiting:
@@ -5011,7 +5096,7 @@ def run_desktop(root, catalog, scale, *, driver=None):
     root.bind("<Mod1-F4>", close_key)
     if driver:
         inputs = driver(shell)
-        root.after(60000 if driver is client_keys else 15000, root.quit)
+        root.after(60000 if guest_input else 15000, root.quit)
     root.after_idle(ready)
     root.mainloop()
     if failed:
@@ -5023,6 +5108,9 @@ def run_desktop(root, catalog, scale, *, driver=None):
     elif driver is client_keys:
         assert client_exits == [False, True]
         print("PASS client loop guest Alt+F4 destroyed the idle shell")
+    elif driver is pointer_client:
+        assert client_exits == [True]
+        print("PASS pointer loop guest Alt+F4 destroyed the idle shell")
 
 
 if __name__ == "__main__":
@@ -5045,7 +5133,8 @@ if __name__ == "__main__":
         root = tk.Tk()
         if size != f"{root.winfo_screenwidth()}x{root.winfo_screenheight()}":
             raise SystemExit("Unexpected paired display size")
-        drivers = {"--desktop": None, "--check-desktop": desktop_keys, "--check-client": client_keys}
+        drivers = {"--desktop": None, "--check-desktop": desktop_keys,
+                   "--check-client": client_keys, "--check-pointer": pointer_client}
         run_desktop(root, catalog, 1.5 if enlarged else 1, driver=drivers[mode])
         raise SystemExit(0)
     root = app.root = keys.root = ui.root = tk.Tk()

@@ -335,6 +335,74 @@ def shell_exit_key(shell, original, *, task=None):
     _send_keys(original, (0xffc1,), exit_key=True)
 
 
+def _click_guest(widget, window, *, row=None):
+    """Left click the checked control, or double click one named visible row."""
+    guest()
+    args = Path("/proc/cmdline").read_text().split()
+    if ("concordnt.paired-home=1" not in args or "concordnt.garden=1" not in args or
+            type(window) is not int or window <= 1):
+        raise RuntimeError("Expected the private guest and its focused window")
+
+    def point():
+        if not widget.winfo_viewable():
+            raise RuntimeError("Unmapped guest control")
+        if row is None:
+            if not widget.instate(["!disabled", "!pressed"]):
+                raise RuntimeError("Unavailable guest button")
+            x, y = widget.winfo_width() // 2, widget.winfo_height() // 2
+        else:
+            from native import PEBBLE
+
+            names = widget.get(0, "end")
+            if (row not in (PEBBLE.installer, PEBBLE.name) or names.count(row) != 1 or
+                    str(widget.cget("state")) != "normal"):
+                raise RuntimeError("Expected one guest Pebble row")
+            index = names.index(row)
+            left, top, width, height = widget.bbox(index)
+            x, y = left + width // 2, top + height // 2
+            if widget.nearest(y) != index:
+                raise RuntimeError("Guest row moved")
+        x, y = widget.winfo_rootx() + x, widget.winfo_rooty() + y
+        if (not 0 <= x < widget.winfo_screenwidth() or not 0 <= y < widget.winfo_screenheight() or
+                widget.winfo_containing(x, y) is not widget):
+            raise RuntimeError("Guest pointer target is covered or off screen")
+        return x, y
+
+    target = point()
+    x, test = CDLL("libX11.so.6"), CDLL("libXtst.so.6")
+    x.XOpenDisplay.argtypes, x.XOpenDisplay.restype = [c_char_p], c_void_p
+    x.XCloseDisplay.argtypes = [c_void_p]
+    x.XGetInputFocus.argtypes = [c_void_p, POINTER(c_ulong), POINTER(c_int)]
+    x.XSync.argtypes = [c_void_p, c_int]
+    test.XTestFakeMotionEvent.argtypes = [c_void_p, c_int, c_int, c_int, c_ulong]
+    test.XTestFakeButtonEvent.argtypes = [c_void_p, c_uint, c_int, c_ulong]
+    display = x.XOpenDisplay(b":77")
+    if not display:
+        raise RuntimeError("Private display unavailable")
+    try:
+        current, revert = c_ulong(), c_int()
+
+        def check():
+            if (not x.XGetInputFocus(display, byref(current), byref(revert)) or
+                    current.value != window or point() != target):
+                raise RuntimeError("Guest pointer target changed")
+
+        check()
+        if not test.XTestFakeMotionEvent(display, 0, *target, 0):
+            raise RuntimeError("Guest pointer motion failed")
+        x.XSync(display, 0)
+        for _ in range(2 if row is not None else 1):
+            check()
+            if widget.winfo_pointerxy() != target:
+                raise RuntimeError("Guest pointer moved")
+            for pressed in (1, 0):
+                if not test.XTestFakeButtonEvent(display, 1, pressed, 0):
+                    raise RuntimeError("Guest pointer event failed")
+        x.XSync(display, 0)
+    finally:
+        x.XCloseDisplay(display)
+
+
 def _window(root, pkg, *, transfer, change=None, question=False, editor=False, opening=False,
             owner=None):
     from native import PEBBLE
