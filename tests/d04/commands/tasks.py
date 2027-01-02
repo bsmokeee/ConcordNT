@@ -896,13 +896,40 @@ class PairDesktop(CommandDesktop):
                     rows.curselection() == (index,) and self.selected() == pkg.name and
                     self.choice == pkg and peers() == original)
 
+        pins = self.start_pins.copy()
+        pinned = pkg.name in pins
+        pin_label = "Unpin from Start" if pinned else "Pin to Start"
+
+        def pin_start():
+            if pins != self.start_pins:
+                return
+            if pinned:
+                self.start_pins.remove(pkg.name)
+            else:
+                self.start_pins.append(pkg.name)
+            self.update_names()
+            self.status.set(("Unpinned from Start" if pinned else "Pinned to Start") + " · " + pkg.name)
+
         if task is not None:
             def switch():
                 if current() and self.tasks.get(pkg) is task:
                     self.request(pkg, task, activate=True, allow_restore=True)
 
+            def pin_running():
+                if not current() or self.tasks.get(pkg) is not task:
+                    return
+                try:
+                    registered = self.catalog.registered(pkg)
+                except (OSError, ValueError, Refused):
+                    registered = False
+                if registered:
+                    pin_start()
+                else:
+                    self.status.set("Check the app in Start again.")
+
             label = "Switch to" if task.phase == "shown" else "Restore and switch"
-            return self.bar_menu(rows, [("S", label, switch)], require_focus=True, position=position)
+            links = [("S", label, switch), ("T", pin_label, pin_running)]
+            return self.bar_menu(rows, links, require_focus=True, position=position)
 
         def choose(action):
             if not current() or self.adding != adding:
@@ -918,20 +945,8 @@ class PairDesktop(CommandDesktop):
 
         links = [("O", "Open", lambda: choose(self.open))]
         if not self.tasks:
-            pinned = pkg.name in self.start_pins
-
-            def pin_start():
-                if pinned != (pkg.name in self.start_pins):
-                    return
-                if pinned:
-                    self.start_pins.remove(pkg.name)
-                else:
-                    self.start_pins.append(pkg.name)
-                self.update_names()
-                self.status.set(("Unpinned from Start" if pinned else "Pinned to Start") + " · " + pkg.name)
-
             label = "Pin to taskbar" if adding else "Unpin from taskbar"
-            links.extend([("S", "Unpin from Start" if pinned else "Pin to Start", lambda: choose(pin_start)),
+            links.extend([("S", pin_label, lambda: choose(pin_start)),
                           ("P", label, lambda: choose(self.toggle)),
                           ("U", "Uninstall", lambda: choose(self.uninstall))])
         return self.bar_menu(rows, links, require_focus=True, position=position)

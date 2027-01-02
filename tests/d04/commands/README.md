@@ -1586,7 +1586,7 @@ Open **Pinned** beside [Recent apps](#choose-a-recent-app-in-start). From the li
 | 100% | [Compact trace](startpins-compact100.txt) | [Wide trace](startpins-wide100.txt) |
 | 150% | [Compact trace](startpins-compact150.txt) | [Wide trace](startpins-wide150.txt) |
 
-I used Codex and original MIT fixtures. The [offline guest](../README.md#plan-fresh-installed-desktop-runs) uses synthetic input. Start pins live in memory for one desktop session. The menu is a temporary layout. Editing pins while clients run, a persistent pinned grid and physical accessibility remain open.
+I used Codex and original MIT fixtures. The [offline guest](../README.md#plan-fresh-installed-desktop-runs) uses synthetic input. Start pins live in memory for one desktop session. The menu is a temporary layout. These recordings cover editing with the clients closed. See [pin a running app](#pin-a-running-app-in-start) for the later change. A persistent pinned grid and physical accessibility remain open.
 
 I moved both buttons around the center after the first compact 150% run caught overlap with the heading. With that change, the first wide 100% run stopped during Task View on the return to Pebble. The combined dialog, grab and shell focus assertion failed after the busy flag cleared. I kept the failed run locally and repeated just that display with identical emulator, kernel, guest image and arguments. The linked trace is the passing repeat. The first run did not record which condition failed. Task View focus remains an open investigation.
 
@@ -1611,3 +1611,29 @@ A failed assertion retains the observed flags, task phase, request counts and a 
 | 150% | [Compact trace](viewreturn-compact150.txt) | [Wide trace](viewreturn-wide150.txt) |
 
 I used Codex with original MIT fixtures and read-only diagnostic advice from MotionParity. Only the guest driver changed among staged files. The two focus readings are sequential. The private Xvfb display uses a known fixture title, which cannot establish identity on a shared desktop. The earlier failure has no such readings and remains unexplained.
+
+## Pin a running app in Start
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8293233390) · [Shell](tasks.py) · [Guest checks](check_pair.py) · [Installed check](../README.md#review-the-installed-desktop)
+
+Right-click the running app in Start or select its row and press Shift+F10. Choose **Pin to Start** or **Unpin from Start** with the pointer or T. The row keeps focus and a hidden window stays hidden. Enter on the first command or S still switches to the app. With all apps closed, [the original menu](#pin-apps-to-start-for-this-session) still uses S for the Start pin.
+
+I checked Pebble twice alongside Sprout, first visible and then hidden with an unsaved note. In each case I unpinned it by keyboard and pinned it again with the pointer.
+
+| Check | Observation |
+| --- | --- |
+| Escape and Ctrl+T | Escape returned focus without a change. Ctrl+T left the menu open. |
+| Change the selection, withdraw registration, replace the task or reverse the pin order before choosing | The old choice could no longer change the pins. |
+| Edit a running app's pin | The filter, selection, launch order, taskbar preferences and both locks stayed intact. Neither client received a request. |
+| Switch and continue editing | The channels, Run history and notices survived. The editor accepted more typing. Removing the apps later emptied Pinned. |
+
+| Shell scale | 1280 × 720 | 1920 × 1080 |
+| --- | --- | --- |
+| 100% | [Compact trace](runningpins-compact100.txt) | [Wide trace](runningpins-wide100.txt) |
+| 150% | [Compact trace](runningpins-compact150.txt) | [Wide trace](runningpins-wide150.txt) |
+
+I used Codex and original MIT fixtures in the [offline guest](../README.md#plan-fresh-installed-desktop-runs). The driver uses synthetic input and simulates registration, identity and order changes. Pins last for this session. Physical input and assistive technology remain unverified.
+
+The first version of my trace checker accepted a swap between the pin action and the editor reporting that it was visible again. I asked Nemotron Ultra through OpenRouter for public test advice. I now check the editor's own hidden and visible records on either side of the pin action, before the switch completes.
+
+In my first compact 100% run the switch stalled after the visible pin check. Both clients timed out. The test temporarily replaced a task while processing events. I verified in isolation that a watcher seeing that replacement exits without scheduling its next check. The failed recording cannot establish the exact timing. I changed the test to open the menu synchronously with the temporary identity and restore the live task before processing events. I kept the failed recording locally and reran all four displays.
