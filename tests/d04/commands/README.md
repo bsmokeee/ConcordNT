@@ -1640,7 +1640,7 @@ In my first compact 100% run the switch stalled after the visible pin check. Bot
 
 ## Follow the private keyboard journey
 
-Use the [offline check](../README.md#review-the-installed-desktop) to review the [four current traces](#correct-a-missing-start-result). The keys below describe synthetic input inside the disposable guest. Leave the host keyboard and display alone.
+Use the [offline check](../README.md#review-the-installed-desktop) to review the [four current traces](#open-and-reopen-the-selected-result). The keys below describe synthetic input inside the disposable guest. Leave the host keyboard and display alone.
 
 For each display size and scale, the [paired Rain Garden runner](run.sh) starts [the desktop](check_pair.py) three times. Each process gets a fresh private Xvfb display. The guest account and app profiles persist between processes.
 
@@ -1873,6 +1873,16 @@ In the [last desktop session](#pebble-from-setup-to-exit), type **pebx** after o
 
 The [desktop](tasks.py) used to keep that hint after a correction. It now replaces it with “Search installed apps.” when a refresh restores a selection while the filter has focus. Other status messages stay intact. The paired tests check the change for each app exercised by the existing filter correction.
 
-The [guest helper](guest_focus.py) sends Ctrl+Esc from Setup files, then the fixed query, the unsuccessful Enter and Backspace through XTest. It checks the original window, focused widget, expected text and caret, and requires an empty result for the unsuccessful Enter. The [driver](check_pair.py) waits for the final key release at each step. The successful Enter still uses a Tk event. The [taskbar checks](#follow-taskbar-keys-through-the-guest-display) and both confirmation prompts remain in the journey.
+The [guest helper](guest_focus.py) sends Ctrl+Esc from Setup files, then the fixed query, the unsuccessful Enter and Backspace through XTest. It checks the original window, focused widget, expected text and caret, and requires an empty result for the unsuccessful Enter. The [driver](check_pair.py) waits for the final key release at each step. In these runs the successful Enter still used a Tk event. The [next exercise](#open-and-reopen-the-selected-result) routes it through the guest display. The [taskbar checks](#follow-taskbar-keys-through-the-guest-display) and both confirmation prompts remain in the journey.
 
-For [this assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8310097919) I used Codex with the existing MIT fixtures. The current runs are [compact 100%](startfix-compact100.txt), [compact 150%](startfix-compact150.txt), [wide 100%](startfix-wide100.txt) and [wide 150%](startfix-wide150.txt). They use synthetic input in disposable Xvfb sessions. Focus can change between checking and delivery. Physical input, system-wide shortcuts, a window manager and assistive technology remain open.
+For [this assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8310097919) I used Codex with the existing MIT fixtures. The correction runs are [compact 100%](startfix-compact100.txt), [compact 150%](startfix-compact150.txt), [wide 100%](startfix-wide100.txt) and [wide 150%](startfix-wide150.txt). They use synthetic input in disposable Xvfb sessions. Focus can change between checking and delivery. Physical input, system-wide shortcuts, a window manager and assistive technology remain open.
+
+## Open and reopen the selected result
+
+1. After [correcting the query](#correct-a-missing-start-result), press Enter while **peb** still has focus. Pebble opens a blank note. Close it through the [taskbar](#follow-taskbar-keys-through-the-guest-display).
+2. Press Enter again without retyping the query. The second note has its own task and private channel. Keep the modified note at the first question and discard it at the second.
+3. Press Down in the filter. Focus moves to the one result. No third editor starts. The next action opens the menu, and removal still needs its own confirmation.
+
+The [guest helper](guest_focus.py) keeps the unsuccessful Enter on an empty list separate from these three inputs. It checks the original shell window, filter focus, registration, enabled controls, selection and absence of a grab. The [driver](check_pair.py) waits for each release. Enter must finish on the filter, but the editor can already own focus when the next timer runs. Down may finish on the list. The driver checks the original shell and list focus again before opening the menu.
+
+For [this assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8310770526) I used Codex with the existing MIT fixtures. The current runs are [compact 100%](startlaunch-compact100.txt), [compact 150%](startlaunch-compact150.txt), [wide 100%](startlaunch-wide100.txt) and [wide 150%](startlaunch-wide150.txt). Both launches and Down use synthetic XTest input on a private Xvfb display. Setup, the removal menu and confirmation steps still use Tk events. The display checks and input delivery are separate. Hardware input, other keyboard layouts, window manager behavior and assistive technology remain open.

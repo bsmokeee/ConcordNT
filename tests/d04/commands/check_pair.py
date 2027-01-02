@@ -4595,7 +4595,7 @@ def desktop_keys(shell):
     print("PASS desktop loop Quick Links dismissed, modified close refused, idle")
 
 
-def start_step(shell, original, key):
+def start_step(shell, original, key, *, result=False):
     """Wait for the guest to release the last key before checking the new state."""
     from guest_focus import focused_shell, start_key
 
@@ -4604,15 +4604,20 @@ def start_step(shell, original, key):
     released = []
     token = shell.root.bind(sequence, released.append, add="+")
     try:
-        start_key(shell, original, key)
+        start_key(shell, original, key, result=result)
         for _ in range(100):
             yield None, 0
             if released:
                 break
         event, = released
         assert event.keycode > 0 and not event.send_event
-        assert event.widget == shell.search or (opening and event.widget == shell.items)
-        assert focused_shell(shell.root) == original
+        assert event.widget == shell.search or (
+            (opening or key == "Down") and event.widget == shell.items)
+        if result and key == "Return":
+            # The editor may already have taken focus by the next timer turn.
+            assert set(shell.tasks) == {PEBBLE} and shell.tasks[PEBBLE].requests == 0
+        else:
+            assert focused_shell(shell.root) == original
     finally:
         shell.root.unbind(sequence, token)
 
@@ -4653,7 +4658,7 @@ def draft_keys(shell, previous, original):
 
     root = shell.root
     assert root.focus_get() == shell.search and shell.filter.get() == "peb"
-    yield "Return", 0
+    yield from start_step(shell, original, "Return", result=True)
     task = shell.tasks[PEBBLE]
     assert task is not previous and task.channel != previous.channel
     while task.phase == "ready":
@@ -4760,7 +4765,7 @@ def client_keys(shell):
     assert shell.open_button.instate(["!disabled"]) and not shell.tasks
     print("PASS client loop guest Enter on pebx refused, Backspace restored selection and focus")
     print("PASS client loop Start selected Pebble")
-    yield "Return", 0
+    yield from start_step(shell, original, "Return", result=True)
     task = shell.tasks[PEBBLE]
     while task.phase == "ready":
         assert shell.tasks.get(PEBBLE) is task, shell.status.get()
@@ -4839,9 +4844,11 @@ def client_keys(shell):
     print("PASS client loop taskbar close once, editor gone, lock released")
     yield from draft_keys(shell, task, original)
     print("PASS client loop guest taskbar Tab and Space pressed and released on all three returns")
-    yield "Down", 0
+    yield from start_step(shell, original, "Down", result=True)
     yield from focused(rows)
-    assert shell.choice == PEBBLE and shell.selected() == PEBBLE.name
+    assert shell.choice == PEBBLE and shell.selected() == PEBBLE.name and not shell.tasks
+    assert focused_shell(root) == original and not root.grab_current()
+    print("PASS client loop guest Enter launched Pebble twice, Down returned to the only result")
     yield "F10", 1
     menu = shell.dialog
     assert isinstance(menu, tk.Menu) and root.grab_current() == menu
