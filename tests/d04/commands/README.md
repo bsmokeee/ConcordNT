@@ -1640,7 +1640,7 @@ In my first compact 100% run the switch stalled after the visible pin check. Bot
 
 ## Follow the private keyboard journey
 
-Use the [offline check](../README.md#review-the-installed-desktop) to review the [four current traces](#check-both-confirmation-prompts). The keys below describe synthetic input inside the disposable guest. Leave the host keyboard and display alone.
+Use the [offline check](../README.md#review-the-installed-desktop) to review the [four current traces](#request-removal-through-the-guest-menu). The keys below describe synthetic input inside the disposable guest. Leave the host keyboard and display alone.
 
 For each display size and scale, the [paired Rain Garden runner](run.sh) starts [the desktop](check_pair.py) three times. Each process gets a fresh private Xvfb display. The guest account and app profiles persist between processes.
 
@@ -1905,4 +1905,12 @@ The [guest helper](guest_focus.py) checks the original local question, its X win
 
 The trace distinguishes sending Enter from completing the operation. The question must close and release the grab. The driver checks the worker result, registration, retained profile and return to the list. It does not require a destroyed button to receive the Enter release.
 
-For [this assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8312151128) I used Codex and the existing MIT fixtures. The current runs are [compact 100%](promptkeys-compact100.txt), [compact 150%](promptkeys-compact150.txt), [wide 100%](promptkeys-wide100.txt) and [wide 150%](promptkeys-wide150.txt). These are fixed synthetic actions for a disposable guest on private Xvfb. The removal menu still uses Tk events. The target checks and XTest delivery are separate. Hardware input, assistive technology and host installations remain outside the exercise.
+For [this assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8312151128) I used Codex and the existing MIT fixtures. The prompt runs are [compact 100%](promptkeys-compact100.txt), [compact 150%](promptkeys-compact150.txt), [wide 100%](promptkeys-wide100.txt) and [wide 150%](promptkeys-wide150.txt). These are fixed synthetic actions for a disposable guest on private Xvfb. The removal menu used Tk events in these runs. The target checks and XTest delivery are separate. Hardware input, assistive technology and host installations remain outside the exercise.
+
+## Request removal through the guest menu
+
+In the [keyboard journey](#pebble-from-setup-to-exit), return to the only result for **peb** after discarding the draft. Press **Shift+F10**. The menu opens on its first command. Press **U** to request **Uninstall**. Pebble must still be registered when the menu closes and the [separate question](#check-both-confirmation-prompts) opens with **Cancel** focused.
+
+The [guest helper](guest_focus.py) checks the original shell window and focused list before Shift+F10. Before U, it checks the selection and registration again, the menu’s list owner, local grab, Tk focus and enabled Uninstall command in fourth position. The same shell window must still have X focus. The [driver](check_pair.py) waits a bounded number of turns for the menu and the question. If the menu stays open or focus moves elsewhere, the check fails.
+
+For [this assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8312833693) I used Codex with the existing MIT fixtures. The current runs are [compact 100%](menukeys-compact100.txt), [compact 150%](menukeys-compact150.txt), [wide 100%](menukeys-wide100.txt) and [wide 150%](menukeys-wide150.txt). The menu uses fixed synthetic XTest keys inside private guest Xvfb. Focus checks and delivery are separate. Alt+F4 still uses Tk events. This exercise covers no host input, hardware keyboard, screen reader or host installation.

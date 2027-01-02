@@ -102,8 +102,10 @@ def answer_focused_note(root, editor, *, discard):
     return True
 
 
-def _send_keys(target, keys, *, super_t=False, start=False):
+def _send_keys(target, keys, *, super_t=False, start=False, context=False):
     guest()
+    if context and (super_t or start or keys != (0xffc7,)):
+        raise ValueError("Expected only Shift+F10")
     if start and (super_t or keys != (0xff1b,)):
         raise ValueError("Expected only Ctrl+Escape")
     if "concordnt.paired-home=1" not in Path("/proc/cmdline").read_text().split() or target <= 1:
@@ -133,6 +135,8 @@ def _send_keys(target, keys, *, super_t=False, start=False):
         modifier = checked_code(0xffeb) if super_t else None  # Super_L
         if start:
             modifier = checked_code(0xffe3)  # Control_L
+        if context:
+            modifier = checked_code(0xffe1)  # Shift_L
         if modifier:
             send(modifier, 1)
             x.XSync(display, 0)
@@ -163,6 +167,37 @@ def focused_shell(root):
     """Return the exact focused Tk window or frame ID for the supplied toplevel."""
     current = _window(root, _DESKTOP, transfer=False)
     return current if type(current) is int and current > 1 else None
+
+
+def removal_key(shell, original, *, menu=None):
+    """Open the selected result menu or request its separate Uninstall question."""
+    from native import PEBBLE
+
+    root, rows = shell.root, shell.items
+    if (type(original) is not int or original <= 1 or not shell.home_button or
+            not shell.apps or shell.tasks or shell.busy.get() or
+            not rows.winfo_viewable() or str(rows.cget("state")) != "normal" or
+            shell.filter.get() != "peb" or rows.get(0, "end") != (PEBBLE.name,) or
+            rows.curselection() != (0,) or shell.choice != PEBBLE or
+            not shell.catalog.registered(PEBBLE)):
+        raise RuntimeError("Expected the single registered Pebble result")
+    if menu is None:
+        if (not shell.switch_ready() or root.grab_current() or root.focus_get() is not rows or
+                focused_shell(root) != original):
+            raise RuntimeError("Expected the original guest list focus")
+        _send_keys(original, (0xffc7,), context=True)
+        return
+    if (shell.dialog is not menu or menu.master is not root or not shell.posted_menu or
+            shell.posted_menu[0] is not rows or not menu.winfo_viewable() or
+            root.grab_current() is not menu or menu.grab_status() != "local" or
+            root.focus_get() is not menu or menu.index("active") != 0 or
+            menu.index("end") != 3 or menu.entrycget(3, "label") != "Uninstall" or
+            str(menu.entrycget(3, "state")) != "normal"):
+        raise RuntimeError("Expected the focused local Pebble menu")
+    # Tk routes the key to the posted menu within the original X focus.
+    if focused_shell(root) != original:
+        raise RuntimeError("Expected the original guest window while the menu is posted")
+    _send_keys(original, (0x75,))
 
 
 def prompt_key(shell, dialog, window, action, cancel, accept, *, confirm):
