@@ -1788,4 +1788,18 @@ For [this assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomme
 
 I also repeated the [two private views](#recheck-the-two-views) and compared the editor rectangle pixel for pixel. It stayed unchanged. In this separate exercise I read the X input focus at the first Down, before each Tab, before Ctrl+Esc and Esc, and before the final exit. Each prompt had a different focus target from the shell. Both returns and the final exit matched the original shell target.
 
-These are synthetic inputs on isolated Xvfb. The driver still supplies focus to the opening list and for the crossing from GTK to **Close Pebble**. Keyboard switching out of the focused editor and physical keyboard navigation remain open.
+These were synthetic inputs on isolated Xvfb. In these runs the driver supplied focus to the opening list and for the crossing from GTK to **Close Pebble**.
+
+## Return to the taskbar from Pebble
+
+In the [keyboard setup exercise](#use-the-keyboard-for-setup-and-removal), press **Win+T** in the focused Pebble note. The running button takes focus. Press **Tab** to reach **Close Pebble**. Moving focus leaves the editor open. Space on Close remains a separate decision.
+
+[The GTK text view](../native/pebble.c) handles the shortcut locally while the window is active. It creates a single empty file named `taskbar` in its private task directory. No key data, text or destination comes from the file. The [desktop](tasks.py) consumes the request on its existing task check. It uses the same first available taskbar choice as shell Win+T.
+
+The desktop remembers the focused editor window when it becomes ready. It checks for the same shown task, no local focus or grab, a ready shell, a visible destination and the same focused editor without an unsaved-note question. It discards late or malformed signals. If removal fails with an access error, it retires the stored window ID. A filename and window title cannot authenticate general clients. This assumes the trusted lab, stable task directory and private X display. The checks and focus change are separate operations.
+
+I removed the [driver's](check_pair.py) direct focus request on **Close Pebble**. It now sends a fixed [guest shortcut](guest_focus.py) to the focused editor. After Tab, a second synthetic request must disappear without moving focus away from Close. Alt+F4 still refuses to exit the shell while the app is open. The profile stays locked until Space closes the editor once. Both setup prompts, the unsaved-note decisions and the edits in the longer journey remain covered.
+
+For [this assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8307173212) I used Codex and existing MIT fixtures. The [verifier](evidence/verify_pair.py) checks [compact 100%](editortaskbar-compact100.txt), [compact 150%](editortaskbar-compact150.txt), [wide 100%](editortaskbar-wide100.txt) and [wide 150%](editortaskbar-wide150.txt). In the [separate private exercise](#recheck-the-two-views), I checked the X focus against the original shell window before Tab left the running button. Both prompt returns still matched. The editor pixels and all 20 focus measurements on each display matched the earlier runs.
+
+The opening list receives supplied focus. This is one guest app cooperating with the shell on Xvfb. Physical input, shortcuts from arbitrary apps and system-wide window management remain open.

@@ -4596,7 +4596,7 @@ def desktop_keys(shell):
 
 def client_keys(shell):
     """Return a previously removed guest fixture to its removed state."""
-    from guest_focus import focused_note, geometry, place
+    from guest_focus import focused_note, geometry, note_taskbar, place
 
     root, rows, catalog = shell.root, shell.items, shell.catalog
     removed = catalog.profile(PEBBLE, "removed")
@@ -4670,9 +4670,22 @@ def client_keys(shell):
     assert observed == note and root.focus_get() is None, (note, observed, root.focus_get())
     assert shell.tasks.get(PEBBLE) is task and shell.status.get() == "Pebble is shown."
     print("PASS client loop editor below sole Start result, original size, focused editor")
-    # Bare Xvfb still needs one supplied crossing from GTK to the taskbar.
-    task.stop.focus_force()
+    assert task.editor_window == note and not list(task.channel.iterdir())
+    note_taskbar(root, note)
+    yield from focused(task.button)
+    assert shell.tasks.get(PEBBLE) is task and task.phase == "shown" and task.requests == 0
+    assert geometry(root, PEBBLE) == (window, bounds) and not list(task.channel.iterdir())
+    yield "Tab", 0
     yield from focused(task.stop)
+    marker = task.channel / "taskbar"
+    marker.touch(exist_ok=False)
+    for _ in range(100):
+        if not marker.exists():
+            break
+        yield None, 0
+    yield None, 0
+    assert not marker.exists() and root.focus_get() == task.stop and not task.requests
+    print("PASS client loop focused Pebble Win+T, Tab to Close, late request refused")
     assert geometry(root, PEBBLE) == (window, bounds) and locked(PEBBLE)
     assert not geometry(root, PEBBLE, opening=True)
     yield "F4", 0x08

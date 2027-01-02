@@ -5,6 +5,7 @@ from copy import copy
 from dataclasses import dataclass
 from pathlib import Path
 import secrets
+import stat
 import subprocess
 import tkinter as tk
 from tkinter import ttk
@@ -106,6 +107,7 @@ class Task:
     mark: tk.Frame | None = None
     requests: int = 0
     unsnapped: tuple[int, tuple[int, int, int, int]] | None = None
+    editor_window: int | None = None
 
 
 class PairDesktop(CommandDesktop):
@@ -588,22 +590,26 @@ class PairDesktop(CommandDesktop):
     def work_area(self):
         return 0, 0, self.root.winfo_screenwidth(), self.bar.master.winfo_rooty()
 
-    def place_start_editor(self, task):
-        """Give a newly mapped editor the blank area below its Start result."""
+    def editor_ready(self, task):
+        """Remember the focused editor and place it below a sole Start result."""
         from guest_focus import geometry, place
 
+        if not self.home_button or self.tasks.get(PEBBLE) is not task or task.phase != "shown":
+            return
+        current = geometry(self.root, PEBBLE, opening=True)
+        if not current:
+            return
+        window, (x, y, width, height) = current
+        task.editor_window = window
         rows = self.items
-        if (not self.home_button or not self.apps or not self.switch_ready() or
-                self.tasks.get(PEBBLE) is not task or len(self.tasks) != 1 or
-                task.phase != "shown" or task.unsnapped or task.from_pin or task.history or
+        if (not self.apps or not self.switch_ready() or len(self.tasks) != 1 or
+                task.unsnapped or task.from_pin or task.history or
                 self.root.focus_get() not in (None, self.search, rows) or not rows.winfo_viewable() or
                 rows.get(0, "end") != (PEBBLE.name,) or self.selected() != PEBBLE.name):
             return
         box = rows.bbox(0)
-        current = geometry(self.root, PEBBLE, opening=True)
-        if not box or not current:
+        if not box:
             return
-        window, (x, y, width, height) = current
         # Bare Xvfb leaves this fixture at the origin. Respect any other
         # placement and never shrink the client to make it fit.
         top = box[1] + box[3]
@@ -615,6 +621,29 @@ class PairDesktop(CommandDesktop):
         rect = rows.winfo_rootx() + gap, rows.winfo_rooty() + top + gap, width, height
         if not place(self.root, PEBBLE, window, rect, opening=True):
             self.status.set("Could not confirm placement for Pebble.")
+
+    def editor_taskbar(self, task):
+        """Consume a one-way focus request from the trusted guest editor."""
+        marker = task.channel / "taskbar"
+        try:
+            info = marker.lstat()
+            marker.unlink()
+        except FileNotFoundError:
+            return
+        except OSError:
+            # A failed handoff must not become a deferred focus request.
+            task.editor_window = None
+            return
+        if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size:
+            return
+        if (not self.home_button or not task.editor_window or self.tasks.get(PEBBLE) is not task or
+                task.phase != "shown" or not self.switch_ready() or self.root.focus_get() is not None):
+            return
+        from guest_focus import focused_note
+
+        choices = self.taskbar_choices()
+        if (choices and choices[0].winfo_viewable() and focused_note(self.root) == task.editor_window):
+            choices[0].focus_force()
 
     def position(self, pkg, task, direction, *, preview=None, minimize_if_restored=False):
         from guest_focus import geometry, place
@@ -1613,6 +1642,8 @@ class PairDesktop(CommandDesktop):
                 if panel.previous in retiring:
                     panel.previous = target
             return
+        if self.home_button and pkg is PEBBLE:
+            self.editor_taskbar(task)
         signal = {"ready": "ready", "hiding": "hidden", "restoring": "visible",
                   "revealing": "visible"}.get(task.phase)
         if pkg is PEBBLE and task.phase == "closing":
@@ -1689,19 +1720,23 @@ class PairDesktop(CommandDesktop):
             else:
                 self.status.set(pkg.name + " is " + task.phase + ".")
             if signal == "ready" and pkg is PEBBLE:
-                self.place_start_editor(task)
+                self.editor_ready(task)
             self.update_footer()
         self.root.after(50, self.watch, pkg, task, future)
 
+    def taskbar_choices(self):
+        choices = [w for w in self.bar.pack_slaves()
+                   if w.instate(["!disabled"]) and
+                   (w in self.pins.values() or any(t.button == w for t in self.tasks.values()))]
+        # Keep Win+T on the first pin or running app. The fixed Explorer
+        # shortcut sits to its left, wrapping after the last task.
+        if self.home_button and self.home_button.instate(["!disabled"]):
+            choices.append(self.home_button)
+        return choices
+
     def traverse(self, event):
         if not self.dialog:
-            choices = [w for w in self.bar.pack_slaves()
-                       if w.instate(["!disabled"]) and
-                       (w in self.pins.values() or any(t.button == w for t in self.tasks.values()))]
-            # Keep Win+T on the first pin or running app. The fixed Explorer
-            # shortcut sits to its left, wrapping after the last task.
-            if self.home_button and self.home_button.instate(["!disabled"]):
-                choices.append(self.home_button)
+            choices = self.taskbar_choices()
             if choices:
                 current = self.root.focus_get()
                 step = -1 if event.keysym == "Left" else 1
