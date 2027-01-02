@@ -1716,3 +1716,20 @@ For [this assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomme
 4. Compare the two states in RGB at native resolution, counting a pixel once if any component differs. Use the second state's editor bounds for both. I measured the blue banner by the outermost `#005a9e` pixels within the top-right 240 × 60 area. Coordinates start at the upper left.
 
 The next checks should keep the banner clear of controls and give the editor a recognizable window boundary. These observations cover synthetic input with supplied focus and no window manager. Human navigation, production window placement, mixed-DPI behavior and Windows reference measurements remain open.
+
+## Keep the ready notice clear of High contrast
+
+I fixed the [header overlap](#what-the-editor-covers-in-start) in [Notices](notices.py). The ready message fits between **Recent apps** and **High contrast** with at least four pixels on each side. If there isn't enough room, the banner disappears and the message remains in Notifications. Making room again can bring the banner back only until its original timeout.
+
+The [client check](check_pair.py) leaves keyboard focus on **Close Pebble**. While the profile stays locked it narrows the gap to 12 pixels, checks that the banner disappears, restores the gap and checks the banner again. The timer, history and focused button must stay the same. The [trace verifier](evidence/verify_pair.py) requires this check before the one taskbar close. The installed journey also checks the banner bounds, quiet mode, Win+A and timeout.
+
+| Display and scale | Banner width | Gap after Recent apps | Gap before High contrast |
+| --- | ---: | ---: | ---: |
+| [1280 × 720 at 100%](readynotice-compact100.txt) | 112 | 214 | 4 |
+| [1280 × 720 at 150%](readynotice-compact150.txt) | 167 | 9 | 4 |
+| [1920 × 1080 at 100%](readynotice-wide100.txt) | 112 | 534 | 4 |
+| [1920 × 1080 at 150%](readynotice-wide150.txt) | 167 | 329 | 4 |
+
+For [this assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8296465335) I used Codex and the existing MIT fixtures. I repeated the [private view check](#recheck-the-two-views) in four fresh offline guests. I measured the blue banner in the right half of the header and the button edges on row 21, in pixels. From the left edge of **High contrast** to the right screen edge, the top 36 rows at 100% and 54 rows at 150% matched the prelaunch view exactly. In the earlier editor views the same regions differed by 2,562 and 4,956 pixels respectively. These measurements come from private frames. The linked traces cover the layout checks.
+
+The taskbar focus, close hint and shell status stayed below the banner. The separate problem with the unframed editor covering Start on bare Xvfb remains open. The lab uses synthetic inputs and supplied focus.

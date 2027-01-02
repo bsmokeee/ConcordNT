@@ -15,7 +15,11 @@ class Notices:
         self.muted = [tk.BooleanVar(value=False) for _ in self.levels]
         self.timeout = None
         self.banner = tk.Label(owner.heading.master, bg="#005a9e", fg="white",
-                               font=("DejaVu Sans", -round(13 * owner.scale)), padx=8)
+                               font=("DejaVu Sans", -round(13 * owner.scale)), padx=3)
+        self.before_banner = (owner.heading, owner.pinned_button, owner.recent_button)
+        for control in (*self.before_banner, owner.contrast_button):
+            for event in ("<Configure>", "<Map>", "<Unmap>"):
+                control.bind(event, self.layout_banner, add=True)
         # Draw a small speech bubble. A second square marks new notices.
         side = round(12 * owner.scale)
         self.image = tk.PhotoImage(width=side, height=side)
@@ -51,14 +55,31 @@ class Notices:
             self.timeout = None
         self.banner.place_forget()
 
+    def layout_banner(self, *_):
+        # When space runs out, keep the unread notice in Notifications.
+        # A layout change must never restart the five-second timer.
+        if self.timeout is None or not self.banner.winfo_exists():
+            return
+        contrast = self.owner.contrast_button
+        if not contrast.winfo_exists() or not contrast.winfo_viewable():
+            self.banner.place_forget()
+            return
+        left = max((w.winfo_x() + w.winfo_width() for w in self.before_banner
+                    if w.winfo_exists() and w.winfo_viewable()), default=0)
+        if (contrast.winfo_x() - left < self.banner.winfo_reqwidth() + 8 or
+                contrast.winfo_height() < self.banner.winfo_reqheight()):
+            self.banner.place_forget()
+            return
+        self.banner.place(in_=contrast, anchor="e", x=-4, rely=.5, bordermode="ignore")
+
     def ready(self, pkg):
         self.hide()
         self.messages = [pkg.name + " is ready.", *self.messages[:4]]
         self.indicate(True)
         if not self.quiet.get() and not self.owner.dialog:
             self.banner.configure(text=self.messages[0])
-            self.banner.place(relx=1, anchor="ne")
             self.timeout = self.owner.root.after(5000, self.hide)
+            self.layout_banner()
 
     def open(self, event=None):
         if self.owner.switch_ready() and (not event or not event.state & ~(0x40 | 0x02 | 0x10)):

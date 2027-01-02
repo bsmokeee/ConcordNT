@@ -3411,6 +3411,18 @@ def check_sound(editor, peer):
     print("PASS simulated sound, pointer Speakers 0 to 100, Headphones 55, both tasks intact")
 
 
+def check_banner(shell):
+    banner, contrast = shell.notices.banner, shell.contrast_button
+    visible(banner)
+    visible(contrast)
+    for neighbor in (shell.heading, shell.pinned_button, shell.recent_button):
+        if neighbor.winfo_viewable():
+            assert neighbor.winfo_rootx() + neighbor.winfo_width() + 4 <= banner.winfo_rootx()
+    assert banner.winfo_rootx() + banner.winfo_width() + 4 <= contrast.winfo_rootx()
+    assert contrast.winfo_rooty() <= banner.winfo_rooty()
+    assert banner.winfo_rooty() + banner.winfo_height() <= contrast.winfo_rooty() + contrast.winfo_height()
+
+
 def check_notices(first, second=None):
     notices = desk.notices
     task = desk.tasks[first]
@@ -3428,7 +3440,7 @@ def check_notices(first, second=None):
             button.event_generate("<" + event + ">", x=8, y=8)
         root.update()
     else:
-        visible(notices.banner)
+        check_banner(desk)
         assert notices.banner.cget("text") == expected[0] and notices.timeout is not None
         assert desk.heading.winfo_rootx() + desk.heading.winfo_width() <= notices.banner.winfo_rootx()
         button = task.button
@@ -4640,6 +4652,23 @@ def client_keys(shell):
     assert shell.tasks.get(PEBBLE) is task and task.requests == 0 and locked(PEBBLE)
     assert geometry(root, PEBBLE) == (window, bounds) and root.focus_get() == task.stop
     print("PASS client loop Alt+F4 refused, mapped Pebble and lock retained")
+    check_banner(shell)
+    notices, recent, contrast = shell.notices, shell.recent_button, shell.contrast_button
+    visible(recent)
+    timer = notices.timeout
+    assert timer is not None and notices.banner.cget("text") == "Pebble is ready."
+    # Leave only 12 pixels between the two controls, then restore the gap.
+    contrast.place_configure(x=recent.winfo_x() + recent.winfo_width() + 12 - contrast.winfo_x())
+    yield None, 0
+    assert contrast.winfo_x() - recent.winfo_x() - recent.winfo_width() == 12
+    assert not notices.banner.winfo_ismapped() and notices.timeout == timer
+    assert notices.messages == ["Pebble is ready."] and root.focus_get() == task.stop
+    contrast.place_configure(x=0)
+    yield None, 0
+    check_banner(shell)
+    assert notices.timeout == timer and notices.messages == ["Pebble is ready."]
+    assert root.focus_get() == task.stop and task.requests == 0 and locked(PEBBLE)
+    print("PASS client loop banner clear of controls, crowded fallback, original timer")
     yield "space", 0
     while shell.tasks:
         yield None, 0
