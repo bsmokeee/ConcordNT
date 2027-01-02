@@ -4951,24 +4951,26 @@ def client_keys(shell):
 
 
 def pointer_client(shell):
-    """Exercise one removed profile at a time, leaving both removed."""
+    """Exercise one removed profile at a time, leaving all three removed."""
     from guest_focus import focused_shell, shell_exit_key
 
     yield from focused(shell.items)
     original = focused_shell(shell.root)
     assert original
-    for pkg, peer in ((PEBBLE, SPROUT), (SPROUT, PEBBLE)):
+    fixtures = (PEBBLE, SPROUT, ORBIT)
+    for pkg in fixtures:
         yield from pointer_trip(shell, original, pkg)
-        assert shell.catalog.profile(peer, "removed").is_dir()
-        assert not shell.catalog.registered(peer) and not locked(peer)
+        for peer in fixtures:
+            assert shell.catalog.profile(peer, "removed").is_dir()
+            assert not shell.catalog.registered(peer) and not locked(peer)
     shell_exit_key(shell, original)
 
 
 def pointer_trip(shell, original, pkg):
-    from guest_focus import _click_guest, focused_note, focused_shell, focused_sprout, geometry
+    from guest_focus import _click_guest, focused_note, focused_shell, focused_windows_fixture, geometry
 
-    assert pkg is PEBBLE or pkg is SPROUT
-    prefix = "PASS pointer loop" if pkg is PEBBLE else "PASS pointer loop Sprout"
+    assert pkg is PEBBLE or pkg is SPROUT or pkg is ORBIT
+    prefix = "PASS pointer loop" if pkg is PEBBLE else "PASS pointer loop " + pkg.name
     root, rows, catalog = shell.root, shell.items, shell.catalog
     removed = catalog.profile(pkg, "removed")
     yield from focused(rows)
@@ -4978,7 +4980,7 @@ def pointer_trip(shell, original, pkg):
     assert removed.is_dir() and not catalog.registered(pkg) and not locked(pkg)
 
     def wait_for(test, *, worker=False):
-        for _ in range(3000 if worker and pkg is SPROUT else 250):
+        for _ in range(3000 if worker and pkg is not PEBBLE else 250):
             yield None, 0
             if test():
                 return
@@ -5037,20 +5039,20 @@ def pointer_trip(shell, original, pkg):
         print("PASS pointer loop double-click Pebble, editor focused and locked")
     else:
         yield from wait_for(lambda: task.stop.winfo_viewable() and (
-            focused_sprout(root) or geometry(root, SPROUT)))
-        window = focused_sprout(root)
+            focused_windows_fixture(root, pkg) or geometry(root, pkg)))
+        window = focused_windows_fixture(root, pkg)
         if not window:
-            assert geometry(root, SPROUT) and focused_shell(root) == original
+            assert geometry(root, pkg) and focused_shell(root) == original
             window = original
-        print("PASS pointer loop double-click Sprout, mapped window and lock")
+        print(f"PASS pointer loop double-click {pkg.name}, mapped window and lock")
     _click_guest(task.stop, window)
     yield from wait_for(lambda: not shell.tasks, worker=True)
-    assert (pkg is SPROUT or task.editor_close) and task.requests == 1 and not list(task.channel.iterdir())
+    assert (pkg is not PEBBLE or task.editor_close) and task.requests == 1 and not list(task.channel.iterdir())
     assert not locked(pkg) and not task.stop.winfo_exists() and shell.status.get() == "Closed " + pkg.name
     yield from focused(shell.search)
     assert shell.selected() == pkg.name and focused_shell(root) == original
-    if pkg is SPROUT:
-        assert not geometry(root, SPROUT)
+    if pkg is not PEBBLE:
+        assert not geometry(root, pkg)
     print(prefix, "taskbar Close once, lock released, Search focused")
     assert shell.remove.cget("text") == "Uninstall"
     click(shell.remove)

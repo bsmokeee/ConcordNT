@@ -77,9 +77,11 @@ def focused_note(root):
     return _window(root, PEBBLE, transfer=False, editor=True)
 
 
-def focused_sprout(root):
-    """Read only a uniquely mapped, focused Sprout on the private display."""
-    return _window(root, SPROUT, transfer=False, editor=True)
+def focused_windows_fixture(root, pkg):
+    """Read only the requested mapped Windows fixture on the private display."""
+    if pkg is not SPROUT and pkg is not ORBIT:
+        return False
+    return _window(root, pkg, transfer=False, editor=True)
 
 
 def note_key(target, step):
@@ -359,7 +361,8 @@ def _click_guest(widget, window, *, row=None):
             from native import PEBBLE
 
             names = widget.get(0, "end")
-            if (row not in (PEBBLE.installer, PEBBLE.name, SPROUT.installer, SPROUT.name) or
+            if (row not in (PEBBLE.installer, PEBBLE.name, SPROUT.installer, SPROUT.name,
+                            ORBIT.installer, ORBIT.name) or
                     names.count(row) != 1 or
                     str(widget.cget("state")) != "normal"):
                 raise RuntimeError("Expected one supported guest row")
@@ -416,7 +419,8 @@ def _window(root, pkg, *, transfer, change=None, question=False, editor=False, o
     guest()
     if opening and (pkg is not PEBBLE or transfer or question or editor):
         return False
-    if editor and ((pkg is not PEBBLE and pkg is not SPROUT) or transfer or change is not None):
+    if editor and ((pkg is not PEBBLE and pkg is not SPROUT and pkg is not ORBIT) or
+                   transfer or change is not None):
         return False
     if owner is not None and (not question or transfer or type(owner) is not int or owner <= 1):
         return False
