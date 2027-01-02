@@ -333,7 +333,8 @@ def check_record(text):
             raise ValueError(f"Unexpected layout for {pair}")
     # Each normalized taskbar line is a process exit, including the expected
     # locked Sprout refusal. Keep it between the matching setup and removal.
-    ready = ("Pebble fresh blank buffer", "Pebble GTK ready")
+    ready = ("Pebble fresh blank buffer", "Pebble GTK frame mapped, Pebble title and note focus",
+             "Pebble GTK ready")
     closed = task_exit("Pebble")
     sprout = ("Sprout window visible", task_exit("Sprout"))
     refused = task_exit("Sprout", 1)
@@ -485,7 +486,7 @@ def check_record(text):
         *client,
     ]
     decisions = ("Sprout ", "Orbit ", "Pebble create ", "Pebble with ", "PASS Orbit ", "PASS setup ",
-                 "PASS client loop", "Pebble restore ", "Pebble GTK ready",
+                 "PASS client loop", "Pebble restore ", "Pebble GTK frame", "Pebble GTK ready",
                  "PASS footer ", "PASS list ", "PASS Start filter ", "PASS Start direct ", "PASS Start row Switch ",
                  "PASS Start row Restore ", "PASS Start row requested", "PASS Start row pointer",
                  "PASS Run history ", "PASS contrast ", "PASS recent apps ", "PASS Start pins ", "PASS pinned apps ",
@@ -525,7 +526,7 @@ def main():
             sys.exit("Cannot build the plan from regular checkout files")
         return
     if len(sys.argv) != 2 or not re.fullmatch(r"[a-z0-9-]+\.txt", sys.argv[1]):
-        sys.exit("Supply --plan or one trace name such as editorplace-compact100.txt")
+        sys.exit("Supply --plan or one trace name such as editorframe-compact100.txt")
     path = COMMANDS / sys.argv[1]
     try:
         if path.resolve(strict=True) != path or not path.is_file():
