@@ -1,6 +1,6 @@
 # D04 · Run and search for installed apps
 
-Start with [keeping the unsaved note](#keep-editing-after-a-taskbar-close) for the current workflow, [taskbar focus](#keyboard-focus-at-the-clock-and-desktop-edge) for contrast and [long hints](#keep-long-taskbar-hints-on-screen) for layout.
+Start with the [private keyboard journey](#follow-the-private-keyboard-journey) for setup through exit, [keeping the unsaved note](#keep-editing-after-a-taskbar-close) for edits, [taskbar focus](#keyboard-focus-at-the-clock-and-desktop-edge) for contrast and [long hints](#keep-long-taskbar-hints-on-screen) for layout.
 
 [Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8248012661) · [Shell #27](https://github.com/bsmokeee/ConcordNT/issues/27) · [Mixed catalog](../native/README.md)
 
@@ -1638,6 +1638,40 @@ The first version of my trace checker accepted a swap between the pin action and
 
 In my first compact 100% run the switch stalled after the visible pin check. Both clients timed out. The test temporarily replaced a task while processing events. I verified in isolation that a watcher seeing that replacement exits without scheduling its next check. The failed recording cannot establish the exact timing. I changed the test to open the menu synchronously with the temporary identity and restore the live task before processing events. I kept the failed recording locally and reran all four displays.
 
+## Follow the private keyboard journey
+
+Use the [offline check](../README.md#review-the-installed-desktop) to review the [four current traces](#return-to-the-taskbar-from-pebble). The keys below describe synthetic input inside the disposable guest. Leave the host keyboard and display alone.
+
+For each display size and scale, the [paired Rain Garden runner](run.sh) starts [the desktop](check_pair.py) three times. Each process gets a fresh private Xvfb display. The guest account and app profiles persist between processes.
+
+| Order | Guest entry | What to look for |
+| --- | --- | --- |
+| 1 | `--check-desktop` | Start, Explorer selection, Quick Links and an idle exit. The first display retires before setup. |
+| 2 | No option | The full automated journey includes [editing a note](#type-after-returning-to-the-note). Find `PASS eleven launches, all three removals`. This leaves the removed Pebble profile for the last session. |
+| 3 | `--check-client` | The normal desktop loop restores Pebble, opens a blank note and removes Pebble again. Follow the `PASS client loop` records. A fresh account lacks the required removed profile. |
+
+The separate `--desktop` option opens Setup files without a driver or an automatic exit. The runner never selects it. There is no interactive connection to the private display. Substituting it for a check would leave the guest waiting for input.
+
+### Pebble from setup to exit
+
+The shell gives the opening list focus. At each prompt, check which button has focus before following the next key.
+
+| Keys in the last session | Expected result |
+| --- | --- |
+| Down to **Pebble.elf**, Enter | **Cancel** has focus in the Install prompt. |
+| Tab to **Install**, Enter | The installer restores Pebble. Focus returns to Setup files. |
+| Ctrl+Esc, type **peb**, Enter | The blank GTK editor opens below the one Start result and takes focus. Leave the note blank. |
+| Win+T, then Tab | The running button gets focus first, then **Close Pebble**. The editor stays open. |
+| Alt+F4 on **Close Pebble** | The shell says “Close the running apps first.” The editor still holds its profile lock. |
+| Space | The editor closes once, releases its lock and returns focus to the Start filter. |
+| Down, Shift+F10, **U** | The Uninstall prompt focuses **Cancel**. Pebble is still installed. |
+| Tab to **Uninstall**, Enter | The filtered results are empty and have focus. |
+| Esc, then Alt+F4 | Setup files returns, then the idle shell closes. |
+
+Check for `PASS client loop private display retired`, `D04 installed pair passed` and `B01_EXIT=0` in order. The [earlier keyboard runs](#use-the-keyboard-for-setup-and-removal) supplied focus on Close. The [current exercise](#return-to-the-taskbar-from-pebble) checks the transition from the editor itself.
+
+I used Codex to check [this walkthrough](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8307923162) against the existing MIT fixtures and guest records. Physical keyboard and display access remain untested.
+
 ## Run the private desktop loop
 
 [Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8294282590) · [Guest entry](check_pair.py) · [Display setup](run.sh) · [Installed check](../README.md#review-the-installed-desktop)
@@ -1651,6 +1685,7 @@ The entry lives inside the disposable guest. It needs the paired shell with Rain
 | `check_pair.py --desktop` | Opens Setup files and runs the loop without a driver. The lab has no interactive display connection yet. |
 | `check_pair.py --check-desktop` | The guest script runs this exercise on the same loop with synthetic keys and a 15-second watchdog. |
 | `check_pair.py` | After the first process exits and the private display retires, this runs the full paired workflow on a fresh display. |
+| `check_pair.py --check-client` | The [third session](#follow-the-private-keyboard-journey) requires the removed profile from that workflow. |
 
 1. Ctrl+Escape opens Start. Type **c** and press Down to focus Concord Explorer in the results. Escape returns to the original setup list.
 2. Win+X opens Quick Links. Alt+F4 leaves the menu in place. Escape dismisses it and returns focus. Ctrl+Alt+F4 leaves the shell open.
@@ -1774,13 +1809,7 @@ These are synthetic guest results. The two scales affect the shell. The GTK fram
 
 ## Use the keyboard for setup and removal
 
-The [desktop client exercise](check_pair.py) now navigates the list and menu with keys. I removed the driver's direct installer selection, call to the removal button and forced focus on Start and the final list.
-
-1. In **Setup files**, press Down to select **Pebble.elf**, then Enter. Check that **Cancel** has focus. Press Tab, then Enter on **Install**.
-2. Back in the file list, press Ctrl+Esc, type **peb**, then press Enter. The editor opens below the selected result.
-3. With focus on **Close Pebble** on the taskbar, Alt+F4 must leave the app running. Press Space to close it. The launcher returns to the filter.
-4. Press Down, Shift+F10, then **U**. Pebble must still be installed. Check that **Cancel** has focus. Press Tab and Enter on **Uninstall**.
-5. The filtered list should be empty and have focus. Press Esc to return to the file list, then Alt+F4 to exit.
+I changed the [desktop client exercise](check_pair.py) to navigate the list and menu with keys. I removed the driver's direct installer selection, call to the removal button and forced focus on Start and the final list. See the [current sequence](#pebble-from-setup-to-exit) for the keys and focus checks.
 
 The first two diagnostic runs showed GTK holding X focus while Tk still reported the filter. Waiting for more turns didn't clear it. The [shell](tasks.py) now returns focus immediately when the focused confirmation button's own prompt had the grab, the shell is ready, the list is visible and no other task or focus choice intervenes. The original idle return remains for other dismissals. The editor still has to pass both X and Tk focus checks.
 

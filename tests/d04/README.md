@@ -14,6 +14,7 @@ The check reads recorded guest results without starting a desktop, installing pa
 
 | What I want to review | Where to start |
 | --- | --- |
+| Following the keyboard path from Setup files through Pebble and back to an idle desktop | [Three guest sessions and the keys in order](commands/README.md#follow-the-private-keyboard-journey) |
 | Installation from Explorer, consent, closing and removal | [Explorer and installed tasks](installed/README.md) and [setup and removal records](commands/README.md#check-setup-and-removal-in-order) |
 | Opening an installed app from Start, Run or desktop search | [Three routes](commands/README.md#three-routes) |
 | Choosing a recent app or changing contrast in Start | [Recent apps](commands/README.md#choose-a-recent-app-in-start) and [contrast button](commands/README.md#find-the-contrast-button-from-either-list) |
