@@ -660,11 +660,11 @@ class PairDesktop(CommandDesktop):
                 not task.stop.instate(["!disabled"]) or not task.stop.winfo_viewable() or
                 self.root.winfo_containing(event.x_root, event.y_root) is not task.stop):
             return
-        from guest_focus import focused_note, focused_sprout
+        from guest_focus import focused_note, focused_windows_fixture
 
         if pkg is PEBBLE and task.editor_window and focused_note(self.root) == task.editor_window:
             task.stop.focus_force()
-        elif pkg is SPROUT and len(self.tasks) == 1 and focused_sprout(self.root):
+        elif len(self.tasks) == 1 and focused_windows_fixture(self.root, pkg):
             task.stop.focus_force()
 
     def position(self, pkg, task, direction, *, preview=None, minimize_if_restored=False):
@@ -1716,7 +1716,7 @@ class PairDesktop(CommandDesktop):
                 if self.home_button:
                     task.button.configure(style="Bar.TButton")
                     task.stop.configure(style="Bar.TButton", image=self.close_mark, width=0)
-                    if pkg is PEBBLE or pkg is SPROUT:
+                    if pkg is PEBBLE or pkg is SPROUT or pkg is ORBIT:
                         task.stop.bind("<ButtonPress-1>", lambda e: self.client_close_press(e, pkg, task))
                     task.mark = tk.Frame(self.bar.master, takefocus=False)
                     for event in ("Enter", "Leave", "FocusIn", "FocusOut"):
