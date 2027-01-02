@@ -102,8 +102,10 @@ def answer_focused_note(root, editor, *, discard):
     return True
 
 
-def _send_keys(target, keys, *, super_t=False, start=False, context=False):
+def _send_keys(target, keys, *, super_t=False, start=False, context=False, exit_key=False):
     guest()
+    if exit_key and (super_t or start or context or keys != (0xffc1,)):
+        raise ValueError("Expected only Alt+F4")
     if context and (super_t or start or keys != (0xffc7,)):
         raise ValueError("Expected only Shift+F10")
     if start and (super_t or keys != (0xff1b,)):
@@ -137,6 +139,8 @@ def _send_keys(target, keys, *, super_t=False, start=False, context=False):
             modifier = checked_code(0xffe3)  # Control_L
         if context:
             modifier = checked_code(0xffe1)  # Shift_L
+        if exit_key:
+            modifier = checked_code(0xffe9)  # Alt_L
         if modifier:
             send(modifier, 1)
             x.XSync(display, 0)
@@ -307,6 +311,28 @@ def taskbar_key(shell, task, original, *, close):
             not button.instate(["!disabled"]) or focused_shell(root) != original):
         raise RuntimeError("Expected the focused taskbar control")
     _send_keys(original, (0x20 if close else 0xff09,))
+
+
+def shell_exit_key(shell, original, *, task=None):
+    """Ask the private guest shell to exit on Close or the restored Setup list."""
+    from native import PEBBLE
+
+    root = shell.root
+    if (type(original) is not int or original <= 1 or not shell.home_button or
+            not shell.switch_ready() or root.grab_current() or focused_shell(root) != original):
+        raise RuntimeError("Expected the original guest shell")
+    if task is None:
+        rows = shell.items
+        if (shell.tasks or shell.apps or shell.catalog.registered(PEBBLE) or
+                root.focus_get() is not rows or not rows.winfo_viewable() or
+                str(rows.cget("state")) != "normal" or PEBBLE.installer not in rows.get(0, "end")):
+            raise RuntimeError("Expected the idle guest Setup list")
+    elif (len(shell.tasks) != 1 or shell.tasks.get(PEBBLE) is not task or
+          task.phase != "shown" or task.requests or not shell.catalog.registered(PEBBLE) or
+          not task.stop or root.focus_get() is not task.stop or not task.stop.winfo_viewable() or
+          not task.stop.instate(["!disabled"])):
+        raise RuntimeError("Expected the focused Pebble Close button")
+    _send_keys(original, (0xffc1,), exit_key=True)
 
 
 def _window(root, pkg, *, transfer, change=None, question=False, editor=False, opening=False,
