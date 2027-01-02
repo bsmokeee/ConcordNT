@@ -1640,7 +1640,7 @@ In my first compact 100% run the switch stalled after the visible pin check. Bot
 
 ## Follow the private keyboard journey
 
-Use the [offline check](../README.md#review-the-installed-desktop) to review the [four current traces](#keep-or-discard-a-typed-note). The keys below describe synthetic input inside the disposable guest. Leave the host keyboard and display alone.
+Use the [offline check](../README.md#review-the-installed-desktop) to review the [four current traces](#follow-taskbar-keys-through-the-guest-display). The keys below describe synthetic input inside the disposable guest. Leave the host keyboard and display alone.
 
 For each display size and scale, the [paired Rain Garden runner](run.sh) starts [the desktop](check_pair.py) three times. Each process gets a fresh private Xvfb display. The guest account and app profiles persist between processes.
 
@@ -1849,8 +1849,18 @@ Two separate focus problems showed up on that display.
 
 The [guest input helper](guest_focus.py) checks the mapped question, its parent and X focus. It sends no answer to an absent question or a different parent. It never moves focus to answer these two questions. The second prompt shows the note remains modified. The [separate editing test](#type-after-returning-to-the-note) checks exact content and caret position.
 
-For [this assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8307997139) I used Codex with original MIT fixtures. The current guest records are [compact 100%](draftfocus-compact100.txt), [compact 150%](draftfocus-compact150.txt), [wide 100%](draftfocus-wide100.txt) and [wide 150%](draftfocus-wide150.txt). Each retains the blank close, both setup decisions and the full installed journey. The final session exits only after removing Pebble.
+For [this assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8307997139) I used Codex with original MIT fixtures. The earlier guest records are [compact 100%](draftfocus-compact100.txt), [compact 150%](draftfocus-compact150.txt), [wide 100%](draftfocus-wide100.txt) and [wide 150%](draftfocus-wide150.txt). Each retains the blank close, both setup decisions and the full installed journey. The final session exits only after removing Pebble.
 
 In the [separate private exercise](#recheck-the-two-views), the original shell window held X focus before each of the three taskbar Tabs and after Discard. The blank editor pixels and all 20 paired focus measurements on each display matched the earlier [taskbar runs](#return-to-the-taskbar-from-pebble).
 
 These checks use synthetic input and trusted clients on a private Xvfb display. Focus queries and changes are separate operations. Hardware input, a window manager, general client identification and saving notes remain open.
+
+## Follow taskbar keys through the guest display
+
+Win+T takes focus from Pebble to its running button. Tab moves to **Close Pebble**. Space requests a close. The first request closes a blank note. The next two bring up separate questions about a modified note. Escape keeps it open the first time. Tab and Space discard it the second time.
+
+The [driver](check_pair.py) now sends the taskbar Tab and Space keys through the private X server on all three returns. The [input helper](guest_focus.py) checks the original focused shell window, the same visible task, the expected mapped and enabled button, Tk focus and the absence of a grab. It sends only the fixed key for that step. The driver waits for one press on the source and one release with the same keycode. Tab can finish on Close after focus moves. A missing release fails the check. The [verifier](evidence/verify_pair.py) requires the combined result after both questions and before removal.
+
+The four current runs are [compact 100%](taskbarevents-compact100.txt), [compact 150%](taskbarevents-compact150.txt), [wide 100%](taskbarevents-wide100.txt) and [wide 150%](taskbarevents-wide150.txt). Compare them with the [earlier note checks](#keep-or-discard-a-typed-note). Each retains the setup decisions and returns to idle before the final exit.
+
+For [this assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8309411465) I used Codex and the existing MIT fixtures. These are synthetic XTest events on a disposable Xvfb display. Focus checks and delivery are separate. Other shell steps still use direct Tk events. No host input, global shortcuts, physical keyboard or window manager were tested.

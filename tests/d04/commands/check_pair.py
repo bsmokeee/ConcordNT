@@ -4594,7 +4594,37 @@ def desktop_keys(shell):
     print("PASS desktop loop Quick Links dismissed, modified close refused, idle")
 
 
-def draft_keys(shell, previous):
+def taskbar_step(shell, task, original, *, close):
+    """Observe the key on the two controls without synthesizing a Tk binding."""
+    from guest_focus import taskbar_key
+
+    key = "space" if close else "Tab"
+    source = task.stop if close else task.button
+    pressed, released = [], []
+    bindings = []
+    try:
+        for widget in (task.button, task.stop):
+            for kind, events in (("KeyPress", pressed), ("KeyRelease", released)):
+                sequence = f"<{kind}-{key}>"
+                token = widget.bind(sequence, events.append, add="+")
+                bindings.append((widget, sequence, token))
+        taskbar_key(shell, task, original, close=close)
+        for _ in range(100):
+            yield None, 0
+            if released:
+                break
+        assert len(pressed) == len(released) == 1, (key, len(pressed), len(released))
+        down, up = pressed[0], released[0]
+        assert down.widget == source and up.widget in (source, task.stop)
+        assert down.keycode == up.keycode and down.keycode > 0
+        assert not down.send_event and not up.send_event
+    finally:
+        for widget, sequence, token in bindings:
+            if widget.winfo_exists():
+                widget.unbind(sequence, token)
+
+
+def draft_keys(shell, previous, original):
     """Reopen from the same filter and answer only an already focused question."""
     from guest_focus import answer_focused_note, desktop_focus, focused_note, note_key, note_taskbar
 
@@ -4619,9 +4649,9 @@ def draft_keys(shell, previous):
     for count, discard in enumerate((False, True), 1):
         note_taskbar(root, editor)
         yield from focused(task.button)
-        yield "Tab", 0
+        yield from taskbar_step(shell, task, original, close=False)
         yield from focused(task.stop)
-        yield "space", 0
+        yield from taskbar_step(shell, task, original, close=True)
         for _ in range(100):
             assert shell.tasks.get(PEBBLE) is task and task.phase == "closing"
             assert task.requests == count and locked(PEBBLE)
@@ -4651,7 +4681,7 @@ def draft_keys(shell, previous):
 
 def client_keys(shell):
     """Return a previously removed guest fixture to its removed state."""
-    from guest_focus import focused_note, geometry, note_taskbar, place
+    from guest_focus import focused_note, focused_shell, geometry, note_taskbar, place
 
     root, rows, catalog = shell.root, shell.items, shell.catalog
     removed = catalog.profile(PEBBLE, "removed")
@@ -4673,6 +4703,8 @@ def client_keys(shell):
         assert shell.status.get() == action + "ed Pebble", shell.status.get()
 
     yield from focused(rows)
+    original = focused_shell(root)
+    assert original
     assert removed.is_dir() and not catalog.registered(PEBBLE) and not locked(PEBBLE)
     files = rows.get(0, "end")
     index = files.index(PEBBLE.installer)
@@ -4730,7 +4762,7 @@ def client_keys(shell):
     yield from focused(task.button)
     assert shell.tasks.get(PEBBLE) is task and task.phase == "shown" and task.requests == 0
     assert geometry(root, PEBBLE) == (window, bounds) and not list(task.channel.iterdir())
-    yield "Tab", 0
+    yield from taskbar_step(shell, task, original, close=False)
     yield from focused(task.stop)
     marker = task.channel / "taskbar"
     marker.touch(exist_ok=False)
@@ -4765,7 +4797,7 @@ def client_keys(shell):
     assert notices.timeout == timer and notices.messages == ["Pebble is ready."]
     assert root.focus_get() == task.stop and task.requests == 0 and locked(PEBBLE)
     print("PASS client loop banner clear of controls, crowded fallback, original timer")
-    yield "space", 0
+    yield from taskbar_step(shell, task, original, close=True)
     while shell.tasks:
         yield None, 0
     assert task.requests == 1 and not list(task.channel.iterdir()) and not locked(PEBBLE)
@@ -4773,7 +4805,8 @@ def client_keys(shell):
     yield from focused(shell.search)
     assert not geometry(root, PEBBLE) and shell.selected() == PEBBLE.name
     print("PASS client loop taskbar close once, editor gone, lock released")
-    yield from draft_keys(shell, task)
+    yield from draft_keys(shell, task, original)
+    print("PASS client loop guest taskbar Tab and Space pressed and released on all three returns")
     yield "Down", 0
     yield from focused(rows)
     assert shell.choice == PEBBLE and shell.selected() == PEBBLE.name
