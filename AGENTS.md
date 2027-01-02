@@ -7,6 +7,10 @@
 - Prefer upstream implementations and documented Linux UAPIs. Do not import a complete old kernel or force all OS services into kernel space.
 - Mandatory scope: pursue legitimate anti-cheat support in cooperation with vendors. Never bypass, disable, deceive, impersonate or evade security controls; never alter or fake attestation or signatures.
 
+## Official visual identity
+
+The owner-approved [ConcordNT gold branding assets and usage guide](assets/branding/README.md) are the canonical logo, standalone emblem and slow-pulse startup reference. Use the approved files without redesign or recoloring. Coordinate implementation with existing desktop, launcher and boot/recovery tasks; this branding approval does not authorize implementation or release.
+
 ## Live task discovery
 
 The [issue tracker](https://github.com/bsmokeee/ConcordNT/issues) and [issue index](docs/ISSUES.md) link all 32 initial tasks. Consult current issue state and prerequisites before starting; claim one bounded task according to [contributor and review governance](docs/GOVERNANCE.md) and the live [coordination issue #2](https://github.com/bsmokeee/ConcordNT/issues/2). Require a confirmed exclusive claim. The [standing development delegation](docs/GOVERNANCE.md#standing-development-delegation) gives only the designated coordinator an alternative assignment path. Existing assignees, active claims and draft/open PRs require coordination, not duplication. The JSON backlog is a publication snapshot, not a live claim or assignment mechanism.
