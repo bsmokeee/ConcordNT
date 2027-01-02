@@ -1637,3 +1637,35 @@ I used Codex and original MIT fixtures in the [offline guest](../README.md#plan-
 The first version of my trace checker accepted a swap between the pin action and the editor reporting that it was visible again. I asked Nemotron Ultra through OpenRouter for public test advice. I now check the editor's own hidden and visible records on either side of the pin action, before the switch completes.
 
 In my first compact 100% run the switch stalled after the visible pin check. Both clients timed out. The test temporarily replaced a task while processing events. I verified in isolation that a watcher seeing that replacement exits without scheduling its next check. The failed recording cannot establish the exact timing. I changed the test to open the menu synchronously with the temporary identity and restore the live task before processing events. I kept the failed recording locally and reran all four displays.
+
+## Run the private desktop loop
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8294282590) · [Guest entry](check_pair.py) · [Display setup](run.sh) · [Installed check](../README.md#review-the-installed-desktop)
+
+The [offline guest recipe](../README.md#plan-fresh-installed-desktop-runs) now opens a separate `PairDesktop` on its private Xvfb display before running the installation journey. This first window uses Tk's normal event loop. The display is invisible to the host. The exercise takes no host keystrokes.
+
+The entry lives inside the disposable guest. It needs the paired shell with Rain Garden, the prepared sample directory, the unprivileged lab account, only loopback networking and the private display. Keep the guest setup and build steps in place.
+
+| Guest entry | Behavior |
+| --- | --- |
+| `check_pair.py --desktop` | Opens Setup files and runs the loop without a driver. The lab has no interactive display connection yet. |
+| `check_pair.py --check-desktop` | The guest script runs this exercise on the same loop with synthetic keys and a 15-second watchdog. |
+| `check_pair.py` | After the first process exits and the private display retires, this runs the full paired workflow on a fresh display. |
+
+1. Ctrl+Escape opens Start. Type **c** and press Down to focus Concord Explorer in the results. Escape returns to the original setup list.
+2. Win+X opens Quick Links. Alt+F4 leaves the menu in place. Escape dismisses it and returns focus. Ctrl+Alt+F4 leaves the shell open.
+3. Alt+F4 closes the idle shell. The exercise requires a root destruction event. A callback failure, early exit or watchdog expiry fails the run.
+
+| Shell scale | 1280 × 720 | 1920 × 1080 |
+| --- | --- | --- |
+| 100% | [Compact trace](desktoploop-compact100.txt) | [Wide trace](desktoploop-wide100.txt) |
+| 150% | [Compact trace](desktoploop-compact150.txt) | [Wide trace](desktoploop-wide150.txt) |
+
+I used Codex and original MIT fixtures. I checked the entry's argument, flag and environment logic separately with 31 refusal cases. I also exercised callback errors, early exit, watchdog expiry, unexpected return and the undriven close handler in isolation.
+
+My first compact runs at 150% exposed two problems.
+
+- The driver could ask for the Start filter before it received focus. One run showed Start open with focus still in the list. The driver now checks that the target is visible and owns focus before sending the next key. It can wait up to 100 turns at 20 ms each. It sets initial focus once and leaves subsequent focus changes to the shell.
+- After the keyboard checks, closing the root raised a Tk error. A tray layout callback tried to measure the center group after its destruction. The [tray](notices.py) and [clock](calendar_panel.py) now check that the group exists before laying out a neighbor. I checked both callbacks in isolation, including a live widget error. The installation journey now checks for callback failures after closing its shell too.
+
+The keyboard exercise covers an idle shell. The later installation, gameplay and editor records come from the separate automated journey. Human input, live client transitions in the new loop, display access and physical accessibility remain open.

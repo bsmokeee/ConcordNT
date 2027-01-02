@@ -290,6 +290,17 @@ def fixture_build(lines, staged):
         if (line.startswith(("wine-", "OrbitFile")) or "  /lab/" in line or
                 line.endswith(suffixes)):
             raise ValueError("Repeated fixture build or staged input record")
+    # The first shell must close and release :77 before the installed journey.
+    loop = [
+        "PASS desktop loop Setup files, Start filter, selected Explorer, Escape to files",
+        "PASS desktop loop Quick Links dismissed, modified close refused, idle",
+        "PASS desktop loop Alt+F4 destroyed the idle shell",
+        "PASS desktop loop private display retired",
+    ]
+    offset = start + len(outputs)
+    if (lines[offset:offset + len(loop)] != loop or
+            [s for s in lines if s.startswith("PASS desktop loop")] != loop):
+        raise ValueError("Incomplete or misplaced private desktop session")
     # The MSI package itself can differ across builds of the same payload.
     return tuple(records[:-1])
 
@@ -338,6 +349,7 @@ def check_record(text):
     browse = "PASS Run unknown name, Browse cancel, stale and blank refusal, pointer"
     milestones = [
         geometry[0],
+        f"PASS transparent Start {33 if scale == '1.5' else 22} px, text fallback and keyboard return",
         "PASS footer Open cancelled Sprout",
         f"{skip_install} Sprout",
         "PASS list guarded Setup KP_Enter Sprout",
@@ -450,7 +462,7 @@ def check_record(text):
                  "PASS footer ", "PASS list ", "PASS Start filter ", "PASS Start direct ", "PASS Start row Switch ",
                  "PASS Start row Restore ", "PASS Start row requested", "PASS Start row pointer",
                  "PASS Run history ", "PASS contrast ", "PASS recent apps ", "PASS Start pins ", "PASS pinned apps ",
-                 "PASS Task View return ", "PASS running Start pin ",
+                 "PASS Task View return ", "PASS running Start pin ", "PASS transparent Start ",
                  "PASS exiting Pebble", "PASS task menu closes Orbit", "PASS explicit Sprout Start",
                  "PASS pin Sprout and Run", "PASS pin Pebble and Search",
                  "PASS Ctrl+Escape preserved removal", "PASS Run select all", "PASS Run unknown name",
@@ -486,7 +498,7 @@ def main():
             sys.exit("Cannot build the plan from regular checkout files")
         return
     if len(sys.argv) != 2 or not re.fullmatch(r"[a-z0-9-]+\.txt", sys.argv[1]):
-        sys.exit("Supply --plan or one trace name such as runningpins-compact100.txt")
+        sys.exit("Supply --plan or one trace name such as desktoploop-compact100.txt")
     path = COMMANDS / sys.argv[1]
     try:
         if path.resolve(strict=True) != path or not path.is_file():

@@ -36,6 +36,9 @@ class Clock:
 
     def layout(self, *_):
         group, notice = self.owner.bar, self.owner.notices.button
+        # The notification button can unmap during shell destruction.
+        if not group.winfo_exists():
+            return
         gap = notice.winfo_x() - group.winfo_x() - group.winfo_width()
         if notice.winfo_viewable() and gap >= self.button.winfo_reqwidth() + 2:
             self.button.place(in_=notice, anchor="ne", x=-2, relheight=1, bordermode="ignore")
