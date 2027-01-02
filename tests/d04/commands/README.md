@@ -1640,7 +1640,7 @@ In my first compact 100% run the switch stalled after the visible pin check. Bot
 
 ## Follow the private keyboard journey
 
-Use the [offline check](../README.md#review-the-installed-desktop) to review the [four current traces](#request-removal-through-the-guest-menu). The keys below describe synthetic input inside the disposable guest. Leave the host keyboard and display alone.
+Use the [offline check](../README.md#review-the-installed-desktop) to review the [four current traces](#check-altf4-with-the-editor-running-and-after-removal). The keys below describe synthetic input inside the disposable guest. Leave the host keyboard and display alone.
 
 For each display size and scale, the [paired Rain Garden runner](run.sh) starts [the desktop](check_pair.py) three times. Each process gets a fresh private Xvfb display. The guest account and app profiles persist between processes.
 
@@ -1913,4 +1913,19 @@ In the [keyboard journey](#pebble-from-setup-to-exit), return to the only result
 
 The [guest helper](guest_focus.py) checks the original shell window and focused list before Shift+F10. Before U, it checks the selection and registration again, the menu’s list owner, local grab, Tk focus and enabled Uninstall command in fourth position. The same shell window must still have X focus. The [driver](check_pair.py) waits a bounded number of turns for the menu and the question. If the menu stays open or focus moves elsewhere, the check fails.
 
-For [this assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8312833693) I used Codex with the existing MIT fixtures. The current runs are [compact 100%](menukeys-compact100.txt), [compact 150%](menukeys-compact150.txt), [wide 100%](menukeys-wide100.txt) and [wide 150%](menukeys-wide150.txt). The menu uses fixed synthetic XTest keys inside private guest Xvfb. Focus checks and delivery are separate. Alt+F4 still uses Tk events. This exercise covers no host input, hardware keyboard, screen reader or host installation.
+For [this assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8312833693) I used Codex with the existing MIT fixtures. The menu runs are [compact 100%](menukeys-compact100.txt), [compact 150%](menukeys-compact150.txt), [wide 100%](menukeys-wide100.txt) and [wide 150%](menukeys-wide150.txt). The menu uses fixed synthetic XTest keys inside private guest Xvfb. Focus checks and delivery are separate. Alt+F4 used Tk events in these runs. This exercise covers no host input, hardware keyboard, screen reader or host installation.
+
+## Check Alt+F4 with the editor running and after removal
+
+Try **Alt+F4** twice in the [Pebble journey](#pebble-from-setup-to-exit). The focused control and the running app determine what happens.
+
+| Focus | Expected result |
+| --- | --- |
+| **Close Pebble** while the blank editor is open | The shell says “Close the running apps first.” Alt is released on the same button. The editor stays visible at the same bounds and keeps its lock. Space closes the editor separately. |
+| **Setup files** after removal and Escape | The idle shell closes. The trace requires the window’s destruction and then retirement of the private display. |
+
+The [guest helper](guest_focus.py) checks the original shell window, local focus, readiness and registration before each chord. The [client driver](check_pair.py) checks both presses in order. It waits for the first Alt release, but the final press destroys the shell before it can process that release. The helper sends both releases to the private server.
+
+Every key in this fixed `--check-client` journey now goes through guest XTest. The driver rejects a direct Tk key and supplies no fallback at exit. The shell still sets initial focus. Separate checks including `--check-desktop` still use Tk events.
+
+For [this assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8313713907) I used Codex and the existing MIT fixtures. The current runs are [compact 100%](exitkeys-compact100.txt), [compact 150%](exitkeys-compact150.txt), [wide 100%](exitkeys-wide100.txt) and [wide 150%](exitkeys-wide150.txt). These checks use synthetic input inside disposable guests on private Xvfb. They cover no host input, hardware keyboard, global shortcuts, window manager or screen reader.

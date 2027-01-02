@@ -4791,7 +4791,7 @@ def prompt_steps(shell, original, action):
 
 def client_keys(shell):
     """Return a previously removed guest fixture to its removed state."""
-    from guest_focus import focused_note, focused_shell, geometry, note_taskbar, place
+    from guest_focus import focused_note, focused_shell, geometry, note_taskbar, place, shell_exit_key
 
     root, rows, catalog = shell.root, shell.items, shell.catalog
     removed = catalog.profile(PEBBLE, "removed")
@@ -4886,11 +4886,24 @@ def client_keys(shell):
     print("PASS client loop focused Pebble Win+T, Tab to Close, late request refused")
     assert geometry(root, PEBBLE) == (window, bounds) and locked(PEBBLE)
     assert not geometry(root, PEBBLE, opening=True)
-    yield "F4", 0x08
+    released = []
+    sequence = "<KeyRelease-Alt_L>"
+    token = root.bind(sequence, released.append, add="+")
+    try:
+        shell_exit_key(shell, original, task=task)
+        for _ in range(100):
+            yield None, 0
+            if released:
+                break
+        event, = released
+        assert event.widget is task.stop and event.keycode > 0 and not event.send_event
+        assert focused_shell(root) == original and not root.grab_current()
+    finally:
+        root.unbind(sequence, token)
     assert shell.status.get() == "Close the running apps first."
     assert shell.tasks.get(PEBBLE) is task and task.requests == 0 and locked(PEBBLE)
     assert geometry(root, PEBBLE) == (window, bounds) and root.focus_get() == task.stop
-    print("PASS client loop Alt+F4 refused, mapped Pebble and lock retained")
+    print("PASS client loop guest Alt+F4 refused, Alt released, mapped Pebble and lock retained")
     check_banner(shell)
     notices, recent, contrast = shell.notices, shell.recent_button, shell.contrast_button
     visible(recent)
@@ -4934,6 +4947,7 @@ def client_keys(shell):
     assert not shell.apps and rows.get(0, "end") == files
     print("PASS client loop Uninstall returned to empty filter results, guest Escape to files")
     print("PASS client loop Pebble removed, idle")
+    shell_exit_key(shell, original)
 
 
 def run_desktop(root, catalog, scale, *, driver=None):
@@ -4942,6 +4956,7 @@ def run_desktop(root, catalog, scale, *, driver=None):
     shell.enable_home()
     failed = []
     destroyed = exiting = False
+    client_exits = []
 
     def fail(kind, value, tb):
         failed.append(value)
@@ -4955,6 +4970,10 @@ def run_desktop(root, catalog, scale, *, driver=None):
     def close_key(event):
         if (not event.state & ~(0x02 | 0x08 | 0x10) and root.focus_get() == event.widget
                 and shell.switch_ready()):
+            if driver is client_keys:
+                assert event.keycode > 0 and not event.send_event and event.state & 0x08
+                assert event.widget is (shell.items if exiting else shell.tasks[PEBBLE].stop)
+                client_exits.append(exiting)
             shell.close()
         return "break"
 
@@ -4963,11 +4982,16 @@ def run_desktop(root, catalog, scale, *, driver=None):
         step = next(inputs, None)
         if step is None:
             exiting = True
+            if driver is client_keys:
+                # The guest Alt+F4 is already queued. Never supply a fallback.
+                return
             step = "F4", 0x08
         key, mask = step
         if key is None:
             root.after(20, exercise)
             return
+        if driver is client_keys:
+            raise RuntimeError("Unexpected direct key in the guest client journey")
         root.focus_get().event_generate("<KeyPress>", keysym=key, state=mask)
         if not exiting:
             # A timer may run ahead of an unmapped Entry's layout and focus.
@@ -4997,7 +5021,8 @@ def run_desktop(root, catalog, scale, *, driver=None):
     if driver is desktop_keys:
         print("PASS desktop loop Alt+F4 destroyed the idle shell")
     elif driver is client_keys:
-        print("PASS client loop Alt+F4 destroyed the idle shell")
+        assert client_exits == [False, True]
+        print("PASS client loop guest Alt+F4 destroyed the idle shell")
 
 
 if __name__ == "__main__":
