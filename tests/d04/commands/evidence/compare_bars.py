@@ -197,7 +197,7 @@ def main():
     def read(name):
         return regular(here.parent / name).read_text(encoding="utf-8")
 
-    grid = "promptkeys" if args.installed else args.display_grid
+    grid = "menukeys" if args.installed else args.display_grid
     if grid:
         labels = ("compact100", "compact150", "wide100", "wide150")
         traces = {name: read(f"{grid}-{name}.txt") for name in labels}

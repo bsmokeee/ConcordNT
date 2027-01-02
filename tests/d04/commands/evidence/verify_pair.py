@@ -372,7 +372,7 @@ def check_record(text):
         "PASS client loop second focused question, Tab and Space discarded, filter focused",
         "PASS client loop guest taskbar Tab and Space pressed and released on all three returns",
         "PASS client loop guest Enter launched Pebble twice, Down returned to the only result",
-        "PASS client loop Shift+F10, U requested removal without changing registration",
+        "PASS client loop guest Shift+F10, U requested removal without changing registration",
         "PASS client loop Cancel first, guest Tab released, Return sent for Uninstall",
         "Pebble uninstall exit 0",
         "PASS client loop Uninstall returned to empty filter results, guest Escape to files",

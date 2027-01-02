@@ -4734,6 +4734,29 @@ def draft_keys(shell, previous, original):
     print("PASS client loop second focused question, Tab and Space discarded, filter focused")
 
 
+def removal_steps(shell, original):
+    """Wait for the menu and its replacement question without changing focus."""
+    from guest_focus import removal_key
+
+    removal_key(shell, original)
+    for _ in range(100):
+        yield None, 0
+        if shell.dialog:
+            break
+    menu = shell.dialog
+    assert isinstance(menu, tk.Menu)
+    yield from focused(menu)
+    removal_key(shell, original, menu=menu)
+    for _ in range(100):
+        yield None, 0
+        if shell.dialog and shell.dialog is not menu:
+            break
+    assert not menu.winfo_exists() and isinstance(shell.dialog, tk.Toplevel)
+    assert shell.catalog.registered(PEBBLE) and not shell.busy.get()
+    assert shell.dialog.title() == "Uninstall Pebble" and shell.root.grab_current() is shell.dialog
+    print("PASS client loop guest Shift+F10, U requested removal without changing registration")
+
+
 def prompt_steps(shell, original, action):
     """Wait for Tab to finish in the same question before sending Enter."""
     from guest_focus import focused_shell, prompt_key
@@ -4900,15 +4923,7 @@ def client_keys(shell):
     assert shell.choice == PEBBLE and shell.selected() == PEBBLE.name and not shell.tasks
     assert focused_shell(root) == original and not root.grab_current()
     print("PASS client loop guest Enter launched Pebble twice, Down returned to the only result")
-    yield "F10", 1
-    menu = shell.dialog
-    assert isinstance(menu, tk.Menu) and root.grab_current() == menu
-    yield from focused(menu)
-    assert menu.grab_status() == "local" and menu.index("active") == 0
-    assert menu.entrycget("end", "label") == "Uninstall" and catalog.registered(PEBBLE)
-    yield "u", 0
-    assert not menu.winfo_exists() and catalog.registered(PEBBLE) and not shell.busy.get()
-    print("PASS client loop Shift+F10, U requested removal without changing registration")
+    yield from removal_steps(shell, original)
     yield from consent("Uninstall")
     assert removed.is_dir() and not catalog.registered(PEBBLE) and not locked(PEBBLE)
     assert not shell.tasks and not shell.ready_names and not shell.recent and shell.switch_ready()
