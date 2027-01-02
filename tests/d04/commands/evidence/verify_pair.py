@@ -333,7 +333,8 @@ def check_record(text):
             raise ValueError(f"Unexpected layout for {pair}")
     # Each normalized taskbar line is a process exit, including the expected
     # locked Sprout refusal. Keep it between the matching setup and removal.
-    fresh, closed = "Pebble fresh blank buffer", task_exit("Pebble")
+    ready = ("Pebble fresh blank buffer", "Pebble GTK ready")
+    closed = task_exit("Pebble")
     sprout = ("Sprout window visible", task_exit("Sprout"))
     refused = task_exit("Sprout", 1)
     setup = "Sprout with /home/a04/winelab/d03/Sprout Setup.exe"
@@ -347,6 +348,31 @@ def check_record(text):
     removed = f"{completed} Return with locks completed Uninstall"
     recall = "PASS Run history F4 Escape, Down Enter, quoted Pebble"
     browse = "PASS Run unknown name, Browse cancel, stale and blank refusal, pointer"
+    client = [
+        "PASS eleven launches, all three removals",
+        "PASS client loop Cancel first, Tab and Return Install",
+        "Pebble restore exit 0",
+        "PASS client loop Start selected Pebble",
+        *ready,
+        "PASS client loop Alt+F4 refused, mapped Pebble and lock retained",
+        closed,
+        "PASS client loop taskbar close once, editor gone, lock released",
+        "PASS client loop Cancel first, Tab and Return Uninstall",
+        "Pebble uninstall exit 0",
+        "PASS client loop Pebble removed, idle",
+        "PASS client loop Alt+F4 destroyed the idle shell",
+        "PASS client loop private display retired",
+        "D04 installed pair passed",
+        "B01_EXIT=0",
+    ]
+    # Software-only Xvfb can emit this pair during GTK startup.
+    warnings = [
+        "MESA-EGL: warning: DRI3 error: Could not get DRI3 device",
+        "MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering",
+    ]
+    with_warnings = client[:4] + warnings + client[4:]
+    if lines[-len(client):] != client and lines[-len(with_warnings):] != with_warnings:
+        raise ValueError("Expected the separate GTK client session after the paired journey")
     milestones = [
         geometry[0],
         f"PASS transparent Start {33 if scale == '1.5' else 22} px, text fallback and keyboard return",
@@ -369,7 +395,7 @@ def check_record(text):
         "PASS Start row pointer, Escape, Pin, Unpin and cancelled Uninstall Pebble",
         "PASS Start pins separate from taskbar, changed selection refused, Sprout Pebble",
         "PASS list guarded Start KP_Enter Sprout",
-        fresh, f"{browse} Sprout keyboard Pebble confirmation and return",
+        *ready, f"{browse} Sprout keyboard Pebble confirmation and return",
         "PASS Task View return Sprout shown, requests 1/0, shell released without target probe",
         "PASS footer refused selection and visibility round trips Pebble",
         *start_switches("Sprout", "Pebble"),
@@ -378,7 +404,7 @@ def check_record(text):
         *sprout, closed,
         "PASS pair Sprout then Pebble both locked, survivor responsive",
         "PASS list guarded Start Return Pebble",
-        fresh, "Pebble GTK edited", refused,
+        *ready, "Pebble GTK edited", refused,
         "PASS Run select all, undo, redo, branch, 32 changes, long reset and clean reopen",
         f"{browse} Pebble keyboard Sprout confirmation and return",
         EDITOR_RETURN,
@@ -415,9 +441,9 @@ def check_record(text):
         "PASS Pebble close decision 3 discard one request, Sprout untouched",
         *sprout,
         "PASS pair Pebble then Sprout both locked, survivor responsive",
-        fresh, *sprout, closed,
+        *ready, *sprout, closed,
         "PASS pin Sprout and Run Pebble history, return and survivor",
-        fresh, closed, *sprout,
+        *ready, closed, *sprout,
         "PASS pin Pebble and Search Sprout history, return and survivor",
         "PASS footer Open cancelled Orbit",
         f"{skip_install} Orbit",
@@ -426,7 +452,7 @@ def check_record(text):
         "Orbit product state 5", f"{probe} --installed exit 0",
         f"{installed} Orbit",
         "PASS Start filter corrected, modifiers and grab refused KP_Enter Pebble",
-        fresh, closed,
+        *ready, closed,
         "PASS exiting Pebble retired its menu and grab, Orbit untouched",
         "PASS Orbit and Pebble, third Run refused, Win+T returns to Orbit alone",
         "PASS Start filter corrected, modifiers and grab refused Return Sprout",
@@ -454,11 +480,10 @@ def check_record(text):
         "PASS recent apps removed Orbit remaining 0",
         "PASS Start pins after removal Orbit 0",
         "PASS Orbit Local AppData history removed",
-        "PASS eleven launches, all three removals",
-        "D04 installed pair passed",
-        "B01_EXIT=0",
+        *client,
     ]
     decisions = ("Sprout ", "Orbit ", "Pebble create ", "Pebble with ", "PASS Orbit ", "PASS setup ",
+                 "PASS client loop", "Pebble restore ", "Pebble GTK ready",
                  "PASS footer ", "PASS list ", "PASS Start filter ", "PASS Start direct ", "PASS Start row Switch ",
                  "PASS Start row Restore ", "PASS Start row requested", "PASS Start row pointer",
                  "PASS Run history ", "PASS contrast ", "PASS recent apps ", "PASS Start pins ", "PASS pinned apps ",
@@ -498,7 +523,7 @@ def main():
             sys.exit("Cannot build the plan from regular checkout files")
         return
     if len(sys.argv) != 2 or not re.fullmatch(r"[a-z0-9-]+\.txt", sys.argv[1]):
-        sys.exit("Supply --plan or one trace name such as desktoploop-compact100.txt")
+        sys.exit("Supply --plan or one trace name such as desktopclient-compact100.txt")
     path = COMMANDS / sys.argv[1]
     try:
         if path.resolve(strict=True) != path or not path.is_file():
