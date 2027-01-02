@@ -1668,4 +1668,25 @@ My first compact runs at 150% exposed two problems.
 - The driver could ask for the Start filter before it received focus. One run showed Start open with focus still in the list. The driver now checks that the target is visible and owns focus before sending the next key. It can wait up to 100 turns at 20 ms each. It sets initial focus once and leaves subsequent focus changes to the shell.
 - After the keyboard checks, closing the root raised a Tk error. A tray layout callback tried to measure the center group after its destruction. The [tray](notices.py) and [clock](calendar_panel.py) now check that the group exists before laying out a neighbor. I checked both callbacks in isolation, including a live widget error. The installation journey now checks for callback failures after closing its shell too.
 
-The keyboard exercise covers an idle shell. The later installation, gameplay and editor records come from the separate automated journey. Human input, live client transitions in the new loop, display access and physical accessibility remain open.
+These keyboard traces cover an idle shell. The later installation, gameplay and editor records in them come from the separate automated journey. The [next exercise](#close-the-editor-before-exiting-the-desktop) opens a client in the loop itself.
+
+## Close the editor before exiting the desktop
+
+[Assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8295151488) · [Installed check](../README.md#review-the-installed-desktop)
+
+I used the same offline guest and MIT fixtures with Codex. The [runner](run.sh) now starts a third process on a new private Xvfb display after the eleven launches and three removals. It keeps the guest account and its removed Pebble profile. The [client exercise](check_pair.py) runs inside the ordinary Tk loop with a 60-second watchdog.
+
+1. Select the existing installer. The local dialog must focus **Cancel**. Tab to **Install** and press Return to restore the profile.
+2. Open Start and type **peb**. Press Return. Check that the native GTK editor has a mapped window with positive dimensions, a taskbar button and a locked profile.
+3. With the taskbar close button focused, Alt+F4 asks the shell to exit. Require “Close the running apps first.”, the same window and bounds, the lock and zero close requests.
+4. Press Space on that button. Require one request, a clean process exit, an empty signal directory, no matching window, no lock and focus back in Search.
+5. Invoke removal. Check **Cancel** again before Tab and Return confirm **Uninstall**. Require the removed profile, empty task list and idle shell. Alt+F4 then closes the shell and the runner retires the display.
+
+| Shell scale | 1280 × 720 | 1920 × 1080 |
+| --- | --- | --- |
+| 100% | [Compact trace](desktopclient-compact100.txt) | [Wide trace](desktopclient-wide100.txt) |
+| 150% | [Compact trace](desktopclient-compact150.txt) | [Wide trace](desktopclient-wide150.txt) |
+
+The [trace check](evidence/verify_pair.py) requires the client session in order at the end of each run, plus a GTK ready record for each of the six Pebble launches. All four displays emitted the same two Mesa warnings about missing DRI3 acceleration before the last blank buffer. The check accepts that pair together in that position or no warnings there. I checked all three entry options and 46 argument, flag and environment refusals separately.
+
+These are synthetic inputs. The driver selects the installer and invokes the removal control directly. It sets focus on the opening list, Start, the taskbar close button and the final list. It checks the other focus changes before continuing. A missing window probe alone would be ambiguous, so I also check process completion and lock release. Human navigation across windows, a visible display connection and physical accessibility remain open.

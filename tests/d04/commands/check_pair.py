@@ -4529,7 +4529,7 @@ def desktop_mode(options, args):
         return None
     required = ("d04", "taskbar", "pins", "native", "commands", "pair", "note",
                 "start-emblem", "paired-home", "garden")
-    if (options not in (["--desktop"], ["--check-desktop"]) or
+    if (options not in (["--desktop"], ["--check-desktop"], ["--check-client"]) or
             any("concordnt." + name + "=1" not in args for name in required) or
             os.getenv("D04_NATIVE") != "isolated" or os.getenv("D03_GUEST") != "isolated" or
             Path.cwd() != Path.home() / "d03"):
@@ -4537,17 +4537,18 @@ def desktop_mode(options, args):
     return options[0]
 
 
+def focused(widget):
+    # Mapping and X focus events can span multiple turns. Do not send
+    # another key or redirect focus while the server delivers them.
+    for _ in range(100):
+        if widget.winfo_viewable() and widget.focus_get() == widget:
+            return
+        yield None, 0
+    raise AssertionError(("focus", widget, widget.winfo_viewable(), widget.focus_get()))
+
+
 def desktop_keys(shell):
     """Yield one input per turn. Let Tk dispatch it before checking the result."""
-    def focused(widget):
-        # Mapping and X focus events can span multiple turns. Do not send
-        # another key or redirect focus while the server delivers them.
-        for _ in range(100):
-            if widget.winfo_viewable() and shell.root.focus_get() == widget:
-                return
-            yield None, 0
-        raise AssertionError(("focus", widget, widget.winfo_viewable(), shell.root.focus_get()))
-
     rows = shell.items
     yield from focused(rows)
     assert not shell.apps
@@ -4581,7 +4582,82 @@ def desktop_keys(shell):
     print("PASS desktop loop Quick Links dismissed, modified close refused, idle")
 
 
-def run_desktop(root, catalog, scale, *, check):
+def client_keys(shell):
+    """Return a previously removed guest fixture to its removed state."""
+    from guest_focus import geometry
+
+    root, rows, catalog = shell.root, shell.items, shell.catalog
+    removed = catalog.profile(PEBBLE, "removed")
+
+    def consent(action):
+        dialog = shell.dialog
+        assert dialog.title() == action + " Pebble"
+        assert root.grab_current() == dialog and dialog.grab_status() == "local"
+        cancel, = (w for w in shell.accept.master.winfo_children() if w.cget("text") == "Cancel")
+        yield from focused(cancel)
+        yield "Tab", 0
+        yield from focused(shell.accept)
+        assert shell.accept.cget("text") == action and root.grab_current() == dialog
+        print("PASS client loop Cancel first, Tab and Return", action)
+        yield "Return", 0
+        while shell.busy.get():
+            yield None, 0
+        assert not shell.dialog and not root.grab_current()
+        assert shell.status.get() == action + "ed Pebble", shell.status.get()
+
+    yield from focused(rows)
+    assert removed.is_dir() and not catalog.registered(PEBBLE) and not locked(PEBBLE)
+    index = rows.get(0, "end").index(PEBBLE.installer)
+    rows.selection_clear(0, "end")
+    rows.selection_set(index)
+    rows.activate(index)
+    shell.actions()
+    yield "Return", 0
+    yield from consent("Install")
+    assert not removed.exists() and catalog.registered(PEBBLE)
+    # Supply the two window crossings on bare Xvfb. No global shortcuts.
+    shell.start.focus_force()
+    yield from focused(shell.start)
+    yield "Return", 0
+    yield from focused(shell.search)
+    for key in "peb":
+        yield key, 0
+    assert shell.filter.get() == "peb" and shell.selected() == PEBBLE.name
+    print("PASS client loop Start selected Pebble")
+    yield "Return", 0
+    task = shell.tasks[PEBBLE]
+    while task.phase == "ready":
+        assert shell.tasks.get(PEBBLE) is task, shell.status.get()
+        yield None, 0
+    assert task.phase == "shown" and shell.tasks == {PEBBLE: task}
+    assert shell.ready_names == [PEBBLE.name] and not shell.recent
+    task.stop.focus_force()
+    yield from focused(task.stop)
+    window, bounds = geometry(root, PEBBLE)
+    assert window and min(bounds[2:]) > 0 and locked(PEBBLE)
+    yield "F4", 0x08
+    assert shell.status.get() == "Close the running apps first."
+    assert shell.tasks.get(PEBBLE) is task and task.requests == 0 and locked(PEBBLE)
+    assert geometry(root, PEBBLE) == (window, bounds) and root.focus_get() == task.stop
+    print("PASS client loop Alt+F4 refused, mapped Pebble and lock retained")
+    yield "space", 0
+    while shell.tasks:
+        yield None, 0
+    assert task.requests == 1 and not list(task.channel.iterdir()) and not locked(PEBBLE)
+    assert not task.stop.winfo_exists() and shell.status.get() == "Closed Pebble"
+    yield from focused(shell.search)
+    assert not geometry(root, PEBBLE) and shell.selected() == PEBBLE.name
+    print("PASS client loop taskbar close once, editor gone, lock released")
+    shell.remove.invoke()
+    yield from consent("Uninstall")
+    assert removed.is_dir() and not catalog.registered(PEBBLE) and not locked(PEBBLE)
+    assert not shell.tasks and not shell.ready_names and not shell.recent and shell.switch_ready()
+    rows.focus_force()
+    yield from focused(rows)
+    print("PASS client loop Pebble removed, idle")
+
+
+def run_desktop(root, catalog, scale, *, driver=None):
     """Run the ordinary desktop loop on the private guest display."""
     shell = PairDesktop(root, catalog, scale=scale)
     shell.enable_home()
@@ -4624,23 +4700,25 @@ def run_desktop(root, catalog, scale, *, check):
             root.after(20, ready)
             return
         shell.items.focus_force()
-        if check:
+        if driver:
             root.after_idle(root.after, 1, exercise)
 
     root.report_callback_exception = fail
     root.bind("<Destroy>", closed, add="+")
     root.bind("<Mod1-F4>", close_key)
-    if check:
-        inputs = desktop_keys(shell)
-        root.after(15000, root.quit)
+    if driver:
+        inputs = driver(shell)
+        root.after(60000 if driver is client_keys else 15000, root.quit)
     root.after_idle(ready)
     root.mainloop()
     if failed:
         raise failed[0]
-    if not destroyed or (check and not exiting):
+    if not destroyed or (driver and not exiting):
         raise RuntimeError("Desktop did not close normally")
-    if check:
+    if driver is desktop_keys:
         print("PASS desktop loop Alt+F4 destroyed the idle shell")
+    elif driver is client_keys:
+        print("PASS client loop Alt+F4 destroyed the idle shell")
 
 
 if __name__ == "__main__":
@@ -4663,7 +4741,8 @@ if __name__ == "__main__":
         root = tk.Tk()
         if size != f"{root.winfo_screenwidth()}x{root.winfo_screenheight()}":
             raise SystemExit("Unexpected paired display size")
-        run_desktop(root, catalog, 1.5 if enlarged else 1, check=mode == "--check-desktop")
+        drivers = {"--desktop": None, "--check-desktop": desktop_keys, "--check-client": client_keys}
+        run_desktop(root, catalog, 1.5 if enlarged else 1, driver=drivers[mode])
         raise SystemExit(0)
     root = app.root = keys.root = ui.root = tk.Tk()
     keys.errors = []
