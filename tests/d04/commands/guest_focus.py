@@ -165,6 +165,31 @@ def focused_shell(root):
     return current if type(current) is int and current > 1 else None
 
 
+def setup_key(shell, original, files, position):
+    """Walk to the one Pebble installer, or leave its empty result after removal."""
+    from native import PEBBLE
+
+    root, rows = shell.root, shell.items
+    if (type(original) is not int or original <= 1 or not shell.home_button or
+            shell.tasks or not shell.switch_ready() or root.grab_current() or
+            root.focus_get() != rows or not rows.winfo_viewable() or
+            str(rows.cget("state")) != "normal" or type(files) is not tuple or
+            files.count(PEBBLE.installer) != 1 or shell.catalog.registered(PEBBLE) or
+            focused_shell(root) != original):
+        raise RuntimeError("Expected the focused guest list with Pebble removed")
+    if position is None:
+        if not shell.apps or shell.filter.get() != "peb" or rows.size() or rows.curselection():
+            raise RuntimeError("Expected empty results after removal")
+        _send_keys(original, (0xff1b,))
+        return
+    last = files.index(PEBBLE.installer)
+    if (shell.apps or type(position) is not int or not 0 <= position <= last or
+            rows.get(0, "end") != files or rows.curselection() != (position,) or
+            rows.index("active") != position or not shell.open_button.instate(["!disabled"])):
+        raise RuntimeError("Expected the original setup list and selection")
+    _send_keys(original, (0xff0d if position == last else 0xff54,))
+
+
 def start_key(shell, original, key, *, result=False):
     """Exercise one fixed guest search, keeping the miss separate from activation."""
     from native import PEBBLE

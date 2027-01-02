@@ -352,6 +352,7 @@ def check_record(text):
     client = [
         "PASS eleven launches, all three removals",
         "PASS client loop Down selected Pebble installer in Setup files",
+        "PASS client loop guest Enter released, Install question still pending",
         "PASS client loop Cancel first, Tab and Return Install",
         "Pebble restore exit 0",
         "PASS client loop Install returned to list, Ctrl+Escape opened Start",
@@ -374,7 +375,7 @@ def check_record(text):
         "PASS client loop Shift+F10, U requested removal without changing registration",
         "PASS client loop Cancel first, Tab and Return Uninstall",
         "Pebble uninstall exit 0",
-        "PASS client loop Uninstall returned to empty filter results, Escape to files",
+        "PASS client loop Uninstall returned to empty filter results, guest Escape to files",
         "PASS client loop Pebble removed, idle",
         "PASS client loop Alt+F4 destroyed the idle shell",
         "PASS client loop private display retired",

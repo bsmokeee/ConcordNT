@@ -1640,7 +1640,7 @@ In my first compact 100% run the switch stalled after the visible pin check. Bot
 
 ## Follow the private keyboard journey
 
-Use the [offline check](../README.md#review-the-installed-desktop) to review the [four current traces](#open-and-reopen-the-selected-result). The keys below describe synthetic input inside the disposable guest. Leave the host keyboard and display alone.
+Use the [offline check](../README.md#review-the-installed-desktop) to review the [four current traces](#walk-the-setup-list-with-guest-keys). The keys below describe synthetic input inside the disposable guest. Leave the host keyboard and display alone.
 
 For each display size and scale, the [paired Rain Garden runner](run.sh) starts [the desktop](check_pair.py) three times. Each process gets a fresh private Xvfb display. The guest account and app profiles persist between processes.
 
@@ -1885,4 +1885,14 @@ For [this assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomme
 
 The [guest helper](guest_focus.py) keeps the unsuccessful Enter on an empty list separate from these three inputs. It checks the original shell window, filter focus, registration, enabled controls, selection and absence of a grab. The [driver](check_pair.py) waits for each release. Enter must finish on the filter, but the editor can already own focus when the next timer runs. Down may finish on the list. The driver checks the original shell and list focus again before opening the menu.
 
-For [this assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8310770526) I used Codex with the existing MIT fixtures. The current runs are [compact 100%](startlaunch-compact100.txt), [compact 150%](startlaunch-compact150.txt), [wide 100%](startlaunch-wide100.txt) and [wide 150%](startlaunch-wide150.txt). Both launches and Down use synthetic XTest input on a private Xvfb display. Setup, the removal menu and confirmation steps still use Tk events. The display checks and input delivery are separate. Hardware input, other keyboard layouts, window manager behavior and assistive technology remain open.
+For [this assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8310770526) I used Codex with the existing MIT fixtures. The two-launch runs are [compact 100%](startlaunch-compact100.txt), [compact 150%](startlaunch-compact150.txt), [wide 100%](startlaunch-wide100.txt) and [wide 150%](startlaunch-wide150.txt). Both launches and Down use synthetic XTest input on a private Xvfb display. In these runs Setup, the removal menu and confirmation steps still used Tk events. The display checks and input delivery are separate. Hardware input, other keyboard layouts, window manager behavior and assistive technology remain open.
+
+## Walk the setup list with guest keys
+
+In **Setup files**, press Down until **Pebble.elf** is selected. Press Enter. The Install question opens with Cancel focused. At this point Pebble is still removed. Tab and a separate Enter on Install are required to restore it in the [keyboard journey](#pebble-from-setup-to-exit).
+
+After the two [launches from Start](#open-and-reopen-the-selected-result) and a separate removal decision, the filter still reads **peb**. The list is empty. Escape returns focus to the original setup list with its contents intact.
+
+The [input helper](guest_focus.py) limits this route to a focused, enabled list in the original guest window. It checks the visible file names, active row, selection and registration before walking or opening the question. It requires no active task or grab. The [driver](check_pair.py) waits for each release and checks that the question is still pending after Enter.
+
+For [this assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8311468674) I used Codex with the existing MIT fixtures. The current runs are [compact 100%](setuplist-compact100.txt), [compact 150%](setuplist-compact150.txt), [wide 100%](setuplist-wide100.txt) and [wide 150%](setuplist-wide150.txt). The list keys use synthetic XTest input inside private Xvfb. The shell supplies initial focus. The menu and confirmation actions still use Tk events. The check covers no host input, physical keyboard, general focus policy or screen reader.
