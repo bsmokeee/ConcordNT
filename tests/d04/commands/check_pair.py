@@ -4734,6 +4734,38 @@ def draft_keys(shell, previous, original):
     print("PASS client loop second focused question, Tab and Space discarded, filter focused")
 
 
+def prompt_steps(shell, original, action):
+    """Wait for Tab to finish in the same question before sending Enter."""
+    from guest_focus import focused_shell, prompt_key
+
+    dialog, accept = shell.dialog, shell.accept
+    cancel, = (w for w in accept.master.winfo_children() if w.cget("text") == "Cancel")
+    yield from focused(cancel)
+    window = focused_shell(dialog)
+    assert window and window != original
+    released = []
+    token = dialog.bind("<KeyRelease-Tab>", released.append, add="+")
+    try:
+        prompt_key(shell, dialog, window, action, cancel, accept, confirm=False)
+        for _ in range(100):
+            yield None, 0
+            if released:
+                break
+        event, = released
+        assert event.widget in (cancel, accept) and event.keycode > 0 and not event.send_event
+    finally:
+        if dialog.winfo_exists():
+            dialog.unbind("<KeyRelease-Tab>", token)
+    yield from focused(accept)
+    prompt_key(shell, dialog, window, action, cancel, accept, confirm=True)
+    print("PASS client loop Cancel first, guest Tab released, Return sent for", action)
+    for _ in range(100):
+        yield None, 0
+        if not dialog.winfo_exists():
+            break
+    assert not dialog.winfo_exists() and not shell.dialog and not shell.root.grab_current()
+
+
 def client_keys(shell):
     """Return a previously removed guest fixture to its removed state."""
     from guest_focus import focused_note, focused_shell, geometry, note_taskbar, place
@@ -4742,16 +4774,7 @@ def client_keys(shell):
     removed = catalog.profile(PEBBLE, "removed")
 
     def consent(action):
-        dialog = shell.dialog
-        assert dialog.title() == action + " Pebble"
-        assert root.grab_current() == dialog and dialog.grab_status() == "local"
-        cancel, = (w for w in shell.accept.master.winfo_children() if w.cget("text") == "Cancel")
-        yield from focused(cancel)
-        yield "Tab", 0
-        yield from focused(shell.accept)
-        assert shell.accept.cget("text") == action and root.grab_current() == dialog
-        print("PASS client loop Cancel first, Tab and Return", action)
-        yield "Return", 0
+        yield from prompt_steps(shell, original, action)
         while shell.busy.get():
             yield None, 0
         assert not shell.dialog and not root.grab_current()

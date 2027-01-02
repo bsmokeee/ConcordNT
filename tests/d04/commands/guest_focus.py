@@ -160,9 +160,37 @@ def desktop_focus(root):
 
 
 def focused_shell(root):
-    """Return the exact focused shell ID, never a screen or a client ID."""
+    """Return the exact focused Tk window or frame ID for the supplied toplevel."""
     current = _window(root, _DESKTOP, transfer=False)
     return current if type(current) is int and current > 1 else None
+
+
+def prompt_key(shell, dialog, window, action, cancel, accept, *, confirm):
+    """Exercise only the two existing guest Pebble questions, one key per call."""
+    from native import PEBBLE
+
+    root = shell.root
+    if (action not in ("Install", "Uninstall") or type(confirm) is not bool or
+            type(window) is not int or window <= 1 or not shell.home_button or
+            shell.tasks or shell.busy.get() or not dialog or shell.dialog is not dialog or
+            dialog.master is not root or not dialog.winfo_viewable() or
+            dialog.title() != action + " Pebble" or root.grab_current() is not dialog or
+            dialog.grab_status() != "local" or shell.accept is not accept):
+        raise RuntimeError("Expected the original local Pebble question")
+    removing = action == "Uninstall"
+    expected = PEBBLE.name if removing else PEBBLE.installer
+    if (shell.apps != removing or shell.selected() != expected or
+            shell.catalog.registered(PEBBLE) is not removing):
+        raise RuntimeError("Unexpected guest selection or registration")
+    for button, label in ((cancel, "Cancel"), (accept, action)):
+        if (button.winfo_toplevel() is not dialog or not button.winfo_viewable() or
+                not button.instate(["!disabled"]) or button.cget("text") != label):
+            raise RuntimeError("Expected the two enabled prompt choices")
+    if (cancel.master is not accept.master or
+            root.focus_get() is not (accept if confirm else cancel) or
+            focused_shell(dialog) != window):
+        raise RuntimeError("Expected the focused prompt choice")
+    _send_keys(window, (0xff0d if confirm else 0xff09,))
 
 
 def setup_key(shell, original, files, position):
