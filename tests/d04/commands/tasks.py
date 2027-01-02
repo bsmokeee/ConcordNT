@@ -588,6 +588,34 @@ class PairDesktop(CommandDesktop):
     def work_area(self):
         return 0, 0, self.root.winfo_screenwidth(), self.bar.master.winfo_rooty()
 
+    def place_start_editor(self, task):
+        """Give a newly mapped editor the blank area below its Start result."""
+        from guest_focus import geometry, place
+
+        rows = self.items
+        if (not self.home_button or not self.apps or not self.switch_ready() or
+                self.tasks.get(PEBBLE) is not task or len(self.tasks) != 1 or
+                task.phase != "shown" or task.unsnapped or task.from_pin or task.history or
+                self.root.focus_get() not in (None, self.search, rows) or not rows.winfo_viewable() or
+                rows.get(0, "end") != (PEBBLE.name,) or self.selected() != PEBBLE.name):
+            return
+        box = rows.bbox(0)
+        current = geometry(self.root, PEBBLE, opening=True)
+        if not box or not current:
+            return
+        window, (x, y, width, height) = current
+        # Bare Xvfb leaves this fixture at the origin. Respect any other
+        # placement and never shrink the client to make it fit.
+        top = box[1] + box[3]
+        # Keep the editor close to the name and clear of the list center.
+        gap = 16
+        if (x or y or rows.winfo_width() < width + 2 * gap or
+                rows.winfo_height() - top < height + 2 * gap):
+            return
+        rect = rows.winfo_rootx() + gap, rows.winfo_rooty() + top + gap, width, height
+        if not place(self.root, PEBBLE, window, rect, opening=True):
+            self.status.set("Could not confirm placement for Pebble.")
+
     def position(self, pkg, task, direction, *, preview=None, minimize_if_restored=False):
         from guest_focus import geometry, place
 
@@ -1653,6 +1681,8 @@ class PairDesktop(CommandDesktop):
                 self.status.set("Restored " + pkg.name + " but could not request focus.")
             else:
                 self.status.set(pkg.name + " is " + task.phase + ".")
+            if signal == "ready" and pkg is PEBBLE:
+                self.place_start_editor(task)
             self.update_footer()
         self.root.after(50, self.watch, pkg, task, future)
 

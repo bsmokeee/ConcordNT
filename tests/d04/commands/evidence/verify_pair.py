@@ -354,6 +354,7 @@ def check_record(text):
         "Pebble restore exit 0",
         "PASS client loop Start selected Pebble",
         *ready,
+        "PASS client loop editor below sole Start result, original size, focused editor",
         "PASS client loop Alt+F4 refused, mapped Pebble and lock retained",
         "PASS client loop banner clear of controls, crowded fallback, original timer",
         closed,
@@ -524,7 +525,7 @@ def main():
             sys.exit("Cannot build the plan from regular checkout files")
         return
     if len(sys.argv) != 2 or not re.fullmatch(r"[a-z0-9-]+\.txt", sys.argv[1]):
-        sys.exit("Supply --plan or one trace name such as readynotice-compact100.txt")
+        sys.exit("Supply --plan or one trace name such as editorplace-compact100.txt")
     path = COMMANDS / sys.argv[1]
     try:
         if path.resolve(strict=True) != path or not path.is_file():
