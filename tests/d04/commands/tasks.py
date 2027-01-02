@@ -1301,6 +1301,13 @@ class PairDesktop(CommandDesktop):
                  accept.winfo_exists() and accept.winfo_toplevel() == dialog)
         super().dismiss()
         if owned:
+            # Restore the main window while this prompt still owns the
+            # transition. After acceptance the worker can leave Tk with a
+            # remembered list selection but no X focus on the shell.
+            if (focus is accept and self.switch_ready() and not self.tasks and
+                    self.items.winfo_viewable() and self.root.focus_get() in (None, self.items)):
+                self.items.focus_force()
+                return
             # Bare Xvfb can lose focus while destroying the prompt. Let a
             # pending install, another dialog or the user's next choice win.
             def return_to_list():

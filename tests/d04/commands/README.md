@@ -1771,3 +1771,21 @@ I checked the mapped title, its height, the text view and the window's focus wid
 For [this assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8305705860) I used Codex and existing MIT fixtures. I repeated the [private view check](#recheck-the-two-views) at the same positions as [the unframed editor](#open-pebble-below-its-start-result). After focus moved to **Close Pebble**, the entire perimeter was `#666666` on all four displays. A divider spanned the 318 inner pixels at row 29, counting from zero. I measured 1,560 changed pixels inside each window against the earlier view. The heading, query, selected name, High contrast region and all 20 focus measurements per display stayed unchanged.
 
 These are synthetic guest results. The two scales affect the shell. The GTK frame retained the same pixel dimensions. I didn't measure the focused border color, screen-reader output, system contrast integration, native scaling or a general window manager.
+
+## Use the keyboard for setup and removal
+
+The [desktop client exercise](check_pair.py) now navigates the list and menu with keys. I removed the driver's direct installer selection, call to the removal button and forced focus on Start and the final list.
+
+1. In **Setup files**, press Down to select **Pebble.elf**, then Enter. Check that **Cancel** has focus. Press Tab, then Enter on **Install**.
+2. Back in the file list, press Ctrl+Esc, type **peb**, then press Enter. The editor opens below the selected result.
+3. With focus on **Close Pebble** on the taskbar, Alt+F4 must leave the app running. Press Space to close it. The launcher returns to the filter.
+4. Press Down, Shift+F10, then **U**. Pebble must still be installed. Check that **Cancel** has focus. Press Tab and Enter on **Uninstall**.
+5. The filtered list should be empty and have focus. Press Esc to return to the file list, then Alt+F4 to exit.
+
+The first two diagnostic runs showed GTK holding X focus while Tk still reported the filter. Waiting for more turns didn't clear it. The [shell](tasks.py) now returns focus immediately when the focused confirmation button's own prompt had the grab, the shell is ready, the list is visible and no other task or focus choice intervenes. The original idle return remains for other dismissals. The editor still has to pass both X and Tk focus checks.
+
+For [this assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8306354471) I used Codex and existing MIT fixtures. The [verifier](evidence/verify_pair.py) checks the choices and their order in [compact 100%](clientkeys-compact100.txt), [compact 150%](clientkeys-compact150.txt), [wide 100%](clientkeys-wide100.txt) and [wide 150%](clientkeys-wide150.txt). All 20 focus samples per display matched the [framed editor runs](#identify-the-blank-editor).
+
+I also repeated the [two private views](#recheck-the-two-views) and compared the editor rectangle pixel for pixel. It stayed unchanged. In this separate exercise I read the X input focus at the first Down, before each Tab, before Ctrl+Esc and Esc, and before the final exit. Each prompt had a different focus target from the shell. Both returns and the final exit matched the original shell target.
+
+These are synthetic inputs on isolated Xvfb. The driver still supplies focus to the opening list and for the crossing from GTK to **Close Pebble**. Keyboard switching out of the focused editor and physical keyboard navigation remain open.

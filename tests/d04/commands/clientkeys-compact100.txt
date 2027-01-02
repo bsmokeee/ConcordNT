@@ -1,0 +1,647 @@
+D04 Installed Client keys / Ubuntu Base 26.04.1 amd64 / offline TCG / Xvfb / synthetic inputs
+Geometry and scale 1280x720 1
+SHA-256 of evidence archive 8f2dd24b5fd6094eec9bd95d395b7a4f651c196a186c6f0c6320c65ae3b4dc71
+SHA-256 of qemu c685be563d0e139596a8aa9ddb6be7236e205ab104b89a69a7798d1b319d11bc
+SHA-256 of root c96cb2c2f4536b8952ef214fb29d4022156b672a8e743044a3290db2e2f66df2
+SHA-256 of kernel fc837bd51ccd3f92b3ac8d62cd7bf04e1f64e9f7d37fb96103cacac659e6bce3
+SHA-256 of D09 inputs 4934a4ca90fd6588c88032f0003b02aba4f8e015b29176d0dac01da243933346
+SHA-256 of D13 inputs 90a84a95660e54c93f1d2e1332012a7cd27ae15445a16334b113401f02709b62
+122 base packages, 233 supplemental hashes, 343 installed records matched
+Both dpkg audits empty. WineHQ signature and archive checked by guest setup.
+uid=1208(a04) gid=1208(a04) groups=1208(a04)
+Staged files, fixture build and test trace
+e459fbf976b0a90ed6eebe0d38442624700b34223f854f5aa3a01ff96c895842  /lab/tests/d04/commands/calendar_panel.py
+49b10487464597ae0a2f3c5e244b98384e1c38225d93965dd2ef650c5b967f24  /lab/tests/d04/commands/check_commands.py
+d76f3cfd9aa1a716f0d5979d2fe052e397721900a0a99b5b995f0bdb41003817  /lab/tests/d04/commands/check_pair.py
+bc597daf008def8667c52db9ed8d088ecbc2547f5c298c398c058549c4987edb  /lab/tests/d04/commands/check_scale.py
+41349b400b3b0b57e19e9203d32a91ad689e4176217b87b009d4fb80edfb7940  /lab/tests/d04/commands/commands.py
+c76d58f8d50b35bd208cb996a1e277aefa5a499673d6fbed88d54515a1213db4  /lab/tests/d04/commands/guest_focus.py
+36425eb666fbd3417efbd68363991643d5fbc4dc4fb2ec65390d5ec982f11f4a  /lab/tests/d04/commands/notices.py
+a4b69ece76ae45e739b455342c5c611d55c800501c4cc1aac7a4c8e8539bd898  /lab/tests/d04/commands/placement.py
+ddd89bdbc4d2021430ff79cd1f1a55e63f3e944d89ba620e31bd3eaf049311bb  /lab/tests/d04/commands/run.sh
+0e8c39a399a3922f69f0147f9786fcf24af52706b736e52a78fafca2df6c11d5  /lab/tests/d04/commands/switcher.py
+63510b7fe1b0b8b3ffedb73bf45c25993ce2dcb733e347a69d8145aa8ca1f5a1  /lab/tests/d04/commands/tasks.py
+08c28749daa0eeff3a4c331a9eb47e10913a1ffe235fc2c3026fac550c925bbf  /lab/tests/d04/shell.py
+62a8d1b1fc9737c2299b634c19876a59142043cfc9f137f0b2140f23947739f6  /lab/tests/d13/dispatch.py
+9aa508f9ac0861f54611365b019dd9d64d8e2a37888cf6d2c317ec2ab43ac8fa  /lab/d03/app-state
+fca2fae7b07a34437fdd9cafea7832203cbfe4ffff52d94207d2e5cb9416fb4a  /lab/d03/catalog.py
+34cd85db23c754eeb88eb7e8b9a452e748e15974e3d7e4e562f89d8751cd7548  /lab/d03/check.py
+e04b6b5aff3bcf00d6dec6fd1700631d76904abc7ecd2a3830b46ca807507475  /lab/d03/desktop.py
+532487681882f698553a684345af852b45d7c36a6b2d2b47e60fda67cbceeaa2  /lab/d03/fixture.c
+525f28cee370b415c5ecf98aab340425d96adc9b9609ede5fe66ea0a30c92ed3  /lab/d03/orbit.wxs
+e1a42b4c067245f7505eb8603448a5a9125104bb840e2446b97d5a2dcac57b8a  /lab/d03/run.sh
+531dd292d82784114818e62de22b21ff2f56dbfda32278c6f2b77387a7e98ea6  /lab/tests/d04/taskbar/desktop_bar.py
+a92f9aad2a74a68b86fee26cb281dd0f0605c1fb49ccdeb2176b678c265ec518  /lab/tests/d04/taskbar/run.sh
+6dca795d9fdee55e98b777440de68ffa48c45f3a924127677d80b0665e958839  /lab/tests/d04/taskbar/sample.c
+292f05fb566572fdc3c3ffc6955d7aa5170a75b01cc112798e77e92db65ffd85  /lab/tests/d04/taskbar/workflow.py
+6d5610ee47e967f58adeb70cf0a4064b2ab2bb2f1b582fb3695fcc1baed71bde  /lab/tests/d04/pins/check_pins.py
+5242291d85265f40867094b7d08a9f87096611868c407ebf932e3b983cebe7fb  /lab/tests/d04/pins/pins.py
+8b3cddb5f7d6438e0528c52bce15d3cab00bb362c3b968f5b0f3fdbb49c6f5c0  /lab/tests/d04/pins/run.sh
+e6796735d0433bad11adf4a91a60454b1657adbb425fe50c54a62a42005d2025  /lab/tests/d04/native/check_native.py
+1d29c99a887592805b1809f521d627e7fcfd9d9dfbd9777f0f185233b1685b6a  /lab/tests/d04/native/native.py
+a37c6fecc3f02af50b05ed88c8a0283377aca96359c86e4a3a8c70d5a6470057  /lab/tests/d04/native/pebble.c
+89130bea0eb88e91e7f4985ffa3e4bbb85417f3819063014ca663b79c7dc0324  /lab/tests/d04/native/run.sh
+0ecc797ec422e094b5fa69fcb67522dd7261fc33552f739943ae4ada66556518  /lab/prototypes/desktop/start.png
+wine-11.0
+2b5500a68acfd71d37e8e2aec01ed0add5066e5eb29c310822f2612031b33724  /lab/tests/d04/home.sh
+cdc1e76763e916223f1bc466157334e1bbff8a2b28d8d409b15f4f8390c65f49  /lab/tests/d04/home.c
+da72a3c1378a12fb9169619598588ca3e1a31d94d3348ed3b50f881907179900  /lab/tests/d04/home.py
+a6072980c610829b94ff5a97b9bf54bac0a72b010116c800e6e4b025052105f8  /lab/tests/d04/drive.h
+d0965971eb1825cf191065ca5f80ea66d5edbb44d33bd08dc9dcf6f940c4da97  /lab/apps/explorer/actions.c
+01042c0aba7f3fc84417efeaaa2f9e19892f80719f5e98e527d20c4fe8341341  /lab/apps/explorer/build.sh
+55c569f19ee63e20fb64a6d2b3dc3cdbd1585368131b935bc9e7198eda1d11b4  /lab/apps/explorer/desktop.c
+57257cde343d5989e25fb27ff631414c1f30aeee560761a650b21b5939c42ea0  /lab/apps/explorer/explorer.css
+f781b53ef4329d2e2305a2bf61437ab96306118a9ea78880ebadaef4daf05cdb  /lab/apps/explorer/main.c
+14e296a7b27d3f373d1f41c83c226936e3ea70944cd897fa7632b4a28447ff38  /lab/apps/explorer/media.c
+2e89117424df893971e6504fdbfcd1420237a6e220e3962e4f4d66e83c2f44f5  /lab/apps/explorer/open.c
+fe4b4432a639ae1c905e4054255017547922dc4f65f28d62ae3644bbf56e4964  /lab/apps/explorer/org.concordnt.Explorer.desktop
+bea7798360073839367d912d35e559ec3a5bf6ea5c83135219fc24839d3c5d99  /lab/apps/explorer/pane.c
+bb8e6dcd6796917bc6b5a7d770cd9f3435a75ae6abde603f9bb4ba93cb1ad5a1  /lab/apps/explorer/scan.c
+448c1e1499fba0e737b3b29eff8bc0268dfaa9c2fcc77a82a2175406df2e6c65  /lab/apps/explorer/scan.h
+9bac52ba6779046ff6616860b28a5cab80b48e1f4e11e972b330b8f465777c76  /lab/apps/explorer/ui.h
+76da8a2f7232205be522775762aee2b7e9dd0b42686bb499d43092c638784b44  /lab/apps/explorer/window.c
+f5a8e9a39513eaa2480143b536fb6b2b70e085e7639959a6d36f26a896bccd3f  open-home
+c687dde53d565f7207ec94ff1c191d4975111e5f335fef3d68e678d115e655b9  concord-explorer
+c2cef5eb9d1551473719d4ba3c4dd567c51518d6eaad2acb3123966aff221126  Pebble.elf
+OrbitFile	OrbitProgram	Orbit.exe	336306			512	1
+93479d3a499c4e123b54a05c7d8f3bb81d87ebfbcf93b4a209b0d0fa203c1b31  Orbit.exe
+e65155976eaf18ac00952675c447c2eedbbf6e1f1178fae20558b55638f22d00  Sprout Setup.exe
+a97317b6d019122e53c44ef0ebe2e21ea3779894136e6dcd137e621ce5d785f7  Orbit Setup.msi
+PASS desktop loop Setup files, Start filter, selected Explorer, Escape to files
+PASS desktop loop Quick Links dismissed, modified close refused, idle
+PASS desktop loop Alt+F4 destroyed the idle shell
+PASS desktop loop private display retired
+PASS transparent Start 22 px, text fallback and keyboard return
+PASS footer Open cancelled Sprout
+PASS setup Cancel, Tab, Shift+Tab, guarded Return dismissed unchanged Install Sprout
+PASS list guarded Setup KP_Enter Sprout
+Sprout create exit 0
+Sprout copied
+Sprout with /home/a04/winelab/d03/Sprout Setup.exe --install exit 0
+PASS setup fresh Cancel, Tab, guarded KP_Enter with locks completed Install Sprout
+PASS footer Open cancelled Pebble
+PASS setup Cancel, Tab, Shift+Tab, guarded Return dismissed unchanged Install Pebble
+PASS list guarded Setup Return Pebble
+Pebble create exit 0
+PASS setup fresh Cancel, Tab, guarded KP_Enter with locks completed Install Pebble
+PASS contrast Setup files toggle ffffff/1267ad to 000000/ffff00 and back
+PASS contrast button Setup files Tab, keyboard, pointer, focus 000000/00ffff
+PASS contrast Start filter Escape ffffff/1267ad to 000000/ffff00 and back
+PASS contrast button Start Tab, keyboard, pointer, focus 000000/00ffff
+PASS desktop edge width and gap px 23 483
+PASS notification width and gap 20 483
+PASS clock layout 1 54 461 1
+PASS Sound width and room 24 405
+PASS More icons width and room 24 379
+PASS compact bar 5 buttons, margins px 506 506
+PASS Tab and reverse, both exits, Start / Search / Concord Explorer / Setup files / More icons / Sound / Clock / Notifications
+PASS focus border Start 240 pixels, minimum 7.48
+PASS adjacent focus Start 120 inside 356e96 3.82 bar edf2f8 18.66
+PASS focus border Search 160 pixels, minimum 7.48
+PASS adjacent focus Search 80 inside 356e96 3.82 bar edf2f8 18.66
+PASS focus border Concord Explorer 160 pixels, minimum 7.48
+PASS adjacent focus Concord Explorer 80 inside 356e96 3.82 bar edf2f8 18.66
+PASS focus border Setup files 484 pixels, minimum 7.48
+PASS adjacent focus Setup files 242 inside 356e96 3.82 bar edf2f8 18.66
+PASS Search button pointer Sprout cancel and return 0 30
+PASS Explorer folder hover, Win+T and Escape, icon and button px 12 30
+PASS Start Explorer separate from Files and Sprout pin and removal
+PASS Ctrl+Escape focus, first letter, modifier guard and Enter on both buttons
+PASS Ctrl+Escape preserved removal consent, Escape dismissed without removal
+PASS Start row guards for setup, Home, blank space, changed selection and pin
+PASS Start row pointer, Escape, Pin, Unpin and cancelled Uninstall Sprout
+PASS Start row pointer, Escape, Pin, Unpin and cancelled Uninstall Pebble
+PASS Start pins separate from taskbar, changed selection refused, Sprout Pebble
+PASS Search prefix cancel, changed text and row, ambiguous, substring, Home and Run refusals
+PASS Local AppData exact alias, edited selection and six refusals in Search and Run
+PASS keypad review, cancel and modified key refusal Run
+PASS launch consent and keyboard return Run
+PASS keypad review, cancel and modified key refusal nested Run
+PASS launch consent and keyboard return nested Run
+PASS keypad review, cancel and modified key refusal Search
+PASS launch consent and keyboard return Search
+PASS list guarded Start KP_Enter Sprout
+PASS Win+B stays put without visible controls
+PASS banner timeout retained history and crowded bar kept Win+A
+PASS notifications Sprout banner and Win+A return
+PASS calendar Sprout pointer and dates
+PASS Start row Open only beside a running client Pebble
+MESA-EGL: warning: DRI3 error: Could not get DRI3 device
+MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering
+Pebble fresh blank buffer
+Pebble GTK frame mapped, Pebble title and note focus
+Pebble GTK ready
+PASS notifications Sprout quiet and clear
+PASS More icons crowded, Clock and Sound retained, hidden button skipped
+PASS Sound crowded, focus to Clock, Win+A fallback and restored icon
+PASS Win+B skips hidden clock
+PASS calendar shortcut with one pixel before Notifications
+PASS calendar Sprout shortcut and focus
+PASS status focus border Clock 344 pixels, minimum 7.48
+PASS adjacent focus Clock 172 inside 356e96 3.82 bar edf2f8 18.66
+PASS status focus border Sound 224 pixels, minimum 7.48
+PASS adjacent focus Sound 112 inside 356e96 3.82 bar edf2f8 18.66
+PASS status focus border More icons 224 pixels, minimum 7.48
+PASS adjacent focus More icons 112 inside 356e96 3.82 bar edf2f8 18.66
+PASS status focus border Notifications 208 pixels, minimum 7.48
+PASS adjacent focus Notifications 104 inside 356e96 3.82 bar edf2f8 18.66
+PASS status focus border Show desktop 220 pixels, minimum 7.48
+PASS adjacent focus Show desktop 110 inside 356e96 3.82 bar edf2f8 18.66
+PASS More icons keyboard Network, Power, Removable devices, actions unavailable, focus returned
+PASS Win+B arrows, Sound, notifications, calendar, Escape and Tab Sprout Pebble
+Pebble GTK hidden
+Pebble GTK visible
+PASS Win+D Sprout Pebble preserved manual hide
+Pebble GTK hidden
+Pebble GTK visible
+PASS Win+M repeat and undo Sprout Pebble separate Win+D group
+Pebble GTK hidden
+Pebble GTK visible
+Pebble GTK hidden
+Pebble GTK visible
+Pebble GTK hidden
+Pebble GTK visible
+PASS Win+Home focus and undo, Run and manual hide preserved Sprout Pebble Win+D
+Pebble GTK hidden
+Pebble GTK visible
+PASS desktop edge click, Tab, Escape and Enter Sprout Pebble
+PASS Ctrl+Escape from desktop edge opens Start Sprout Pebble
+PASS running marks and hover, Win+T, Right and Escape Sprout Pebble
+PASS Close hint, pointer, Tab and Escape Pebble 30
+PASS task menu click, Shift+F10, Escape, Restore and stale Close refused Sprout Pebble
+PASS hidden and stale Switch to refused Sprout
+Pebble GTK hidden
+Pebble GTK visible
+PASS menu refused Close after round trip, accepted Hide after peer change Sprout Pebble
+PASS last switch mark Pebble ordinary peer Sprout
+PASS client focus Pebble beside Sprout shell released, one request
+PASS last switch mark Sprout ordinary peer Pebble
+PASS client focus Sprout beside Pebble shell released, one request
+PASS Win+3 Pebble activating with 2 running
+PASS Win+2 Sprout revealing with 2 running
+PASS Alt+Tab Escape, reverse release to Pebble sticky restore to Sprout
+PASS Alt+Esc direct switch and return Sprout Pebble
+PASS Task View Escape, pointer to Pebble stale refusal and keyboard restore to Sprout
+PASS Search button keyboard Sprout cancel and return 2 30
+PASS Run unknown name, Browse cancel, stale and blank refusal, pointer Sprout keyboard Pebble confirmation and return
+PASS Task View return Sprout shown, requests 1/0, shell released without target probe
+PASS Task View button hover, click, Escape, Tab, Enter and Space Sprout 30
+Client focus after placement Sprout Right
+PASS snap Sprout Pebble 1280 672 both restored, peer and locks intact
+PASS Move and Size Sprout Escape, stale geometry, step 8 and 1, peer intact
+PASS preview drag Sprout Move, edge, corner, Cancel, Apply, peer intact
+PASS Alt+Space Maximize from snap and Win+Up Sprout Pebble 1280 672 original bounds restored
+PASS Win+Down restored then minimized Sprout repeat and group undo ignored
+PASS Alt+Space Escape, Minimize, Restore and stale Close refusal Sprout Pebble
+Pebble GTK hidden
+Pebble GTK visible
+PASS Search refused changed input, registration, task and repeated visibility Pebble
+PASS Search Switch Pebble same window, locks and history
+PASS Search Restore and switch Sprout same window, locks and history
+PASS Search prefix Enter restored Sprout
+Pebble GTK hidden
+Pebble GTK visible
+PASS Run refused changed input, registration, task and repeated visibility Pebble
+PASS Run Switch Pebble same window, locks and history
+PASS Run Restore and switch Sprout same window, locks and history
+PASS nested Run Local AppData restored existing Sprout
+Pebble GTK hidden
+Pebble GTK visible
+PASS Start switch refused changed row and repeated visibility Pebble
+Pebble GTK hidden
+Pebble GTK visible
+PASS footer refused selection and visibility round trips Pebble
+PASS running Start pin Pebble shown keyboard and pointer, stale refused, no requests
+PASS Start row Switch to Pebble beside Sprout
+PASS Start row Restore and switch Sprout beside Pebble
+PASS Start direct keyboard Switch to Pebble beside Sprout
+PASS Start direct keyboard Restore and switch Sprout beside Pebble
+PASS Start direct pointer Switch to Pebble beside Sprout
+PASS Start direct pointer Restore and switch Sprout beside Pebble
+PASS Start direct footer Switch to Pebble beside Sprout
+PASS Start direct footer Restore and switch Sprout beside Pebble
+PASS recent apps Pebble Sprout Escape, registration change, keyboard and pointer, no requests
+PASS pinned apps Sprout Pebble Escape, registration change, keyboard and pointer, no requests
+Pointer leaving before focus check Close Pebble
+PASS focus border Task View 160 pixels, minimum 7.48
+PASS adjacent focus Task View 80 inside 356e96 3.82 bar edf2f8 18.66
+PASS focus border Hide Sprout 484 pixels, minimum 7.48
+PASS adjacent focus Hide Sprout 242 inside 356e96 3.82 bar edf2f8 18.66
+PASS focus border Hide Pebble 484 pixels, minimum 7.48
+PASS adjacent focus Hide Pebble 242 inside 356e96 3.82 bar edf2f8 18.66
+PASS focus border Close Pebble 160 pixels, minimum 7.48
+PASS adjacent focus Close Pebble 80 inside 356e96 3.82 bar edf2f8 18.66
+PASS desktop edge width and gap px 23 335
+PASS notification width and gap 20 335
+PASS clock layout 1 54 313 1
+PASS Sound width and room 24 257
+PASS More icons width and room 24 231
+PASS compact bar 9 buttons, margins px 358 358
+PASS Tab and reverse, both exits, Start / Search / Task View / Concord Explorer / Hide Sprout / Close Sprout / Hide Pebble / Close Pebble / More icons / Sound / Clock / Notifications / Show desktop
+PASS German hint Win+S single x/w 95 656 wrapped x/w/h 287 273 65
+PASS German hint Win+Tab single x/w 131 653 wrapped x/w/h 324 267 65
+PASS German hint Win+E single x/w 189 609 wrapped x/w/h 364 259 65
+PASS German icon labels, Tab and reverse, Escape, hover and Search return
+PASS paired layout 1280x720 1 Sprout Pebble text and bar px 42 564 both directions
+Pebble GTK hidden
+Pebble GTK visible
+PASS Alt+Space Close sent to Sprout alone
+Sprout window visible
+Sprout with /home/a04/winelab/.concordnt-apps/sprout/active/prefix/drive_c/users/a04/AppData/Local/Sprout.exe --taskbar <launch-id> exit 0
+PASS Escape back to Pebble then Start after Sprout retired
+PASS Win+2 Pebble activating with 1 running
+Pebble GTK hidden
+Pebble GTK visible
+Pebble with --taskbar <launch-id> exit 0
+PASS Close retired one task and hint Pebble pointer
+PASS pair Sprout then Pebble both locked, survivor responsive
+PASS list guarded Start Return Pebble
+MESA-EGL: warning: DRI3 error: Could not get DRI3 device
+MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering
+Pebble fresh blank buffer
+Pebble GTK frame mapped, Pebble title and note focus
+Pebble GTK ready
+Pebble GTK edited
+PASS notifications Pebble banner and Win+A return
+PASS calendar Pebble pointer and dates
+PASS Escape from Start results after Run restores the editing task and query
+PASS local Win+E Concord Explorer is not the selected folder handler. one call, selection and typing intact
+PASS local Win+E Cannot open Home. Check the Explorer installation. one call, selection and typing intact
+MESA-EGL: warning: DRI3 error: Could not get DRI3 device
+MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering
+D04 mapped Explorer with Home marker and GTK focus
+PASS local Win+E Concord Explorer closed one call, selection and typing intact
+PASS Home under Run refused, original Pebble task and lock retained
+MESA-EGL: warning: DRI3 error: Could not get DRI3 device
+MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering
+D04 mapped Explorer with Home marker and GTK focus
+PASS Home Search refusal, correction, return to result, no history
+MESA-EGL: warning: DRI3 error: Could not get DRI3 device
+MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering
+D04 mapped Explorer with Home marker and GTK focus
+PASS Home Run argument refused, keyboard correction, one success recalled
+MESA-EGL: warning: DRI3 error: Could not get DRI3 device
+MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering
+D04 mapped Explorer with Home marker and GTK focus
+PASS Start Explorer filtered refusal and keyboard reopen on the same row
+MESA-EGL: warning: DRI3 error: Could not get DRI3 device
+MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering
+D04 mapped Explorer with Home marker and GTK focus
+MESA-EGL: warning: DRI3 error: Could not get DRI3 device
+MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering
+D04 mapped Explorer with Home marker and GTK focus
+PASS Start Explorer unfiltered double-click, keyboard reopen, task and history intact
+MESA-EGL: warning: DRI3 error: Could not get DRI3 device
+MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering
+D04 mapped Explorer with Home marker and GTK focus
+MESA-EGL: warning: DRI3 error: Could not get DRI3 device
+MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering
+D04 mapped Explorer with Home marker and GTK focus
+PASS taskbar Explorer refusal, click and Enter, return to Pebble with query intact
+PASS Start shortcut guarded during Run, errors and Home, setup locked beside Pebble
+PASS Win+X wraps and restores focus, Start right-click Search, keyboard Run, local grabs
+PASS Win+X underlined keys, modified and unknown keys ignored, Search typing and Run recall
+PASS Win+X M W T N unavailable, no requests, focus and editor intact
+MESA-EGL: warning: DRI3 error: Could not get DRI3 device
+MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering
+D04 mapped Explorer with Home marker and GTK focus
+PASS Win+X Explorer refusal and success, one call each, Run and worker guards, editor intact
+MESA-EGL: warning: DRI3 error: Could not get DRI3 device
+MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering
+D04 mapped Explorer with Home marker and GTK focus
+PASS Win+X E opens Explorer once with Search highlighted, same editor and history
+MESA-EGL: warning: DRI3 error: Could not get DRI3 device
+MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering
+D04 mapped Explorer with Home marker and GTK focus
+PASS Win+1 Explorer refusal and success, busy and dialog guards, one call each
+Pebble GTK hidden
+app-state: app busy
+Sprout with /home/a04/winelab/.concordnt-apps/sprout/active/prefix/drive_c/users/a04/AppData/Local/Sprout.exe --taskbar <launch-id> exit 1
+PASS desktop edge width and gap px 23 409
+PASS notification width and gap 20 409
+PASS clock layout 1 54 387 0
+PASS Sound width and room 24 331
+PASS More icons width and room 24 305
+PASS compact bar 7 buttons, margins px 432 432
+Pebble GTK visible
+Pebble GTK hidden
+PASS blocked Sprout, no task or history, keyboard return to Pebble
+PASS Start row Open only beside a running client Sprout
+PASS Rain Garden edge and stone blocked, first drop at move 2
+PASS simulated sound, keyboard Headphones 55 and Escape to Pebble
+PASS volume label, reopened muted at 55, adjusted muted to 56, Enter unmuted at 56
+PASS volume label, Speakers clear at zero, pointer toggled at 100, Headphones muted
+PASS output mute, Space kept Headphones 55 muted, pointer restored Speakers 100
+PASS Sound pointer, Headphones muted 55 to 54, Win+A restored mute at 55
+PASS simulated sound, pointer Speakers 0 to 100, Headphones 55, both tasks intact
+PASS notifications Pebble quiet and clear
+PASS calendar Pebble shortcut and focus
+PASS status focus border Clock 344 pixels, minimum 7.48
+PASS adjacent focus Clock 172 inside 356e96 3.82 bar edf2f8 18.66
+PASS status focus border Sound 224 pixels, minimum 7.48
+PASS adjacent focus Sound 112 inside 356e96 3.82 bar edf2f8 18.66
+PASS status focus border More icons 224 pixels, minimum 7.48
+PASS adjacent focus More icons 112 inside 356e96 3.82 bar edf2f8 18.66
+PASS status focus border Notifications 208 pixels, minimum 7.48
+PASS adjacent focus Notifications 104 inside 356e96 3.82 bar edf2f8 18.66
+PASS status focus border Show desktop 220 pixels, minimum 7.48
+PASS adjacent focus Show desktop 110 inside 356e96 3.82 bar edf2f8 18.66
+PASS More icons pointer Network, Power, Removable devices, actions unavailable, focus returned
+PASS Win+B arrows, Sound, notifications, calendar, Escape and Tab Pebble Sprout
+PASS Win+D Pebble Sprout preserved prior hide
+PASS Win+X Desktop D hides Sprout, Win+D keeps prior hide
+PASS Win+M repeat and undo Pebble Sprout prior hide
+Pebble GTK visible
+Pebble GTK hidden
+Pebble GTK visible
+PASS Win+D Pebble Sprout preserved both windows
+Pebble GTK hidden
+Pebble GTK visible
+PASS Win+X Desktop Win+D hides both, Start right-click restores both
+Pebble GTK hidden
+Pebble GTK visible
+Pebble GTK hidden
+Pebble GTK visible
+PASS Win+M repeat and undo Pebble Sprout separate Win+D group
+Pebble GTK hidden
+Pebble GTK visible
+PASS Win+Home focus and undo, Run and manual hide preserved Pebble Sprout Win+M
+Pebble GTK hidden
+Pebble GTK visible
+PASS desktop edge click, Tab, Escape and Enter Pebble Sprout
+PASS Ctrl+Escape from desktop edge opens Start Pebble Sprout
+PASS running marks and hover, Win+T, Right and Escape Pebble Sprout
+PASS Close hint, pointer, Tab and Escape Sprout 30
+Pebble GTK hidden
+Pebble GTK visible
+Pebble GTK hidden
+Pebble GTK visible
+PASS task menu click, Shift+F10, Escape, Restore and stale Close refused Pebble Sprout
+Pebble GTK hidden
+Pebble GTK visible
+Pebble GTK hidden
+Pebble GTK visible
+PASS hidden and stale Switch to refused Pebble
+Pebble GTK hidden
+Pebble GTK visible
+PASS menu refused Close after round trip, accepted Hide after peer change Pebble Sprout
+PASS last switch mark Sprout ordinary peer Pebble
+PASS client focus Sprout beside Pebble shell released, one request
+PASS Rain Garden resumed at move 2, second drop at 6, bloom at 10, restart
+PASS last switch mark Pebble ordinary peer Sprout
+PASS client focus Pebble beside Sprout shell released, one request
+PASS output mute, returned to Pebble with Speakers 100 and Headphones 55 muted
+PASS Win+3 Sprout activating with 2 running
+Pebble GTK hidden
+Pebble GTK visible
+PASS Win+2 Pebble revealing with 2 running
+Pebble GTK hidden
+Pebble GTK visible
+PASS Alt+Tab Escape, reverse release to Sprout sticky restore to Pebble
+PASS Alt+Esc direct switch and return Pebble Sprout
+Pebble GTK hidden
+Pebble GTK visible
+PASS Task View Escape, pointer to Sprout stale refusal and keyboard restore to Pebble
+PASS Search button keyboard Pebble cancel and return 2 30
+PASS Run select all, undo, redo, branch, 32 changes, long reset and clean reopen
+PASS Run unknown name, Browse cancel, stale and blank refusal, pointer Pebble keyboard Sprout confirmation and return
+PASS Task View return Pebble shown, requests 1/0, shell released with editor focus
+PASS Task View button hover, click, Escape, Tab, Enter and Space Pebble 30
+PASS Win+I Settings, Ctrl+Shift+Esc Task Manager, unavailable, focus and modal text intact
+PASS Start Search Run unavailable tools, names and unknowns, focus and state 17
+Client focus after placement Pebble Right
+PASS snap Pebble Sprout 1280 672 both restored, peer and locks intact
+PASS Move and Size Pebble Escape, stale geometry, step 8 and 1, peer intact
+PASS preview drag Pebble Move, edge, corner, Cancel, Apply, peer intact
+PASS Alt+Space Maximize from snap and Win+Up Pebble Sprout 1280 672 original bounds restored
+Pebble GTK hidden
+Pebble GTK visible
+PASS Win+Down restored then minimized Pebble repeat and group undo ignored
+Pebble GTK hidden
+Pebble GTK visible
+Pebble GTK hidden
+Pebble GTK visible
+PASS Alt+Space Escape, Minimize, Restore and stale Close refusal Pebble Sprout
+PASS Search refused changed input, registration, task and repeated visibility Sprout
+PASS Search Switch Sprout same window, locks and history
+Pebble GTK hidden
+Pebble GTK visible
+PASS Search Restore and switch Pebble same window, locks and history
+PASS Search prefix Enter restored Pebble
+PASS Run refused changed input, registration, task and repeated visibility Sprout
+PASS Run Switch Sprout same window, locks and history
+Pebble GTK hidden
+Pebble GTK visible
+PASS Run Restore and switch Pebble same window, locks and history
+PASS Start switch refused changed row and repeated visibility Sprout
+PASS footer refused selection and visibility round trips Sprout
+PASS Start row Switch to Sprout beside Pebble
+Pebble GTK hidden
+PASS running Start pin Pebble hidden keyboard and pointer, stale refused, no requests
+Pebble GTK visible
+PASS Start row Restore and switch Pebble beside Sprout
+PASS Start direct keyboard Switch to Sprout beside Pebble
+Pebble GTK hidden
+Pebble GTK visible
+PASS Start direct keyboard Restore and switch Pebble beside Sprout
+PASS Start direct pointer Switch to Sprout beside Pebble
+Pebble GTK hidden
+Pebble GTK visible
+PASS Start direct pointer Restore and switch Pebble beside Sprout
+PASS Start direct footer Switch to Sprout beside Pebble
+Pebble GTK hidden
+Pebble GTK visible
+PASS Start direct footer Restore and switch Pebble beside Sprout
+PASS recent apps Sprout Pebble Escape, registration change, keyboard and pointer, no requests
+PASS pinned apps Sprout Pebble Escape, registration change, keyboard and pointer, no requests
+PASS Pebble keyboard refused without question
+Pebble GTK question 1, Keep editing focused
+Pebble GTK Escape on Discard
+Pebble GTK returned to line 2 offset 10
+Pebble GTK kept
+PASS editor regained focus after dismiss
+PASS Pebble close decision 1 dismiss one request, Sprout untouched
+Pebble GTK question 2, Keep editing focused
+Pebble GTK Enter on Keep editing
+Pebble GTK chose Keep editing
+Pebble GTK returned to line 2 offset 10
+Pebble GTK kept
+PASS editor regained focus after keep
+PASS Pebble close decision 2 keep one request, Sprout untouched
+Pebble GTK typing
+Pebble GTK typed
+Pebble GTK erased
+Pebble GTK continued
+PASS focused editor typed, Backspace, retyped, offsets 10 11 10 11, Sprout untouched
+PASS unsaved note, same buffer, line 2 offset 10 to 11
+PASS desktop edge width and gap px 23 335
+PASS notification width and gap 20 335
+PASS clock layout 1 54 313 1
+PASS Sound width and room 24 257
+PASS More icons width and room 24 231
+PASS compact bar 9 buttons, margins px 358 358
+PASS Tab and reverse, both exits, Start / Search / Task View / Concord Explorer / Hide Pebble / Close Pebble / Hide Sprout / Close Sprout / More icons / Sound / Clock / Notifications / Show desktop
+PASS German hint Win+S single x/w 95 656 wrapped x/w/h 287 273 65
+PASS German hint Win+Tab single x/w 131 653 wrapped x/w/h 324 267 65
+PASS German hint Win+E single x/w 189 609 wrapped x/w/h 364 259 65
+PASS German icon labels, Tab and reverse, Escape, hover and Search return
+PASS paired layout 1280x720 1 Pebble Sprout text and bar px 42 564 both directions
+Pebble GTK hidden
+Pebble GTK visible
+Pebble GTK question 3, Keep editing focused
+Pebble GTK Space on Discard
+Pebble GTK chose Discard
+Pebble with --taskbar <launch-id> exit 0
+PASS Pebble close decision 3 discard one request, Sprout untouched
+PASS Escape back to Sprout then Start after Pebble retired
+PASS Win+2 Sprout activating with 1 running
+Sprout window visible
+Sprout with /home/a04/winelab/.concordnt-apps/sprout/active/prefix/drive_c/users/a04/AppData/Local/Sprout.exe --taskbar <launch-id> exit 0
+PASS Close retired one task and hint Sprout space
+PASS pair Pebble then Sprout both locked, survivor responsive
+PASS focus border Sprout 484 pixels, minimum 7.48
+PASS adjacent focus Sprout 242 inside 356e96 3.82 bar edf2f8 18.66
+PASS focus border Concord Explorer 160 pixels, minimum 7.48
+PASS adjacent focus Concord Explorer 80 inside 356e96 3.82 bar edf2f8 18.66
+PASS pin menu Escape and stale Open Sprout
+PASS pin menu pointer opened Sprout
+MESA-EGL: warning: DRI3 error: Could not get DRI3 device
+MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering
+Pebble fresh blank buffer
+Pebble GTK frame mapped, Pebble title and note focus
+Pebble GTK ready
+Sprout window visible
+Sprout with /home/a04/winelab/.concordnt-apps/sprout/active/prefix/drive_c/users/a04/AppData/Local/Sprout.exe --taskbar <launch-id> exit 0
+PASS selected Sprout exit dismissed switcher and retained Pebble
+PASS desktop edge width and gap px 23 352
+PASS notification width and gap 20 352
+PASS clock layout 1 54 330 1
+PASS Sound width and room 24 274
+PASS More icons width and room 24 248
+PASS compact bar 8 buttons, margins px 375 375
+PASS Tab and reverse, both exits, Start / Search / Task View / Concord Explorer / Sprout / Hide Pebble / Close Pebble / More icons / Sound / Clock / Notifications / Show desktop
+PASS pin menu Open only while running Pebble
+PASS Win+3 Pebble activating with 1 running
+Pebble GTK hidden
+Pebble GTK visible
+Pebble with --taskbar <launch-id> exit 0
+PASS pin menu unpinned Sprout while selected Pebble
+PASS pin Sprout and Run Pebble history, return and survivor
+PASS pin menu Escape and stale Unpin Pebble
+PASS Win+2 opened pinned Pebble
+MESA-EGL: warning: DRI3 error: Could not get DRI3 device
+MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering
+Pebble fresh blank buffer
+Pebble GTK frame mapped, Pebble title and note focus
+Pebble GTK ready
+PASS Search prefix Enter opened Sprout
+Pebble GTK hidden
+Run also retained the opening button True
+Pebble with --taskbar <launch-id> exit 0
+PASS Win+M exit, Run blocks undo, only Sprout restored
+PASS desktop edge width and gap px 23 352
+PASS notification width and gap 20 352
+PASS clock layout 1 54 330 1
+PASS Sound width and room 24 274
+PASS More icons width and room 24 248
+PASS compact bar 8 buttons, margins px 375 375
+PASS Tab and reverse, both exits, Start / Search / Task View / Concord Explorer / Pebble / Hide Sprout / Close Sprout / More icons / Sound / Clock / Notifications / Show desktop
+PASS pin menu Open only while running Sprout
+PASS Win+3 Sprout activating with 1 running
+Sprout window visible
+Sprout with /home/a04/winelab/.concordnt-apps/sprout/active/prefix/drive_c/users/a04/AppData/Local/Sprout.exe --taskbar <launch-id> exit 0
+PASS Task View retired the last window and ignored empty entry Sprout
+PASS pin menu unpinned Pebble while selected Sprout
+PASS pin Pebble and Search Sprout history, return and survivor
+PASS footer Open cancelled Orbit
+PASS setup Cancel, Tab, Shift+Tab, guarded Return dismissed unchanged Install Orbit
+PASS list guarded Setup KP_Enter Orbit
+Orbit create exit 0
+Orbit with msiexec /i Z:\home\a04\winelab\d03\Orbit Setup.msi /qn /norestart exit 0
+Orbit product state 5
+Orbit with /home/a04/winelab/d03/Orbit.exe --installed exit 0
+PASS setup fresh Cancel, Tab, guarded KP_Enter with locks completed Install Orbit
+PASS Start filter corrected, modifiers and grab refused KP_Enter Pebble
+MESA-EGL: warning: DRI3 error: Could not get DRI3 device
+MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering
+Pebble fresh blank buffer
+Pebble GTK frame mapped, Pebble title and note focus
+Pebble GTK ready
+PASS desktop edge width and gap px 23 335
+PASS notification width and gap 20 335
+PASS clock layout 1 54 313 0
+PASS Sound width and room 24 257
+PASS More icons width and room 24 231
+PASS compact bar 9 buttons, margins px 358 358
+PASS last switch mark Orbit ordinary peer Pebble
+PASS client focus Orbit beside Pebble shell released, one request
+Pebble with --taskbar <launch-id> exit 0
+PASS exiting Pebble retired its menu and grab, Orbit untouched
+PASS Orbit and Pebble, third Run refused, Win+T returns to Orbit alone
+PASS Start filter corrected, modifiers and grab refused Return Sprout
+PASS desktop edge width and gap px 23 335
+PASS notification width and gap 20 335
+PASS clock layout 1 54 313 0
+PASS Sound width and room 24 257
+PASS More icons width and room 24 231
+PASS compact bar 9 buttons, margins px 358 358
+PASS ready Sprout did not replace the last switch to Orbit
+Orbit window visible
+Orbit with /home/a04/winelab/.concordnt-apps/orbit/active/prefix/drive_c/users/a04/AppData/Local/Orbit.exe --taskbar <launch-id> exit 0
+PASS task menu closes Orbit alone beside Sprout
+Sprout window visible
+Sprout with /home/a04/winelab/.concordnt-apps/sprout/active/prefix/drive_c/users/a04/AppData/Local/Sprout.exe --taskbar <launch-id> exit 0
+PASS Alt+Space menu retired on client exit
+PASS explicit Sprout Start beside Orbit, locks released, Run history unchanged
+PASS five latest app notices retained
+PASS pointer dismissed second Sprout, reopen and four Delete keys, empty focus
+PASS Run history F4 Escape, Down Enter, quoted Pebble installed
+PASS setup Cancel, Tab, Shift+Tab, guarded KP_Enter dismissed unchanged Uninstall Sprout
+Sprout removed
+Sprout with /home/a04/winelab/d03/Sprout Setup.exe --uninstall exit 0
+Sprout uninstall exit 0
+PASS setup fresh Cancel, Tab, guarded Return with locks completed Uninstall Sprout
+PASS recent apps removed Sprout remaining 2
+PASS Start pins after removal Sprout 1
+PASS setup Cancel, Tab, Shift+Tab, guarded KP_Enter dismissed unchanged Uninstall Pebble
+Pebble uninstall exit 0
+PASS setup fresh Cancel, Tab, guarded Return with locks completed Uninstall Pebble
+PASS recent apps removed Pebble remaining 1
+PASS Start pins after removal Pebble 0
+PASS Run history F4 Escape, Down Enter, quoted Pebble removed
+PASS Orbit Local AppData history installed
+PASS setup Cancel, Tab, Shift+Tab, guarded KP_Enter dismissed unchanged Uninstall Orbit
+PASS Start row requested Orbit removal consent
+Orbit with msiexec /x Z:\home\a04\winelab\d03\Orbit Setup.msi /qn /norestart exit 0
+Orbit product state -1
+Orbit with /home/a04/winelab/d03/Orbit.exe --removed exit 0
+Orbit uninstall exit 0
+PASS setup fresh Cancel, Tab, guarded Return with locks completed Uninstall Orbit
+PASS recent apps removed Orbit remaining 0
+PASS Start pins after removal Orbit 0
+PASS Orbit Local AppData history removed
+PASS eleven launches, all three removals
+PASS client loop Down selected Pebble installer in Setup files
+PASS client loop Cancel first, Tab and Return Install
+Pebble restore exit 0
+PASS client loop Install returned to list, Ctrl+Escape opened Start
+PASS client loop Start selected Pebble
+MESA-EGL: warning: DRI3 error: Could not get DRI3 device
+MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering
+Pebble fresh blank buffer
+Pebble GTK frame mapped, Pebble title and note focus
+Pebble GTK ready
+PASS client loop editor below sole Start result, original size, focused editor
+PASS client loop Alt+F4 refused, mapped Pebble and lock retained
+PASS client loop banner clear of controls, crowded fallback, original timer
+Pebble with --taskbar <launch-id> exit 0
+PASS client loop taskbar close once, editor gone, lock released
+PASS client loop Shift+F10, U requested removal without changing registration
+PASS client loop Cancel first, Tab and Return Uninstall
+Pebble uninstall exit 0
+PASS client loop Uninstall returned to empty filter results, Escape to files
+PASS client loop Pebble removed, idle
+PASS client loop Alt+F4 destroyed the idle shell
+PASS client loop private display retired
+D04 installed pair passed
+B01_EXIT=0
