@@ -1753,4 +1753,21 @@ My first check expected the Start filter to keep focus after launch. GTK took fo
 
 For [this assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8303478511) I used Codex and existing MIT fixtures. The positions come from the [private guest views](#recheck-the-two-views). On all four displays the heading, query text and selected name matched the prelaunch pixels and differed from the [earlier editor views](#keep-the-ready-notice-clear-of-high-contrast). I compared the first 320 pixels of the heading, the query without the caret and the first 300 pixels of the selection from x = 20. The High contrast region still matched its prelaunch view. All 20 focus measurements per display matched the prior traces.
 
-This covers synthetic keyboard input and guest windows. A blank editor on a white list still needs a visible frame. The exercise uses no window manager or physical input.
+This covers synthetic keyboard input and guest windows. The blank editor still blended into the white list in these runs. The exercise uses no window manager or physical input.
+
+## Identify the blank editor
+
+I gave [Pebble](../native/pebble.c) a visible title and a one-pixel outline in the paired note exercise. The title comes from the window name. It stays out of the tab order, and the text view has the accessible label **Pebble note**. The title takes space inside the existing window. It has no buttons or drag action. The taskbar still handles window actions.
+
+I checked the mapped title, its height, the text view and the window's focus widget before each ready signal. The [trace verifier](evidence/verify_pair.py) requires all six frame records per display in order. The installed journey still checks real edits to the guest buffer, returning from the unsaved-note question, switching tasks, closing and removing the app. The separate [client loop](#open-pebble-below-its-start-result) checks the focused X window and the return to the taskbar.
+
+| Guest trace | Window origin in pixels | Outer size in pixels |
+| --- | --- | --- |
+| [1280 × 720 at 100%](editorframe-compact100.txt) | 34, 113 | 320 × 160 |
+| [1280 × 720 at 150%](editorframe-compact150.txt) | 34, 137 | 320 × 160 |
+| [1920 × 1080 at 100%](editorframe-wide100.txt) | 34, 113 | 320 × 160 |
+| [1920 × 1080 at 150%](editorframe-wide150.txt) | 34, 138 | 320 × 160 |
+
+For [this assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8305705860) I used Codex and existing MIT fixtures. I repeated the [private view check](#recheck-the-two-views) at the same positions as [the unframed editor](#open-pebble-below-its-start-result). After focus moved to **Close Pebble**, the entire perimeter was `#666666` on all four displays. A divider spanned the 318 inner pixels at row 29, counting from zero. I measured 1,560 changed pixels inside each window against the earlier view. The heading, query, selected name, High contrast region and all 20 focus measurements per display stayed unchanged.
+
+These are synthetic guest results. The two scales affect the shell. The GTK frame retained the same pixel dimensions. I didn't measure the focused border color, screen-reader output, system contrast integration, native scaling or a general window manager.

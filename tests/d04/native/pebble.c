@@ -11,6 +11,58 @@ static GtkWindow *window;
 static GMainLoop *loop;
 static const char *waiting = "ready";
 
+#if defined(D04_NOTE) && defined(D04_ACTIVATE)
+static GtkWidget *content(void)
+{
+    GtkWidget *frame = gtk_window_get_child(window);
+    GtkWidget *view = gtk_widget_get_last_child(frame);
+    if (!GTK_IS_TEXT_VIEW(view)) exit(6);
+    return view;
+}
+
+static void frame_note(GtkWidget *view)
+{
+    GtkCssProvider *style = gtk_css_provider_new();
+    gtk_css_provider_load_from_string(style,
+        ".pebble-frame { background: white; border: 1px solid #666666; }"
+        ".pebble-frame:focus-within { border-color: #005a9e; }"
+        ".pebble-title { color: #202020; padding: 0 10px; min-height: 28px;"
+        " border-bottom: 1px solid #dddddd; }");
+    gtk_style_context_add_provider_for_display(gtk_widget_get_display(view),
+        GTK_STYLE_PROVIDER(style), GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
+    g_object_unref(style);
+
+    GtkWidget *frame = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+    GtkWidget *title = gtk_label_new(gtk_window_get_title(window));
+    gtk_widget_add_css_class(frame, "pebble-frame");
+    gtk_widget_add_css_class(title, "pebble-title");
+    gtk_label_set_xalign(GTK_LABEL(title), 0);
+    gtk_widget_set_vexpand(view, TRUE);
+    gtk_accessible_update_property(GTK_ACCESSIBLE(view),
+        GTK_ACCESSIBLE_PROPERTY_LABEL, "Pebble note", -1);
+    gtk_box_append(GTK_BOX(frame), title);
+    gtk_box_append(GTK_BOX(frame), view);
+    gtk_window_set_child(window, frame);
+    gtk_window_set_focus(window, view);
+}
+
+static void check_frame(void)
+{
+    GtkWidget *view = content();
+    GtkWidget *title = gtk_widget_get_first_child(gtk_window_get_child(window));
+    if (!GTK_IS_LABEL(title) || strcmp(gtk_label_get_text(GTK_LABEL(title)), "Pebble") ||
+        !gtk_widget_get_mapped(title) || gtk_widget_get_focusable(title) ||
+        gtk_widget_get_height(title) < 28 || !gtk_widget_get_mapped(view) ||
+        gtk_widget_get_height(view) <= 0 || gtk_window_get_focus(window) != view) exit(6);
+    g_print("Pebble GTK frame mapped, Pebble title and note focus\n");
+}
+#elif defined(D04_NOTE) || defined(D04_ACTIVATE)
+static GtkWidget *content(void)
+{
+    return gtk_window_get_child(window);
+}
+#endif
+
 #ifdef D04_NOTE
 // Only fixed test text lives here. No note content crosses the channel.
 static GtkTextBuffer *draft;
@@ -46,7 +98,7 @@ static void check_note(const char *expected, int offset)
 
 static void edit_note(gboolean resume)
 {
-    GtkWidget *child = gtk_window_get_child(window);
+    GtkWidget *child = content();
     if (!gtk_widget_get_mapped(child)) exit(6);
     GtkTextBuffer *current = gtk_text_view_get_buffer(GTK_TEXT_VIEW(child));
     if (!resume) {
@@ -80,7 +132,7 @@ static void edit_note(gboolean resume)
 // A duplicate change, moved cursor or edit to another buffer fails the run.
 static void check_typing(void)
 {
-    GtkWidget *child = gtk_window_get_child(window);
+    GtkWidget *child = content();
     if (!gtk_window_is_active(window) || !gtk_widget_has_focus(child) ||
         gtk_text_view_get_buffer(GTK_TEXT_VIEW(child)) != draft) exit(6);
     if (changes == checked) return;
@@ -103,7 +155,7 @@ static gboolean return_to_editor(gpointer data)
     (void)data;
     if (question || g_strcmp0(waiting, "kept")) return G_SOURCE_REMOVE;
     gtk_window_present(window);
-    gtk_widget_grab_focus(gtk_window_get_child(window));
+    gtk_widget_grab_focus(content());
     GdkSurface *surface = gtk_native_get_surface(GTK_NATIVE(window));
     if (!surface || !GDK_IS_TOPLEVEL(surface)) exit(6);
     gdk_toplevel_focus(GDK_TOPLEVEL(surface), GDK_CURRENT_TIME);
@@ -124,7 +176,7 @@ static gboolean keep_draft(GtkWindow *dialog, gpointer data)
 #endif
     {
         gtk_window_present(window);
-        gtk_widget_grab_focus(gtk_window_get_child(window));
+        gtk_widget_grab_focus(content());
     }
     if (taskbar_close) waiting = "kept";
     taskbar_close = FALSE;
@@ -213,7 +265,7 @@ static gboolean done(GtkWindow *self, gpointer data)
     (void)self;
     (void)data;
 #ifdef D04_NOTE
-    GtkTextView *editor = GTK_TEXT_VIEW(gtk_window_get_child(window));
+    GtkTextView *editor = GTK_TEXT_VIEW(content());
     if (gtk_text_buffer_get_modified(gtk_text_view_get_buffer(editor))) {
         confirm_close();
         return TRUE;
@@ -288,7 +340,7 @@ static gboolean tick(gpointer data)
 #endif
     if (focus_ticks) {
         gboolean active = gtk_widget_get_mapped(widget) && gtk_window_is_active(window) &&
-                          gtk_widget_has_focus(gtk_window_get_child(window));
+                          gtk_widget_has_focus(content());
         if (!active && --focus_ticks) return G_SOURCE_CONTINUE;
         focus_ticks = 0;
         FILE *ack = fopen(active ? "active" : "inactive", "wx");
@@ -303,8 +355,11 @@ static gboolean tick(gpointer data)
              gtk_widget_get_height(widget) <= 0))
             return G_SOURCE_CONTINUE;
 #ifdef D04_NOTE
+#ifdef D04_ACTIVATE
+        if (!strcmp(waiting, "ready")) check_frame();
+#endif
         if (!strcmp(waiting, "kept")) {
-            GtkWidget *child = gtk_window_get_child(window);
+            GtkWidget *child = content();
             if (!gtk_widget_get_mapped(child) || gtk_window_get_focus(window) != child) exit(6);
 #ifdef D04_ACTIVATE
             static unsigned ticks;
@@ -365,7 +420,11 @@ int main(int argc, char **argv)
     GtkWidget *editor = gtk_text_view_new();
     GtkTextBuffer *initial = gtk_text_view_get_buffer(GTK_TEXT_VIEW(editor));
     if (gtk_text_buffer_get_char_count(initial) || gtk_text_buffer_get_modified(initial)) exit(6);
+#ifdef D04_ACTIVATE
+    frame_note(editor);
+#else
     gtk_window_set_child(window, editor);
+#endif
     g_print("Pebble fresh blank buffer\n");
 #else
     gtk_window_set_child(window, gtk_label_new("Pebble is ready."));
