@@ -165,18 +165,30 @@ def focused_shell(root):
     return current if type(current) is int and current > 1 else None
 
 
-def start_key(shell, original, key):
-    """Open Start from Setup files and correct one fixed miss in a quiet guest."""
+def start_key(shell, original, key, *, result=False):
+    """Exercise one fixed guest search, keeping the miss separate from activation."""
     from native import PEBBLE
 
     root = shell.root
     opening = key == "Escape"
     target = shell.items if opening else shell.search
-    if (type(original) is not int or original <= 1 or not shell.home_button or
+    if (type(result) is not bool or type(original) is not int or original <= 1 or
+            not shell.home_button or
             shell.tasks or not shell.switch_ready() or root.grab_current() or
             root.focus_get() != target or not target.winfo_viewable() or
             shell.apps == opening or focused_shell(root) != original):
         raise RuntimeError("Expected the focused guest Start route")
+    if result:
+        rows = shell.items
+        if (key not in ("Return", "Down") or not shell.apps or
+                not target.instate(["!disabled", "!readonly"]) or target.get() != "peb" or
+                not rows.winfo_viewable() or str(rows.cget("state")) != "normal" or
+                rows.get(0, "end") != (PEBBLE.name,) or rows.curselection() != (0,) or
+                shell.choice != PEBBLE or not shell.open_button.instate(["!disabled"]) or
+                not shell.catalog.registered(PEBBLE)):
+            raise RuntimeError("Expected only the installed Pebble result")
+        _send_keys(original, (0xff0d if key == "Return" else 0xff54,))
+        return
     if opening:
         if (PEBBLE.installer not in target.get(0, "end") or str(target.cget("state")) != "normal" or
                 not shell.start.instate(["!disabled"])):
