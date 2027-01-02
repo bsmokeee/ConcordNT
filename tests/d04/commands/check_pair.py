@@ -4951,19 +4951,34 @@ def client_keys(shell):
 
 
 def pointer_client(shell):
-    """A second, independent trip from the removed profile back to Setup files."""
-    from guest_focus import _click_guest, focused_note, focused_shell, shell_exit_key
+    """Exercise one removed profile at a time, leaving both removed."""
+    from guest_focus import focused_shell, shell_exit_key
 
+    yield from focused(shell.items)
+    original = focused_shell(shell.root)
+    assert original
+    for pkg, peer in ((PEBBLE, SPROUT), (SPROUT, PEBBLE)):
+        yield from pointer_trip(shell, original, pkg)
+        assert shell.catalog.profile(peer, "removed").is_dir()
+        assert not shell.catalog.registered(peer) and not locked(peer)
+    shell_exit_key(shell, original)
+
+
+def pointer_trip(shell, original, pkg):
+    from guest_focus import _click_guest, focused_note, focused_shell, focused_sprout, geometry
+
+    assert pkg is PEBBLE or pkg is SPROUT
+    prefix = "PASS pointer loop" if pkg is PEBBLE else "PASS pointer loop Sprout"
     root, rows, catalog = shell.root, shell.items, shell.catalog
-    removed = catalog.profile(PEBBLE, "removed")
+    removed = catalog.profile(pkg, "removed")
     yield from focused(rows)
-    original = focused_shell(root)
+    assert focused_shell(root) == original
     files = rows.get(0, "end")
-    assert original and not shell.apps and files.count(PEBBLE.installer) == 1
-    assert removed.is_dir() and not catalog.registered(PEBBLE) and not locked(PEBBLE)
+    assert original and not shell.apps and files.count(pkg.installer) == 1
+    assert removed.is_dir() and not catalog.registered(pkg) and not locked(pkg)
 
-    def wait_for(test):
-        for _ in range(250):
+    def wait_for(test, *, worker=False):
+        for _ in range(3000 if worker and pkg is SPROUT else 250):
             yield None, 0
             if test():
                 return
@@ -4983,55 +4998,68 @@ def pointer_client(shell):
         removing = action == "Uninstall"
         assert window and window != original and dialog.master is root
         assert shell.dialog is root.grab_current() is dialog and dialog.grab_status() == "local"
-        assert dialog.title() == action + " Pebble" and shell.accept is accept
+        assert dialog.title() == action + " " + pkg.name and shell.accept is accept
         assert accept.winfo_toplevel() is dialog and accept.cget("text") == action
         assert shell.apps == removing and not shell.tasks and not shell.busy.get()
-        assert shell.selected() == (PEBBLE.name if removing else PEBBLE.installer)
-        assert catalog.registered(PEBBLE) is removing and not locked(PEBBLE)
+        assert shell.selected() == (pkg.name if removing else pkg.installer)
+        assert catalog.registered(pkg) is removing and not locked(pkg)
         _click_guest(back if cancel else accept, window)
-        yield from wait_for(lambda: not dialog.winfo_exists() and not shell.busy.get())
+        yield from wait_for(lambda: not dialog.winfo_exists() and not shell.busy.get(), worker=True)
         assert not shell.dialog and not root.grab_current()
         yield from wait_for(lambda: root.focus_get() is rows and focused_shell(root) == original)
         if cancel:
-            assert catalog.registered(PEBBLE) is removing
+            assert catalog.registered(pkg) is removing
         else:
-            assert shell.status.get() == action + "ed Pebble" and catalog.registered(PEBBLE) is not removing
+            assert shell.status.get() == action + "ed " + pkg.name and catalog.registered(pkg) is not removing
 
     for cancel in (True, False):
         assert not shell.apps and rows.get(0, "end") == files and removed.is_dir()
-        click(rows, row=PEBBLE.installer)
+        click(rows, row=pkg.installer)
         yield from question("Install", cancel=cancel)
         if cancel:
-            print("PASS pointer loop double-click installer, Cancel kept removed profile")
+            print(prefix, "double-click installer, Cancel kept removed profile")
     assert not removed.exists()
     click(shell.start)
     yield from wait_for(lambda: shell.apps and rows.winfo_viewable() and root.focus_get() is shell.search)
-    assert not shell.filter.get() and catalog.registered(PEBBLE)
-    print("PASS pointer loop confirmed Install, Start shows Pebble")
-    click(rows, row=PEBBLE.name)
-    yield from wait_for(lambda: PEBBLE in shell.tasks and shell.tasks[PEBBLE].phase == "shown")
-    task = shell.tasks[PEBBLE]
-    yield from wait_for(lambda: task.stop.winfo_viewable() and focused_note(root) == task.editor_window)
-    assert task.editor_window and shell.tasks == {PEBBLE: task} and shell.switch_ready()
-    assert shell.selected() == PEBBLE.name and not task.requests and locked(PEBBLE)
-    assert root.focus_get() is None and task.stop.cget("text") == "Close Pebble"
-    print("PASS pointer loop double-click Pebble, editor focused and locked")
-    _click_guest(task.stop, task.editor_window)
-    yield from wait_for(lambda: not shell.tasks)
-    assert task.editor_close and task.requests == 1 and not list(task.channel.iterdir())
-    assert not locked(PEBBLE) and not task.stop.winfo_exists() and shell.status.get() == "Closed Pebble"
+    assert not shell.filter.get() and catalog.registered(pkg)
+    assert rows.get(0, "end").count(pkg.name) == 1
+    print(prefix, "confirmed Install, Start shows", pkg.name)
+    click(rows, row=pkg.name)
+    yield from wait_for(lambda: pkg in shell.tasks and shell.tasks[pkg].phase == "shown", worker=True)
+    task = shell.tasks[pkg]
+    assert shell.tasks == {pkg: task} and shell.switch_ready()
+    assert shell.selected() == pkg.name and not task.requests and locked(pkg)
+    assert task.stop.cget("text") == "Close " + pkg.name
+    if pkg is PEBBLE:
+        yield from wait_for(lambda: task.stop.winfo_viewable() and focused_note(root) == task.editor_window)
+        assert task.editor_window and root.focus_get() is None
+        window = task.editor_window
+        print("PASS pointer loop double-click Pebble, editor focused and locked")
+    else:
+        yield from wait_for(lambda: task.stop.winfo_viewable() and (
+            focused_sprout(root) or geometry(root, SPROUT)))
+        window = focused_sprout(root)
+        if not window:
+            assert geometry(root, SPROUT) and focused_shell(root) == original
+            window = original
+        print("PASS pointer loop double-click Sprout, mapped window and lock")
+    _click_guest(task.stop, window)
+    yield from wait_for(lambda: not shell.tasks, worker=True)
+    assert (pkg is SPROUT or task.editor_close) and task.requests == 1 and not list(task.channel.iterdir())
+    assert not locked(pkg) and not task.stop.winfo_exists() and shell.status.get() == "Closed " + pkg.name
     yield from focused(shell.search)
-    assert shell.selected() == PEBBLE.name and focused_shell(root) == original
-    print("PASS pointer loop taskbar Close once, lock released, Search focused")
+    assert shell.selected() == pkg.name and focused_shell(root) == original
+    if pkg is SPROUT:
+        assert not geometry(root, SPROUT)
+    print(prefix, "taskbar Close once, lock released, Search focused")
     assert shell.remove.cget("text") == "Uninstall"
     click(shell.remove)
     yield from question("Uninstall")
-    assert removed.is_dir() and not locked(PEBBLE) and PEBBLE.name not in rows.get(0, "end")
+    assert removed.is_dir() and not locked(pkg) and pkg.name not in rows.get(0, "end")
     click(shell.files)
     yield from wait_for(lambda: not shell.apps and root.focus_get() is rows)
     assert rows.get(0, "end") == files and not shell.ready_names
-    print("PASS pointer loop confirmed Uninstall, returned to Setup files")
-    shell_exit_key(shell, original)
+    print(prefix, "confirmed Uninstall, returned to Setup files")
 
 
 def run_desktop(root, catalog, scale, *, driver=None):
@@ -5096,7 +5124,8 @@ def run_desktop(root, catalog, scale, *, driver=None):
     root.bind("<Mod1-F4>", close_key)
     if driver:
         inputs = driver(shell)
-        root.after(60000 if guest_input else 15000, root.quit)
+        timeout = 240000 if driver is pointer_client else 60000 if guest_input else 15000
+        root.after(timeout, root.quit)
     root.after_idle(ready)
     root.mainloop()
     if failed:

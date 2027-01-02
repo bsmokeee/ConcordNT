@@ -388,6 +388,19 @@ def check_record(text):
         "PASS pointer loop taskbar Close once, lock released, Search focused",
         "Pebble uninstall exit 0",
         "PASS pointer loop confirmed Uninstall, returned to Setup files",
+        "PASS pointer loop Sprout double-click installer, Cancel kept removed profile",
+        "Sprout restore exit 0",
+        "Sprout copied",
+        f"{setup} --install exit 0",
+        "PASS pointer loop Sprout confirmed Install, Start shows Sprout",
+        "PASS pointer loop double-click Sprout, mapped window and lock",
+        # The Windows fixture's stdout can remain buffered until exit.
+        *sprout,
+        "PASS pointer loop Sprout taskbar Close once, lock released, Search focused",
+        "Sprout removed",
+        f"{setup} --uninstall exit 0",
+        "Sprout uninstall exit 0",
+        "PASS pointer loop Sprout confirmed Uninstall, returned to Setup files",
         "PASS pointer loop guest Alt+F4 destroyed the idle shell",
         "PASS pointer loop private display retired",
         "D04 installed pair passed",
@@ -402,7 +415,7 @@ def check_record(text):
     end = len(lines)
     for record in reversed(client):
         if end <= 0 or lines[end - 1] != record:
-            raise ValueError("Expected the separate GTK client session after the paired journey")
+            raise ValueError("Expected the keyboard and pointer sessions after the paired journey")
         end -= 1
         if record == ready[0] and lines[end - len(warnings):end] == warnings:
             end -= len(warnings)

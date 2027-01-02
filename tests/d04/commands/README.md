@@ -1640,7 +1640,7 @@ In my first compact 100% run the switch stalled after the visible pin check. Bot
 
 ## Follow the private keyboard journey
 
-Use the [offline check](../README.md#review-the-installed-desktop) to review the [four current traces](#use-the-pointer-from-setup-through-removal). The keys below describe synthetic input inside the disposable guest. Leave the host keyboard and display alone.
+Use the [offline check](../README.md#review-the-installed-desktop) to review the [four current traces](#install-and-remove-sprout-with-the-same-pointer). The keys below describe synthetic input inside the disposable guest. Leave the host keyboard and display alone.
 
 For each display size and scale, the [paired Rain Garden runner](run.sh) starts [the desktop](check_pair.py) four times. Each process gets a fresh private Xvfb display. The guest account and app profiles persist between processes.
 
@@ -1649,7 +1649,7 @@ For each display size and scale, the [paired Rain Garden runner](run.sh) starts 
 | 1 | `--check-desktop` | Start, Explorer selection, Quick Links and an idle exit. The first display retires before setup. |
 | 2 | No option | The full automated journey includes [editing a note](#type-after-returning-to-the-note). Find `PASS eleven launches, all three removals`. This leaves the removed Pebble profile for the third session. |
 | 3 | `--check-client` | The normal desktop loop restores Pebble, checks a blank note and a separate edited note, then removes Pebble. Follow the `PASS client loop` records. A fresh account lacks the required removed profile. |
-| 4 | `--check-pointer` | [Pointer journey](#use-the-pointer-from-setup-through-removal) with fresh windows and the removed profile from session 3. |
+| 4 | `--check-pointer` | [Pointer journey](#use-the-pointer-from-setup-through-removal) with fresh windows for Pebble and [Sprout](#install-and-remove-sprout-with-the-same-pointer). |
 
 The separate `--desktop` option opens Setup files without a driver or an automatic exit. The runner never selects it. There is no interactive connection to the private display. Substituting it for a check would leave the guest waiting for input.
 
@@ -1943,7 +1943,7 @@ The fourth [guest session](#follow-the-private-keyboard-journey) begins with Peb
 | Double-click **Pebble** | The real GTK editor in the guest opens a blank note, takes focus and holds its profile lock. |
 | Click **Close Pebble** on the taskbar | One close request ends the editor. The lock is released and the search field gets focus. |
 | Click **Uninstall**, then confirm in its own question | Pebble disappears from the list. Its removed profile remains. |
-| Click **Setup files** | The original list returns. A final guest Alt+F4 closes the idle shell for cleanup. |
+| Click **Setup files** | The original list returns. The [Sprout check](#install-and-remove-sprout-with-the-same-pointer) now follows before the idle shell closes. |
 
 In the first compact 150% check the original shell focus check failed after clicking Cancel. The [shell](tasks.py) now restores list focus when either button in the locally owned prompt held focus on dismissal. The driver waits for both the list and its X window before continuing.
 
@@ -1951,4 +1951,18 @@ Bare Xvfb has no window manager to move focus on a click. The taskbar now lets a
 
 The [driver](check_pair.py) checks the app, selection, local question and registration before accepting either change. The [pointer helper](guest_focus.py) uses fixed synthetic actions on private guest display 77. It checks the named row or enabled button, the window under the target point, current X focus and pointer position. Checks and delivery are separate. No host pointer, host application, physical keyboard, window manager or screen reader participated.
 
-For [this assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8314584394) I used Codex with the existing MIT fixtures. The current runs are [compact 100%](pointertrip-compact100.txt), [compact 150%](pointertrip-compact150.txt), [wide 100%](pointertrip-wide100.txt) and [wide 150%](pointertrip-wide150.txt). This pointer journey covers the native Linux fixture. The earlier paired session still handles the Windows-compatible installer fixtures separately.
+For [this assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8314584394) I used Codex with the existing MIT fixtures. The native runs are [compact 100%](pointertrip-compact100.txt), [compact 150%](pointertrip-compact150.txt), [wide 100%](pointertrip-wide100.txt) and [wide 150%](pointertrip-wide150.txt). These earlier pointer runs covered the native Linux fixture. They exercised the Windows-compatible installers in the paired session.
+
+## Install and remove Sprout with the same pointer
+
+Stay in **Setup files** after [removing Pebble](#use-the-pointer-from-setup-through-removal). The same desktop can now open the original Windows-compatible game fixture. Look for the following steps after the native editor returns to Setup files.
+
+1. Double-click **Sprout Setup.exe** and click **Cancel**. Sprout stays unregistered with its removed profile intact.
+2. Double-click again. Confirm **Install** in the separate question. The trace records profile restoration, a copy and successful installer exit.
+3. Click **Start** and double-click **Sprout** in the unfiltered list. The game window must be visible and the profile locked.
+4. Click **Close Sprout** on the taskbar. Expect a single close request, a clean exit, an unlocked profile and focus back in Search with Sprout selected.
+5. Click **Uninstall**, confirm and return to **Setup files**. Both profiles are now removed. A guest Alt+F4 closes the idle shell.
+
+The [driver](check_pair.py) checks the same shell window throughout both trips. Before the taskbar click, the [guest helper](guest_focus.py) requires a uniquely named, mapped Sprout window with X focus on that window or the original shell. A left press can move focus from Sprout to Close only while Sprout is the sole task. The [button](tasks.py) handles release. Window titles only identify fixtures in this isolated exercise.
+
+For [this assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8315518377) I used Codex and the existing MIT fixtures. The current runs are [compact 100%](windowsclick-compact100.txt), [compact 150%](windowsclick-compact150.txt), [wide 100%](windowsclick-wide100.txt) and [wide 150%](windowsclick-wide150.txt). These are supported demo profiles on private guest Xvfb. Pointer checks and delivery remain separate. Orbit’s MSI is covered in the earlier paired session. Physical input, assistive technology and other applications remain untested here.
