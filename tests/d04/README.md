@@ -10,11 +10,12 @@ python3 -I -B tests/d04/commands/evidence/compare_bars.py --installed
 
 Expect a single `PASS installed desktop` line and four rows. The [checker](commands/evidence/compare_bars.py) reads each current trace once. It uses the [checkout verifier](commands/evidence/verify_pair.py) for 49 staged files, two input lists, launch and removal records, game progress, simulated sound choices, unsaved note decisions, return to the focused editor, keyboard edits and guest exit. Then it compares 1280 × 720 with 1920 × 1080 at 100% and 150%, including the [long labels](commands/README.md#keep-long-taskbar-hints-on-screen) and [focus measurements](commands/README.md#keyboard-focus-at-the-clock-and-desktop-edge) from #204 and #205. The earlier label runs serve as comparison data. Only the four current traces must match the checkout.
 
-The check reads recorded guest results without starting a desktop, installing packages or opening a network connection. A checkout mismatch can mean that a staged file changed. Check the named input against the revision that recorded the [current traces](commands/README.md#return-to-the-taskbar-from-pebble) before relying on those results. Changed inputs need new guest evidence. For fresh runs use the [installed guest plan](#plan-fresh-installed-desktop-runs).
+The check reads recorded guest results without starting a desktop, installing packages or opening a network connection. A checkout mismatch can mean that a staged file changed. Check the named input against the revision that recorded the [current traces](commands/README.md#keep-or-discard-a-typed-note) before relying on those results. Changed inputs need new guest evidence. For fresh runs use the [installed guest plan](#plan-fresh-installed-desktop-runs).
 
 | What I want to review | Where to start |
 | --- | --- |
 | Following the keyboard path from Setup files through Pebble and back to an idle desktop | [Three guest sessions and the keys in order](commands/README.md#follow-the-private-keyboard-journey) |
+| Returning to the editor after Escape and to the filter after Discard | [Keep or discard a typed note](commands/README.md#keep-or-discard-a-typed-note) |
 | Installation from Explorer, consent, closing and removal | [Explorer and installed tasks](installed/README.md) and [setup and removal records](commands/README.md#check-setup-and-removal-in-order) |
 | Opening an installed app from Start, Run or desktop search | [Three routes](commands/README.md#three-routes) |
 | Choosing a recent app or changing contrast in Start | [Recent apps](commands/README.md#choose-a-recent-app-in-start) and [contrast button](commands/README.md#find-the-contrast-button-from-either-list) |

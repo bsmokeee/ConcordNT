@@ -363,6 +363,11 @@ def check_record(text):
         "PASS client loop banner clear of controls, crowded fallback, original timer",
         closed,
         "PASS client loop taskbar close once, editor gone, lock released",
+        *ready,
+        "Pebble GTK kept",
+        "PASS client loop Escape returned the unsaved note to the same focused editor",
+        closed,
+        "PASS client loop second focused question, Tab and Space discarded, filter focused",
         "PASS client loop Shift+F10, U requested removal without changing registration",
         "PASS client loop Cancel first, Tab and Return Uninstall",
         "Pebble uninstall exit 0",
@@ -378,10 +383,14 @@ def check_record(text):
         "MESA-EGL: warning: DRI3 error: Could not get DRI3 device",
         "MESA-EGL: warning: Ensure your X server supports DRI3 to get accelerated rendering",
     ]
-    launch = client.index(ready[0])
-    with_warnings = client[:launch] + warnings + client[launch:]
-    if lines[-len(client):] != client and lines[-len(with_warnings):] != with_warnings:
-        raise ValueError("Expected the separate GTK client session after the paired journey")
+    # Each GTK process can emit its own pair, immediately before its blank buffer.
+    end = len(lines)
+    for record in reversed(client):
+        if end <= 0 or lines[end - 1] != record:
+            raise ValueError("Expected the separate GTK client session after the paired journey")
+        end -= 1
+        if record == ready[0] and lines[end - len(warnings):end] == warnings:
+            end -= len(warnings)
     milestones = [
         geometry[0],
         f"PASS transparent Start {33 if scale == '1.5' else 22} px, text fallback and keyboard return",

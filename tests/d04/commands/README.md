@@ -1640,7 +1640,7 @@ In my first compact 100% run the switch stalled after the visible pin check. Bot
 
 ## Follow the private keyboard journey
 
-Use the [offline check](../README.md#review-the-installed-desktop) to review the [four current traces](#return-to-the-taskbar-from-pebble). The keys below describe synthetic input inside the disposable guest. Leave the host keyboard and display alone.
+Use the [offline check](../README.md#review-the-installed-desktop) to review the [four current traces](#keep-or-discard-a-typed-note). The keys below describe synthetic input inside the disposable guest. Leave the host keyboard and display alone.
 
 For each display size and scale, the [paired Rain Garden runner](run.sh) starts [the desktop](check_pair.py) three times. Each process gets a fresh private Xvfb display. The guest account and app profiles persist between processes.
 
@@ -1648,7 +1648,7 @@ For each display size and scale, the [paired Rain Garden runner](run.sh) starts 
 | --- | --- | --- |
 | 1 | `--check-desktop` | Start, Explorer selection, Quick Links and an idle exit. The first display retires before setup. |
 | 2 | No option | The full automated journey includes [editing a note](#type-after-returning-to-the-note). Find `PASS eleven launches, all three removals`. This leaves the removed Pebble profile for the last session. |
-| 3 | `--check-client` | The normal desktop loop restores Pebble, opens a blank note and removes Pebble again. Follow the `PASS client loop` records. A fresh account lacks the required removed profile. |
+| 3 | `--check-client` | The normal desktop loop restores Pebble, checks a blank note and a separate edited note, then removes Pebble. Follow the `PASS client loop` records. A fresh account lacks the required removed profile. |
 
 The separate `--desktop` option opens Setup files without a driver or an automatic exit. The runner never selects it. There is no interactive connection to the private display. Substituting it for a check would leave the guest waiting for input.
 
@@ -1664,6 +1664,11 @@ The shell gives the opening list focus. At each prompt, check which button has f
 | Win+T, then Tab | The running button gets focus first, then **Close Pebble**. The editor stays open. |
 | Alt+F4 on **Close Pebble** | The shell says “Close the running apps first.” The editor still holds its profile lock. |
 | Space | The editor closes once, releases its lock and returns focus to the Start filter. |
+| Enter, then type **s** in the new note | A second editor session starts from the same filter. Wait for the running button and Close to appear. |
+| Win+T, Tab, Space | Close opens **Pebble - Unsaved note**. |
+| Esc | The question closes. The same editor has focus and keeps the lock. |
+| Win+T, Tab, Space again | The note is still modified. Close asks again. |
+| Tab to **Discard**, Space | The second editor exits and releases its lock. Keyboard focus returns to the Start filter. |
 | Down, Shift+F10, **U** | The Uninstall prompt focuses **Cancel**. Pebble is still installed. |
 | Tab to **Uninstall**, Enter | The filtered results are empty and have focus. |
 | Esc, then Alt+F4 | Setup files returns, then the idle shell closes. |
@@ -1794,7 +1799,7 @@ This covers synthetic keyboard input and guest windows. The blank editor still b
 
 I gave [Pebble](../native/pebble.c) a visible title and a one-pixel outline in the paired note exercise. The title comes from the window name. It stays out of the tab order, and the text view has the accessible label **Pebble note**. The title takes space inside the existing window. It has no buttons or drag action. The taskbar still handles window actions.
 
-I checked the mapped title, its height, the text view and the window's focus widget before each ready signal. The [trace verifier](evidence/verify_pair.py) requires all six frame records per display in order. The installed journey still checks real edits to the guest buffer, returning from the unsaved-note question, switching tasks, closing and removing the app. The separate [client loop](#open-pebble-below-its-start-result) checks the focused X window and the return to the taskbar.
+I checked the mapped title, its height, the text view and the window's focus widget before each ready signal. These runs recorded six frames per display. The [trace verifier](evidence/verify_pair.py) now requires seven in order, including the second launch in the [client loop](#keep-or-discard-a-typed-note). The installed journey still checks real edits to the guest buffer, returning from the unsaved-note question, switching tasks, closing and removing the app.
 
 | Guest trace | Window origin in pixels | Outer size in pixels |
 | --- | --- | --- |
@@ -1825,10 +1830,27 @@ In the [keyboard setup exercise](#use-the-keyboard-for-setup-and-removal), press
 
 [The GTK text view](../native/pebble.c) handles the shortcut locally while the window is active. It creates a single empty file named `taskbar` in its private task directory. No key data, text or destination comes from the file. The [desktop](tasks.py) consumes the request on its existing task check. It uses the same first available taskbar choice as shell Win+T.
 
-The desktop remembers the focused editor window when it becomes ready. It checks for the same shown task, no local focus or grab, a ready shell, a visible destination and the same focused editor without an unsaved-note question. It discards late or malformed signals. If removal fails with an access error, it retires the stored window ID. A filename and window title cannot authenticate general clients. This assumes the trusted lab, stable task directory and private X display. The checks and focus change are separate operations.
+The desktop remembers the focused editor window when it becomes ready. It checks for the same shown task, no grab, a ready shell, a visible destination and the same focused editor without an unsaved-note question. Local focus must be absent except for the [remembered Close button](#keep-or-discard-a-typed-note). It discards late or malformed signals. If removal fails with an access error, it retires the stored window ID. A filename and window title cannot authenticate general clients. This assumes the trusted lab, stable task directory and private X display. The checks and focus change are separate operations.
 
 I removed the [driver's](check_pair.py) direct focus request on **Close Pebble**. It now sends a fixed [guest shortcut](guest_focus.py) to the focused editor. After Tab, a second synthetic request must disappear without moving focus away from Close. Alt+F4 still refuses to exit the shell while the app is open. The profile stays locked until Space closes the editor once. Both setup prompts, the unsaved-note decisions and the edits in the longer journey remain covered.
 
 For [this assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8307173212) I used Codex and existing MIT fixtures. The [verifier](evidence/verify_pair.py) checks [compact 100%](editortaskbar-compact100.txt), [compact 150%](editortaskbar-compact150.txt), [wide 100%](editortaskbar-wide100.txt) and [wide 150%](editortaskbar-wide150.txt). In the [separate private exercise](#recheck-the-two-views), I checked the X focus against the original shell window before Tab left the running button. Both prompt returns still matched. The editor pixels and all 20 focus measurements on each display matched the earlier runs.
 
 The opening list receives supplied focus. This is one guest app cooperating with the shell on Xvfb. Physical input, shortcuts from arbitrary apps and system-wide window management remain open.
+
+## Keep or discard a typed note
+
+In the [keyboard journey](#pebble-from-setup-to-exit), the second launch tests a note modified by one fixed key. The [driver](check_pair.py) waits for both taskbar buttons to appear before the shortcut. In a compact 150% run I sent it too early and the shell correctly declined the invisible destination.
+
+Two separate focus problems showed up on that display.
+
+- **After Escape**, X had returned focus to the editor but Tk remembered **Close Pebble**. Win+T did nothing. The [shell](tasks.py) now allows the remembered button for a close requested there. It still checks the original task, editor window and actual X focus before moving to the taskbar.
+- **After Discard**, Tk reported Search but the X server had reverted focus to the bare screen. The shell now checks for that screen before returning focus to Search after a successful close. The rule is limited to a single selected Pebble result with no remaining task, dialog or grab. A different focused client does not qualify.
+
+The [guest input helper](guest_focus.py) checks the mapped question, its parent and X focus. It sends no answer to an absent question or a different parent. It never moves focus to answer these two questions. The second prompt shows the note remains modified. The [separate editing test](#type-after-returning-to-the-note) checks exact content and caret position.
+
+For [this assignment](https://github.com/bsmokeee/ConcordNT/issues/27#issuecomment-8307997139) I used Codex with original MIT fixtures. The current guest records are [compact 100%](draftfocus-compact100.txt), [compact 150%](draftfocus-compact150.txt), [wide 100%](draftfocus-wide100.txt) and [wide 150%](draftfocus-wide150.txt). Each retains the blank close, both setup decisions and the full installed journey. The final session exits only after removing Pebble.
+
+In the [separate private exercise](#recheck-the-two-views), the original shell window held X focus before each of the three taskbar Tabs and after Discard. The blank editor pixels and all 20 paired focus measurements on each display matched the earlier [taskbar runs](#return-to-the-taskbar-from-pebble).
+
+These checks use synthetic input and trusted clients on a private Xvfb display. Focus queries and changes are separate operations. Hardware input, a window manager, general client identification and saving notes remain open.

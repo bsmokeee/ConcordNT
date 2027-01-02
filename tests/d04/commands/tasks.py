@@ -108,6 +108,7 @@ class Task:
     requests: int = 0
     unsnapped: tuple[int, tuple[int, int, int, int]] | None = None
     editor_window: int | None = None
+    editor_close: bool = False
 
 
 class PairDesktop(CommandDesktop):
@@ -636,8 +637,12 @@ class PairDesktop(CommandDesktop):
             return
         if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size:
             return
+        # After Keep editing Tk can remember the invoking Close button.
+        # Only the original editor with actual X focus can request the bar.
+        focus = self.root.focus_get()
         if (not self.home_button or not task.editor_window or self.tasks.get(PEBBLE) is not task or
-                task.phase != "shown" or not self.switch_ready() or self.root.focus_get() is not None):
+                task.phase != "shown" or not self.switch_ready() or
+                (focus is not None and not (task.editor_close and focus == task.stop))):
             return
         from guest_focus import focused_note
 
@@ -1565,6 +1570,8 @@ class PairDesktop(CommandDesktop):
         if not self.send_request(task, signal, phase):
             self.status.set("Cannot send task request.")
             return
+        task.editor_close = bool(close and pkg is PEBBLE and task.editor_window and
+                                 task.stop and self.root.focus_get() == task.stop)
         # Manual actions supersede the shortcut for this exact window.
         self.desktop_hidden.discard(task)
         self.minimized.discard(task)
@@ -1583,9 +1590,12 @@ class PairDesktop(CommandDesktop):
         if self.tasks.get(pkg) is not task:
             return
         if future.done():
+            return_from_editor = False
             try:
                 future.result()
                 self.status.set("Closed " + pkg.name)
+                return_from_editor = (pkg is PEBBLE and task.editor_close and task.phase == "closing" and
+                                      self.root.focus_get() in (None, task.stop))
             except (OSError, ValueError, Refused) as exc:
                 self.status.set(str(exc))
             self.desktop_hidden.discard(task)
@@ -1633,6 +1643,16 @@ class PairDesktop(CommandDesktop):
             panel = getattr(self, "panel", None)
             if not self.dialog:
                 target.focus_set()
+                # After Discard the X server can revert to the screen while
+                # Tk already reports Search. Never take focus from a client.
+                if (return_from_editor and target is self.search and self.home_button and
+                        not task.history and not task.from_pin and not self.tasks and self.apps and
+                        self.switch_ready() and self.items.size() == 1 and self.selected() == PEBBLE.name and
+                        target.winfo_viewable() and self.root.focus_get() in (None, target)):
+                    from guest_focus import desktop_focus
+
+                    if desktop_focus(self.root) == "screen":
+                        target.focus_force()
             elif panel and self.dialog is panel.root and task.button:
                 # Direct Win+R can capture the opener twice before Search maps.
                 # Keep the grab. Return inside Search first, then to the shell.
