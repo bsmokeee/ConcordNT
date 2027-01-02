@@ -151,7 +151,30 @@ _DESKTOP = object()
 
 def desktop_focus(root):
     """Distinguish the shell from the bare X screen, without moving focus."""
-    return _window(root, _DESKTOP, transfer=False)
+    current = _window(root, _DESKTOP, transfer=False)
+    return "shell" if type(current) is int else current
+
+
+def focused_shell(root):
+    """Return the exact focused shell ID, never a screen or a client ID."""
+    current = _window(root, _DESKTOP, transfer=False)
+    return current if type(current) is int and current > 1 else None
+
+
+def taskbar_key(shell, task, original, *, close):
+    """Send a fixed key to the original guest shell only on its expected button."""
+    from native import PEBBLE
+
+    root = shell.root
+    if (type(close) is not bool or type(original) is not int or original <= 1 or
+            shell.tasks.get(PEBBLE) is not task or task.phase != "shown" or
+            not shell.home_button or not shell.switch_ready() or root.grab_current()):
+        raise RuntimeError("Expected the available Pebble taskbar")
+    button = task.stop if close else task.button
+    if (not button or root.focus_get() != button or not button.winfo_viewable() or
+            not button.instate(["!disabled"]) or focused_shell(root) != original):
+        raise RuntimeError("Expected the focused taskbar control")
+    _send_keys(original, (0x20 if close else 0xff09,))
 
 
 def _window(root, pkg, *, transfer, change=None, question=False, editor=False, opening=False,
@@ -252,7 +275,7 @@ def _window(root, pkg, *, transfer, change=None, question=False, editor=False, o
             current = focused()
             if current == screen:
                 return "screen"
-            return "shell" if current in (shell, frame) else False
+            return current if current in (shell, frame) else False
         buf = reply("query_tree", tree(display, screen))
         if not buf:
             return False

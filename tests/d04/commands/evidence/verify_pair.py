@@ -368,6 +368,7 @@ def check_record(text):
         "PASS client loop Escape returned the unsaved note to the same focused editor",
         closed,
         "PASS client loop second focused question, Tab and Space discarded, filter focused",
+        "PASS client loop guest taskbar Tab and Space pressed and released on all three returns",
         "PASS client loop Shift+F10, U requested removal without changing registration",
         "PASS client loop Cancel first, Tab and Return Uninstall",
         "Pebble uninstall exit 0",
