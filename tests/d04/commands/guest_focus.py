@@ -89,6 +89,19 @@ def note_taskbar(root, target):
     _send_keys(target, (0x74,), super_t=True)
 
 
+def answer_focused_note(root, editor, *, discard):
+    """Wait for the guest editor's own question without redirecting focus."""
+    from native import PEBBLE
+
+    if type(discard) is not bool or type(editor) is not int or editor <= 1:
+        raise ValueError("Expected a guest editor and an explicit choice")
+    target = _window(root, PEBBLE, transfer=False, question=True, owner=editor)
+    if not target:
+        return False
+    _send_keys(target, (0xff09, 0x20) if discard else (0xff1b,))
+    return True
+
+
 def _send_keys(target, keys, *, super_t=False):
     guest()
     if "concordnt.paired-home=1" not in Path("/proc/cmdline").read_text().split() or target <= 1:
@@ -133,7 +146,16 @@ def _send_keys(target, keys, *, super_t=False):
         x.XCloseDisplay(display)
 
 
-def _window(root, pkg, *, transfer, change=None, question=False, editor=False, opening=False):
+_DESKTOP = object()
+
+
+def desktop_focus(root):
+    """Distinguish the shell from the bare X screen, without moving focus."""
+    return _window(root, _DESKTOP, transfer=False)
+
+
+def _window(root, pkg, *, transfer, change=None, question=False, editor=False, opening=False,
+            owner=None):
     from native import PEBBLE
 
     guest()
@@ -141,11 +163,17 @@ def _window(root, pkg, *, transfer, change=None, question=False, editor=False, o
         return False
     if editor and (pkg is not PEBBLE or transfer or change is not None):
         return False
-    if question and (pkg is not PEBBLE or not transfer or change is not None):
+    if owner is not None and (not question or transfer or type(owner) is not int or owner <= 1):
         return False
-    if ((pkg is not SPROUT and pkg is not ORBIT and (pkg is not PEBBLE or (transfer and not question))) or
-            (not editor and not question and not opening and root.focus_get() is None) or
-            "concordnt.paired-home=1" not in Path("/proc/cmdline").read_text().split()):
+    if question and (pkg is not PEBBLE or (not transfer and owner is None) or change is not None):
+        return False
+    if "concordnt.paired-home=1" not in Path("/proc/cmdline").read_text().split():
+        return False
+    if pkg is _DESKTOP:
+        if transfer or change is not None:
+            return False
+    elif ((pkg is not SPROUT and pkg is not ORBIT and (pkg is not PEBBLE or (transfer and not question))) or
+          (not editor and not question and not opening and root.focus_get() is None)):
         return False
 
     # Separate checked XCB requests keep a vanished window from turning
@@ -220,6 +248,11 @@ def _window(root, pkg, *, transfer, change=None, question=False, editor=False, o
             return False
         screen, frame = Tree.from_address(buf).root, Tree.from_address(buf).parent
         free(buf)
+        if pkg is _DESKTOP:
+            current = focused()
+            if current == screen:
+                return "screen"
+            return "shell" if current in (shell, frame) else False
         buf = reply("query_tree", tree(display, screen))
         if not buf:
             return False
@@ -244,6 +277,8 @@ def _window(root, pkg, *, transfer, change=None, question=False, editor=False, o
         if editor:
             return target if not dialogs and bounds(target) and focused() == target else False
         if question:
+            if owner is not None and owner != target:
+                return False
             if len(dialogs) != 1 or not bounds(target) or not bounds(dialogs[0]):
                 return False
             # Require WM_TRANSIENT_FOR to identify the same mapped editor.
@@ -259,6 +294,8 @@ def _window(root, pkg, *, transfer, change=None, question=False, editor=False, o
             # the shell when the private display still needs one.
             if focused() == target:
                 return target
+            if not transfer:
+                return False
         if opening:
             # GTK can own focus before the shell sees the ready signal.
             # Only the newly focused, unaccompanied editor may move here.

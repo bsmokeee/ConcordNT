@@ -4594,6 +4594,61 @@ def desktop_keys(shell):
     print("PASS desktop loop Quick Links dismissed, modified close refused, idle")
 
 
+def draft_keys(shell, previous):
+    """Reopen from the same filter and answer only an already focused question."""
+    from guest_focus import answer_focused_note, desktop_focus, focused_note, note_key, note_taskbar
+
+    root = shell.root
+    assert root.focus_get() == shell.search and shell.filter.get() == "peb"
+    yield "Return", 0
+    task = shell.tasks[PEBBLE]
+    assert task is not previous and task.channel != previous.channel
+    while task.phase == "ready":
+        assert shell.tasks.get(PEBBLE) is task
+        yield None, 0
+    # GTK can take focus before Tk has mapped the new taskbar controls.
+    # A shortcut sent before its destination is visible is intentionally refused.
+    while not task.button.winfo_viewable() or not task.stop.winfo_viewable():
+        assert shell.tasks.get(PEBBLE) is task and task.phase == "shown"
+        yield None, 0
+    editor = focused_note(root)
+    assert editor and task.editor_window == editor and root.focus_get() is None
+    assert task.phase == "shown" and locked(PEBBLE) and not task.requests
+    assert not answer_focused_note(root, editor, discard=False)
+    note_key(editor, 1)
+    for count, discard in enumerate((False, True), 1):
+        note_taskbar(root, editor)
+        yield from focused(task.button)
+        yield "Tab", 0
+        yield from focused(task.stop)
+        yield "space", 0
+        for _ in range(100):
+            assert shell.tasks.get(PEBBLE) is task and task.phase == "closing"
+            assert task.requests == count and locked(PEBBLE)
+            if root.focus_get() in (None, task.stop):
+                assert not answer_focused_note(root, editor + 1, discard=False)
+                if answer_focused_note(root, editor, discard=discard):
+                    break
+            yield None, 0
+        else:
+            raise AssertionError("Expected the focused Pebble question")
+        if not discard:
+            while task.phase == "closing":
+                assert shell.tasks.get(PEBBLE) is task
+                yield None, 0
+            assert task.phase == "shown" and task.requests == 1 and locked(PEBBLE)
+            assert root.focus_get() in (None, task.stop) and focused_note(root) == editor
+            assert not list(task.channel.iterdir())
+            print("PASS client loop Escape returned the unsaved note to the same focused editor")
+    while shell.tasks:
+        yield None, 0
+    assert task.requests == 2 and not list(task.channel.iterdir()) and not locked(PEBBLE)
+    assert shell.status.get() == "Closed Pebble"
+    yield from focused(shell.search)
+    assert shell.selected() == PEBBLE.name and desktop_focus(root) == "shell"
+    print("PASS client loop second focused question, Tab and Space discarded, filter focused")
+
+
 def client_keys(shell):
     """Return a previously removed guest fixture to its removed state."""
     from guest_focus import focused_note, geometry, note_taskbar, place
@@ -4718,6 +4773,7 @@ def client_keys(shell):
     yield from focused(shell.search)
     assert not geometry(root, PEBBLE) and shell.selected() == PEBBLE.name
     print("PASS client loop taskbar close once, editor gone, lock released")
+    yield from draft_keys(shell, task)
     yield "Down", 0
     yield from focused(rows)
     assert shell.choice == PEBBLE and shell.selected() == PEBBLE.name
