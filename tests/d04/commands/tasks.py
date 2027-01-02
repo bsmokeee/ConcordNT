@@ -651,18 +651,20 @@ class PairDesktop(CommandDesktop):
         if (choices and choices[0].winfo_viewable() and focused_note(self.root) == task.editor_window):
             choices[0].focus_force()
 
-    def editor_close_press(self, event, task):
+    def client_close_press(self, event, pkg, task):
         # Bare Xvfb has no window manager to move focus on a taskbar click.
         # Leave the actual Close decision to the button's normal release.
         if (event.widget is not task.stop or event.send_event or event.state & ~(0x02 | 0x10) or
-                self.tasks.get(PEBBLE) is not task or task.phase != "shown" or
-                not self.switch_ready() or not task.editor_window or self.root.focus_get() is not None or
+                self.tasks.get(pkg) is not task or task.phase != "shown" or
+                not self.switch_ready() or self.root.focus_get() is not None or
                 not task.stop.instate(["!disabled"]) or not task.stop.winfo_viewable() or
                 self.root.winfo_containing(event.x_root, event.y_root) is not task.stop):
             return
-        from guest_focus import focused_note
+        from guest_focus import focused_note, focused_sprout
 
-        if focused_note(self.root) == task.editor_window:
+        if pkg is PEBBLE and task.editor_window and focused_note(self.root) == task.editor_window:
+            task.stop.focus_force()
+        elif pkg is SPROUT and len(self.tasks) == 1 and focused_sprout(self.root):
             task.stop.focus_force()
 
     def position(self, pkg, task, direction, *, preview=None, minimize_if_restored=False):
@@ -1714,8 +1716,8 @@ class PairDesktop(CommandDesktop):
                 if self.home_button:
                     task.button.configure(style="Bar.TButton")
                     task.stop.configure(style="Bar.TButton", image=self.close_mark, width=0)
-                    if pkg is PEBBLE:
-                        task.stop.bind("<ButtonPress-1>", lambda e: self.editor_close_press(e, task))
+                    if pkg is PEBBLE or pkg is SPROUT:
+                        task.stop.bind("<ButtonPress-1>", lambda e: self.client_close_press(e, pkg, task))
                     task.mark = tk.Frame(self.bar.master, takefocus=False)
                     for event in ("Enter", "Leave", "FocusIn", "FocusOut"):
                         for control in (task.button, task.stop):
