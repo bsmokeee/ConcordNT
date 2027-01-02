@@ -82,7 +82,14 @@ def note_key(target, step):
     _send_keys(target, ({1: 0x73, 2: 0xff08, 3: 0x73}[step],))
 
 
-def _send_keys(target, keys):
+def note_taskbar(root, target):
+    """Exercise just Super+T in the already focused guest editor."""
+    if not target or focused_note(root) != target:
+        raise RuntimeError("Expected the focused Pebble editor")
+    _send_keys(target, (0x74,), super_t=True)
+
+
+def _send_keys(target, keys, *, super_t=False):
     guest()
     if "concordnt.paired-home=1" not in Path("/proc/cmdline").read_text().split() or target <= 1:
         raise RuntimeError("Missing paired guest or target")
@@ -98,14 +105,30 @@ def _send_keys(target, keys):
         raise RuntimeError("Private display unavailable")
     try:
         current, revert = c_ulong(), c_int()
-        for key in keys:
+        def checked_code(key):
             code = x.XKeysymToKeycode(display, key)
             if not code or not x.XGetInputFocus(display, byref(current), byref(revert)) or current.value != target:
                 raise RuntimeError("Missing key or changed guest focus")
-            for pressed in (1, 0):
-                if not test.XTestFakeKeyEvent(display, code, pressed, 0):
-                    raise RuntimeError("Guest keyboard event failed")
+            return code
+
+        def send(code, pressed):
+            if not test.XTestFakeKeyEvent(display, code, pressed, 0):
+                raise RuntimeError("Guest keyboard event failed")
+
+        modifier = checked_code(0xffeb) if super_t else None  # Super_L
+        if modifier:
+            send(modifier, 1)
             x.XSync(display, 0)
+        try:
+            for key in keys:
+                code = checked_code(key)
+                send(code, 1)
+                send(code, 0)
+                x.XSync(display, 0)
+        finally:
+            if modifier:
+                send(modifier, 0)
+                x.XSync(display, 0)
     finally:
         x.XCloseDisplay(display)
 

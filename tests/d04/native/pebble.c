@@ -20,6 +20,26 @@ static GtkWidget *content(void)
     return view;
 }
 
+static gboolean taskbar_key(GtkEventControllerKey *controller, guint key, guint code,
+                            GdkModifierType state, gpointer data)
+{
+    (void)controller;
+    (void)code;
+    (void)data;
+    if ((key != GDK_KEY_t && key != GDK_KEY_T) ||
+        (state & gtk_accelerator_get_default_mod_mask()) != GDK_SUPER_MASK ||
+        !gtk_window_is_active(window) || !gtk_widget_has_focus(content()))
+        return FALSE;
+
+    // The shell decides whether this private task still owns focus.
+    // Send no text, key data, window ID or command.
+    FILE *signal = fopen("taskbar", "wx");
+    if (signal) {
+        if (fclose(signal)) g_warning("Taskbar request incomplete");
+    } else if (errno != EEXIST) g_warning("Taskbar request unavailable");
+    return TRUE;
+}
+
 static void frame_note(GtkWidget *view)
 {
     GtkCssProvider *style = gtk_css_provider_new();
@@ -44,6 +64,10 @@ static void frame_note(GtkWidget *view)
     gtk_box_append(GTK_BOX(frame), view);
     gtk_window_set_child(window, frame);
     gtk_window_set_focus(window, view);
+    GtkEventController *keys = gtk_event_controller_key_new();
+    gtk_event_controller_set_propagation_phase(keys, GTK_PHASE_CAPTURE);
+    g_signal_connect(keys, "key-pressed", G_CALLBACK(taskbar_key), NULL);
+    gtk_widget_add_controller(view, keys);
 }
 
 static void check_frame(void)
