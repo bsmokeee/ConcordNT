@@ -12,6 +12,7 @@ class State:
     revision: int
     device: str = "cpu-1"
     service: str = "provider-1"
+    attachment: str = "connection-1"
 
 
 @dataclass(frozen=True)
@@ -128,6 +129,29 @@ class InterruptionTests(unittest.TestCase):
                 self.assertEqual(reconcile(provider, pending), "Unresolved")
                 self.assertEqual(provider.current, current)
                 self.assertEqual(provider.events, ["request Power", "read"])
+
+    def test_same_name_after_reattachment(self):
+        provider, pending = self.interrupt("after application")
+        applied = provider.current
+        provider.current = None
+        self.assertEqual(reconcile(provider, pending), "Unresolved")
+        self.assertIsNone(provider.current)
+        # Even a replacement reporting the old revision must not inherit the plan.
+        replacement = replace(applied, attachment="connection-2")
+        provider.current = replacement
+        self.assertEqual(reconcile(provider, pending), "Unresolved")
+        self.assertEqual(provider.current, replacement)
+        self.assertEqual(provider.events, ["request Power", "read", "read"])
+
+    def test_another_writer_changes_back_before_reconciliation(self):
+        provider, pending = self.interrupt("before recording receipt")
+        applied = provider.current
+        provider.current = replace(applied, policy="Efficiency", owner="other", revision=10)
+        provider.current = replace(provider.current, policy="Power", revision=11)
+        self.assertEqual(provider.current.policy, applied.policy)
+        self.assertEqual(reconcile(provider, pending), "Unresolved")
+        self.assertEqual(provider.current, State("Power", "other", 11))
+        self.assertEqual(provider.events, ["request Power", "read"])
 
     def test_changed_conditions_at_the_restore_step(self):
         for condition in ("authorized", "safe", "revision"):

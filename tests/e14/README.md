@@ -1,10 +1,20 @@
 # E14 · Check Power Mode requests and group failures
 
+## Run all simulated checks
+
+From a trusted checkout with Python 3.10 or later, run
+
+```sh
+python3 -I -B -m unittest discover -s tests/e14 -p "check_*.py" -v
+```
+
+Expect 16 tests. The [Power Mode plan](../../docs/POWER-MODE.md#failure-checks-before-hardware-work) lists the intended outcomes. The fixtures below supply their own device records and transitions. No real settings change.
+
 ## Inspect the group before planning
 
 This [first failure check](../../docs/POWER-MODE.md#failure-checks-before-hardware-work) pairs a synthetic CPU with a network adapter. The request is **Power**. The CPU reports **Balanced** and the adapter reports **Efficiency**. Both readings survive the request. A group ready for planning still has no authorization to apply a change and no measured speed gain.
 
-From a trusted checkout with Python 3.10 or later, run
+To run just the first scenario, use
 
 ```sh
 python3 -I -B tests/e14/check_readback.py -v
@@ -38,7 +48,7 @@ In the [third scenario](../../docs/POWER-MODE.md#failure-checks-before-hardware-
 python3 -I -B tests/e14/check_lost_reply.py -v
 ```
 
-Expect four passing tests. The [fixture](check_lost_reply.py) reads both a simulated provider record and the current setting. Even the original Efficiency value cannot establish a refusal while the operation is pending. A matching Power value alone cannot establish ownership either.
+Expect six passing tests, including the [two identity cases](#check-what-changed-behind-the-same-value). The [fixture](check_lost_reply.py) reads both a simulated provider record and the current setting. Even the original Efficiency value cannot establish a refusal while the operation is pending. A matching Power value alone cannot establish ownership either.
 
 Only verified ownership and matching prior and current records allow a conditional return. The provider rechecks authority, safety and identity in the same modeled step. A separate reading must confirm restoration. With unchanged evidence, a second reconciliation only reads. A competing edit, a replaced device or service, missing history or a changed prior policy leaves the outcome unresolved.
 
@@ -57,3 +67,14 @@ Expect four passing tests. The [fixture](check_power_source.py) keeps Power visi
 An absent or superseded reading leaves the current value unknown. Even with no competing writer and identical AC settings, a round trip to battery retires the old receipt. The uninterrupted control can return to Balanced once.
 
 For [this assignment](https://github.com/bsmokeee/ConcordNT/issues/91#issuecomment-8310988961), Google Antigravity proposed the source transition and stale-receipt checks. I used Codex for integration and verification. Original MIT test code. No upstream code imported. This is a serialized model with supplied transitions and authorized edits. It assumes a single provider and tests no real battery, source detection, power management service or device.
+
+## Check what changed behind the same value
+
+The fifth scenario uses the [interruption fixture](check_lost_reply.py). In both cases the last visible policy is Power.
+
+- The device disappears and returns under the same name. Only its connection identifier changes. The stored receipt cannot authorize a return on the replacement.
+- Another writer selects Efficiency and changes it back to Power before the next read. The provider still has the earlier receipt. The current owner and revision differ.
+
+Both cases stay unresolved. The operation log records the original request and subsequent reads only. Any new change needs a fresh selection. These tests supply attachment and revision evidence directly. They cannot establish that a device exposes trustworthy identifiers or detects every edit.
+
+For [the identity assignment](https://github.com/bsmokeee/ConcordNT/issues/91#issuecomment-8311680388), Google Antigravity proposed the attachment field and intermediate states. I used Codex to separate and check the two cases. Original MIT test code. No upstream code imported.

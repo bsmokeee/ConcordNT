@@ -56,7 +56,9 @@ A future trusted native service owns changes under [F01 boundary B04](SECURITY-D
 
 ## Failure checks before hardware work
 
-Use a disposable model with synthetic providers, injected failures and a record of attempted changes. For each scenario compare the requested mode, actual per-device values, readbacks, neighbor state, authorization decisions, recovery record and visible message. These are expected outcomes, all untested.
+Use a disposable model with synthetic providers, injected failures and a record of attempted changes. For each scenario compare the requested mode, actual per-device values, readbacks, neighbor state, authorization decisions, recovery record and visible message.
+
+The [combined test command](../tests/e14/README.md#run-all-simulated-checks) exercises parts of the first five scenarios in memory. It covers [blocked requests](../tests/e14/README.md#inspect-the-group-before-planning), [group failure](../tests/e14/README.md#stop-when-the-second-control-refuses), [missing replies](../tests/e14/README.md#reconcile-a-missing-reply), [AC disconnect](../tests/e14/README.md#keep-another-edit-when-ac-disconnects) and [stale ownership](../tests/e14/README.md#check-what-changed-behind-the-same-value). The table defines the required results. Persistent recovery, service and hardware behavior, visible UI feedback and full coverage of the remaining scenarios still need evidence.
 
 | Scenario | Required result |
 | --- | --- |
